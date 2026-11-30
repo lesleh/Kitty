@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Amended by ADR-002.
 
 ## Date
 
@@ -48,9 +48,11 @@ Model each behaviour as its own type, run by a `Brain`:
 - Cons: much more machinery than 6 actions and 4 details need, and harder to read for a small project.
 - Rejected: revisit if a pet needs plans with several steps or scored trade-offs.
 
+Note, 2026-11-30: there are now 12 actions (Idle, Held, React, Sleep, WakeUp, Wander, Zoomies, Purr, Swat, Groom, Knead, Pounce) and 6 details (LookAtCursor, Blink, HuntingEyes, TailSwish, EarTwitch, Blep). The counts have grown, but the trigger to revisit still holds.
+
 ## Consequences
 
-- A new species is new files: its art, its own actions and details, and a `Species` type. Generic behaviours (Idle, Held, React, Sleep, Wander, LookAtCursor, Blink) are reused.
+- A new species is new files: its art, its own actions and details, and a `Species` type. Generic behaviours (Idle, Held, React, Sleep, WakeUp, Wander, Zoomies, LookAtCursor, Blink) are reused.
 - Rules between behaviours live in 3 numbers per action (priority, interrupts, gives way), not in checks spread across a class.
 - Shared facts (home position, last activity, hop count) live in `PetMemory`, which any behaviour can change. This is simple but loosely controlled. If it grows, it may need narrower access.
 - Behaviour tests drive the brain through `PetSim` in fake time, with seeded randomness, and assert on the pose. They survived the change from `PetModel` to the brain unchanged.

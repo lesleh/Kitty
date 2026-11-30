@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Replaces the last consequence of ADR-001, about `build.py` writing only the cat's art.
+Accepted. Amends ADR-001: supersedes its last consequence, about `build.py` writing only the cat's art.
 
 ## Date
 
