@@ -10,11 +10,15 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 
 - Its eyes follow the cursor. When the cursor comes within 150 points, its pupils go wide.
 - Move the cursor beside it and it crouches, flattens its ears and swats with the paw on that side, then pauses before the next swat. A cursor that stays still is safe.
-- It blinks every 2 to 6 seconds, and flicks its tail every 3 to 8 seconds.
-- Click it and it hops, opens its mouth in a silent meow, and shows a heart.
+- It blinks every 2 to 6 seconds, flicks its tail every 3 to 8 seconds, twitches an ear now and then, and sometimes forgets its tongue is out.
+- Click it and it hops, opens its mouth in a silent meow, and shows a heart. Three clicks in a row and it purrs instead.
+- Rest the cursor on its face and it kneads, treading with its front paws and purring.
+- Leave the cursor still a little way off and it crouches, wiggles, and pounces.
+- Every so often it grooms itself, or gets the zoomies and sprints across its patch.
 - Drag it to move it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
-- After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it.
+- After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
+- Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
 There are two cats to choose from: a ginger tabby and a calico. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
 
@@ -90,8 +94,8 @@ Thirty times a second, `PetController` gathers what the pet senses into a `World
 
 The brain runs 2 kinds of behaviour:
 
-- **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, Wander and, for the cat, Swat. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
-- **Details** add small touches to a sitting pose: LookAtCursor, Blink and, for the cat, HuntingEyes and TailSwish.
+- **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Swat, Groom, Knead and Pounce. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
+- **Details** add small touches to a sitting pose: LookAtCursor, Blink and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
 
 A `Pose` is only what to draw: an animation name, a frame, the eyes, the mouth and any effects such as the heart. `PoseRenderer` draws it with the chosen pet's `PetArt`. The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviour-as-actions-and-details.md).
 
