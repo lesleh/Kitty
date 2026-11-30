@@ -42,18 +42,32 @@ open build/Build/Products/Release/Kitty.app
 
 ## Changing the art
 
-The art is plain text in the code, one letter per pixel. You can redraw the cat in a text editor.
+The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from simple shapes (ellipses, triangles and thick lines), then outlined and shaded automatically, then finished with hand-placed pixels such as eyes, stripes and the muzzle.
 
-- `Kitty/CatArt.swift` holds every sprite: the sitting cat, tail positions, eyes, mouth, sleeping and walking frames, the heart and the Zs.
-- `Kitty/Sprite.swift` lists which colour each letter means. A `.` is transparent.
+| Script | What it draws |
+|---|---|
+| `sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
+| `walking.py` | The four-frame walk cycle |
+| `sleeping.py` | The curled-up sleeping cat, breathing in and out |
+| `effects.py` | The heart and the sleep Zs |
+| `shapes.py` | Turns shapes into outlined, shaded pixels |
+| `pixels.py` | Grid helpers and PNG output |
 
-To see your changes without building the app, render every sprite to an image:
+The colours come from `Kitty/Sprite.swift`, which lists the colour of each letter. A `.` is transparent.
+
+After changing a script, rebuild the art. This rewrites `Kitty/CatArt.swift` and the image at the top of this README:
 
 ```bash
-python3 tools/preview_sprites.py sprites.png
+python3 tools/art/build.py
 ```
 
-The image shows each sprite on a light and a dark background, in the order they appear in `CatArt.swift`.
+Do not edit `Kitty/CatArt.swift` by hand, because the next build overwrites it. To check that it matches the scripts, run the build with `--check`. It exits with status 1 if either file is out of date.
+
+To see every sprite on a light and a dark background without building the app:
+
+```bash
+python3 tools/art/preview.py sprites.png
+```
 
 ## Code layout
 
