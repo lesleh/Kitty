@@ -58,6 +58,18 @@ struct OtherSpeciesTests {
         #expect(brain.pose.animation == .sit)
     }
 
+    @Test func patsInARowNeverPurrWithoutTheCatsPurr() {
+        let looks = React.Looks(happyEyes: "happy", openMouth: "open", heart: "heart")
+        let brain = Brain(actions: [Idle(), Held(), React(duration: 1.5, looks: looks)], details: [], now: start)
+        for tick in 1...60 {
+            let pat = tick % 6 == 0
+            _ = brain.update(world(Double(tick) / 30, pet: 500, cursor: 2000, events: pat ? [.petted] : []))
+            if tick >= 6 {
+                #expect(brain.pose.effects == ["heart"] && brain.pose.mouth == "open" && brain.pose.offsetX == 0)
+            }
+        }
+    }
+
     @Test func artWithoutAnAnimationFallsBackToSitting() {
         let frames = CatArt.ginger.frames(Chase.animation)
         #expect(frames.count == CatArt.ginger.frames(.sit).count)

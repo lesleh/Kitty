@@ -54,7 +54,7 @@ struct Pose: Equatable {
     var effects: [EffectName] = []
     /// Pixels to raise the effects by, so they can bob up and down.
     var effectsRise = 0
-    /// Pixels to shift the pet sideways, for a purring shiver.
+    /// Pixels to shift the pet sideways, for a shiver.
     var offsetX = 0
     /// Pixels to raise the pet off the ground, for a leap. The ground shadow stays put.
     var lift = 0

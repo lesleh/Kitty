@@ -1,6 +1,6 @@
 import Foundation
 
-/// A cat: sits, wanders, naps, reacts to a pat and swats at a moving cursor.
+/// A cat: sits, wanders, naps, reacts to a pat, purrs and swats at a moving cursor.
 struct Cat: Species {
     var tuning = CatTuning()
 
@@ -10,9 +10,9 @@ struct Cat: Species {
                 Idle(),
                 Held(),
                 React(
-                    duration: tuning.happyFor, purrAfter: tuning.purrAfter, purrFor: tuning.purrFor,
-                    looks: React.Looks(
-                        happyEyes: Eyes.happy, openMouth: Mouth.open, heart: Effect.heart, purr: Effect.purr)),
+                    duration: tuning.happyFor,
+                    looks: React.Looks(happyEyes: Eyes.happy, openMouth: Mouth.open, heart: Effect.heart)),
+                Purr(after: tuning.purrAfter, within: tuning.happyFor, duration: tuning.purrFor),
                 Sleep(
                     after: tuning.sleepAfter(at:), breathing: tuning.breathing, animation: Animation.sleep,
                     zs: Effect.sleep),
