@@ -16,9 +16,9 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it.
 
-There are two cats to choose from: a ginger tabby and a calico. To switch, select the cat icon in the menu bar, then select **Settings…**. The cat changes straight away.
+There are two cats to choose from: a ginger tabby and a calico. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
 
-Kitty has no Dock icon. To quit, right-click the cat or use the cat icon in the menu bar.
+Kitty has no Dock icon. Right-click the cat for **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
 ## Building and running
 
@@ -80,7 +80,8 @@ python3 tools/art/preview.py sprites.png
 |---|---|
 | `Kitty/KittyApp.swift` | Starts the app and adds the menu bar icon and the Settings window |
 | `Kitty/Pet.swift` | The pets you can choose from, and the art each one uses |
-| `Kitty/SettingsView.swift` | The Settings window |
+| `Kitty/SettingsView.swift` | What the Settings window shows |
+| `Kitty/SettingsWindow.swift` | Opens the Settings window, from either menu |
 | `Kitty/PetController.swift` | Owns the floating window, moves it, and feeds the cursor position to the model 30 times a second |
 | `Kitty/PetModel.swift` | Decides what the cat does: mood, gaze, blinking, tail, walking and sleeping. All timings are constants at the top. |
 | `Kitty/CatView.swift` | Draws the current pose and handles clicks and drags |

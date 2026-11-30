@@ -70,6 +70,8 @@ struct CatView: View {
         .onTapGesture { model.pet() }
         .gesture(drag)
         .contextMenu {
+            Button("Settings…") { SettingsWindow.shared.show() }
+            Divider()
             Button("Quit Kitty") { NSApp.terminate(nil) }
         }
     }
