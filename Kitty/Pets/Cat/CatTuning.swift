@@ -20,6 +20,14 @@ struct CatTuning {
     var swish = Clip(frames: [1, 0, 2, 0], frameTimes: [0.18, 0.18, 0.18, 0.18])
     var timeBetweenSwishes: ClosedRange<TimeInterval> = 3...8
 
+    /// A double flick of one ear: the ear-flick sitting frame (3), rest, then the flick again.
+    var earTwitch = Clip(frames: [3, 0, 3], frameTimes: [0.12, 0.08, 0.12])
+    var timeBetweenEarTwitches: ClosedRange<TimeInterval> = 4...12
+
+    /// A blep: the tip of the tongue left poking out.
+    var blepFor: TimeInterval = 2.5
+    var timeBetweenBleps: ClosedRange<TimeInterval> = 40...120
+
     /// Points a second.
     var walkSpeed: CGFloat = 40
     var steps = Clip(frameCount: 4, every: 0.15, loops: true)

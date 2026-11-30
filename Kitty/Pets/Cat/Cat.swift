@@ -24,6 +24,8 @@ struct Cat: Species {
                 Blink(clip: tuning.blink, timeBetween: tuning.timeBetweenBlinks, random: random),
                 HuntingEyes(within: tuning.huntWithin),
                 TailSwish(clip: tuning.swish, timeBetween: tuning.timeBetweenSwishes, random: random),
+                EarTwitch(clip: tuning.earTwitch, timeBetween: tuning.timeBetweenEarTwitches, random: random),
+                Blep(duration: tuning.blepFor, timeBetween: tuning.timeBetweenBleps, random: random),
             ],
             now: now)
     }

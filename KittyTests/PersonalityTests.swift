@@ -24,4 +24,31 @@ struct PersonalityTests {
         #expect(runs >= 3)
         #expect(fastest > 150)
     }
+
+    @Test func blepsNowAndThenButOnlyWhileSittingStill() {
+        let sim = PetSim()
+        var bleps = 0
+        var wasBlepping = false
+        sim.run(600, cursor: .farAway) { sim in
+            let blepping = sim.pose.mouth == .tongue
+            if blepping {
+                #expect(sim.pose.animation == .sit)
+                if !wasBlepping { bleps += 1 }
+            }
+            wasBlepping = blepping
+        }
+        #expect(bleps >= 3)
+    }
+
+    /// The ear-flick frame has the tail at rest, so a twitch never shows the tail mid-swish.
+    @Test func twitchesAnEarWithADoubleFlick() {
+        let sim = PetSim()
+        var sequence = ""
+        sim.run(120, cursor: .farAway) { sim in
+            if let tail = sim.tailFrame, sequence.last.map(String.init) != String(tail) {
+                sequence += String(tail)
+            }
+        }
+        #expect(sequence.contains("0303"))
+    }
 }
