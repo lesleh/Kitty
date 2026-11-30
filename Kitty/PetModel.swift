@@ -31,7 +31,7 @@ final class PetModel {
     static let lookAheadWithin: CGFloat = 40
 
     /// Points per second.
-    static let walkSpeed: CGFloat = 50
+    static let walkSpeed: CGFloat = 40
     static let stepFrameFor: TimeInterval = 0.15
     static let timeBetweenWalks: ClosedRange<TimeInterval> = 8...20
     /// Walks shorter than this are not worth getting up for.
@@ -39,9 +39,11 @@ final class PetModel {
     /// How far either side of home the cat will walk.
     static let wanderRadius: CGFloat = 150
 
-    /// Tail frames for one swish, as indexes into `CatArt.sitting`. 0 is the tail at rest.
-    static let swish = [1, 0, 1, 0]
-    static let swishFrameFor: TimeInterval = 0.15
+    /// Tail frames for one swish, as indexes into `CatArt.tails`: 0 at rest, 1 up, 2 down.
+    static let swish = [1, 0, 2, 0]
+    static let swishFrameFor: TimeInterval = 0.18
+    /// Time for one breath in or out while asleep.
+    static let breathFor: TimeInterval = 1.4
     static let timeBetweenSwishes: ClosedRange<TimeInterval> = 3...8
 
     private(set) var mood: Mood = .awake
@@ -52,6 +54,8 @@ final class PetModel {
     /// Counts up while walking. The view picks the walking frame from it.
     private(set) var stepFrame = 0
     private(set) var tailFrame = 0
+    /// 0 or 1 while asleep, switching on every breath.
+    private(set) var breathFrame = 0
     /// Goes up by one on every pet, so the view can trigger a hop.
     private(set) var petCount = 0
 
@@ -99,6 +103,8 @@ final class PetModel {
 
         updateBlink(now: now)
         updateTail(now: now)
+        let breath = mood == .asleep ? Int(now.timeIntervalSinceReferenceDate / Self.breathFor) % 2 : 0
+        if breath != breathFrame { breathFrame = breath }
 
         let newGaze = Self.gaze(from: catCentre, to: mouse)
         if newGaze != gaze { gaze = newGaze }

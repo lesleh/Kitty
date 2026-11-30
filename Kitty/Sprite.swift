@@ -19,16 +19,28 @@ struct Sprite {
 }
 
 /// The colour for each sprite character. Any character not listed, such as ".", is transparent.
+/// Fur shades lean yellow in the light and red in the shade, which reads warmer than plain darkening.
 enum Palette {
     static let colours: [Character: Color] = [
-        "K": rgb(84, 48, 23),  // outline
-        "O": rgb(245, 158, 69),  // orange fur
-        "D": rgb(205, 112, 40),  // dark stripes
-        "L": rgb(255, 230, 190),  // cream muzzle, chest and paws
-        "P": rgb(250, 168, 178),  // pink ears and nose
-        "R": rgb(226, 62, 72),  // red heart
-        "W": .white,
-        "B": .black,
+        "X": rgb(59, 31, 43),  // outline
+        "S": rgb(122, 59, 46),  // soft inner line, deepest fur shadow
+        "M": rgb(200, 98, 47),  // fur shadow and tabby stripes
+        "O": rgb(238, 140, 58),  // fur
+        "H": rgb(251, 182, 98),  // fur highlight
+        "C": rgb(255, 243, 226),  // cream muzzle, chest and paws
+        "c": rgb(235, 205, 181),  // cream shadow
+        "P": rgb(247, 161, 176),  // pink ears and nose
+        "p": rgb(217, 102, 126),  // pink shadow
+        "m": rgb(107, 46, 54),  // mouth
+        "G": rgb(143, 209, 106),  // iris
+        "g": rgb(78, 154, 74),  // iris shadow
+        "k": rgb(26, 19, 38),  // pupil
+        "W": .white,  // eye glint
+        "R": rgb(240, 80, 106),  // heart
+        "r": rgb(184, 50, 90),  // heart shadow
+        "Z": rgb(157, 180, 240),  // sleep Z
+        "z": rgb(94, 114, 196),  // sleep Z shadow
+        "_": Color.black.opacity(0.22),  // ground shadow
     ]
 
     private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {

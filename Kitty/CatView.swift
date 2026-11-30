@@ -5,13 +5,14 @@ import SwiftUI
 struct CatView: View {
     /// Size of one sprite pixel, in points.
     nonisolated static let pixel: CGFloat = 4
-    /// Rows above the cat, for the heart and the Zzz.
+    /// Rows above the cat, for the heart and the Zs.
     static let effectsRows = 10
-    static let gridWidth = CatArt.sittingTailUp.width
-    static let gridHeight = effectsRows + CatArt.sittingTailUp.height
+    static let gridWidth = CatArt.sitting.width
+    static let gridHeight = effectsRows + CatArt.sitting.height
     static let windowSize = CGSize(width: CGFloat(gridWidth) * pixel, height: CGFloat(gridHeight) * pixel)
     /// Distance from the bottom of the window to the middle of the eyes.
-    static let faceCentreFromBottom = CGFloat(gridHeight - effectsRows - CatArt.eyes[0].y - 2) * pixel
+    static let faceCentreFromBottom =
+        CGFloat(gridHeight - effectsRows - CatArt.eyes[0].y - CatArt.eyeOpen.height / 2) * pixel
 
     let model: PetModel
     let onDragBegan: (CGSize) -> Void
@@ -28,6 +29,7 @@ struct CatView: View {
         var isBlinking: Bool
         var stepFrame: Int
         var tailFrame: Int
+        var breathFrame: Int
     }
 
     var body: some View {
@@ -39,7 +41,8 @@ struct CatView: View {
             gaze: model.gaze,
             isBlinking: model.isBlinking,
             stepFrame: model.stepFrame,
-            tailFrame: model.tailFrame
+            tailFrame: model.tailFrame,
+            breathFrame: model.breathFrame
         )
 
         Canvas { context, _ in
@@ -64,55 +67,57 @@ struct CatView: View {
     private static func paint(_ pose: Pose, in context: GraphicsContext) {
         let top = effectsRows
 
+        if pose.mood == .asleep {
+            let breath = pose.breathFrame
+            context.draw(CatArt.sleeping[breath], x: 0, y: top, scale: pixel)
+            // The Zs drift up a pixel on each breath.
+            context.draw(CatArt.smallZ, x: 15, y: 13 - breath, scale: pixel)
+            context.draw(CatArt.bigZ, x: 20, y: 5 - breath, scale: pixel)
+            return
+        }
+
         if case .walking = pose.activity {
             let frame = CatArt.walking[pose.stepFrame % CatArt.walking.count]
             context.draw(frame, x: 0, y: top, scale: pixel, flipped: pose.isFacingLeft)
             return
         }
 
-        context.draw(CatArt.sitting[pose.tailFrame], x: 0, y: top, scale: pixel)
+        context.draw(CatArt.sitting, x: 0, y: top, scale: pixel)
+        let tail = CatArt.tails[pose.tailFrame]
+        context.draw(tail.sprite, x: tail.x, y: top + tail.y, scale: pixel)
 
         for eye in CatArt.eyes {
             let x = eye.x
             let y = top + eye.y
-            switch pose.mood {
-            case .happy:
-                context.draw(CatArt.happyEye, x: x, y: y, scale: pixel)
-            case .asleep:
-                context.draw(CatArt.sleepingEye, x: x, y: y, scale: pixel)
-            case .awake where pose.isBlinking:
-                context.draw(CatArt.blinkingEye, x: x, y: y, scale: pixel)
-            case .awake:
-                drawPupil(in: context, eye: eye, gaze: pose.gaze)
+            if pose.mood == .happy {
+                context.draw(CatArt.eyeHappy, x: x, y: y, scale: pixel)
+            } else if pose.isBlinking {
+                context.draw(CatArt.eyeClosed, x: x, y: y, scale: pixel)
+            } else {
+                context.draw(CatArt.eyeOpen, x: x, y: y, scale: pixel)
+                drawPupil(in: context, eyeX: x, eyeY: y, gaze: pose.gaze)
             }
         }
 
-        switch pose.mood {
-        case .happy:
-            context.draw(CatArt.heart, x: (gridWidth - CatArt.heart.width) / 2, y: 3, scale: pixel)
-        case .asleep:
-            context.draw(CatArt.smallZ, x: 22, y: 6, scale: pixel)
-            context.draw(CatArt.bigZ, x: 26, y: 1, scale: pixel)
-        case .awake:
-            break
+        if pose.mood == .happy {
+            context.draw(CatArt.mouthOpen, x: CatArt.mouth.x, y: top + CatArt.mouth.y, scale: pixel)
+            context.draw(CatArt.heart, x: (gridWidth - CatArt.heart.width + 1) / 2, y: 2, scale: pixel)
         }
     }
 
-    /// A 2 x 2 pupil, moved one pixel towards the cursor and clipped to the eye white.
-    private static func drawPupil(in context: GraphicsContext, eye: (x: Int, y: Int), gaze: PetModel.Gaze) {
-        let left = eye.x + 1 + gaze.x
-        let top = eye.y + 1 + gaze.y
-        for y in top..<(top + 2) {
-            for x in left..<(left + 2) where CatArt.sittingTailUp.pixel(x: x, y: y) == "W" {
-                let rect = CGRect(
-                    x: CGFloat(x) * pixel,
-                    y: CGFloat(effectsRows + y) * pixel,
-                    width: pixel,
-                    height: pixel
-                )
-                context.fill(Path(rect), with: .color(.black))
+    /// A 2 x 2 pupil, moved one pixel towards the cursor and kept inside the iris, then the glint on top.
+    private static func drawPupil(in context: GraphicsContext, eyeX: Int, eyeY: Int, gaze: PetModel.Gaze) {
+        guard let pupil = Palette.colours["k"], let glint = Palette.colours["W"] else { return }
+        func fill(_ x: Int, _ y: Int, _ colour: Color) {
+            let rect = CGRect(x: CGFloat(eyeX + x) * pixel, y: CGFloat(eyeY + y) * pixel, width: pixel, height: pixel)
+            context.fill(Path(rect), with: .color(colour))
+        }
+        for y in (2 + gaze.y)..<(4 + gaze.y) {
+            for x in (2 + gaze.x)..<(4 + gaze.x) where ["G", "g"].contains(CatArt.eyeOpen.pixel(x: x, y: y)) {
+                fill(x, y, pupil)
             }
         }
+        fill(CatArt.glint.x, CatArt.glint.y, glint)
     }
 
     private var drag: some Gesture {
