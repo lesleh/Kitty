@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders every sprite in Kitty/CatArt.swift to a PNG contact sheet, on a light and a dark
+"""Renders every sprite in Kitty/Pets/Cat/CatArt.swift to a PNG contact sheet, on a light and a dark
 background, so the art can be checked without building the app.
 
 Usage: python3 tools/art/preview.py [output.png] [scale]
@@ -17,7 +17,7 @@ BACKGROUNDS = [(206, 222, 236), (40, 44, 52)]  # light and dark desktops
 
 
 def sprites():
-    source = (ROOT / "Kitty" / "CatArt.swift").read_text()
+    source = (ROOT / "Kitty" / "Pets" / "Cat" / "CatArt.swift").read_text()
     found = re.findall(r'static let (\w+) = Sprite\(\s*"""\n(.*?)\n\s*"""\)', source, re.S)
     return [(name, [list(row) for row in textwrap.dedent(body).split("\n")]) for name, body in found]
 

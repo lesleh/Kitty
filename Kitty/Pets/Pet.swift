@@ -17,6 +17,17 @@ enum Pet: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The pet chosen in Settings.
+    static var current: Pet {
+        UserDefaults.standard.string(forKey: storageKey).flatMap(Pet.init(rawValue:)) ?? .gingerCat
+    }
+
+    var species: any Species {
+        switch self {
+        case .gingerCat, .calicoCat: Cat()
+        }
+    }
+
     var art: PetArt {
         switch self {
         case .gingerCat: CatArt.ginger

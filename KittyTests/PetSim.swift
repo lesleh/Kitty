@@ -54,7 +54,7 @@ final class PetSim {
         self.x = x
         anchor = CGPoint(x: x, y: y)
         lastMouse = CGPoint(x: x + 600, y: y + 300)
-        brain = CatBehaviour.brain(now: now, random: Randomness(SeededRandom(state: seed)))
+        brain = Cat().makeBrain(now: now, random: Randomness(SeededRandom(state: seed)))
     }
 
     /// Runs for `seconds`, calling `each` after every tick.

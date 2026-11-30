@@ -14,13 +14,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import effects  # noqa: E402
+from cat import sitting, sleeping, walking  # noqa: E402
 from coat import COATS  # noqa: E402
-import sitting  # noqa: E402
-import sleeping  # noqa: E402
-import walking  # noqa: E402
 from pixels import ROOT, blank, sheet, stamp, write_png  # noqa: E402
 
-SWIFT = ROOT / "Kitty" / "CatArt.swift"
+SWIFT = ROOT / "Kitty" / "Pets" / "Cat" / "CatArt.swift"
 IMAGE = ROOT / "docs" / "kitty.png"
 # Rows above the cat in the app window, for the heart and the Zs. Matches PetView.effectsRows.
 EFFECTS_ROWS = 10

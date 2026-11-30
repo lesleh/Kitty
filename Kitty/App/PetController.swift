@@ -3,7 +3,9 @@ import SwiftUI
 
 /// Owns the floating window, moves it when dragged and feeds what the pet senses to its brain.
 final class PetController {
-    private let brain = CatBehaviour.brain()
+    private var brain: Brain
+    /// The species the brain was made for. Choosing a pet of another species in Settings makes a new brain.
+    private var species: ObjectIdentifier
     private let panel: PetPanel
     private var timer: Timer?
 
@@ -13,23 +15,18 @@ final class PetController {
     private var dragStartOrigin: CGPoint = .zero
 
     init() {
-        panel = PetPanel(size: PetView.windowSize)
+        let pet = Pet.current
+        brain = pet.species.makeBrain(now: .now, random: Randomness())
+        species = ObjectIdentifier(type(of: pet.species))
+        panel = PetPanel(size: PetView.windowSize(for: pet.art))
+        showBrain()
 
-        let view = PetView(
-            brain: brain,
-            onPet: { [weak self] in self?.events.append(.petted) },
-            onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
-            onDragChanged: { [weak self] in self?.continueDrag() },
-            onDragEnded: { [weak self] in self?.endDrag() }
-        )
-        panel.contentView = FirstClickHostingView(rootView: view)
-
-        if let saved = SavedPlacement.load(size: PetView.windowSize) {
+        if let saved = SavedPlacement.load(size: panel.frame.size) {
             panel.setFrameOrigin(saved)
         } else if let screen = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(
                 CGPoint(
-                    x: screen.maxX - PetView.windowSize.width - 40,
+                    x: screen.maxX - panel.frame.width - 40,
                     y: screen.minY + 40
                 ))
         }
@@ -40,9 +37,27 @@ final class PetController {
         }
     }
 
+    /// Shows the current brain in the window.
+    private func showBrain() {
+        let view = PetView(
+            brain: brain,
+            onPet: { [weak self] in self?.events.append(.petted) },
+            onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
+            onDragChanged: { [weak self] in self?.continueDrag() },
+            onDragEnded: { [weak self] in self?.endDrag() }
+        )
+        panel.contentView = FirstClickHostingView(rootView: view)
+    }
+
     private func tick() {
+        let pet = Pet.current
+        if ObjectIdentifier(type(of: pet.species)) != species {
+            brain = pet.species.makeBrain(now: .now, random: Randomness())
+            species = ObjectIdentifier(type(of: pet.species))
+            showBrain()
+        }
         let frame = panel.frame
-        let catCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.faceCentreFromBottom)
+        let catCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
 
         // The cat walks along its current height, without leaving the screen it is on.
         let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? frame

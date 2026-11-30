@@ -1,0 +1,27 @@
+import Foundation
+
+/// A cat: sits, wanders, naps, reacts to a pat and swats at a moving cursor.
+struct Cat: Species {
+    var tuning = CatTuning()
+
+    func makeBrain(now: Date = .now, random: Randomness = Randomness()) -> Brain {
+        Brain(
+            actions: [
+                Idle(),
+                Held(),
+                React(duration: tuning.happyFor),
+                Sleep(after: tuning.sleepAfter, breathing: tuning.breathing),
+                Wander(
+                    speed: tuning.walkSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestWalk,
+                    timeBetween: tuning.timeBetweenWalks, steps: tuning.steps, random: random),
+                Swat(zone: tuning.swatZone, clip: tuning.swatClip, cooldown: tuning.swatCooldown),
+            ],
+            details: [
+                LookAtCursor(lookAheadWithin: tuning.lookAheadWithin),
+                Blink(clip: tuning.blink, timeBetween: tuning.timeBetweenBlinks, random: random),
+                HuntingEyes(within: tuning.huntWithin),
+                TailSwish(clip: tuning.swish, timeBetween: tuning.timeBetweenSwishes, random: random),
+            ],
+            now: now)
+    }
+}

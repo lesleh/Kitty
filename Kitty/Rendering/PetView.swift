@@ -7,12 +7,19 @@ struct PetView: View {
     nonisolated static let pixel: CGFloat = 4
     /// Rows above the pet, for the heart and the Zs.
     static let effectsRows = 10
-    static let gridWidth = CatArt.ginger.frames(.sit)[0].width
-    static let gridHeight = effectsRows + CatArt.ginger.frames(.sit)[0].height
-    static let windowSize = CGSize(width: CGFloat(gridWidth) * pixel, height: CGFloat(gridHeight) * pixel)
-    /// Distance from the bottom of the window to the middle of the eyes.
-    static let faceCentreFromBottom =
-        CGFloat(gridHeight - effectsRows - CatArt.face.eyes[0].y - CatArt.face.eyeOpen.height / 2) * pixel
+
+    /// The window size for a pet: its frames plus the effects rows above.
+    static func windowSize(for art: PetArt) -> CGSize {
+        let frame = art.frames(.sit)[0]
+        return CGSize(width: CGFloat(frame.width) * pixel, height: CGFloat(effectsRows + frame.height) * pixel)
+    }
+
+    /// How far above the bottom of the window the middle of the pet's eyes is, for working out where it looks.
+    static func eyeHeight(for art: PetArt) -> CGFloat {
+        let frame = art.frames(.sit)[0]
+        let eyeMiddle = (art.face.eyes.first?.y ?? 0) + art.face.eyeOpen.height / 2
+        return CGFloat(frame.height - eyeMiddle) * pixel
+    }
 
     let brain: Brain
     let onPet: () -> Void
@@ -41,7 +48,7 @@ struct PetView: View {
             CubicKeyframe(4, duration: 0.12)
             SpringKeyframe(0, duration: 0.4, spring: .bouncy)
         }
-        .frame(width: Self.windowSize.width, height: Self.windowSize.height)
+        .frame(width: Self.windowSize(for: art).width, height: Self.windowSize(for: art).height)
         .contentShape(PetHitArea())
         .onTapGesture { onPet() }
         .gesture(drag)
