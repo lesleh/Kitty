@@ -9,6 +9,8 @@ final class PetMemory {
     var lastActiveAt: Date
     /// Goes up by one for each hop.
     var hops = 0
+    /// When the pet last woke from a nap by itself noticing the cursor.
+    var wokeAt: Date?
 
     init(now: Date) {
         lastActiveAt = now

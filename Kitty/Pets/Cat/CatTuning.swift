@@ -30,6 +30,9 @@ struct CatTuning {
         }
     }
     var breathing = Clip(frameCount: 2, every: 1.4, loops: true)
+    /// On waking: a yawn, then a stretch.
+    var yawnFor: TimeInterval = 1.3
+    var stretchFor: TimeInterval = 1.6
     /// How long the happy face lasts after a pat.
     var happyFor: TimeInterval = 1.5
     /// Pats in a row, each before the last one's happy face fades, that start the cat purring.

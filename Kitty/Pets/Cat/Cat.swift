@@ -11,6 +11,7 @@ struct Cat: Species {
                 Held(),
                 React(duration: tuning.happyFor, purrAfter: tuning.purrAfter, purrFor: tuning.purrFor),
                 Sleep(after: tuning.sleepAfter(at:), breathing: tuning.breathing),
+                WakeUp(yawnFor: tuning.yawnFor, stretchFor: tuning.stretchFor, random: random),
                 Wander(
                     speed: tuning.walkSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestWalk,
                     timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps, random: random),

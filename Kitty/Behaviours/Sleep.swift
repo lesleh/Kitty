@@ -24,7 +24,10 @@ final class Sleep: Action {
     }
 
     func update(_ moment: Moment) -> ActionStep? {
-        if moment.cursorMoved { return nil }
+        if moment.cursorMoved {
+            moment.memory.wokeAt = moment.now
+            return nil
+        }
         let breath = playback?.frame(at: moment.now) ?? 0
         return ActionStep(pose: Pose(animation: .sleep, frame: breath, effects: [.sleepZs(rise: breath)]))
     }

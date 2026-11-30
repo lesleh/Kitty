@@ -133,4 +133,25 @@ struct PersonalityTests {
         sim.pet()
         #expect(sim.eyes == .happy)
     }
+
+    @Test func yawnsAndStretchesOnWaking() {
+        let sim = PetSim()
+        sim.run(21, cursor: .farAwayStill)
+        #expect(sim.isAsleep)
+        sim.run(0.2, cursor: .farAway)
+        #expect(sim.pose.mouth == .yawn && sim.eyes == .closed)
+        sim.run(1.3, cursor: .farAway)
+        #expect(sim.pose.animation == .stretch)
+        sim.run(1.6, cursor: .farAway)
+        #expect(sim.pose.animation == .sit)
+    }
+
+    @Test func aPatWakesItWithoutAYawn() {
+        let sim = PetSim()
+        sim.run(21, cursor: .farAwayStill)
+        sim.pet()
+        #expect(sim.eyes == .happy)
+        sim.run(1.6, cursor: .farAwayStill)
+        #expect(sim.pose.mouth != .yawn)
+    }
 }
