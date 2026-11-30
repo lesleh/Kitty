@@ -28,6 +28,6 @@ struct PoseTests {
         sim.run(0.5, cursor: .farAway)
         sim.pet()
         sim.run(0.5, cursor: .farAway)
-        #expect(sim.pose == Pose(animation: .sit, eyes: .happy, isMouthOpen: true, effects: [.heart], hops: 1))
+        #expect(sim.pose == Pose(animation: .sit, eyes: .happy, mouth: .open, effects: [.heart], hops: 1))
     }
 }

@@ -108,3 +108,94 @@ def walk(i, coat="ginger"):
 
 def frames(coat="ginger"):
     return [walk(i, coat) for i in range(len(POSES))]
+
+
+SIDE_CLOSED_NEAR = grid("""
+.....
+.....
+.....
+X...X
+.XXX.
+.....
+""")
+SIDE_CLOSED_FAR = grid("""
+....
+....
+....
+X..X
+.XX.
+....
+""")
+
+# Side-on poses built like the walk, facing right. Positions are in sprite pixels. `head` is how far
+# the head sits from where it does in the walk; patches are where the calico's markings go.
+STRETCH = dict(
+    body=([(6.5, 18.5), (18, 24)], [5.2, 4.3]),
+    head=(2, 7),
+    legs=[("farfront", (19.5, 25), (29.8, 29.3), "furdark"), ("farback", (9, 21), (10, 29.3), "furdark"),
+          ("nearback", (7, 21), (7.5, 29.3), "fur"), ("nearfront", (18, 25.5), (28.3, 29.3), "fur")],
+    tail=([(3.5, 16), (2.2, 11), (3.5, 7), (6, 5.5)], [1.8, 1.7, 1.6, 1.5]),
+    eyes=(SIDE_CLOSED_NEAR, SIDE_CLOSED_FAR),
+    saddle=(12, 18.5), hips=(6, 17.5),
+)
+LEAP = dict(
+    body=([(5, 15.5), (19, 16.5)], [4.6, 4.4]),
+    head=(2, -2),
+    legs=[("farfront", (20, 18), (30.5, 19.5), "furdark"), ("farback", (8, 18), (1.5, 20.5), "furdark"),
+          ("nearback", (7, 18.5), (0.8, 22.5), "fur"), ("nearfront", (19, 18.5), (29, 21), "fur")],
+    tail=([(3, 13.5), (1.2, 10), (1.5, 6.5)], [1.7, 1.6, 1.5]),
+    eyes=(NEAR_EYE, FAR_EYE),
+    saddle=(12, 13.5), hips=(5, 15),
+)
+
+
+def side(spec, coat="ginger"):
+    """A side-on pose from a spec like STRETCH or LEAP."""
+    hx, hy = spec["head"]
+    c = Canvas(32, 32)
+    for name, hip, foot, ramp in spec["legs"][:2]:
+        c.capsule(name, [hip, foot], [2.0, 1.7], ramp=ramp)
+    c.capsule("tail", *spec["tail"])
+    c.capsule("body", *spec["body"])
+    for name, hip, foot, ramp in spec["legs"][2:]:
+        c.capsule(name, [hip, foot], [2.0, 1.7], ramp=ramp)
+    c.ellipse("head", 22 + hx, 14.5 + hy, 8.5, 7.3)
+    c.poly("head", [(14.2 + hx, 12 + hy), (15.2 + hx, 3.5 + hy), (20.5 + hx, 8.2 + hy)])
+    c.poly("head", [(23.5 + hx, 7.8 + hy), (28.5 + hx, 3 + hy), (29.8 + hx, 11 + hy)])
+    g = c.render()
+
+    # cream paws: the two pixels at the end of each near leg
+    for name, hip, foot, _ in spec["legs"]:
+        if name.startswith("near"):
+            for y in range(32):
+                for x in range(32):
+                    if c.part[y][x] == name and g[y][x] not in "XS" and (x + .5 - foot[0]) ** 2 + (y + .5 - foot[1]) ** 2 <= 2.2:
+                        g[y][x] = "C"
+    for x, y, ch in ((16, 7, "P"), (16, 8, "P"), (17, 8, "p"), (16, 9, "C"), (27, 6, "P"), (27, 7, "p"), (26, 7, "P")):
+        if 0 <= y + hy < 32 and g[y + hy][x + hx] != ".":
+            g[y + hy][x + hx] = ch
+    near, far = spec["eyes"]
+    stamp(g, near, 18 + hx, 11 + hy)
+    stamp(g, far, 25 + hx, 11 + hy)
+    stamp(g, MUZZLE, 23 + hx, 16 + hy)
+    # forehead stripes, and a stripe or two along the back
+    for x, y in ((21 + hx, 8 + hy), (22 + hx, 9 + hy), (23 + hx, 8 + hy)):
+        if g[y][x] in "HOM":
+            g[y][x] = "M"
+    sx, sy = spec["saddle"]
+    for x, y in ((int(sx) - 3, int(sy) - 2), (int(sx), int(sy) - 2), (int(sx) + 3, int(sy) - 1)):
+        for yy in (y, y + 1):
+            if g[yy][x] in "HOM":
+                g[yy][x] = "M"
+    if coat == "calico":
+        coats.recolour(g, c.part, [
+            coats.patch("head", 19 + hx, 10 + hy, 5.0, 4.5, coats.ORANGE),
+            coats.patch("head", 27.5 + hx, 8 + hy, 3.5, 3.5, coats.BLACK),
+            coats.patch("body", spec["saddle"][0], spec["saddle"][1], 5.5, 3.2, coats.BLACK),
+            coats.patch("body", spec["hips"][0], spec["hips"][1], 3.5, 3.5, coats.ORANGE),
+            coats.whole("tail", coats.BLACK),
+            coats.whole("farfront", coats.WHITE_SHADED),
+            coats.whole("farback", coats.WHITE_SHADED),
+        ])
+    ground_shadow(g, 3, 29)
+    return g

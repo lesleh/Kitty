@@ -6,18 +6,27 @@ enum PoseRenderer {
     /// leaving its ground shadow and any effects where they are.
     static func draw(_ pose: Pose, art: PetArt, top: Int, lift: Int, scale: CGFloat, in context: GraphicsContext) {
         let frames = art.frames(pose.animation)
+        let lift = max(lift, pose.lift)
         let y = top - lift
+        let x = pose.offsetX
         context.draw(
-            frames[pose.frame % frames.count], x: 0, y: y, scale: scale, flipped: pose.isFlipped, groundOffset: lift)
+            frames[pose.frame % frames.count], x: x, y: y, scale: scale, flipped: pose.isFlipped, groundOffset: lift)
 
         let face = art.face
         if let eyes = pose.eyes {
             for eye in face.eyes {
-                drawEye(eyes, face: face, x: eye.x, y: y + eye.y, scale: scale, in: context)
+                drawEye(eyes, face: face, x: x + eye.x, y: y + eye.y, scale: scale, in: context)
             }
         }
-        if pose.isMouthOpen {
-            context.draw(face.mouthOpen, x: face.mouth.x, y: y + face.mouth.y, scale: scale)
+        let mouth: Sprite? =
+            switch pose.mouth {
+            case .closed: nil
+            case .open: face.mouthOpen
+            case .tongue: face.tongue
+            case .yawn: face.mouthYawn
+            }
+        if let mouth {
+            context.draw(mouth, x: x + face.mouth.x, y: y + face.mouth.y, scale: scale)
         }
         let effects = art.effects
         for effect in pose.effects {
@@ -25,6 +34,8 @@ enum PoseRenderer {
             case .heart:
                 let x = (frames[0].width - effects.heart.width + 1) / 2
                 context.draw(effects.heart, x: x, y: effects.heartTop, scale: scale)
+            case .purr:
+                context.draw(effects.purr, x: effects.purrAt.x, y: effects.purrAt.y, scale: scale)
             case .sleepZs(let rise):
                 context.draw(effects.smallZ, x: effects.smallZAt.x, y: effects.smallZAt.y - rise, scale: scale)
                 context.draw(effects.bigZ, x: effects.bigZAt.x, y: effects.bigZAt.y - rise, scale: scale)

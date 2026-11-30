@@ -16,6 +16,9 @@ struct PetArt {
         let eyeHappy: Sprite
         let eyeClosed: Sprite
         let mouthOpen: Sprite
+        let mouthYawn: Sprite
+        /// Drawn at `mouth` over a closed mouth.
+        let tongue: Sprite
         /// Top-left corner of each eye, from the top-left of a frame.
         let eyes: [Point]
         /// The pupil inside `eyeOpen` when looking straight ahead. It moves a pixel towards what the pet watches.
@@ -33,6 +36,8 @@ struct PetArt {
         let smallZAt: Point
         let bigZ: Sprite
         let bigZAt: Point
+        let purr: Sprite
+        let purrAt: Point
     }
 
     let animations: [AnimationName: [Sprite]]

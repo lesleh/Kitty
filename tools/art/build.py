@@ -36,6 +36,17 @@ def coat_frames(coat):
                             ("up", "SittingTailUp", "The same, with the tail lifted."),
                             ("down", "SittingTailDown", "The same, with the tail flopped flat.")):
         frames.append((name, sitting.sitting(tail=tail, eyes=False, coat=coat), doc))
+    frames.append(("SittingEarFlick", sitting.sitting(eyes=False, coat=coat, ear_flick=True),
+                   "Sitting, tail at rest, one ear flicked."))
+    groom_docs = ["licking the paw, tongue out", "licking the paw", "wiping the cheek", "wiping over the ear"]
+    for i, what in enumerate(groom_docs):
+        frames.append((f"Groom{i + 1}", sitting.groom(i, coat), f"Grooming: {what}."))
+    for i, which in enumerate(["left", "right"]):
+        frames.append((f"Knead{i + 1}", sitting.knead(i, coat), f"Kneading, {which} front paw lifted. The app draws the eyes."))
+    for i, which in enumerate(["left", "right"]):
+        frames.append((f"Crouch{i + 1}", sitting.crouch(i, coat), f"Crouched to pounce, shifted to the {which}."))
+    frames.append(("Stretch", walking.side(walking.STRETCH, coat), "Stretching after a nap, facing right."))
+    frames.append(("Leap", walking.side(walking.LEAP, coat), "Mid-leap, facing right."))
     swat_docs = ["crouching, ears back", "paw raised beside the head", "swiping down and out, claws showing",
                  "following through, paw slammed down", "settling back"]
     for side in ("left", "right"):
@@ -54,7 +65,8 @@ def coat_frames(coat):
 
 # Animation names in Swift, by the frame-name prefix the scripts use.
 ANIMATIONS = [(".sit", "Sitting"), (".swatLeft", "SwatLeft"), (".swatRight", "SwatRight"),
-              (".sleep", "Sleeping"), (".walk", "Walking")]
+              (".sleep", "Sleeping"), (".walk", "Walking"), (".run", "Walking"), (".groom", "Groom"),
+              (".knead", "Knead"), (".crouch", "Crouch"), (".stretch", "Stretch"), (".leap", "Leap")]
 
 
 def pet_art(coat, frames):
@@ -90,6 +102,9 @@ def swift_source():
     parts.append(literal("eyeHappy", sitting.EYE_HAPPY, "A happy squint."))
     parts.append(literal("eyeClosed", sitting.EYE_CLOSED, "A closed eye, for blinking."))
     parts.append(literal("mouthOpen", sitting.MOUTH_OPEN, "An open mouth, for the meow."))
+    parts.append(literal("mouthYawn", sitting.MOUTH_YAWN, "A big yawn."))
+    parts.append(literal("tongue", sitting.TONGUE, "The tip of the tongue poking out: a blep."))
+    parts.append(literal("purr", effects.PURR, "Drifts up from a purring cat."))
     parts.append(literal("heart", effects.HEART, "Shown above the cat when it is petted."))
     parts.append(literal("bigZ", effects.BIG_Z, "Floats above the sleeping cat."))
     parts.append(literal("smallZ", effects.SMALL_Z, "Floats above the sleeping cat."))
@@ -114,19 +129,23 @@ def swift_source():
         "        eyeHappy: eyeHappy,\n"
         "        eyeClosed: eyeClosed,\n"
         "        mouthOpen: mouthOpen,\n"
+        "        mouthYawn: mouthYawn,\n"
+        "        tongue: tongue,\n"
         f"        eyes: [PetArt.Point(x: {left_x}, y: {left_y}), PetArt.Point(x: {right_x}, y: {right_y})],\n"
         "        pupil: (x: 2, y: 2, width: 1, height: 2),\n"
         f"        mouth: PetArt.Point(x: {mouth_x}, y: {mouth_y})\n"
         "    )\n"
         "\n"
-        "    /// The heart and Zs, shared by every coat. Zs sit above the sleeping cat's head.\n"
+        "    /// The heart, Zs and purr, shared by every coat. Zs sit above the sleeping cat's head.\n"
         "    static let effects = PetArt.Effects(\n"
         "        heart: heart,\n"
         "        heartTop: 2,\n"
         "        smallZ: smallZ,\n"
         "        smallZAt: PetArt.Point(x: 15, y: 15),\n"
         "        bigZ: bigZ,\n"
-        "        bigZAt: PetArt.Point(x: 20, y: 7)\n"
+        "        bigZAt: PetArt.Point(x: 20, y: 7),\n"
+        "        purr: purr,\n"
+        "        purrAt: PetArt.Point(x: 22, y: 5)\n"
         "    )\n"
         "}\n"
     )

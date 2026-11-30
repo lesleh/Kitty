@@ -24,3 +24,9 @@ ZZZz
 .Z..
 ZZZz
 """))
+
+# A wavy line drifting up from a purring cat.
+PURR = outlined(grid("""
+.PP..P
+P..PP.
+"""))

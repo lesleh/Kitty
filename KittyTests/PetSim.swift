@@ -129,7 +129,7 @@ final class PetSim {
         }
     }
 
-    var isMouthOpen: Bool { pose.isMouthOpen }
+    var isMouthOpen: Bool { pose.mouth == .open }
     var showsHeart: Bool { pose.effects.contains(.heart) }
     /// Tail position while sitting: 0 at rest, 1 up, 2 down.
     var tailFrame: Int? { pose.animation == .sit ? pose.frame : nil }

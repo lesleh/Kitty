@@ -20,7 +20,7 @@ final class React: Action {
     func update(_ moment: Moment) -> ActionStep? {
         if moment.happened(.petted), moment.now != lastPatAt { pat(moment) }
         if let until, moment.now >= until { return nil }
-        return ActionStep(pose: Pose(animation: .sit, eyes: .happy, isMouthOpen: true, effects: [.heart]))
+        return ActionStep(pose: Pose(animation: .sit, eyes: .happy, mouth: .open, effects: [.heart]))
     }
 
     private func pat(_ moment: Moment) {

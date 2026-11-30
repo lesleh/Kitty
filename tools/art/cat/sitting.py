@@ -48,6 +48,23 @@ MUZZLE = grid("""
 CmCCmC
 .cmmc.
 """)
+# Drawn at the mouth position: the tip of the tongue poking out below a closed mouth.
+TONGUE = grid("""
+......
+......
+......
+......
+..Pp..
+""")
+# A big yawn, wider and deeper than the meow.
+MOUTH_YAWN = grid("""
+..PP..
+.CppC.
+CmmmmC
+mmPPmm
+.mPPm.
+..mm..
+""")
 MOUTH_OPEN = grid("""
 ..PP..
 .CppC.
@@ -65,6 +82,8 @@ TAIL_PATHS = {
 EARS = [(7.2, 10), (8.2, 1.5), (13.8, 6.4)]
 # Ears pinned back and out to the side, as a cat does when it is about to pounce.
 EARS_BACK = [(7.0, 10.2), (3.6, 4.6), (12.6, 7.2)]
+# The right-hand ear (on screen) flicked out and down, for an ear twitch.
+EAR_FLICK_RIGHT = [(24.8, 10.5), (27.6, 3.6), (19.0, 6.9)]
 SHOULDER = (13.2, 21.5)
 
 # One swat with the paw on the left of the screen; the right-hand swat mirrors it.
@@ -158,6 +177,9 @@ def body(tail="rest", pose=None):
         paw = [(paw[0][0] + tx, paw[0][1] + ty)] + paw[1:]
     ears = EARS_BACK if pose.get("ears_back") else EARS
     ears = [[(x + hx, y + hy) for x, y in ears], [(32 - x + hx, y + hy) for x, y in ears]]
+    if pose.get("ear_flick"):
+        ears[1] = [(x + hx, y + hy) for x, y in EAR_FLICK_RIGHT]
+    lift_left, lift_right = pose.get("lift_legs", (0, 0))
 
     c = Canvas(32, 32)
     c.capsule("tail", *TAIL_PATHS[tail])
@@ -165,9 +187,9 @@ def body(tail="rest", pose=None):
     c.ellipse("body", 11.2, 26.6, 4.3, 3.6)
     c.ellipse("body", 20.8, 26.6, 4.3, 3.6)
     if not (paw and side == "left"):
-        c.capsule("legL", [(14.4, 24.6), (14.3, 29.2)], [2.0, 1.9])
+        c.capsule("legL", [(14.4, 24.6), (14.3, 29.2 - lift_left)], [2.0, 1.9])
     if not (paw and side == "right"):
-        c.capsule("legR", [(17.6, 24.6), (17.7, 29.2)], [2.0, 1.9])
+        c.capsule("legR", [(17.6, 24.6), (17.7, 29.2 - lift_right)], [2.0, 1.9])
     c.ellipse("head", 16 + hx, 12.5 + hy, 9.6, 7.4)
     c.poly("head", ears[0])
     c.poly("head", ears[1])
@@ -182,6 +204,12 @@ def body(tail="rest", pose=None):
             for x in range(32):
                 if c.part[y][x] == "swatleg" and g[y][x] not in "XS" and (x + .5 - ex) ** 2 + (y + .5 - ey) ** 2 <= 2.6:
                     g[y][x] = "C"
+        if pose.get("paw_in_front"):
+            # A small paw in front of the face would be all outline, so give it a solid cream pad.
+            for y in range(32):
+                for x in range(32):
+                    if c.part[y][x] == "swatleg" and g[y][x] != "X" and (x + .5 - ex) ** 2 + (y + .5 - ey) ** 2 <= 2.0:
+                        g[y][x] = "C"
         out = -1 if side == "left" else 1
         if pose.get("claws"):
             # claws: the outline pixels at the tip of the paw turn white, ringed by a new outline
@@ -240,18 +268,21 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
         if g[y][x] != ".":
             g[y][x] = ch
 
-    # inner ears
-    if pose.get("ears_back"):
-        for y in range(32):
-            for x in range(32):
-                if c.part[y][x] == "head" and g[y][x] not in "XS" and any(
-                        inside_triangle(x + .5, y + .5, ear, 0.45) for ear in ears):
-                    g[y][x] = "P"
-    else:
-        for x, y in ((9, 4), (9, 5), (10, 5), (10, 6), (22, 4), (22, 5), (21, 5), (21, 6)):
+    # inner ears: hand-placed for upright ears, worked out from the ear's shape for any other
+    auto_ears = ears if pose.get("ears_back") else ears[1:] if pose.get("ear_flick") else []
+    for y in range(32):
+        for x in range(32):
+            if c.part[y][x] == "head" and g[y][x] not in "XS" and any(
+                    inside_triangle(x + .5, y + .5, ear, 0.45) for ear in auto_ears):
+                g[y][x] = "P"
+    if not pose.get("ears_back"):
+        upright = [(x, y) for x, y in ((9, 4), (9, 5), (10, 5), (10, 6), (22, 4), (22, 5), (21, 5), (21, 6))
+                   if x < 16 or not pose.get("ear_flick")]
+        for x, y in upright:
             put(x + hx, y + hy, "P")
         for x, y in ((9, 6), (22, 6)):
-            put(x + hx, y + hy, "C")
+            if x < 16 or not pose.get("ear_flick"):
+                put(x + hx, y + hy, "C")
 
     # cream paws: the bottom rows of each front leg, above the outline
     for name in ("legL", "legR"):
@@ -268,7 +299,9 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
         for x in range(9 + hx, 23 + hx):
             if c.part[y][x] == "head" and g[y][x] == "M":
                 g[y][x] = "O"
-    stamp(g, MOUTH_OPEN if pose.get("mouth") else MUZZLE, MOUTH_AT[0] + hx, MOUTH_AT[1] + hy)
+    # A paw raised in front of the face hides whatever of the face is behind it.
+    behind = c.part if pose.get("paw_in_front") else None
+    stamp_behind(g, MOUTH_OPEN if pose.get("mouth") else MUZZLE, MOUTH_AT[0] + hx, MOUTH_AT[1] + hy, behind)
 
     # forehead and cheek stripes
     for x, y in ((15, 6), (16, 6), (13, 7), (18, 7), (15, 8), (16, 8), (7, 12), (8, 13), (24, 12), (23, 13)):
@@ -276,17 +309,63 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
             g[y + hy][x + hx] = "M"
     if eye_sprites:
         for (x, y), sprite in zip(EYES, eye_sprites):
-            stamp(g, sprite, x + hx, y + hy)
+            stamp_behind(g, sprite, x + hx, y + hy, behind)
+    for x, y in pose.get("tongue", []):
+        g[y][x] = "P"
     if coat == "calico":
         coats.recolour(g, c.part, calico_patches(16 + hx, 12.5 + hy))
     ground_shadow(g, 6, 30)
     return g
 
 
-def sitting(gx=0, gy=0, tail="rest", eyes=True, coat="ginger"):
+def sitting(gx=0, gy=0, tail="rest", eyes=True, coat="ginger", ear_flick=False):
     """The sitting cat. With eyes=False the eyes are left for the app to draw."""
-    c, g, ears = body(tail)
-    return finish(c, g, ears, {}, [eye(gx, gy)] * 2 if eyes else None, coat)
+    pose = {"ear_flick": True} if ear_flick else {}
+    c, g, ears = body(tail, pose)
+    return finish(c, g, ears, pose, [eye(gx, gy)] * 2 if eyes else None, coat)
+
+
+def stamp_behind(g, sprite, x, y, parts):
+    """Like stamp, but leaves alone any pixel that belongs to the raised paw."""
+    for j, row in enumerate(sprite):
+        for i, ch in enumerate(row):
+            if ch != "." and 0 <= y + j < 32 and 0 <= x + i < 32:
+                if parts is None or parts[y + j][x + i] != "swatleg":
+                    g[y + j][x + i] = ch
+
+
+# Grooming: the paw on the left of the screen comes up to the mouth to be licked, then wipes the face.
+GROOM_FRAMES = [
+    # licking, tongue on the paw
+    dict(paw=[SHOULDER, (13.6, 19.6), (14.6, 17.4)], paw_in_front=True, tongue=[(16, 17), (16, 18)]),
+    # licking, tongue in
+    dict(paw=[SHOULDER, (13.6, 19.8), (14.5, 17.9)], paw_in_front=True),
+    # wiping the cheek, head tipped into the paw
+    dict(lean=-1, paw=[SHOULDER, (11.4, 17.6), (10.2, 13.8)], paw_in_front=True),
+    # wiping over the ear
+    dict(lean=-1, paw=[SHOULDER, (11.2, 16.0), (10.4, 10.6)], paw_in_front=True),
+]
+
+
+def groom(index, coat="ginger"):
+    """One grooming frame, eyes closed in concentration."""
+    pose = dict(GROOM_FRAMES[index], side="left")
+    c, g, ears = body("rest", pose)
+    return finish(c, g, ears, pose, [EYE_CLOSED] * 2, coat)
+
+
+def knead(index, coat="ginger"):
+    """Kneading: one front paw lifted, then the other. The app draws the eyes."""
+    pose = {"lift_legs": [(3, 0), (0, 3)][index]}
+    c, g, ears = body("rest", pose)
+    return finish(c, g, ears, pose, None, coat)
+
+
+def crouch(index, coat="ginger"):
+    """Crouched low with ears back, shifting from side to side before a pounce."""
+    pose = dict(lean=[-1, 1][index], drop=1, ears_back=True)
+    c, g, ears = body("rest", pose)
+    return finish(c, g, ears, pose, [EYE_HUNTING] * 2, coat)
 
 
 def swat(side, index, coat="ginger"):
