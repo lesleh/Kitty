@@ -9,7 +9,7 @@ A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at
 The cat sits in the bottom-right corner of the screen, above your other windows, on every desktop.
 
 - Its eyes follow the cursor. When the cursor comes within 150 points, its pupils go wide.
-- Move the cursor beside it and it swats at it with the paw on that side, at most about once a second. A cursor that stays still is safe.
+- Move the cursor beside it and it crouches, flattens its ears and swats with the paw on that side, then pauses before the next swat. A cursor that stays still is safe.
 - It blinks every 2 to 6 seconds, and flicks its tail every 3 to 8 seconds.
 - Click it and it hops, opens its mouth in a silent meow, and shows a heart.
 - Drag it to move it. Wherever you drop it becomes its new home.

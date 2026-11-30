@@ -89,13 +89,14 @@ struct CatView: View {
             return
         }
 
-        let body: Sprite
         if let swat = pose.swat {
-            body = (swat.isLeft ? CatArt.swatLeft : CatArt.swatRight)[swat.phase.rawValue]
-        } else {
-            body = CatArt.sitting[pose.tailFrame]
+            // Swat frames include their eyes, because the head moves during the swat.
+            let frames = swat.isLeft ? CatArt.swatLeft : CatArt.swatRight
+            context.draw(frames[swat.frame], x: 0, y: top, scale: pixel, groundOffset: lift)
+            return
         }
-        context.draw(body, x: 0, y: top, scale: pixel, groundOffset: lift)
+
+        context.draw(CatArt.sitting[pose.tailFrame], x: 0, y: top, scale: pixel, groundOffset: lift)
 
         for eye in CatArt.eyes {
             let x = eye.x

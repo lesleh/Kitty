@@ -60,11 +60,30 @@ TAIL_PATHS = {
     "down": ([(21, 28.4), (25.5, 29), (28.6, 29), (30.2, 27.4)], [1.8, 1.8, 1.7, 1.5]),
 }
 
-# Swatting leg paths for the paw on the left of the screen; the right paw mirrors them.
-SWAT_PATHS = {
-    "windup": ([(13.6, 22), (11.2, 18.6)], [2.0, 1.9]),
-    "strike": ([(13.2, 21.6), (8.5, 18.6), (4.6, 16.6)], [2.0, 1.9, 1.8]),
-}
+EARS = [(7.2, 10), (8.2, 1.5), (13.8, 6.4)]
+# Ears pinned back and out to the side, as a cat does when it is about to pounce.
+EARS_BACK = [(7.0, 10.2), (3.6, 4.6), (12.6, 7.2)]
+SHOULDER = (13.2, 21.5)
+
+# One swat with the paw on the left of the screen; the right-hand swat mirrors it.
+# lean: pixels the head moves towards the cursor (the body follows half as far).
+# drop: pixels the head and body dip. paw: the swatting leg from the shoulder, or None.
+SWAT_FRAMES = [
+    # crouch: dip, lean in, ears back
+    dict(lean=-1, drop=1, ears_back=True),
+    # paw raised high beside the head
+    dict(lean=-1, drop=0, ears_back=True, paw=[SHOULDER, (9.5, 17.5), (6.0, 11.8)]),
+    # the swipe: down and out, claws showing, with a motion blur arc and the tail flicking up
+    dict(lean=-2, drop=0, ears_back=True, paw=[SHOULDER, (8.5, 19.5), (3.8, 19.0)],
+         claws=True, smear=True, mouth=True, tail="up"),
+    # follow-through: the paw slams down low
+    dict(lean=-2, drop=1, ears_back=True, paw=[SHOULDER, (9.5, 24.5), (6.5, 27.8)], tail="up"),
+    # settle back
+    dict(lean=-1, drop=0, ears_back=False),
+]
+PAW_RADII = [2.0, 1.9, 1.8]
+# Where the paw starts the swipe, for the motion blur arc.
+RAISED_PAW = (6.0, 11.8)
 
 
 def eye(gx=0, gy=0):
@@ -76,9 +95,34 @@ def eye(gx=0, gy=0):
     return e
 
 
-def swat_path(side, phase):
-    points, radii = SWAT_PATHS[phase]
-    return ([(32 - x, y) for x, y in points] if side == "right" else points), radii
+def mirrored(points):
+    return [(32 - x, y) for x, y in points]
+
+
+def swat_pose(side, index):
+    """The pose for one swat frame, mirrored for the right-hand paw."""
+    pose = dict(SWAT_FRAMES[index])
+    if side == "right":
+        pose["lean"] = -pose["lean"]
+        if pose.get("paw"):
+            pose["paw"] = mirrored(pose["paw"])
+        # the right paw would tangle with the tail curled up that side
+        pose["tail"] = "down"
+    pose["side"] = side
+    return pose
+
+
+def inside_triangle(px, py, triangle, shrink=1.0):
+    """Whether a point is inside a triangle scaled by `shrink` towards its centre."""
+    cx = sum(x for x, _ in triangle) / 3
+    cy = sum(y for _, y in triangle) / 3
+    (ax, ay), (bx, by), (qx, qy) = [(cx + (x - cx) * shrink, cy + (y - cy) * shrink) for x, y in triangle]
+
+    def side(x1, y1, x2, y2):
+        return (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2)
+
+    d1, d2, d3 = side(ax, ay, bx, by), side(bx, by, qx, qy), side(qx, qy, ax, ay)
+    return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
 
 
 def tail_rings(c, g, path):
@@ -101,34 +145,44 @@ def tail_rings(c, g, path):
                 g[y][x] = "M"
 
 
-def body(tail="rest", swat=None):
-    """Blocks out, outlines and shades the sitting cat. swat is (side, phase) or None."""
+def body(tail="rest", pose=None):
+    """Blocks out, outlines and shades the sitting cat. pose comes from swat_pose, or None to sit still."""
+    pose = pose or {}
+    hx, hy = pose.get("lean", 0), pose.get("drop", 0)
+    tx, ty = hx / 2, hy / 2
+    side = pose.get("side")
+    paw = pose.get("paw")
+    if paw:
+        paw = [(paw[0][0] + tx, paw[0][1] + ty)] + paw[1:]
+    ears = EARS_BACK if pose.get("ears_back") else EARS
+    ears = [[(x + hx, y + hy) for x, y in ears], [(32 - x + hx, y + hy) for x, y in ears]]
+
     c = Canvas(32, 32)
     c.capsule("tail", *TAIL_PATHS[tail])
-    c.ellipse("body", 16, 23.5, 6.3, 6)
+    c.ellipse("body", 16 + tx, 23.5 + ty, 6.3, 6)
     c.ellipse("body", 11.2, 26.6, 4.3, 3.6)
     c.ellipse("body", 20.8, 26.6, 4.3, 3.6)
-    if not swat or swat[0] != "left":
+    if not (paw and side == "left"):
         c.capsule("legL", [(14.4, 24.6), (14.3, 29.2)], [2.0, 1.9])
-    if not swat or swat[0] != "right":
+    if not (paw and side == "right"):
         c.capsule("legR", [(17.6, 24.6), (17.7, 29.2)], [2.0, 1.9])
-    c.ellipse("head", 16, 12.5, 9.6, 7.4)
-    c.poly("head", [(7.2, 10), (8.2, 1.5), (13.8, 6.4)])
-    c.poly("head", [(24.8, 10), (23.8, 1.5), (18.2, 6.4)])
-    if swat:
-        c.capsule("swatleg", *swat_path(*swat))
+    c.ellipse("head", 16 + hx, 12.5 + hy, 9.6, 7.4)
+    c.poly("head", ears[0])
+    c.poly("head", ears[1])
+    if paw:
+        c.capsule("swatleg", paw, PAW_RADII)
     g = c.render()
 
-    if swat:
+    if paw:
         # cream paw at the end of the raised leg
-        ex, ey = swat_path(*swat)[0][-1]
+        ex, ey = paw[-1]
         for y in range(32):
             for x in range(32):
                 if c.part[y][x] == "swatleg" and g[y][x] not in "XS" and (x + .5 - ex) ** 2 + (y + .5 - ey) ** 2 <= 2.6:
                     g[y][x] = "C"
-        if swat[1] == "strike":
+        out = -1 if side == "left" else 1
+        if pose.get("claws"):
             # claws: the outline pixels at the tip of the paw turn white, ringed by a new outline
-            out = -1 if swat[0] == "left" else 1
             tips = [(x, y) for y in range(32) for x in range(32)
                     if c.part[y][x] == "swatleg" and g[y][x] == "X" and (x + .5 - ex) * out > 0.6
                     and abs(y + .5 - ey) < 1.6]
@@ -136,32 +190,55 @@ def body(tail="rest", swat=None):
                 g[y][x] = "W"
                 if 0 <= x + out < 32 and g[y][x + out] == ".":
                     g[y][x + out] = "X"
+        if pose.get("smear"):
+            # motion blur: an arc around the shoulder from where the paw was raised to where it is now
+            sx, sy = paw[0]
+            rx, ry = RAISED_PAW if side == "left" else mirrored([RAISED_PAW])[0]
+            start, stop = math.atan2(ry - sy, rx - sx), math.atan2(ey - sy, ex - sx)
+            if side == "left" and stop > start:
+                stop -= 2 * math.pi
+            if side == "right" and stop < start:
+                stop += 2 * math.pi
+            reach = math.hypot(ex - sx, ey - sy) + 2.2
+            for step in range(60):
+                angle = start + (stop - start) * step / 59
+                for radius in (reach - 0.5, reach + 0.5):
+                    x, y = int(sx + radius * math.cos(angle)), int(sy + radius * math.sin(angle))
+                    if 0 <= x < 32 and 0 <= y < 32 and g[y][x] == ".":
+                        g[y][x] = "w"
 
     tail_rings(c, g, TAIL_PATHS[tail][0])
 
     # cream bib, painted onto the fur so it has no outline of its own; it runs down onto the leg tops
     for y in range(32):
         for x in range(32):
-            inside = ((x + 0.5 - 16) / 3.3) ** 2 + ((y + 0.5 - 22.2) / 4.6) ** 2 <= 1
+            inside = ((x + 0.5 - 16 - tx) / 3.3) ** 2 + ((y + 0.5 - 22.2 - ty) / 4.6) ** 2 <= 1
             if inside and c.part[y][x] in ("body", "legL", "legR") and g[y][x] != "X":
-                edge = ((x + 0.5 - 16) / 3.3) ** 2 + ((y + 0.5 - 22.2) / 4.6) ** 2 > 0.55
-                g[y][x] = "c" if g[y][x] == "S" or (edge and x >= 16) else "C"
-    return c, g
+                edge = ((x + 0.5 - 16 - tx) / 3.3) ** 2 + ((y + 0.5 - 22.2 - ty) / 4.6) ** 2 > 0.55
+                g[y][x] = "c" if g[y][x] == "S" or (edge and x >= 16 + tx) else "C"
+    return c, g, ears
 
 
-def sitting(gx=0, gy=0, tail="rest", eyes=True, swat=None):
-    """The finished sitting cat. With eyes=False the eyes are left for the app to draw."""
-    c, g = body(tail, swat)
+def finish(c, g, ears, pose, eye_sprites):
+    """Adds the hand-placed details: inner ears, paws, muzzle, stripes and eyes."""
+    hx, hy = pose.get("lean", 0), pose.get("drop", 0)
 
     def put(x, y, ch):
         if g[y][x] != ".":
             g[y][x] = ch
 
     # inner ears
-    for x, y in ((9, 4), (9, 5), (10, 5), (10, 6), (22, 4), (22, 5), (21, 5), (21, 6)):
-        put(x, y, "P")
-    for x, y in ((9, 6), (22, 6)):
-        put(x, y, "C")
+    if pose.get("ears_back"):
+        for y in range(32):
+            for x in range(32):
+                if c.part[y][x] == "head" and g[y][x] not in "XS" and any(
+                        inside_triangle(x + .5, y + .5, ear, 0.45) for ear in ears):
+                    g[y][x] = "P"
+    else:
+        for x, y in ((9, 4), (9, 5), (10, 5), (10, 6), (22, 4), (22, 5), (21, 5), (21, 6)):
+            put(x + hx, y + hy, "P")
+        for x, y in ((9, 6), (22, 6)):
+            put(x + hx, y + hy, "C")
 
     # cream paws: the bottom rows of each front leg, above the outline
     for name in ("legL", "legR"):
@@ -174,21 +251,34 @@ def sitting(gx=0, gy=0, tail="rest", eyes=True, swat=None):
                     g[y][x] = "C" if y == rows[-3] else "c"
 
     # the face sticks out, so its lower half catches more light than the round-head shading gives it
-    for y in range(12, 19):
-        for x in range(9, 23):
+    for y in range(12 + hy, 19 + hy):
+        for x in range(9 + hx, 23 + hx):
             if c.part[y][x] == "head" and g[y][x] == "M":
                 g[y][x] = "O"
-    stamp(g, MUZZLE, 13, 15)
+    stamp(g, MOUTH_OPEN if pose.get("mouth") else MUZZLE, MOUTH_AT[0] + hx, MOUTH_AT[1] + hy)
 
     # forehead and cheek stripes
     for x, y in ((15, 6), (16, 6), (13, 7), (18, 7), (15, 8), (16, 8), (7, 12), (8, 13), (24, 12), (23, 13)):
-        if g[y][x] in "HOM":
-            g[y][x] = "M"
-    if eyes:
-        for x, y in EYES:
-            stamp(g, eye(gx, gy), x, y)
+        if g[y + hy][x + hx] in "HOM":
+            g[y + hy][x + hx] = "M"
+    if eye_sprites:
+        for (x, y), sprite in zip(EYES, eye_sprites):
+            stamp(g, sprite, x + hx, y + hy)
     ground_shadow(g, 6, 30)
     return g
+
+
+def sitting(gx=0, gy=0, tail="rest", eyes=True):
+    """The sitting cat. With eyes=False the eyes are left for the app to draw."""
+    c, g, ears = body(tail)
+    return finish(c, g, ears, {}, [eye(gx, gy)] * 2 if eyes else None)
+
+
+def swat(side, index):
+    """One frame of a swat, with the wide hunting eyes drawn in, since the head moves."""
+    pose = swat_pose(side, index)
+    c, g, ears = body(pose.get("tail", "rest"), pose)
+    return finish(c, g, ears, pose, [EYE_HUNTING] * 2)
 
 
 def with_face(g, eye_sprite, mouth_open=False):

@@ -18,8 +18,9 @@ def load_palette():
         colours[char] = (int(r), int(g), int(b), 255)
     for char in re.findall(r'"(.)": \.white', source):
         colours[char] = (255, 255, 255, 255)
-    for char, alpha in re.findall(r'"(.)": Color\.black\.opacity\(([\d.]+)\)', source):
-        colours[char] = (0, 0, 0, round(float(alpha) * 255))
+    for char, shade, alpha in re.findall(r'"(.)": Color\.(black|white)\.opacity\(([\d.]+)\)', source):
+        level = 0 if shade == "black" else 255
+        colours[char] = (level, level, level, round(float(alpha) * 255))
     return colours
 
 

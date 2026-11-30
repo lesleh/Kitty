@@ -23,16 +23,12 @@ final class PetModel {
         var y = 0
     }
 
-    /// A swat at the cursor: the paw rises, strikes out to the side, then rises again on its way down.
+    /// A swat at the cursor: crouch, raise the paw, swipe, follow through, settle.
     struct Swat: Equatable {
-        enum Phase: Int {
-            case windUp
-            case strike
-        }
-
         /// Swatting with the paw on the left of the screen.
         var isLeft: Bool
-        var phase: Phase
+        /// Index into `CatArt.swatLeft` or `CatArt.swatRight`.
+        var frame: Int
     }
 
     static let sleepAfter: TimeInterval = 20
@@ -63,9 +59,8 @@ final class PetModel {
     /// Where a moving cursor gets swatted, measured from the cat's eyes (y pointing up).
     /// Closer than `minX` it is over the cat's face, which is for petting, not swatting.
     static let swatZone = (minX: CGFloat(24), maxX: CGFloat(120), minY: CGFloat(-70), maxY: CGFloat(50))
-    static let swatWindUpFor: TimeInterval = 0.09
-    static let swatStrikeFor: TimeInterval = 0.22
-    static let swatRecoverFor: TimeInterval = 0.09
+    /// How long each swat frame shows: a slow crouch, a fast raise and swipe, then a held follow-through.
+    static let swatFrameTimes: [TimeInterval] = [0.14, 0.07, 0.07, 0.16, 0.12]
     /// Rest between the end of one swat and the start of the next.
     static let swatCooldown: TimeInterval = 0.8
 
@@ -216,26 +211,28 @@ final class PetModel {
         if hunting != isHunting { isHunting = hunting }
 
         if let current = swat {
-            let t = now.timeIntervalSince(swatStartedAt)
-            let phase: Swat.Phase
-            if t < Self.swatWindUpFor {
-                phase = .windUp
-            } else if t < Self.swatWindUpFor + Self.swatStrikeFor {
-                phase = .strike
-            } else if t < Self.swatWindUpFor + Self.swatStrikeFor + Self.swatRecoverFor && canPlay {
-                phase = .windUp
-            } else {
+            guard canPlay else {
                 endSwat(now: now)
                 return
             }
-            if phase != current.phase { swat = Swat(isLeft: current.isLeft, phase: phase) }
+            var elapsed = now.timeIntervalSince(swatStartedAt)
+            var frame = 0
+            while frame < Self.swatFrameTimes.count, elapsed >= Self.swatFrameTimes[frame] {
+                elapsed -= Self.swatFrameTimes[frame]
+                frame += 1
+            }
+            if frame == Self.swatFrameTimes.count {
+                endSwat(now: now)
+            } else if frame != current.frame {
+                swat = Swat(isLeft: current.isLeft, frame: frame)
+            }
             return
         }
 
         let zone = Self.swatZone
         let inZone = (zone.minX...zone.maxX).contains(abs(dx)) && (zone.minY...zone.maxY).contains(dy)
         if canPlay, mouseMoved, inZone, now >= nextSwatAt {
-            swat = Swat(isLeft: dx < 0, phase: .windUp)
+            swat = Swat(isLeft: dx < 0, frame: 0)
             swatStartedAt = now
         }
     }

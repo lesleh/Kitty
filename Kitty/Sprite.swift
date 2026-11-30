@@ -35,7 +35,8 @@ enum Palette {
         "G": rgb(143, 209, 106),  // iris
         "g": rgb(78, 154, 74),  // iris shadow
         "k": rgb(26, 19, 38),  // pupil
-        "W": .white,  // eye glint
+        "W": .white,  // eye glint and claws
+        "w": Color.white.opacity(0.6),  // motion blur behind a swat
         "R": rgb(240, 80, 106),  // heart
         "r": rgb(184, 50, 90),  // heart shadow
         "Z": rgb(157, 180, 240),  // sleep Z

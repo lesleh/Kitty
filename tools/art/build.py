@@ -30,19 +30,22 @@ def literal(name, g, doc):
     return f'    /// {doc}\n    static let {name} = Sprite(\n        """\n{rows}\n        """)\n'
 
 
+def swat_list(side):
+    return ", ".join(f"swat{side}{i + 1}" for i in range(len(sitting.SWAT_FRAMES)))
+
+
 def swift_source():
     parts = []
     for tail, name, doc in (("rest", "sittingTailRest", "Sitting, facing you, without eyes: those are drawn on top."),
                             ("up", "sittingTailUp", "The same, with the tail lifted."),
                             ("down", "sittingTailDown", "The same, with the tail flopped flat.")):
         parts.append(literal(name, sitting.sitting(tail=tail, eyes=False), doc))
-    for side, tail in (("left", "rest"), ("right", "down")):
-        for phase, label in (("windup", "WindUp"), ("strike", "Strike")):
-            what = "raised, about to swat" if phase == "windup" else "striking out, claws showing"
-            extra = "" if side == "left" else " The tail lies flat, out of the paw's way."
-            doc = f"Swatting with the paw on the {side} of the screen: {what}.{extra}"
-            parts.append(literal(f"swat{side.capitalize()}{label}",
-                                 sitting.sitting(tail=tail, eyes=False, swat=(side, phase)), doc))
+    swat_docs = ["crouching, ears back", "paw raised beside the head", "swiping down and out, claws showing",
+                 "following through, paw slammed down", "settling back"]
+    for side in ("left", "right"):
+        for i, what in enumerate(swat_docs):
+            doc = f"Swat {i + 1} of {len(swat_docs)} with the paw on the {side} of the screen: {what}."
+            parts.append(literal(f"swat{side.capitalize()}{i + 1}", sitting.swat(side, i), doc))
     parts.append(literal("eyeOpen", sitting.EYE_OPEN,
                          "An open eye with its glint, without the pupil. The pupil is added at run time."))
     parts.append(literal("eyeHunting", sitting.EYE_HUNTING, "Wide pupils, for when the cursor is close."))
@@ -72,9 +75,9 @@ def swift_source():
         + "\n"
         "    /// The sitting frames, by tail position. `PetModel.tailFrame` indexes this.\n"
         "    static let sitting = [sittingTailRest, sittingTailUp, sittingTailDown]\n"
-        "    /// Swat frames by side, each indexed by `PetModel.Swat.Phase`: wind-up, then strike.\n"
-        "    static let swatLeft = [swatLeftWindUp, swatLeftStrike]\n"
-        "    static let swatRight = [swatRightWindUp, swatRightStrike]\n"
+        "    /// Swat frames by side, played in order. They include the eyes, because the head moves.\n"
+        f"    static let swatLeft = [{swat_list('Left')}]\n"
+        f"    static let swatRight = [{swat_list('Right')}]\n"
         "    static let sleeping = [sleeping1, sleeping2]\n"
         "    static let walking = [walking1, walking2, walking3, walking4]\n"
         "\n"
@@ -94,7 +97,7 @@ def showcase():
         return blank(32, EFFECTS_ROWS) + [row[:] for row in g]
 
     looking = framed(sitting.sitting(-1, 0))
-    swatting = framed(sitting.with_face(sitting.sitting(eyes=False, swat=("left", "strike")), sitting.EYE_HUNTING))
+    swatting = framed(sitting.swat("left", 2))
     happy = framed(sitting.with_face(sitting.sitting(eyes=False), sitting.EYE_HAPPY, mouth_open=True))
     stamp(happy, effects.HEART, 13, 2)
     asleep = framed(sleeping.frames()[0])
