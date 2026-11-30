@@ -25,12 +25,13 @@ XkkkX
 XGkGX
 .XXX.
 """)
+# A low, rounded arch: a contented squint. The soft-outline pixels at the top corners round off the steps.
 EYE_HAPPY = grid("""
 .....
 .....
-..X..
-.X.X.
+SXXXS
 X...X
+.....
 .....
 """)
 EYE_CLOSED = grid("""
