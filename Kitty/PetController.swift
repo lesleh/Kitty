@@ -1,0 +1,84 @@
+import AppKit
+import SwiftUI
+
+/// Owns the floating window, moves it when dragged and feeds the cursor position to the model.
+final class PetController {
+    private let model = PetModel()
+    private let panel: PetPanel
+    private var timer: Timer?
+
+    private var dragStartMouse: CGPoint = .zero
+    private var dragStartOrigin: CGPoint = .zero
+
+    init() {
+        panel = PetPanel(size: CatView.windowSize)
+
+        let view = CatView(
+            model: model,
+            onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
+            onDragChanged: { [weak self] in self?.continueDrag() }
+        )
+        panel.contentView = FirstClickHostingView(rootView: view)
+
+        if let screen = NSScreen.main?.visibleFrame {
+            panel.setFrameOrigin(
+                CGPoint(
+                    x: screen.maxX - CatView.windowSize.width - 40,
+                    y: screen.minY + 40
+                ))
+        }
+        panel.orderFrontRegardless()
+
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+    }
+
+    private func tick() {
+        let frame = panel.frame
+        let catCentre = CGPoint(x: frame.midX, y: frame.minY + CatView.faceCentreFromBottom)
+        model.update(mouse: NSEvent.mouseLocation, catCentre: catCentre)
+    }
+
+    // SwiftUI reports drag distance relative to the window, which moves with the drag.
+    // Screen coordinates stay still, so we track the drag in those instead.
+    private func beginDrag(translation: CGSize) {
+        let mouse = NSEvent.mouseLocation
+        dragStartMouse = CGPoint(x: mouse.x - translation.width, y: mouse.y + translation.height)
+        dragStartOrigin = panel.frame.origin
+    }
+
+    private func continueDrag() {
+        let mouse = NSEvent.mouseLocation
+        panel.setFrameOrigin(
+            CGPoint(
+                x: dragStartOrigin.x + mouse.x - dragStartMouse.x,
+                y: dragStartOrigin.y + mouse.y - dragStartMouse.y
+            ))
+    }
+}
+
+/// A borderless, see-through window that floats above other windows on every desktop.
+final class PetPanel: NSPanel {
+    init(size: CGSize) {
+        super.init(
+            contentRect: CGRect(origin: .zero, size: size),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        level = .floating
+        hidesOnDeactivate = false
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+    }
+
+    override var canBecomeKey: Bool { true }
+}
+
+/// Reacts to the first click even when Kitty is not the active app.
+final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
