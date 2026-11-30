@@ -26,6 +26,10 @@ enum Palette {
         "S": rgb(122, 59, 46),  // soft inner line, deepest fur shadow
         "M": rgb(200, 98, 47),  // fur shadow
         "T": rgb(200, 98, 47),  // tabby stripes
+        "J": rgb(104, 100, 124),  // black cat: sheen
+        "K": rgb(70, 58, 60),  // black cat: fur, a rusty black
+        "L": rgb(42, 37, 44),  // black cat: shadow
+        "U": rgb(36, 31, 38),  // black cat: ghost stripes
         "O": rgb(238, 140, 58),  // fur
         "H": rgb(251, 182, 98),  // fur highlight
         "h": rgb(250, 196, 132),  // pale ginger highlight

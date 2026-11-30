@@ -4,7 +4,7 @@ The poses draw ginger fur ("H", "O" and "M", light to dark). A coat maps those l
 colours. Patches are ellipses tied to a body part, so they stay in place as the cat moves.
 """
 
-COATS = ["ginger", "calico"]
+COATS = ["ginger", "calico", "black"]
 
 # Tabby stripes get their own letter, so a coat can colour them apart from the fur's shadow.
 STRIPE = "T"
@@ -14,6 +14,9 @@ LIGHT_GINGER = {"H": "h", "O": "o", "M": "n", "T": "n"}  # a paler, softer ginge
 WHITE = {"H": "C", "O": "C", "M": "c", "T": "c"}
 WHITE_SHADED = {"H": "C", "O": "c", "M": "c", "T": "c"}  # far-side legs, which sit in shadow
 BLACK = {"H": "E", "O": "D", "M": "F", "T": "F"}
+# A black cat all over: rusty black fur with a cool sheen, ghost stripes a deeper black, and the cream
+# muzzle, chest and paws black too.
+BLACK_CAT = {"H": "J", "O": "K", "M": "L", "T": "U", "S": "L", "C": "K", "c": "L"}
 
 
 def patch(part, cx, cy, rx, ry, colours):
@@ -23,6 +26,14 @@ def patch(part, cx, cy, rx, ry, colours):
 
 def whole(part, colours):
     return patch(part, 0, 0, 999, 999, colours)
+
+
+def repaint(g, parts, colours):
+    """Swaps letters on every pixel of the pet, whatever its colour: for coats that change more than the fur."""
+    for y, row in enumerate(g):
+        for x, ch in enumerate(row):
+            if parts[y][x] and ch in colours:
+                g[y][x] = colours[ch]
 
 
 def recolour(g, parts, patches, base=WHITE):
