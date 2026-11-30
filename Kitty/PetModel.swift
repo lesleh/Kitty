@@ -36,6 +36,8 @@ final class PetModel {
     static let timeBetweenWalks: ClosedRange<TimeInterval> = 8...20
     /// Walks shorter than this are not worth getting up for.
     static let shortestWalk: CGFloat = 80
+    /// How far either side of home the cat will walk.
+    static let wanderRadius: CGFloat = 150
 
     /// Tail frames for one swish, as indexes into `CatArt.sitting`. 0 is the tail at rest.
     static let swish = [1, 0, 1, 0]
@@ -60,17 +62,20 @@ final class PetModel {
     private var nextBlinkAt = Date() + .random(in: timeBetweenBlinks)
     private var nextWalkAt = Date() + .random(in: timeBetweenWalks)
     private var walkStartedAt = Date()
+    /// Where the cat's centre sits when at home. Set on the first update, then wherever the cat is dropped.
+    private var homeX: CGFloat?
     private var nextSwishAt = Date() + .random(in: timeBetweenSwishes)
 
     // Observation redraws the view on every assignment, so the update methods
     // only assign when a value changes.
 
     /// Call on every tick with screen coordinates (y pointing up, as AppKit gives them).
-    /// `walkableX` is where the cat's centre may go. Returns how far to move the cat right, in points.
+    /// `onScreenX` is where the cat's centre can be with the whole cat still on screen.
+    /// Returns how far to move the cat right, in points.
     func update(
         mouse: CGPoint,
         catCentre: CGPoint,
-        walkableX: ClosedRange<CGFloat>,
+        onScreenX: ClosedRange<CGFloat>,
         now: Date = .now
     ) -> CGFloat {
         // Cap the time step so the cat does not jump after the Mac wakes from sleep.
@@ -98,7 +103,8 @@ final class PetModel {
         let newGaze = Self.gaze(from: catCentre, to: mouse)
         if newGaze != gaze { gaze = newGaze }
 
-        return updateWalk(catX: catCentre.x, walkableX: walkableX, elapsed: elapsed, now: now)
+        if homeX == nil { homeX = catCentre.x }
+        return updateWalk(catX: catCentre.x, onScreenX: onScreenX, elapsed: elapsed, now: now)
     }
 
     func pet(now: Date = .now) {
@@ -109,18 +115,33 @@ final class PetModel {
         petCount += 1
     }
 
-    func stopWalking(now: Date = .now) {
+    /// Call when someone moves the cat. Wherever it ends up becomes its new home.
+    func placed(atX x: CGFloat, now: Date = .now) {
+        stopWalking(now: now)
+        homeX = x
+    }
+
+    /// Where the cat may walk to: near home, and on screen.
+    func walkableX(onScreenX: ClosedRange<CGFloat>) -> ClosedRange<CGFloat> {
+        // A home off screen (after a display is unplugged, say) is pulled back to the nearest edge.
+        let home = (homeX ?? onScreenX.lowerBound).clamped(to: onScreenX)
+        let lowest = max(onScreenX.lowerBound, home - Self.wanderRadius)
+        let highest = min(onScreenX.upperBound, home + Self.wanderRadius)
+        return lowest...highest
+    }
+
+    private func stopWalking(now: Date = .now) {
         if activity != .sitting { activity = .sitting }
         nextWalkAt = now + .random(in: Self.timeBetweenWalks)
     }
 
-    private func updateWalk(catX: CGFloat, walkableX: ClosedRange<CGFloat>, elapsed: TimeInterval, now: Date)
+    private func updateWalk(catX: CGFloat, onScreenX: ClosedRange<CGFloat>, elapsed: TimeInterval, now: Date)
         -> CGFloat
     {
         switch activity {
         case .sitting:
             guard mood == .awake, now >= nextWalkAt else { return 0 }
-            let targetX = CGFloat.random(in: walkableX)
+            let targetX = CGFloat.random(in: walkableX(onScreenX: onScreenX))
             guard abs(targetX - catX) >= Self.shortestWalk else {
                 nextWalkAt = now + .random(in: Self.timeBetweenWalks)
                 return 0
@@ -182,5 +203,11 @@ final class PetModel {
         let edge = 0.38
         func step(_ value: CGFloat) -> Int { value > edge ? 1 : value < -edge ? -1 : 0 }
         return Gaze(x: step(dx / distance), y: step(-dy / distance))
+    }
+}
+
+extension Comparable {
+    func clamped(to range: ClosedRange<Self>) -> Self {
+        min(max(self, range.lowerBound), range.upperBound)
     }
 }

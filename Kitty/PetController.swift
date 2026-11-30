@@ -41,9 +41,9 @@ final class PetController {
         // The cat walks along its current height, without leaving the screen it is on.
         let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? frame
         let lowest = screen.minX + frame.width / 2
-        let walkableX = lowest...max(lowest, screen.maxX - frame.width / 2)
+        let onScreenX = lowest...max(lowest, screen.maxX - frame.width / 2)
 
-        let step = model.update(mouse: NSEvent.mouseLocation, catCentre: catCentre, walkableX: walkableX)
+        let step = model.update(mouse: NSEvent.mouseLocation, catCentre: catCentre, onScreenX: onScreenX)
         if step != 0 {
             panel.setFrameOrigin(CGPoint(x: frame.minX + step, y: frame.minY))
         }
@@ -58,14 +58,14 @@ final class PetController {
     }
 
     private func continueDrag() {
-        // Holding the cat stops any walk and puts off the next one.
-        model.stopWalking()
         let mouse = NSEvent.mouseLocation
         panel.setFrameOrigin(
             CGPoint(
                 x: (dragStartOrigin.x + mouse.x - dragStartMouse.x).rounded(),
                 y: (dragStartOrigin.y + mouse.y - dragStartMouse.y).rounded()
             ))
+        // Stops any walk, and makes wherever the cat is dropped its new home.
+        model.placed(atX: panel.frame.midX)
     }
 }
 
