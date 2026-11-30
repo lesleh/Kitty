@@ -24,7 +24,8 @@ enum Palette {
     static let colours: [Character: Color] = [
         "X": rgb(59, 31, 43),  // outline
         "S": rgb(122, 59, 46),  // soft inner line, deepest fur shadow
-        "M": rgb(200, 98, 47),  // fur shadow and tabby stripes
+        "M": rgb(200, 98, 47),  // fur shadow
+        "T": rgb(200, 98, 47),  // tabby stripes
         "O": rgb(238, 140, 58),  // fur
         "H": rgb(251, 182, 98),  // fur highlight
         "h": rgb(250, 196, 132),  // pale ginger highlight

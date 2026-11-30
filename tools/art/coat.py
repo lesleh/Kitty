@@ -6,11 +6,14 @@ colours. Patches are ellipses tied to a body part, so they stay in place as the 
 
 COATS = ["ginger", "calico"]
 
+# Tabby stripes get their own letter, so a coat can colour them apart from the fur's shadow.
+STRIPE = "T"
+
 ORANGE = {}  # ginger fur, unchanged
-LIGHT_GINGER = {"H": "h", "O": "o", "M": "n"}  # a paler, softer ginger
-WHITE = {"H": "C", "O": "C", "M": "c"}
-WHITE_SHADED = {"H": "C", "O": "c", "M": "c"}  # far-side legs, which sit in shadow
-BLACK = {"H": "E", "O": "D", "M": "F"}
+LIGHT_GINGER = {"H": "h", "O": "o", "M": "n", "T": "n"}  # a paler, softer ginger
+WHITE = {"H": "C", "O": "C", "M": "c", "T": "c"}
+WHITE_SHADED = {"H": "C", "O": "c", "M": "c", "T": "c"}  # far-side legs, which sit in shadow
+BLACK = {"H": "E", "O": "D", "M": "F", "T": "F"}
 
 
 def patch(part, cx, cy, rx, ry, colours):
@@ -26,7 +29,7 @@ def recolour(g, parts, patches, base=WHITE):
     """Recolours fur pixels: the first patch containing a pixel wins, and any other fur gets `base`."""
     for y, row in enumerate(g):
         for x, ch in enumerate(row):
-            if ch not in "HOM":
+            if ch not in "HOM" + STRIPE:
                 continue
             colours = base
             for part, cx, cy, rx, ry, patch_colours in patches:

@@ -112,7 +112,7 @@ def walk(i, coat="ginger"):
     for x, y in ((21, 8), (22, 9), (23, 8), (8, 17), (8, 18), (11, 17), (11, 18), (14, 17), (14, 18),
                  (2, 12), (3, 12), (2, 15), (3, 15), (3, 9), (4, 9)):
         if g[y + b][x] in "HOM":
-            g[y + b][x] = "M"
+            g[y + b][x] = coats.STRIPE
     if coat == "calico":
         coats.recolour(g, c.part, calico_patches(b))
     elif coat == "ginger":
@@ -196,12 +196,12 @@ def side(spec, coat="ginger"):
     # forehead stripes, and a stripe or two along the back
     for x, y in ((21 + hx, 8 + hy), (22 + hx, 9 + hy), (23 + hx, 8 + hy)):
         if g[y][x] in "HOM":
-            g[y][x] = "M"
+            g[y][x] = coats.STRIPE
     sx, sy = spec["saddle"]
     for x, y in ((int(sx) - 3, int(sy) - 2), (int(sx), int(sy) - 2), (int(sx) + 3, int(sy) - 1)):
         for yy in (y, y + 1):
             if g[yy][x] in "HOM":
-                g[yy][x] = "M"
+                g[yy][x] = coats.STRIPE
     if coat == "calico":
         coats.recolour(g, c.part, [
             coats.patch("head", 19 + hx, 10 + hy, 5.0, 4.5, coats.ORANGE),

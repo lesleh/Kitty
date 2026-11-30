@@ -163,7 +163,7 @@ def tail_rings(c, g, path):
                 if best is None or d < best[0]:
                     best = (d, lengths[i] + t * (lengths[i + 1] - lengths[i]))
             if best[1] > 5 and int(best[1] / 2.5) % 2 == 1:
-                g[y][x] = "M"
+                g[y][x] = coats.STRIPE
 
 
 def body(tail="rest", pose=None):
@@ -319,7 +319,7 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
     # forehead and cheek stripes
     for x, y in ((15, 6), (16, 6), (13, 7), (18, 7), (15, 8), (16, 8), (7, 12), (8, 13), (24, 12), (23, 13)):
         if g[y + hy][x + hx] in "HOM":
-            g[y + hy][x + hx] = "M"
+            g[y + hy][x + hx] = coats.STRIPE
     if eye_sprites:
         for (x, y), sprite in zip(EYES, eye_sprites):
             stamp_behind(g, sprite, x + hx, y + hy, behind)

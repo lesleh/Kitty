@@ -48,11 +48,11 @@ def sleeping(breath, coat="ginger"):
         g[y][x] = ch
     for x, y in BACK_STRIPES:
         if g[y - breath][x] in "HOM":
-            g[y - breath][x] = "M"
+            g[y - breath][x] = coats.STRIPE
     for x in TAIL_RINGS:
         for y in (28, 29):
             if g[y][x] in "HOM":
-                g[y][x] = "M"
+                g[y][x] = coats.STRIPE
     if coat == "calico":
         coats.recolour(g, c.part, CALICO_PATCHES)
     elif coat == "ginger":
