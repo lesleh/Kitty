@@ -47,8 +47,8 @@ final class PetController {
         guard let screen = lastScreen ?? NSScreen.main, let mainScreenHeight = NSScreen.screens.first?.frame.height
         else { return }
         let covered = FullScreen.isCovered(
-            screen.frame, notchHeight: screen.safeAreaInsets.top, by: FullScreen.windowsOnScreen(),
-            mainScreenHeight: mainScreenHeight, ownProcessID: ProcessInfo.processInfo.processIdentifier)
+            screen.frame, by: FullScreen.windowsOnScreen(), mainScreenHeight: mainScreenHeight,
+            ownProcessID: ProcessInfo.processInfo.processIdentifier, dockProcessID: FullScreen.dockProcessID())
         guard covered != isHiddenForFullScreen else { return }
         isHiddenForFullScreen = covered
         if covered {

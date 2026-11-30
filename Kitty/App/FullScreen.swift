@@ -12,32 +12,39 @@ enum FullScreen {
 
     /// The layer the menu bar icons (clock, Wi-Fi and the rest) sit on.
     static let menuBarIconLayer = Int(CGWindowLevelForKey(.statusWindow))
+    /// The layer of the Dock's window, which covers each desktop but is absent from full-screen spaces.
+    static let dockLayer = Int(CGWindowLevelForKey(.dockWindow))
 
     /// Whether another app has `screen` to itself. `screen` is in AppKit coordinates (origin at the bottom-left
-    /// of the main screen). `notchHeight` is the screen's top safe-area inset: 0 on screens without a notch.
+    /// of the main screen).
+    ///
+    /// A full-screen app gets a space of its own, without the menu bar icons or the Dock's window. Its window
+    /// can be any size: Screen Sharing, for one, leaves black bars to keep the remote screen's shape. So this
+    /// looks for that space, rather than for a window of a certain size. A borderless window over the whole
+    /// screen, as games and players make, counts too.
     static func isCovered(
-        _ screen: CGRect, notchHeight: CGFloat, by windows: [Window], mainScreenHeight: CGFloat, ownProcessID: pid_t
+        _ screen: CGRect, by windows: [Window], mainScreenHeight: CGFloat, ownProcessID: pid_t, dockProcessID: pid_t?
     ) -> Bool {
         let area = CGRect(x: screen.minX, y: mainScreenHeight - screen.maxY, width: screen.width, height: screen.height)
-        let others = windows.filter { $0.processID != ownProcessID && $0.layer == 0 }
+        let appWindows = windows.filter { $0.processID != ownProcessID && $0.layer == 0 && $0.bounds.intersects(area) }
+        guard !appWindows.isEmpty else { return false }
 
-        // A window over the whole screen, as borderless games and players make, and as full screen looks
-        // on a screen without a notch.
-        if others.contains(where: { fills($0.bounds, area, fromTop: 0) }) { return true }
+        if appWindows.contains(where: { $0.bounds.contains(area.insetBy(dx: 2, dy: 2)) }) { return true }
 
-        // On a screen with a notch, a full-screen app leaves the strip beside the notch empty, so its window
-        // starts below it. A desktop window zoomed to fill the screen is the same size, but on a desktop the
-        // menu bar icons are showing, and in full screen they are not.
-        guard notchHeight > 0 else { return false }
-        let topStrip = CGRect(x: area.minX, y: area.minY, width: area.width, height: notchHeight)
-        let menuBarShowing = windows.contains { $0.layer == menuBarIconLayer && $0.bounds.intersects(topStrip) }
-        return !menuBarShowing && others.contains { fills($0.bounds, area, fromTop: notchHeight) }
+        // Matched by their centres: macOS can report a menu bar icon a little past the edge of its screen.
+        let menuBar = CGRect(x: area.minX, y: area.minY, width: area.width, height: 40)
+        let menuBarIcons = windows.contains { $0.layer == menuBarIconLayer && menuBar.contains(centre($0.bounds)) }
+        let dock = windows.contains {
+            $0.layer == dockLayer && $0.processID == dockProcessID && area.contains(centre($0.bounds))
+        }
+        return !menuBarIcons && !dock
     }
 
-    /// Whether `bounds` covers `area` from `fromTop` points down, give or take 2 points for rounding.
-    private static func fills(_ bounds: CGRect, _ area: CGRect, fromTop: CGFloat) -> Bool {
-        bounds.minX <= area.minX + 2 && bounds.maxX >= area.maxX - 2
-            && bounds.minY <= area.minY + fromTop + 2 && bounds.maxY >= area.maxY - 2
+    private static func centre(_ rect: CGRect) -> CGPoint { CGPoint(x: rect.midX, y: rect.midY) }
+
+    /// The Dock's process, to tell its window apart from others on the same layer.
+    static func dockProcessID() -> pid_t? {
+        NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first?.processIdentifier
     }
 
     /// The windows on screen now. Positions need no permission; window titles would, and are not read.
