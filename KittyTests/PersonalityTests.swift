@@ -168,4 +168,34 @@ struct PersonalityTests {
         sim.run(PetSim.tick * 2, cursor: .moving(CGVector(dx: 0, dy: 10)))
         #expect(sim.pose.animation != .knead)
     }
+
+    @Test(arguments: [200.0, -200.0])
+    func pouncesOnACursorParkedNearby(side: Double) {
+        let sim = PetSim(x: 800)
+        let cursorX = sim.x + CGFloat(side)
+        var crouched = false
+        var highest = 0
+        var flipped: Bool?
+        sim.run(3, cursor: .still(CGVector(dx: side, dy: 0))) { sim in
+            if sim.pose.animation == .crouch { crouched = true }
+            if sim.pose.animation == .leap {
+                highest = max(highest, sim.pose.lift)
+                flipped = sim.pose.isFlipped
+            }
+        }
+        #expect(crouched)
+        #expect(highest == 6)
+        #expect(flipped == (side < 0))
+        // Landed just short of the cursor, and sitting again.
+        #expect(abs(abs(sim.x - cursorX) - 30) < 1)
+        #expect(sim.pose.animation != .leap)
+    }
+
+    @Test func leavesAFarOffCursorAlone() {
+        let sim = PetSim(x: 800)
+        sim.run(3, cursor: .still(CGVector(dx: 400, dy: 0))) { sim in
+            #expect(sim.pose.animation != .crouch && sim.pose.animation != .leap)
+        }
+        #expect(sim.x == 800)
+    }
 }

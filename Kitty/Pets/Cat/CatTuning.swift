@@ -65,6 +65,16 @@ struct CatTuning {
     var kneadAfter: TimeInterval = 1.5
     var knead = Clip(frameCount: 2, every: 0.3, loops: true)
 
+    /// Pouncing on a cursor parked a little way off: further away than a swat reaches.
+    var pounceZone = Pounce.Zone(minX: 130, maxX: 320, minY: -80, maxY: 60)
+    var pounceAfter: TimeInterval = 1
+    /// The crouch, shifting side to side three times.
+    var pounceWiggle = Clip(frames: [0, 1, 0, 1, 0, 1], frameTimes: Array(repeating: 0.12, count: 6))
+    var pounceLeapFor: TimeInterval = 0.4
+    var pounceHeight = 6
+    var pounceLandShort: CGFloat = 30
+    var pounceCooldown: TimeInterval = 6
+
     /// A blep: the tip of the tongue left poking out.
     var blepFor: TimeInterval = 2.5
     var timeBetweenBleps: ClosedRange<TimeInterval> = 40...120

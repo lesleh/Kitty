@@ -18,6 +18,10 @@ struct Cat: Species {
                 Swat(zone: tuning.swatZone, clip: tuning.swatClip, cooldown: tuning.swatCooldown),
                 Groom(clip: tuning.groom, timeBetween: tuning.timeBetweenGrooms, random: random),
                 Knead(within: tuning.kneadWithin, after: tuning.kneadAfter, clip: tuning.knead),
+                Pounce(
+                    zone: tuning.pounceZone, after: tuning.pounceAfter, wiggle: tuning.pounceWiggle,
+                    leapFor: tuning.pounceLeapFor, height: tuning.pounceHeight, landShort: tuning.pounceLandShort,
+                    cooldown: tuning.pounceCooldown),
                 Zoomies(
                     speed: tuning.zoomiesSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestZoom,
                     timeBetween: tuning.timeBetweenZoomies(at:), steps: tuning.zoomiesSteps, random: random),
