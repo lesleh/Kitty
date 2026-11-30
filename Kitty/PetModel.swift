@@ -33,25 +33,24 @@ final class PetModel {
 
     static let sleepAfter: TimeInterval = 20
     static let happyFor: TimeInterval = 1.5
-    static let blinkFor: TimeInterval = 0.15
+    static let blink = Clip(frames: [0], frameTimes: [0.15])
     static let timeBetweenBlinks: ClosedRange<TimeInterval> = 2...6
     /// Inside this distance the cursor is on the cat's face, so it looks straight ahead.
     static let lookAheadWithin: CGFloat = 40
 
     /// Points per second.
     static let walkSpeed: CGFloat = 40
-    static let stepFrameFor: TimeInterval = 0.15
+    static let steps = Clip(frameCount: 4, every: 0.15, loops: true)
     static let timeBetweenWalks: ClosedRange<TimeInterval> = 8...20
     /// Walks shorter than this are not worth getting up for.
     static let shortestWalk: CGFloat = 80
     /// How far either side of home the cat will walk.
     static let wanderRadius: CGFloat = 150
 
-    /// Tail frames for one swish, as indexes into `PetArt.sitting`: 0 at rest, 1 up, 2 down.
-    static let swish = [1, 0, 2, 0]
-    static let swishFrameFor: TimeInterval = 0.18
-    /// Time for one breath in or out while asleep.
-    static let breathFor: TimeInterval = 1.4
+    /// One swish, as indexes into `PetArt.sitting`: up, rest, down, rest.
+    static let swish = Clip(frames: [1, 0, 2, 0], frameTimes: [0.18, 0.18, 0.18, 0.18])
+    /// Breathing in and out while asleep.
+    static let breathing = Clip(frameCount: 2, every: 1.4, loops: true)
     static let timeBetweenSwishes: ClosedRange<TimeInterval> = 3...8
 
     /// Pupils widen when the cursor is this close.
@@ -59,8 +58,8 @@ final class PetModel {
     /// Where a moving cursor gets swatted, measured from the cat's eyes (y pointing up).
     /// Closer than `minX` it is over the cat's face, which is for petting, not swatting.
     static let swatZone = (minX: CGFloat(24), maxX: CGFloat(120), minY: CGFloat(-70), maxY: CGFloat(50))
-    /// How long each swat frame shows: a slow crouch, a fast raise and swipe, then a held follow-through.
-    static let swatFrameTimes: [TimeInterval] = [0.14, 0.07, 0.07, 0.16, 0.12]
+    /// A slow crouch, a fast raise and swipe, then a held follow-through and a settle.
+    static let swatClip = Clip(frames: [0, 1, 2, 3, 4], frameTimes: [0.14, 0.07, 0.07, 0.16, 0.12])
     /// Rest between the end of one swat and the start of the next.
     static let swatCooldown: TimeInterval = 0.8
 
@@ -69,7 +68,7 @@ final class PetModel {
     private(set) var isFacingLeft = false
     private(set) var gaze = Gaze()
     private(set) var isBlinking = false
-    /// Counts up while walking. The view picks the walking frame from it.
+    /// The walking frame, 0 to 3.
     private(set) var stepFrame = 0
     private(set) var tailFrame = 0
     /// 0 or 1 while asleep, switching on every breath.
@@ -86,12 +85,14 @@ final class PetModel {
     private var lastActivityAt: Date
     private var happyUntil: Date?
     private var nextBlinkAt: Date
+    private var blinking: Playback?
     private var nextWalkAt: Date
-    private var walkStartedAt: Date
+    private var walking: Playback?
     /// Where the cat's centre sits when at home. Set on the first update, then wherever the cat is dropped.
     private var homeX: CGFloat?
     private var nextSwishAt: Date
-    private var swatStartedAt: Date
+    private var swatting: Playback?
+    private var sleeping: Playback?
     private var nextSwatAt: Date
 
     /// `now` is when the pet starts; tests pass a fixed time and seeded randomness so runs repeat exactly.
@@ -100,9 +101,7 @@ final class PetModel {
         lastActivityAt = now
         nextBlinkAt = now + random.interval(Self.timeBetweenBlinks)
         nextWalkAt = now + random.interval(Self.timeBetweenWalks)
-        walkStartedAt = now
         nextSwishAt = now + random.interval(Self.timeBetweenSwishes)
-        swatStartedAt = now
         nextSwatAt = now
     }
 
@@ -136,11 +135,13 @@ final class PetModel {
 
         if mood == .awake, now.timeIntervalSince(lastActivityAt) > Self.sleepAfter {
             mood = .asleep
+            sleeping = Playback(clip: Self.breathing, startedAt: now)
         }
+        if mood != .asleep { sleeping = nil }
 
         updateBlink(now: now)
         updateTail(now: now)
-        let breath = mood == .asleep ? Int(now.timeIntervalSinceReferenceDate / Self.breathFor) % 2 : 0
+        let breath = sleeping?.frame(at: now) ?? 0
         if breath != breathFrame { breathFrame = breath }
 
         let newGaze = Self.gaze(from: catCentre, to: mouse)
@@ -179,6 +180,7 @@ final class PetModel {
 
     private func stopWalking(now: Date = .now) {
         if activity != .sitting { activity = .sitting }
+        walking = nil
         nextWalkAt = now + random.interval(Self.timeBetweenWalks)
     }
 
@@ -195,7 +197,7 @@ final class PetModel {
             }
             activity = .walking(targetX: targetX)
             isFacingLeft = targetX < catX
-            walkStartedAt = now
+            walking = Playback(clip: Self.steps, startedAt: now)
             stepFrame = 0
             return 0
 
@@ -204,7 +206,7 @@ final class PetModel {
                 stopWalking(now: now)
                 return 0
             }
-            let frame = Int(now.timeIntervalSince(walkStartedAt) / Self.stepFrameFor)
+            let frame = walking?.frame(at: now) ?? 0
             if frame != stepFrame { stepFrame = frame }
 
             let remaining = targetX - catX
@@ -224,21 +226,11 @@ final class PetModel {
         if hunting != isHunting { isHunting = hunting }
 
         if let current = swat {
-            guard canPlay else {
+            guard canPlay, let frame = swatting?.frame(at: now) else {
                 endSwat(now: now)
                 return
             }
-            var elapsed = now.timeIntervalSince(swatStartedAt)
-            var frame = 0
-            while frame < Self.swatFrameTimes.count, elapsed >= Self.swatFrameTimes[frame] {
-                elapsed -= Self.swatFrameTimes[frame]
-                frame += 1
-            }
-            if frame == Self.swatFrameTimes.count {
-                endSwat(now: now)
-            } else if frame != current.frame {
-                swat = Swat(isLeft: current.isLeft, frame: frame)
-            }
+            if frame != current.frame { swat = Swat(isLeft: current.isLeft, frame: frame) }
             return
         }
 
@@ -246,21 +238,21 @@ final class PetModel {
         let inZone = (zone.minX...zone.maxX).contains(abs(dx)) && (zone.minY...zone.maxY).contains(dy)
         if canPlay, mouseMoved, inZone, now >= nextSwatAt {
             swat = Swat(isLeft: dx < 0, frame: 0)
-            swatStartedAt = now
+            swatting = Playback(clip: Self.swatClip, startedAt: now)
         }
     }
 
     private func endSwat(now: Date) {
         if swat != nil { swat = nil }
+        swatting = nil
         nextSwatAt = now + Self.swatCooldown
     }
 
     private func updateTail(now: Date) {
         var frame = 0
         if mood == .awake, activity == .sitting, now >= nextSwishAt {
-            let index = Int(now.timeIntervalSince(nextSwishAt) / Self.swishFrameFor)
-            if index < Self.swish.count {
-                frame = Self.swish[index]
+            if let swishing = Playback(clip: Self.swish, startedAt: nextSwishAt).frame(at: now) {
+                frame = swishing
             } else {
                 nextSwishAt = now + random.interval(Self.timeBetweenSwishes)
             }
@@ -269,14 +261,15 @@ final class PetModel {
     }
 
     private func updateBlink(now: Date) {
-        if isBlinking {
-            if now >= nextBlinkAt + Self.blinkFor {
+        if let blink = blinking {
+            if blink.isFinished(at: now) {
+                blinking = nil
                 isBlinking = false
                 nextBlinkAt = now + random.interval(Self.timeBetweenBlinks)
             }
         } else if mood == .awake, activity == .sitting, now >= nextBlinkAt {
+            blinking = Playback(clip: Self.blink, startedAt: now)
             isBlinking = true
-            nextBlinkAt = now
         }
     }
 
