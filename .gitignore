@@ -1,0 +1,10 @@
+# Xcode per-user state and build output
+xcuserdata/
+DerivedData/
+build/
+
+# macOS
+.DS_Store
+
+# Sprite previews from tools/preview_sprites.py
+sprites.png
