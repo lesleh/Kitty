@@ -2,8 +2,7 @@
   "images" : [
     {
       "filename" : "cat-black-swat-right-1.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom" : "universal"
     }
   ],
   "info" : {

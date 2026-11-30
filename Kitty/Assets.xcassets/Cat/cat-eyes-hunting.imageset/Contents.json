@@ -2,8 +2,7 @@
   "images" : [
     {
       "filename" : "cat-eyes-hunting.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom" : "universal"
     }
   ],
   "info" : {

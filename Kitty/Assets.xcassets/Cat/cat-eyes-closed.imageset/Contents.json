@@ -2,8 +2,7 @@
   "images" : [
     {
       "filename" : "cat-eyes-closed.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom" : "universal"
     }
   ],
   "info" : {

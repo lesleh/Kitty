@@ -2,8 +2,7 @@
   "images" : [
     {
       "filename" : "cat-calico-sit-1.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom" : "universal"
     }
   ],
   "info" : {

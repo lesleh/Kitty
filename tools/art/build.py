@@ -34,7 +34,8 @@ FOLDER = contents({"info": {"author": "xcode", "version": 1}})
 
 def imageset(name):
     return contents({
-        "images": [{"filename": f"{name}.png", "idiom": "universal", "scale": "1x"}],
+        # Single scale: the app scales the pixels itself, and Xcode adds no empty 2x and 3x slots.
+        "images": [{"filename": f"{name}.png", "idiom": "universal"}],
         "info": {"author": "xcode", "version": 1},
         "properties": {"compression-type": "lossless"},
     })

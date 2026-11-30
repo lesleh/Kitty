@@ -2,8 +2,7 @@
   "images" : [
     {
       "filename" : "cat-eyes-open-left-up.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom" : "universal"
     }
   ],
   "info" : {
