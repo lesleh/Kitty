@@ -107,6 +107,7 @@ final class PetSim {
     var pose: Pose { brain.pose }
     var isAsleep: Bool { pose.animation == .sleep }
     var isWalking: Bool { pose.animation == .walk }
+    var isRunning: Bool { pose.animation == .run }
     var isFacingLeft: Bool { pose.isFlipped }
 
     /// The swat being drawn: which paw and which frame.

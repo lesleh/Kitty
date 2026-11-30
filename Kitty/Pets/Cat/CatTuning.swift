@@ -28,6 +28,12 @@ struct CatTuning {
     /// How far either side of home the cat will walk.
     var wanderRadius: CGFloat = 150
 
+    /// Zoomies: a sudden sprint to the far side of home.
+    var zoomiesSpeed: CGFloat = 170
+    var zoomiesSteps = Clip(frameCount: 4, every: 0.07, loops: true)
+    var timeBetweenZoomies: ClosedRange<TimeInterval> = 90...240
+    var shortestZoom: CGFloat = 120
+
     var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)
     /// A slow crouch, a fast raise and swipe, then a held follow-through and a settle.
     var swatClip = Clip(frames: [0, 1, 2, 3, 4], frameTimes: [0.14, 0.07, 0.07, 0.16, 0.12])
