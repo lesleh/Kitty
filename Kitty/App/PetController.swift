@@ -11,6 +11,10 @@ final class PetController {
 
     /// Events since the last tick, handed to the brain on the next one.
     private var events: [PetEvent] = []
+    /// True while another app fills the pet's screen and the pet is out of the way.
+    private var isHiddenForFullScreen = false
+    private var lastScreen: NSScreen?
+    private var ticks = 0
     private var dragStartMouse: CGPoint = .zero
     private var dragStartOrigin: CGPoint = .zero
 
@@ -37,6 +41,23 @@ final class PetController {
         }
     }
 
+    private func hideDuringFullScreen() {
+        // A hidden window has no screen, so remember the last one it was on.
+        if let current = panel.screen { lastScreen = current }
+        guard let screen = lastScreen ?? NSScreen.main, let mainScreenHeight = NSScreen.screens.first?.frame.height
+        else { return }
+        let covered = FullScreen.isCovered(
+            screen.frame, notchHeight: screen.safeAreaInsets.top, by: FullScreen.windowsOnScreen(),
+            mainScreenHeight: mainScreenHeight, ownProcessID: ProcessInfo.processInfo.processIdentifier)
+        guard covered != isHiddenForFullScreen else { return }
+        isHiddenForFullScreen = covered
+        if covered {
+            panel.orderOut(nil)
+        } else {
+            panel.orderFrontRegardless()
+        }
+    }
+
     /// Shows the current brain in the window.
     private func showBrain() {
         let view = PetView(
@@ -50,6 +71,11 @@ final class PetController {
     }
 
     private func tick() {
+        ticks += 1
+        // Check twice a second whether a full-screen app has the pet's screen.
+        if ticks % 15 == 0 { hideDuringFullScreen() }
+        if isHiddenForFullScreen { return }
+
         let pet = Pet.current
         if ObjectIdentifier(type(of: pet.species)) != species {
             brain = pet.species.makeBrain(now: .now, random: Randomness())

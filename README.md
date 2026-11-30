@@ -6,7 +6,7 @@ A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at
 
 ## Behaviour
 
-The cat sits in the bottom-right corner of the screen, above your other windows, on every desktop.
+The cat sits in the bottom-right corner of the screen, above your other windows, on every desktop. It gets out of the way of full-screen apps, videos and games, and comes back when you leave them.
 
 - Its eyes follow the cursor. When the cursor comes within 150 points, its pupils go wide.
 - Move the cursor beside it and it crouches, flattens its ears and swats with the paw on that side, then pauses before the next swat. A cursor that stays still is safe.
@@ -101,7 +101,7 @@ A `Pose` is only what to draw: an animation name, a frame, the eyes, the mouth a
 
 | Folder | What it holds |
 |---|---|
-| `Kitty/App` | The app, the floating window and drag handling, the saved spot and the Settings window |
+| `Kitty/App` | The app, the floating window and drag handling, hiding during full screen, the saved spot and the Settings window |
 | `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose`, `Clip` and `Playback` for animation timing, and `Randomness` |
 | `Kitty/Behaviours` | Behaviours any pet can use |
 | `Kitty/Pets` | `Pet` (the choices in Settings), `Species` and `PetArt` |
