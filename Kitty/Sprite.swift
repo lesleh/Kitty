@@ -50,14 +50,15 @@ enum Palette {
 
 extension GraphicsContext {
     /// Draws a sprite with its top-left corner at grid position (x, y). Each pixel is `scale` points square.
-    /// `flipped` mirrors it left to right.
-    func draw(_ sprite: Sprite, x: Int, y: Int, scale: CGFloat, flipped: Bool = false) {
+    /// `flipped` mirrors it left to right. `groundOffset` moves the ground shadow ("_") down by that
+    /// many pixels, so it stays on the ground while the rest of the sprite is drawn higher up.
+    func draw(_ sprite: Sprite, x: Int, y: Int, scale: CGFloat, flipped: Bool = false, groundOffset: Int = 0) {
         for (row, line) in sprite.rows.enumerated() {
             for (column, character) in line.enumerated() {
                 guard let colour = Palette.colours[character] else { continue }
                 let rect = CGRect(
                     x: CGFloat(x + (flipped ? sprite.width - 1 - column : column)) * scale,
-                    y: CGFloat(y + row) * scale,
+                    y: CGFloat(y + row + (character == "_" ? groundOffset : 0)) * scale,
                     width: scale,
                     height: scale
                 )

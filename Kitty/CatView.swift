@@ -45,8 +45,17 @@ struct CatView: View {
             breathFrame: model.breathFrame
         )
 
-        Canvas { context, _ in
-            Self.paint(pose, in: context)
+        // The hop is passed into the drawing so only the cat moves: the heart and the
+        // ground shadow stay put, and nothing is pushed out of the top of the window.
+        KeyframeAnimator(initialValue: 0.0, trigger: model.petCount) { hop in
+            // Snap to whole sprite pixels so the hop stays crisp.
+            let lift = max(0, Int(hop.rounded()))
+            Canvas { context, _ in
+                Self.paint(pose, lift: lift, in: context)
+            }
+        } keyframes: { _ in
+            CubicKeyframe(4, duration: 0.12)
+            SpringKeyframe(0, duration: 0.4, spring: .bouncy)
         }
         .frame(width: Self.windowSize.width, height: Self.windowSize.height)
         .contentShape(CatHitArea())
@@ -55,17 +64,11 @@ struct CatView: View {
         .contextMenu {
             Button("Quit Kitty") { NSApp.terminate(nil) }
         }
-        .keyframeAnimator(initialValue: 0.0, trigger: model.petCount) { content, lift in
-            // Snap to whole sprite pixels so the hop stays crisp.
-            content.offset(y: -max(0, (lift / Self.pixel).rounded()) * Self.pixel)
-        } keyframes: { _ in
-            CubicKeyframe(16, duration: 0.12)
-            SpringKeyframe(0, duration: 0.4, spring: .bouncy)
-        }
     }
 
-    private static func paint(_ pose: Pose, in context: GraphicsContext) {
-        let top = effectsRows
+    /// `lift` raises the sitting cat by that many sprite pixels, for the hop.
+    private static func paint(_ pose: Pose, lift: Int, in context: GraphicsContext) {
+        let top = effectsRows - lift
 
         if pose.mood == .asleep {
             let breath = pose.breathFrame
@@ -82,7 +85,7 @@ struct CatView: View {
             return
         }
 
-        context.draw(CatArt.sitting, x: 0, y: top, scale: pixel)
+        context.draw(CatArt.sitting, x: 0, y: top, scale: pixel, groundOffset: lift)
         let tail = CatArt.tails[pose.tailFrame]
         context.draw(tail.sprite, x: tail.x, y: top + tail.y, scale: pixel)
 
