@@ -80,18 +80,31 @@ final class PetModel {
     /// True when the cursor is close and the cat is watching it with wide pupils.
     private(set) var isHunting = false
 
+    private let random: Randomness
     private var lastUpdateAt: Date?
     private var lastMouse: CGPoint?
-    private var lastActivityAt = Date()
+    private var lastActivityAt: Date
     private var happyUntil: Date?
-    private var nextBlinkAt = Date() + .random(in: timeBetweenBlinks)
-    private var nextWalkAt = Date() + .random(in: timeBetweenWalks)
-    private var walkStartedAt = Date()
+    private var nextBlinkAt: Date
+    private var nextWalkAt: Date
+    private var walkStartedAt: Date
     /// Where the cat's centre sits when at home. Set on the first update, then wherever the cat is dropped.
     private var homeX: CGFloat?
-    private var nextSwishAt = Date() + .random(in: timeBetweenSwishes)
-    private var swatStartedAt = Date()
-    private var nextSwatAt = Date()
+    private var nextSwishAt: Date
+    private var swatStartedAt: Date
+    private var nextSwatAt: Date
+
+    /// `now` is when the pet starts; tests pass a fixed time and seeded randomness so runs repeat exactly.
+    init(now: Date = .now, random: Randomness = Randomness()) {
+        self.random = random
+        lastActivityAt = now
+        nextBlinkAt = now + random.interval(Self.timeBetweenBlinks)
+        nextWalkAt = now + random.interval(Self.timeBetweenWalks)
+        walkStartedAt = now
+        nextSwishAt = now + random.interval(Self.timeBetweenSwishes)
+        swatStartedAt = now
+        nextSwatAt = now
+    }
 
     // Observation redraws the view on every assignment, so the update methods
     // only assign when a value changes.
@@ -166,7 +179,7 @@ final class PetModel {
 
     private func stopWalking(now: Date = .now) {
         if activity != .sitting { activity = .sitting }
-        nextWalkAt = now + .random(in: Self.timeBetweenWalks)
+        nextWalkAt = now + random.interval(Self.timeBetweenWalks)
     }
 
     private func updateWalk(catX: CGFloat, onScreenX: ClosedRange<CGFloat>, elapsed: TimeInterval, now: Date)
@@ -175,9 +188,9 @@ final class PetModel {
         switch activity {
         case .sitting:
             guard mood == .awake, swat == nil, now >= nextWalkAt else { return 0 }
-            let targetX = CGFloat.random(in: walkableX(onScreenX: onScreenX))
+            let targetX = random.value(in: walkableX(onScreenX: onScreenX))
             guard abs(targetX - catX) >= Self.shortestWalk else {
-                nextWalkAt = now + .random(in: Self.timeBetweenWalks)
+                nextWalkAt = now + random.interval(Self.timeBetweenWalks)
                 return 0
             }
             activity = .walking(targetX: targetX)
@@ -249,7 +262,7 @@ final class PetModel {
             if index < Self.swish.count {
                 frame = Self.swish[index]
             } else {
-                nextSwishAt = now + .random(in: Self.timeBetweenSwishes)
+                nextSwishAt = now + random.interval(Self.timeBetweenSwishes)
             }
         }
         if frame != tailFrame { tailFrame = frame }
@@ -259,7 +272,7 @@ final class PetModel {
         if isBlinking {
             if now >= nextBlinkAt + Self.blinkFor {
                 isBlinking = false
-                nextBlinkAt = now + .random(in: Self.timeBetweenBlinks)
+                nextBlinkAt = now + random.interval(Self.timeBetweenBlinks)
             }
         } else if mood == .awake, activity == .sitting, now >= nextBlinkAt {
             isBlinking = true

@@ -80,19 +80,23 @@ final class PetController {
 enum SavedPlacement {
     private static let key = "catOrigin"
 
-    static func save(_ origin: CGPoint) {
-        UserDefaults.standard.set([Double(origin.x), Double(origin.y)], forKey: key)
+    static func save(_ origin: CGPoint, to defaults: UserDefaults = .standard) {
+        defaults.set([Double(origin.x), Double(origin.y)], forKey: key)
     }
 
     /// The saved window origin, or nil if there is none or the cat would no longer be on any screen.
-    static func load(size: CGSize) -> CGPoint? {
-        guard let values = UserDefaults.standard.array(forKey: key) as? [Double], values.count == 2 else {
+    /// `screens` are whole screen frames, not visible frames: the cat may sit over the Dock if you put it there.
+    static func load(
+        size: CGSize,
+        screens: [CGRect] = NSScreen.screens.map(\.frame),
+        from defaults: UserDefaults = .standard
+    ) -> CGPoint? {
+        guard let values = defaults.array(forKey: key) as? [Double], values.count == 2 else {
             return nil
         }
         let origin = CGPoint(x: values[0], y: values[1])
-        // Whole screen frames, not visible frames: the cat may sit over the Dock if you put it there.
         let centre = CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
-        guard NSScreen.screens.contains(where: { $0.frame.contains(centre) }) else { return nil }
+        guard screens.contains(where: { $0.contains(centre) }) else { return nil }
         return origin
     }
 }

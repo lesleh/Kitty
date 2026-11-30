@@ -11,3 +11,6 @@ sprites.png
 
 # Python bytecode from tools/art
 __pycache__/
+
+# Local planning notes
+.ai-plans/
