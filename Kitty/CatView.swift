@@ -7,8 +7,8 @@ struct CatView: View {
     nonisolated static let pixel: CGFloat = 4
     /// Rows above the cat, for the heart and the Zzz.
     static let effectsRows = 10
-    static let gridWidth = CatArt.sitting.width
-    static let gridHeight = effectsRows + CatArt.sitting.height
+    static let gridWidth = CatArt.sittingTailUp.width
+    static let gridHeight = effectsRows + CatArt.sittingTailUp.height
     static let windowSize = CGSize(width: CGFloat(gridWidth) * pixel, height: CGFloat(gridHeight) * pixel)
     /// Distance from the bottom of the window to the middle of the eyes.
     static let faceCentreFromBottom = CGFloat(gridHeight - effectsRows - CatArt.eyes[0].y - 2) * pixel
@@ -19,14 +19,31 @@ struct CatView: View {
 
     @State private var isDragging = false
 
+    /// Everything the drawing needs, copied out of the model.
+    private struct Pose {
+        var mood: PetModel.Mood
+        var activity: PetModel.Activity
+        var isFacingLeft: Bool
+        var gaze: PetModel.Gaze
+        var isBlinking: Bool
+        var stepFrame: Int
+        var tailFrame: Int
+    }
+
     var body: some View {
         // Read the model here, outside the Canvas, so SwiftUI redraws when it changes.
-        let mood = model.mood
-        let gaze = model.gaze
-        let isBlinking = model.isBlinking
+        let pose = Pose(
+            mood: model.mood,
+            activity: model.activity,
+            isFacingLeft: model.isFacingLeft,
+            gaze: model.gaze,
+            isBlinking: model.isBlinking,
+            stepFrame: model.stepFrame,
+            tailFrame: model.tailFrame
+        )
 
         Canvas { context, _ in
-            Self.paint(in: context, mood: mood, gaze: gaze, isBlinking: isBlinking)
+            Self.paint(pose, in: context)
         }
         .frame(width: Self.windowSize.width, height: Self.windowSize.height)
         .contentShape(CatHitArea())
@@ -44,31 +61,38 @@ struct CatView: View {
         }
     }
 
-    private static func paint(in context: GraphicsContext, mood: PetModel.Mood, gaze: PetModel.Gaze, isBlinking: Bool) {
+    private static func paint(_ pose: Pose, in context: GraphicsContext) {
         let top = effectsRows
-        context.draw(CatArt.sitting, x: 0, y: top, scale: pixel)
+
+        if case .walking = pose.activity {
+            let frame = CatArt.walking[pose.stepFrame % CatArt.walking.count]
+            context.draw(frame, x: 0, y: top, scale: pixel, flipped: pose.isFacingLeft)
+            return
+        }
+
+        context.draw(CatArt.sitting[pose.tailFrame], x: 0, y: top, scale: pixel)
 
         for eye in CatArt.eyes {
             let x = eye.x
             let y = top + eye.y
-            switch mood {
+            switch pose.mood {
             case .happy:
                 context.draw(CatArt.happyEye, x: x, y: y, scale: pixel)
             case .asleep:
                 context.draw(CatArt.sleepingEye, x: x, y: y, scale: pixel)
-            case .awake where isBlinking:
+            case .awake where pose.isBlinking:
                 context.draw(CatArt.blinkingEye, x: x, y: y, scale: pixel)
             case .awake:
-                drawPupil(in: context, eye: eye, gaze: gaze)
+                drawPupil(in: context, eye: eye, gaze: pose.gaze)
             }
         }
 
-        switch mood {
+        switch pose.mood {
         case .happy:
             context.draw(CatArt.heart, x: (gridWidth - CatArt.heart.width) / 2, y: 3, scale: pixel)
         case .asleep:
-            context.draw(CatArt.smallZ, x: 20, y: 6, scale: pixel)
-            context.draw(CatArt.bigZ, x: 24, y: 1, scale: pixel)
+            context.draw(CatArt.smallZ, x: 22, y: 6, scale: pixel)
+            context.draw(CatArt.bigZ, x: 26, y: 1, scale: pixel)
         case .awake:
             break
         }
@@ -79,7 +103,7 @@ struct CatView: View {
         let left = eye.x + 1 + gaze.x
         let top = eye.y + 1 + gaze.y
         for y in top..<(top + 2) {
-            for x in left..<(left + 2) where CatArt.sitting.pixel(x: x, y: y) == "W" {
+            for x in left..<(left + 2) where CatArt.sittingTailUp.pixel(x: x, y: y) == "W" {
                 let rect = CGRect(
                     x: CGFloat(x) * pixel,
                     y: CGFloat(effectsRows + y) * pixel,

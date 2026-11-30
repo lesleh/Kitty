@@ -37,7 +37,16 @@ final class PetController {
     private func tick() {
         let frame = panel.frame
         let catCentre = CGPoint(x: frame.midX, y: frame.minY + CatView.faceCentreFromBottom)
-        model.update(mouse: NSEvent.mouseLocation, catCentre: catCentre)
+
+        // The cat walks along its current height, without leaving the screen it is on.
+        let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? frame
+        let lowest = screen.minX + frame.width / 2
+        let walkableX = lowest...max(lowest, screen.maxX - frame.width / 2)
+
+        let step = model.update(mouse: NSEvent.mouseLocation, catCentre: catCentre, walkableX: walkableX)
+        if step != 0 {
+            panel.setFrameOrigin(CGPoint(x: frame.minX + step, y: frame.minY))
+        }
     }
 
     // SwiftUI reports drag distance relative to the window, which moves with the drag.
@@ -49,6 +58,8 @@ final class PetController {
     }
 
     private func continueDrag() {
+        // Holding the cat stops any walk and puts off the next one.
+        model.stopWalking()
         let mouse = NSEvent.mouseLocation
         panel.setFrameOrigin(
             CGPoint(

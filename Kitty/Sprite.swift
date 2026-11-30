@@ -38,12 +38,13 @@ enum Palette {
 
 extension GraphicsContext {
     /// Draws a sprite with its top-left corner at grid position (x, y). Each pixel is `scale` points square.
-    func draw(_ sprite: Sprite, x: Int, y: Int, scale: CGFloat) {
+    /// `flipped` mirrors it left to right.
+    func draw(_ sprite: Sprite, x: Int, y: Int, scale: CGFloat, flipped: Bool = false) {
         for (row, line) in sprite.rows.enumerated() {
             for (column, character) in line.enumerated() {
                 guard let colour = Palette.colours[character] else { continue }
                 let rect = CGRect(
-                    x: CGFloat(x + column) * scale,
+                    x: CGFloat(x + (flipped ? sprite.width - 1 - column : column)) * scale,
                     y: CGFloat(y + row) * scale,
                     width: scale,
                     height: scale
