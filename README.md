@@ -55,28 +55,25 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `cat/sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
 | `cat/walking.py` | The cat's four-frame walk cycle |
 | `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out |
+| `cat/palette.py` | The cat's colours, one letter for each |
+| `cat/export.py` | Everything the build needs from the cat: its coats, animations, face and effects |
 | `effects.py` | The heart and the sleep Zs |
 | `coat.py` | Recolours the ginger fur into other coats, using patches tied to body parts |
 | `shapes.py` | Turns shapes into outlined, shaded pixels |
 | `pixels.py` | Grid helpers and PNG output |
+| `build.py` | Writes the images and the Swift file for every species |
 
 The poses draw ginger fur. Every other coat is the same poses recoloured: for example, the calico is white with an orange patch on one ear, a black patch on the other, a black saddle and a black tail. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
 
-The colours come from `Kitty/Rendering/Sprite.swift`, which lists the colour of each letter. A `.` is transparent.
+The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
-After changing a script, rebuild the art. This rewrites `Kitty/Pets/Cat/CatArt.swift` and the image at the top of this README:
+After changing a script, rebuild the art. This writes a PNG image for every frame, eye, mouth and effect into `Kitty/Assets.xcassets/Cat`, writes `Kitty/Pets/Cat/CatArt.swift` to say which image is which, and redraws the image at the top of this README:
 
 ```bash
 python3 tools/art/build.py
 ```
 
-Do not edit `Kitty/Pets/Cat/CatArt.swift` by hand, because the next build overwrites it. To check that it matches the scripts, run the build with `--check`. It exits with status 1 if either file is out of date.
-
-To see every sprite on a light and a dark background without building the app:
-
-```bash
-python3 tools/art/preview.py sprites.png
-```
+Do not edit the images or `Kitty/Pets/Cat/CatArt.swift` by hand, because the next build overwrites them. To check that they match the scripts, run the build with `--check`. It exits with status 1 if any file is out of date, or if the asset catalog has an image the build no longer makes.
 
 ## Checking a change
 
@@ -106,14 +103,14 @@ A `Pose` is only what to draw: an animation name, a frame, the eyes, the mouth a
 | `Kitty/Behaviours` | Behaviours any pet can use |
 | `Kitty/Pets` | `Pet` (the choices in Settings), `Species` and `PetArt` |
 | `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` |
-| `Kitty/Rendering` | `PetView`, `PoseRenderer` and `Sprite` with the palette |
+| `Kitty/Rendering` | `PetView`, `PoseRenderer`, and `Sprite`, which loads an image from the asset catalog and draws it with square pixels |
 
 ## Adding a pet
 
 A new coat for the cat is mostly art:
 
 1. In each pose script in `tools/art/cat`, add the coat's patches, as the calico does.
-2. Add the coat's name to `COATS` in `tools/art/coat.py` and a line about it to `COAT_DOCS` in `tools/art/build.py`.
+2. Add the coat's name to `COATS` in `tools/art/coat.py` and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`.
 3. Run `python3 tools/art/build.py`.
 4. Add a case to `Pet` in `Kitty/Pets/Pet.swift`, with the cat as its species and the new coat as its art.
 
@@ -121,7 +118,7 @@ The Settings window shows the new pet automatically.
 
 A new species needs its own art and behaviours:
 
-1. Draw its poses in a new folder under `tools/art`. Its art must include a `sit` animation, which stands in for any animation it lacks. `build.py` writes only the cat's art file today, so it needs a second output.
+1. Draw its poses in a new folder under `tools/art`, with its own `palette.py` and an `export.py` like the cat's, and add the export to `SPECIES` in `tools/art/build.py`. Its art must include a `sit` animation, which stands in for any animation it lacks.
 2. Put behaviours only this species uses in `Kitty/Pets/<Species>`, and reuse the ones in `Kitty/Behaviours`.
 3. Add a type that conforms to `Species` and builds a `Brain` from its actions and details. One action must give way, as Idle does.
 4. Add a case to `Pet`.

@@ -1,0 +1,38 @@
+"""The cat's colours: one letter per colour, as (red, green, blue, alpha). "." is transparent.
+
+Fur shades lean yellow in the light and red in the shade, which reads warmer than plain darkening.
+"""
+
+COLOURS = {
+    "X": (59, 31, 43, 255),  # outline
+    "S": (122, 59, 46, 255),  # soft inner line, deepest fur shadow
+    "M": (200, 98, 47, 255),  # fur shadow
+    "T": (200, 98, 47, 255),  # tabby stripes
+    "J": (104, 100, 124, 255),  # black cat: sheen
+    "K": (70, 58, 60, 255),  # black cat: fur, a rusty black
+    "L": (42, 37, 44, 255),  # black cat: shadow
+    "U": (36, 31, 38, 255),  # black cat: ghost stripes
+    "O": (238, 140, 58, 255),  # fur
+    "H": (251, 182, 98, 255),  # fur highlight
+    "h": (250, 196, 132, 255),  # pale ginger highlight
+    "o": (241, 158, 84, 255),  # pale ginger
+    "n": (209, 116, 54, 255),  # pale ginger shadow and stripes
+    "E": (118, 110, 128, 255),  # black fur highlight
+    "D": (80, 74, 88, 255),  # black fur
+    "F": (54, 49, 62, 255),  # black fur shadow
+    "C": (255, 243, 226, 255),  # cream muzzle, chest and paws
+    "c": (235, 205, 181, 255),  # cream shadow
+    "P": (247, 161, 176, 255),  # pink ears and nose
+    "p": (217, 102, 126, 255),  # pink shadow
+    "m": (107, 46, 54, 255),  # mouth
+    "G": (143, 209, 106, 255),  # iris
+    "g": (78, 154, 74, 255),  # iris shadow
+    "k": (26, 19, 38, 255),  # pupil
+    "W": (255, 255, 255, 255),  # eye glint and claws
+    "w": (255, 255, 255, 153),  # motion blur behind a swat
+    "R": (240, 80, 106, 255),  # heart
+    "r": (184, 50, 90, 255),  # heart shadow
+    "Z": (157, 180, 240, 255),  # sleep Z
+    "z": (94, 114, 196, 255),  # sleep Z shadow
+    "_": (0, 0, 0, 56),  # ground shadow
+}

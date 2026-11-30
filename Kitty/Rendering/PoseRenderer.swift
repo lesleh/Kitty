@@ -6,11 +6,15 @@ enum PoseRenderer {
     /// leaving its ground shadow and any effects where they are.
     static func draw(_ pose: Pose, art: PetArt, top: Int, lift: Int, scale: CGFloat, in context: GraphicsContext) {
         let frames = art.frames(pose.animation)
+        let frame = frames[pose.frame % frames.count]
         let lift = max(lift, pose.lift)
         let y = top - lift
         let x = pose.offsetX
-        context.draw(
-            frames[pose.frame % frames.count], x: x, y: y, scale: scale, flipped: pose.isFlipped, groundOffset: lift)
+        if let shadow = frame.shadow {
+            let ground = top + frame.height - 1
+            drawShadow(shadow, under: frame, x: x, ground: ground, flipped: pose.isFlipped, scale: scale, in: context)
+        }
+        context.draw(frame, x: x, y: y, scale: scale, flipped: pose.isFlipped)
 
         let face = art.face
         if let eyes = pose.eyes {
@@ -56,24 +60,24 @@ enum PoseRenderer {
         case .hunting: context.draw(face.eyeHunting, x: x, y: y, scale: scale)
         case .closed: context.draw(face.eyeClosed, x: x, y: y, scale: scale)
         case .open(let gaze):
-            context.draw(face.eyeOpen, x: x, y: y, scale: scale)
-            drawPupil(gaze, face: face, eyeX: x, eyeY: y, scale: scale, in: context)
-        }
-    }
-
-    /// The pupil, moved one pixel towards what the pet is looking at and kept inside the iris.
-    private static func drawPupil(
-        _ gaze: Gaze, face: PetArt.Face, eyeX: Int, eyeY: Int, scale: CGFloat, in context: GraphicsContext
-    ) {
-        guard let colour = Palette.colours["k"] else { return }
-        let pupil = face.pupil
-        for y in (pupil.y + gaze.y)..<(pupil.y + gaze.y + pupil.height) {
-            for x in (pupil.x + gaze.x)..<(pupil.x + gaze.x + pupil.width)
-            where ["G", "g"].contains(face.eyeOpen.pixel(x: x, y: y)) {
-                let rect = CGRect(
-                    x: CGFloat(eyeX + x) * scale, y: CGFloat(eyeY + y) * scale, width: scale, height: scale)
-                context.fill(Path(rect), with: .color(colour))
+            let looking = Gaze(x: gaze.x.clamped(to: -1...1), y: gaze.y.clamped(to: -1...1))
+            if let eye = face.eyesOpen[looking] ?? face.eyesOpen[Gaze()] {
+                context.draw(eye, x: x, y: y, scale: scale)
             }
         }
     }
+
+    /// A soft shadow on the ground row, left where it is when the pet hops.
+    private static func drawShadow(
+        _ shadow: Range<Int>, under frame: Sprite, x: Int, ground: Int, flipped: Bool, scale: CGFloat,
+        in context: GraphicsContext
+    ) {
+        let left = flipped ? frame.width - shadow.upperBound : shadow.lowerBound
+        let rect = CGRect(
+            x: CGFloat(x + left) * scale, y: CGFloat(ground) * scale, width: CGFloat(shadow.count) * scale,
+            height: scale)
+        context.fill(Path(rect), with: .color(groundShadow))
+    }
+
+    private static let groundShadow = Color.black.opacity(0.22)
 }

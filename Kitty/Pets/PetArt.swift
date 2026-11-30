@@ -11,7 +11,8 @@ struct PetArt {
 
     /// Eyes and mouth, drawn over animations that leave the face to the app.
     struct Face {
-        let eyeOpen: Sprite
+        /// Open eyes by where the pet looks, each with its pupil moved a pixel that way.
+        let eyesOpen: [Gaze: Sprite]
         let eyeHunting: Sprite
         let eyeHappy: Sprite
         let eyeClosed: Sprite
@@ -21,8 +22,6 @@ struct PetArt {
         let tongue: Sprite
         /// Top-left corner of each eye, from the top-left of a frame.
         let eyes: [Point]
-        /// The pupil inside `eyeOpen` when looking straight ahead. It moves a pixel towards what the pet watches.
-        let pupil: (x: Int, y: Int, width: Int, height: Int)
         /// Top-left corner of `mouthOpen`, from the top-left of a frame.
         let mouth: Point
     }

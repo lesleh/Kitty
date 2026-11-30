@@ -1,31 +1,13 @@
 """Grids of palette letters: helpers to build them and write them out as PNG images.
 
-A grid is a list of rows, each a list of one-letter strings. "." is transparent. The colour of
-every other letter comes from Kitty/Rendering/Sprite.swift, so the app and these scripts share one palette.
+A grid is a list of rows, each a list of one-letter strings. "." is transparent. Each species has
+its own palette of letters, so the helpers that turn grids into colours take the palette as an argument.
 """
-import re
 import struct
 import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def load_palette():
-    source = (ROOT / "Kitty" / "Rendering" / "Sprite.swift").read_text()
-    colours = {}
-    for char, r, g, b in re.findall(r'"(.)": rgb\((\d+), (\d+), (\d+)\)', source):
-        colours[char] = (int(r), int(g), int(b), 255)
-    for char in re.findall(r'"(.)": \.white', source):
-        colours[char] = (255, 255, 255, 255)
-    for char, shade, alpha in re.findall(r'"(.)": Color\.(black|white)\.opacity\(([\d.]+)\)', source):
-        level = 0 if shade == "black" else 255
-        colours[char] = (level, level, level, round(float(alpha) * 255))
-    return colours
-
-
-PALETTE = load_palette()
-
 
 def grid(text):
     """Parses rows of letters. Every row must be the same width."""
@@ -77,8 +59,18 @@ def ground_shadow(g, x0, x1):
             g[-1][x] = "_"
 
 
+def to_rgba(g, palette, transparent="._"):
+    """Rows of (r, g, b, a) for a grid. Letters in `transparent` become clear pixels."""
+    return [[(0, 0, 0, 0) if c in transparent or c not in palette else palette[c] for c in row] for row in g]
+
+
 def write_png(path, pixels):
     """Writes rows of (r, g, b, a) tuples as an RGBA PNG."""
+    Path(path).write_bytes(png_bytes(pixels))
+
+
+def png_bytes(pixels):
+    """Rows of (r, g, b, a) tuples as the bytes of an sRGB PNG. The same pixels always give the same bytes."""
     height, width = len(pixels), len(pixels[0])
     raw = b"".join(b"\x00" + bytes(v for px in row for v in px) for row in pixels)
 
@@ -86,12 +78,10 @@ def write_png(path, pixels):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
 
     header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    Path(path).write_bytes(
-        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
-    )
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"sRGB", b"\x00") + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
-def sheet(frames, scale=6, gap=6, background=None):
+def sheet(frames, palette, scale=6, gap=6, background=None):
     """Lays frames side by side as pixels, `scale` screen pixels per sprite pixel."""
     width = max(len(f[0]) for f in frames)
     height = max(len(f) for f in frames)
@@ -103,9 +93,9 @@ def sheet(frames, scale=6, gap=6, background=None):
             for x in range(width * scale):
                 fy, fx = y // scale, x // scale
                 c = frame[fy][fx] if fy < len(frame) and fx < len(frame[0]) else "."
-                if c not in PALETTE:
+                if c not in palette:
                     continue
-                colour = PALETTE[c]
+                colour = palette[c]
                 if background is not None:
                     a = colour[3] / 255
                     colour = tuple(round(background[i] * (1 - a) + colour[i] * a) for i in range(3)) + (255,)

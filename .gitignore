@@ -6,9 +6,6 @@ build/
 # macOS
 .DS_Store
 
-# Sprite previews from tools/preview_sprites.py
-sprites.png
-
 # Python bytecode from tools/art
 __pycache__/
 

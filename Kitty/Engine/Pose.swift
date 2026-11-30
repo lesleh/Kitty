@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which way the pupils point, in whole sprite pixels: -1, 0 or 1 on each axis, y pointing down.
-struct Gaze: Equatable {
+struct Gaze: Hashable {
     var x = 0
     var y = 0
 }
@@ -23,6 +23,12 @@ struct AnimationName: Hashable {
     static let crouch = AnimationName(rawValue: "crouch")
     static let stretch = AnimationName(rawValue: "stretch")
     static let leap = AnimationName(rawValue: "leap")
+}
+
+extension AnimationName: ExpressibleByStringLiteral {
+    init(stringLiteral value: String) {
+        self.init(rawValue: value)
+    }
 }
 
 /// What to draw this moment, and nothing else. The view draws a pose without knowing why the pet is in it.

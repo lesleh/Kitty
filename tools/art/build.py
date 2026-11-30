@@ -1,218 +1,186 @@
 #!/usr/bin/env python3
-"""Builds the cat's art: writes Kitty/CatArt.swift and the README image docs/kitty.png.
+"""Builds the pets' art: PNG images in the asset catalog, a Swift file per species that says which
+image is which, and the README image docs/kitty.png.
 
 The scripts in this folder are the source of the art. Change them, then run:
 
     python3 tools/art/build.py
 
-With --check it writes nothing and exits with status 1 if either file is out of date.
+With --check it writes nothing and exits with status 1 if any output is out of date.
 """
+import json
+import shutil
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import effects  # noqa: E402
-from cat import sitting, sleeping, walking  # noqa: E402
-import coat as coats  # noqa: E402
-from coat import COATS  # noqa: E402
-from pixels import ROOT, blank, sheet, stamp, write_png  # noqa: E402
+from cat import export as cat  # noqa: E402
+from pixels import ROOT, png_bytes, sheet, to_rgba  # noqa: E402
 
-SWIFT = ROOT / "Kitty" / "Pets" / "Cat" / "CatArt.swift"
+SPECIES = [cat]
+ASSETS = ROOT / "Kitty" / "Assets.xcassets"
 IMAGE = ROOT / "docs" / "kitty.png"
-# Rows above the cat in the app window, for the heart and the Zs. Matches PetView.effectsRows.
-EFFECTS_ROWS = 10
+GAZE_NAMES = {-1: "left", 0: "middle", 1: "right"}, {-1: "up", 0: "middle", 1: "down"}
 
 
-def literal(name, g, doc):
-    rows = "\n".join("        " + "".join(r) for r in g)
-    return f'    /// {doc}\n    static let {name} = Sprite(\n        """\n{rows}\n        """)\n'
+def contents(value):
+    """A Contents.json file, laid out as Xcode writes it."""
+    return json.dumps(value, indent=2, separators=(",", " : "), sort_keys=True) + "\n"
 
 
-def coat_frames(coat):
-    """Every frame for one coat, as (name, grid, doc), names without the coat prefix."""
-    frames = []
-    for tail, name, doc in (("rest", "SittingTailRest", "Sitting, facing you, without eyes: those are drawn on top."),
-                            ("up", "SittingTailUp", "The same, with the tail lifted."),
-                            ("down", "SittingTailDown", "The same, with the tail flopped flat.")):
-        frames.append((name, sitting.sitting(tail=tail, eyes=False, coat=coat), doc))
-    frames.append(("SittingEarFlick", sitting.sitting(eyes=False, coat=coat, ear_flick=True),
-                   "Sitting, tail at rest, one ear flicked."))
-    groom_docs = ["licking the paw, tongue out", "licking the paw", "wiping the cheek", "wiping over the ear"]
-    for i, what in enumerate(groom_docs):
-        frames.append((f"Groom{i + 1}", sitting.groom(i, coat), f"Grooming: {what}."))
-    for i, which in enumerate(["left", "right"]):
-        frames.append((f"Knead{i + 1}", sitting.knead(i, coat), f"Kneading, {which} front paw lifted. The app draws the eyes."))
-    for i, which in enumerate(["left", "right"]):
-        frames.append((f"Crouch{i + 1}", sitting.crouch(i, coat), f"Crouched to pounce, shifted to the {which}."))
-    frames.append(("Stretch", walking.side(walking.STRETCH, coat), "Stretching after a nap, facing right."))
-    frames.append(("Leap", walking.side(walking.LEAP, coat), "Mid-leap, facing right."))
-    swat_docs = ["crouching, ears back", "paw raised beside the head", "swiping down and out, claws showing",
-                 "following through, paw slammed down", "settling back"]
-    for side in ("left", "right"):
-        for i, what in enumerate(swat_docs):
-            doc = f"Swat {i + 1} of {len(swat_docs)} with the paw on the {side} of the screen: {what}."
-            frames.append((f"Swat{side.capitalize()}{i + 1}", sitting.swat(side, i, coat=coat), doc))
-    for i, frame in enumerate(sleeping.frames(coat)):
-        frames.append((f"Sleeping{i + 1}", frame,
-                       ["Curled up asleep, breathing in.", "Curled up asleep, breathing out."][i]))
-    walk_docs = ["Walking right: near front paw forward.", "Walking right: passing, body raised.",
-                 "Walking right: far front paw forward.", "Walking right: passing, body raised."]
-    for i, frame in enumerate(walking.frames(coat)):
-        frames.append((f"Walking{i + 1}", frame, walk_docs[i]))
-    return frames
+FOLDER = contents({"info": {"author": "xcode", "version": 1}})
 
 
-# Animation names in Swift, by the frame-name prefix the scripts use.
-ANIMATIONS = [(".sit", "Sitting"), (".swatLeft", "SwatLeft"), (".swatRight", "SwatRight"),
-              (".sleep", "Sleeping"), (".walk", "Walking"), (".run", "Walking"), (".groom", "Groom"),
-              (".knead", "Knead"), (".crouch", "Crouch"), (".stretch", "Stretch"), (".leap", "Leap")]
+def imageset(name):
+    return contents({
+        "images": [{"filename": f"{name}.png", "idiom": "universal", "scale": "1x"}],
+        "info": {"author": "xcode", "version": 1},
+        "properties": {"compression-type": "lossless"},
+    })
 
 
-# Coats that need their own mouth sprites, because the shared ones have a cream muzzle.
-OWN_FACE = {"black": coats.BLACK_CAT}
+class Output:
+    """Collects every file the build writes, so --check can compare them all."""
+
+    def __init__(self):
+        self.files = {}
+        self.image_folders = {}
+
+    def image(self, species, name, g):
+        folder = ASSETS / species.NAME.capitalize()
+        self.image_folders.setdefault(folder, set()).add(f"{name}.imageset")
+        self.files[folder / "Contents.json"] = FOLDER.encode()
+        self.files[folder / f"{name}.imageset" / "Contents.json"] = imageset(name).encode()
+        self.files[folder / f"{name}.imageset" / f"{name}.png"] = png_bytes(to_rgba(g, species.COLOURS))
+        return name
+
+    def stale(self):
+        """Files that differ from what the build would write, and image sets it no longer writes."""
+        changed = [p for p, data in self.files.items() if not p.exists() or p.read_bytes() != data]
+        unused = [folder / entry.name for folder, names in self.image_folders.items() if folder.exists()
+                  for entry in folder.iterdir() if entry.suffix == ".imageset" and entry.name not in names]
+        return changed, unused
 
 
-def face_name(coat):
-    return f"{coat}Face" if coat in OWN_FACE else "face"
+def shadow(g):
+    """The span of the bottom row given a ground shadow, as Swift range text, or None."""
+    xs = [x for x, c in enumerate(g[-1]) if c == "_"]
+    return f"{min(xs)}..<{max(xs) + 1}" if xs else None
 
 
-def pet_art(coat, frames):
-    names = [name for name, _, _ in frames]
-    lines = []
-    for swift_name, prefix in ANIMATIONS:
-        listed = ", ".join(coat + n for n in names if n.startswith(prefix))
-        lines.append(f"            {swift_name}: [{listed}],\n")
-    return (
-        f"    static let {coat} = PetArt(\n"
-        "        animations: [\n"
-        + "".join(lines)
-        + "        ],\n"
-        f"        face: {face_name(coat)},\n"
-        "        effects: effects\n"
-        "    )\n"
-    )
+def sprite(name, g=None):
+    span = shadow(g) if g else None
+    return f'Sprite("{name}", shadow: {span})' if span else f'Sprite("{name}")'
 
 
-COAT_DOCS = {
-    "ginger": "The ginger and white tabby: pale ginger, with a white muzzle, chest, belly and legs.",
-    "calico": "The calico: white, with orange and black patches.",
-    "black": "The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.",
-}
-
-
-def face_source(name, mouth_open, mouth_yawn, doc, eyes, mouth):
-    (left_x, left_y), (right_x, right_y) = eyes
-    return (
-        f"    /// {doc}\n"
-        f"    static let {name} = PetArt.Face(\n"
-        "        eyeOpen: eyeOpen,\n"
-        "        eyeHunting: eyeHunting,\n"
-        "        eyeHappy: eyeHappy,\n"
-        "        eyeClosed: eyeClosed,\n"
-        f"        mouthOpen: {mouth_open},\n"
-        f"        mouthYawn: {mouth_yawn},\n"
-        "        tongue: tongue,\n"
-        f"        eyes: [PetArt.Point(x: {left_x}, y: {left_y}), PetArt.Point(x: {right_x}, y: {right_y})],\n"
-        "        pupil: (x: 2, y: 2, width: 1, height: 2),\n"
-        f"        mouth: PetArt.Point(x: {mouth[0]}, y: {mouth[1]})\n"
-        "    )\n"
-    )
-
-
-def swift_source():
+def species_source(species, out):
+    """The Swift file for one species, writing its images to `out` as it goes."""
+    prefix = species.NAME
     pets = []
-    parts = []
-    for coat in COATS:
-        frames = coat_frames(coat)
-        pets.append(f"    /// {COAT_DOCS[coat]}\n" + pet_art(coat, frames))
-        parts += [literal(coat + name, g, doc) for name, g, doc in frames]
-    parts.append(literal("eyeOpen", sitting.EYE_OPEN,
-                         "An open eye with its glint, without the pupil. The pupil is added at run time."))
-    parts.append(literal("eyeHunting", sitting.EYE_HUNTING, "Wide pupils, for when the cursor is close."))
-    parts.append(literal("eyeHappy", sitting.EYE_HAPPY, "A happy squint."))
-    parts.append(literal("eyeClosed", sitting.EYE_CLOSED, "A closed eye, for blinking."))
-    parts.append(literal("mouthOpen", sitting.MOUTH_OPEN, "An open mouth, for the meow."))
-    parts.append(literal("mouthYawn", sitting.MOUTH_YAWN, "A big yawn."))
-    for coat, colours in OWN_FACE.items():
-        def own(sprite):
-            return [[colours.get(ch, ch) if ch in "Cc" else ch for ch in row] for row in sprite]
-        parts.append(literal(f"{coat}MouthOpen", own(sitting.MOUTH_OPEN), f"The meow, for the {coat} coat."))
-        parts.append(literal(f"{coat}MouthYawn", own(sitting.MOUTH_YAWN), f"The yawn, for the {coat} coat."))
-    parts.append(literal("tongue", sitting.TONGUE, "The tip of the tongue poking out: a blep."))
-    parts.append(literal("purr", effects.PURR, "Drifts up from a purring cat."))
-    parts.append(literal("heart", effects.HEART, "Shown above the cat when it is petted."))
-    parts.append(literal("bigZ", effects.BIG_Z, "Floats above the sleeping cat."))
-    parts.append(literal("smallZ", effects.SMALL_Z, "Floats above the sleeping cat."))
+    for coat in species.COATS:
+        frames = species.animations(coat)
+        frames.update({name: frames[same] for name, same in species.SAME_FRAMES.items()})
+        lines = []
+        for animation, grids in frames.items():
+            own = species.SAME_FRAMES.get(animation, animation)
+            names = [out.image(species, f"{prefix}-{coat}-{own.replace('.', '-')}-{i}", g)
+                     for i, g in enumerate(grids)]
+            sprites = [sprite(n, g) for n, g in zip(names, grids)]
+            if len(sprites) == 1:
+                lines.append(f'            "{animation}": [{sprites[0]}],\n')
+            else:
+                lines.append(f'            "{animation}": [\n'
+                             + "".join(f"                {s},\n" for s in sprites) + "            ],\n")
+        face = f"{coat}Face" if coat in species.OWN_FACE else "face"
+        pets.append(f"    /// {species.COAT_DOCS[coat]}\n"
+                    f"    static let {coat} = PetArt(\n"
+                    "        animations: [\n" + "".join(lines) + "        ],\n"
+                    f"        face: {face},\n"
+                    "        effects: effects\n"
+                    "    )\n")
+
+    faces = [("face", None, f"The {prefix}'s eyes and mouth, shared by most coats.")]
+    faces += [(f"{coat}Face", coat, f"The eyes and mouth for the {coat} coat.") for coat in species.OWN_FACE]
+    face_sources = []
+    for swift_name, coat, doc in faces:
+        parts = species.face(species.OWN_FACE.get(coat))
+        mouth_prefix = f"{prefix}-{coat}" if coat else prefix
+
+        def shared(name, g):
+            return sprite(out.image(species, f"{prefix}-{name}", g))
+
+        eyes = "".join(
+            f"            Gaze(x: {gx}, y: {gy}): "
+            + shared(f"eye-open-{GAZE_NAMES[0][gx]}-{GAZE_NAMES[1][gy]}", g) + ",\n"
+            for (gx, gy), g in parts["eyes-open"].items())
+        (left_x, left_y), (right_x, right_y) = parts["eyes-at"]
+        face_sources.append(
+            f"    /// {doc}\n"
+            f"    static let {swift_name} = PetArt.Face(\n"
+            "        eyesOpen: [\n" + eyes + "        ],\n"
+            f"        eyeHunting: {shared('eye-hunting', parts['eye-hunting'])},\n"
+            f"        eyeHappy: {shared('eye-happy', parts['eye-happy'])},\n"
+            f"        eyeClosed: {shared('eye-closed', parts['eye-closed'])},\n"
+            f"        mouthOpen: {sprite(out.image(species, f'{mouth_prefix}-mouth-open', parts['mouth-open']))},\n"
+            f"        mouthYawn: {sprite(out.image(species, f'{mouth_prefix}-mouth-yawn', parts['mouth-yawn']))},\n"
+            f"        tongue: {shared('tongue', parts['tongue'])},\n"
+            f"        eyes: [PetArt.Point(x: {left_x}, y: {left_y}), PetArt.Point(x: {right_x}, y: {right_y})],\n"
+            f"        mouth: PetArt.Point(x: {parts['mouth-at'][0]}, y: {parts['mouth-at'][1]})\n"
+            "    )\n")
+
+    effects = {name: (sprite(out.image(species, f"{prefix}-{name}", g)), at)
+               for name, (g, at) in species.EFFECTS.items()}
+
+    def at(name):
+        x, y = effects[name][1]
+        return f"PetArt.Point(x: {x}, y: {y})"
 
     return (
         "// Generated by tools/art/build.py. Do not edit: change the scripts in tools/art and run it again.\n"
         "\n"
-        "/// The cat's pixel art, one letter per pixel. `Palette` lists what each letter means.\n"
-        "/// Every cat frame is 32 x 32 pixels, so the window stays the same size whatever the cat is doing.\n"
-        "/// Each coat is a `PetArt`; they share the eyes, mouth, heart and Zs.\n"
-        "enum CatArt {\n"
-        + "\n".join(pets)
-        + "\n"
-        + "\n".join(parts)
-        + "\n"
-        + face_source("face", "mouthOpen", "mouthYawn", "The cat's eyes and mouth, shared by most coats.",
-                      sitting.EYES, sitting.MOUTH_AT)
-        + "".join(
-            "\n" + face_source(face_name(coat), f"{coat}MouthOpen", f"{coat}MouthYawn",
-                               f"The eyes and mouth for the {coat} coat.", sitting.EYES, sitting.MOUTH_AT)
-            for coat in OWN_FACE)
-        + "\n"
-        "    /// The heart, Zs and purr, shared by every coat. Zs sit above the sleeping cat's head.\n"
+        f"/// The {prefix}'s art. The images are in the asset catalog, under {prefix.capitalize()}; this file says\n"
+        "/// which image is which. Each coat is a `PetArt`, and they share the eyes, the heart and the Zs.\n"
+        f"enum {species.SWIFT_TYPE} {{\n"
+        + "\n".join(pets) + "\n"
+        + "\n".join(face_sources) + "\n"
+        f"    /// The heart, Zs and purr, shared by every coat. Zs sit above the sleeping {prefix}'s head.\n"
         "    static let effects = PetArt.Effects(\n"
-        "        heart: heart,\n"
-        "        heartTop: 2,\n"
-        "        smallZ: smallZ,\n"
-        "        smallZAt: PetArt.Point(x: 15, y: 15),\n"
-        "        bigZ: bigZ,\n"
-        "        bigZAt: PetArt.Point(x: 20, y: 7),\n"
-        "        purr: purr,\n"
-        "        purrAt: PetArt.Point(x: 22, y: 5)\n"
+        f"        heart: {effects['heart'][0]},\n"
+        f"        heartTop: {effects['heart'][1][1]},\n"
+        f"        smallZ: {effects['small-z'][0]},\n"
+        f"        smallZAt: {at('small-z')},\n"
+        f"        bigZ: {effects['big-z'][0]},\n"
+        f"        bigZAt: {at('big-z')},\n"
+        f"        purr: {effects['purr'][0]},\n"
+        f"        purrAt: {at('purr')}\n"
         "    )\n"
         "}\n"
     )
 
 
-def showcase():
-    """The README image: sitting, swatting, meowing, asleep and walking, as the app shows them, then the other coats."""
-    def framed(g):
-        return blank(32, EFFECTS_ROWS) + [row[:] for row in g]
-
-    looking = framed(sitting.sitting(-1, 0))
-    swatting = framed(sitting.swat("left", 2))
-    happy = framed(sitting.with_face(sitting.sitting(eyes=False), sitting.EYE_HAPPY, mouth_open=True))
-    stamp(happy, effects.HEART, 13, 2)
-    asleep = framed(sleeping.frames()[0])
-    stamp(asleep, effects.SMALL_Z, 15, 15)
-    stamp(asleep, effects.BIG_Z, 20, 7)
-    walk = framed(walking.frames()[0])
-    calico = framed(sitting.sitting(1, 0, coat="calico"))
-    black = framed(sitting.sitting(-1, 0, coat="black"))
-    return sheet([looking, swatting, happy, asleep, walk, calico, black])
+def build():
+    out = Output()
+    for species in SPECIES:
+        path = ROOT / "Kitty" / "Pets" / species.NAME.capitalize() / f"{species.SWIFT_TYPE}.swift"
+        out.files[path] = species_source(species, out).encode()
+    out.files[IMAGE] = png_bytes(sheet(cat.showcase(), cat.COLOURS))
+    return out
 
 
 def main():
-    check = "--check" in sys.argv[1:]
-    source = swift_source()
-    scratch = Path(tempfile.mkdtemp()) / "kitty.png" if check else IMAGE
-    write_png(scratch, showcase())
-    stale = []
-    if SWIFT.read_text() != source:
-        stale.append(SWIFT)
-    if check and scratch.read_bytes() != IMAGE.read_bytes():
-        stale.append(IMAGE)
-    if check:
-        for path in stale:
+    out = build()
+    changed, unused = out.stale()
+    if "--check" in sys.argv[1:]:
+        for path in changed + unused:
             print(f"Out of date: {path.relative_to(ROOT)}")
-        sys.exit(1 if stale else 0)
-    SWIFT.write_text(source)
-    print(f"Wrote {SWIFT.relative_to(ROOT)} and {IMAGE.relative_to(ROOT)}")
+        sys.exit(1 if changed or unused else 0)
+    for path in changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(out.files[path])
+    for path in unused:
+        shutil.rmtree(path)
+    print(f"Wrote {len(changed)} files and removed {len(unused)} unused images.")
 
 
 if __name__ == "__main__":
