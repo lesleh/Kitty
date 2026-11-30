@@ -64,3 +64,7 @@ The image shows each sprite on a light and a dark background, in the order they 
 | `Kitty/CatView.swift` | Draws the current pose and handles clicks and drags |
 | `Kitty/Sprite.swift` | The sprite type, the palette, and pixel drawing |
 | `Kitty/CatArt.swift` | The art |
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
