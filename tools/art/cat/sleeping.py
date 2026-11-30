@@ -1,5 +1,5 @@
 """The cat curled up asleep, facing left, in two breathing frames."""
-import coat as coats
+from cat import coat as coats
 from pixels import ground_shadow
 from shapes import Canvas
 

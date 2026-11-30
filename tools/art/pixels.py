@@ -81,23 +81,14 @@ def png_bytes(pixels):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"sRGB", b"\x00") + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
-def sheet(frames, palette, scale=6, gap=6, background=None):
-    """Lays frames side by side as pixels, `scale` screen pixels per sprite pixel."""
+def sheet(frames, scale=6, gap=6):
+    """Lays frames of (r, g, b, a) pixels side by side, `scale` screen pixels per sprite pixel."""
     width = max(len(f[0]) for f in frames)
     height = max(len(f) for f in frames)
-    clear = (0, 0, 0, 0) if background is None else background + (255,)
-    out = [[clear] * ((len(frames) * (width + gap) - gap) * scale) for _ in range(height * scale)]
+    out = [[(0, 0, 0, 0)] * ((len(frames) * (width + gap) - gap) * scale) for _ in range(height * scale)]
     for index, frame in enumerate(frames):
         left = index * (width + gap) * scale
-        for y in range(height * scale):
-            for x in range(width * scale):
-                fy, fx = y // scale, x // scale
-                c = frame[fy][fx] if fy < len(frame) and fx < len(frame[0]) else "."
-                if c not in palette:
-                    continue
-                colour = palette[c]
-                if background is not None:
-                    a = colour[3] / 255
-                    colour = tuple(round(background[i] * (1 - a) + colour[i] * a) for i in range(3)) + (255,)
-                out[y][left + x] = colour
+        for y in range(min(height, len(frame)) * scale):
+            for x in range(min(width, len(frame[0])) * scale):
+                out[y][left + x] = frame[y // scale][x // scale]
     return out

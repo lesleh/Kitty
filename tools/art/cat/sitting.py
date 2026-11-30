@@ -1,7 +1,7 @@
 """The cat sitting and facing you: body, tail positions, swats, eyes and mouth."""
 import math
 
-import coat as coats
+from cat import coat as coats
 from pixels import grid, ground_shadow, stamp
 from shapes import Canvas
 

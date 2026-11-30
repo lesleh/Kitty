@@ -1,6 +1,6 @@
 """Everything the build needs from the cat: every frame of every coat, the face parts and the effects."""
-import coat as coats
-import effects
+from cat import coat as coats
+from cat import effects
 from cat import sitting, sleeping, walking
 from cat.palette import COLOURS
 from pixels import blank, stamp

@@ -1,5 +1,5 @@
 """The cat walking right, side on with a three-quarter head, in a four-frame step cycle."""
-import coat as coats
+from cat import coat as coats
 from pixels import grid, ground_shadow, stamp
 from shapes import Canvas
 

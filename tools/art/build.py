@@ -186,7 +186,9 @@ def build():
     for species in SPECIES:
         path = ROOT / "Kitty" / "Pets" / species.NAME.capitalize() / f"{species.SWIFT_TYPE}.swift"
         out.files[path] = species_source(species, out).encode()
-    out.files[IMAGE] = png_bytes(sheet(cat.showcase(), cat.COLOURS))
+    # The ground shadow stays in, so the README image shows it.
+    showcase = [to_rgba(g, s.COLOURS, transparent=".") for s in SPECIES for g in s.showcase()]
+    out.files[IMAGE] = png_bytes(sheet(showcase))
     return out
 
 

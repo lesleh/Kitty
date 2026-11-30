@@ -1,4 +1,4 @@
-"""Small sprites drawn around the cat: the heart and the sleep Zs."""
+"""Small sprites drawn around the cat: the heart, the purr and the sleep Zs."""
 from pixels import grid, outlined
 
 HEART = grid("""
