@@ -41,6 +41,7 @@ final class Brain {
         if cursorMoved {
             lastCursor = world.cursor
             memory.lastActiveAt = now
+            memory.cursorMovedAt = now
         }
         if memory.homeX == nil { memory.homeX = world.position.x }
         let moment = Moment(world: world, elapsed: elapsed, cursorMoved: cursorMoved, memory: memory)

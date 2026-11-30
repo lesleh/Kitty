@@ -154,4 +154,18 @@ struct PersonalityTests {
         sim.run(1.6, cursor: .farAwayStill)
         #expect(sim.pose.mouth != .yawn)
     }
+
+    @Test func kneadsWhenTheCursorRestsOnItsFace() {
+        let sim = PetSim()
+        sim.run(1.2, cursor: .still(CGVector(dx: 0, dy: 10)))
+        #expect(sim.pose.animation != .knead)
+        var frames = Set<Int>()
+        sim.run(2, cursor: .still(CGVector(dx: 0, dy: 10))) { sim in
+            if sim.pose.animation == .knead { frames.insert(sim.pose.frame) }
+        }
+        #expect(frames == [0, 1])
+        #expect(sim.pose.eyes == .happy && sim.pose.effects == [.purr])
+        sim.run(PetSim.tick * 2, cursor: .moving(CGVector(dx: 0, dy: 10)))
+        #expect(sim.pose.animation != .knead)
+    }
 }

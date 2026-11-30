@@ -60,6 +60,11 @@ struct CatTuning {
         frames: [0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2], frameTimes: Array(repeating: 0.22, count: 11))
     var timeBetweenGrooms: ClosedRange<TimeInterval> = 25...70
 
+    /// Kneading: with the cursor resting this close to the eyes for this long, tread and purr.
+    var kneadWithin: CGFloat = 45
+    var kneadAfter: TimeInterval = 1.5
+    var knead = Clip(frameCount: 2, every: 0.3, loops: true)
+
     /// A blep: the tip of the tongue left poking out.
     var blepFor: TimeInterval = 2.5
     var timeBetweenBleps: ClosedRange<TimeInterval> = 40...120

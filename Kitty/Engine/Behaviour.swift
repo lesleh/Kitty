@@ -7,6 +7,8 @@ final class PetMemory {
     var homeX: CGFloat?
     /// When something last happened: the cursor moved or the pet was petted.
     var lastActiveAt: Date
+    /// When the cursor last moved.
+    var cursorMovedAt: Date
     /// Goes up by one for each hop.
     var hops = 0
     /// When the pet last woke from a nap by itself noticing the cursor.
@@ -14,6 +16,7 @@ final class PetMemory {
 
     init(now: Date) {
         lastActiveAt = now
+        cursorMovedAt = now
     }
 }
 

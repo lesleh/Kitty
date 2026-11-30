@@ -17,6 +17,7 @@ struct Cat: Species {
                     timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps, random: random),
                 Swat(zone: tuning.swatZone, clip: tuning.swatClip, cooldown: tuning.swatCooldown),
                 Groom(clip: tuning.groom, timeBetween: tuning.timeBetweenGrooms, random: random),
+                Knead(within: tuning.kneadWithin, after: tuning.kneadAfter, clip: tuning.knead),
                 Zoomies(
                     speed: tuning.zoomiesSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestZoom,
                     timeBetween: tuning.timeBetweenZoomies(at:), steps: tuning.zoomiesSteps, random: random),
