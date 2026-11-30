@@ -1,0 +1,85 @@
+import CoreGraphics
+import Foundation
+import Observation
+
+/// Runs one pet's behaviours: picks the action, layers on the details and publishes the pose to draw.
+@Observable
+final class Brain {
+    /// What to draw. The view reads only this.
+    private(set) var pose = Pose(animation: .sit, eyes: .open(Gaze()))
+
+    @ObservationIgnored private let actions: [any Action]
+    @ObservationIgnored private let details: [any Detail]
+    @ObservationIgnored private let idle: any Action
+    @ObservationIgnored private var current: any Action
+    @ObservationIgnored private let memory: PetMemory
+    @ObservationIgnored private var lastUpdateAt: Date?
+    @ObservationIgnored private var lastCursor: CGPoint?
+
+    /// One of `actions` must give way, and want to run whenever nothing else does: it is what the pet does
+    /// when idle.
+    init(actions: [any Action], details: [any Detail], now: Date) {
+        self.actions = actions.sorted { $0.priority > $1.priority }
+        guard let idle = self.actions.last(where: { $0.givesWay }) else {
+            preconditionFailure("A pet needs an action that gives way, to do when nothing else is happening")
+        }
+        self.idle = idle
+        self.details = details
+        current = idle
+        memory = PetMemory(now: now)
+    }
+
+    /// Where the pet's centre sits when at home, once known.
+    var homeX: CGFloat? { memory.homeX }
+
+    /// Call on every tick. Returns how far to move the pet right, in points.
+    func update(_ world: World) -> CGFloat {
+        let now = world.now
+        let elapsed = min(lastUpdateAt.map { now.timeIntervalSince($0) } ?? 0, 0.1)
+        lastUpdateAt = now
+        let cursorMoved = world.cursor != lastCursor
+        if cursorMoved {
+            lastCursor = world.cursor
+            memory.lastActiveAt = now
+        }
+        if memory.homeX == nil { memory.homeX = world.position.x }
+        let moment = Moment(world: world, elapsed: elapsed, cursorMoved: cursorMoved, memory: memory)
+        if let x = moment.droppedAt { memory.homeX = x }
+
+        for action in actions where action !== current {
+            action.notice(moment)
+        }
+        if let next = actions.first(where: { $0 !== current && mayTakeOver($0) && $0.wants(moment) }) {
+            current.stop(moment)
+            current = next
+            next.start(moment)
+        }
+
+        // An action that finishes hands over to whatever wants to go next, in the same tick.
+        var dx: CGFloat = 0
+        var step = current.update(moment)
+        var handovers = 0
+        while step == nil || step?.isLast == true, handovers < actions.count {
+            dx += step?.dx ?? 0
+            let finished = current
+            finished.stop(moment)
+            current = actions.first { $0 !== finished && $0.wants(moment) } ?? idle
+            current.start(moment)
+            step = current.update(moment)
+            handovers += 1
+        }
+
+        var newPose = step?.pose ?? pose
+        dx += step?.dx ?? 0
+        for detail in details {
+            detail.adjust(&newPose, moment, isSitting: current.showsSittingDetails)
+        }
+        newPose.hops = memory.hops
+        if newPose != pose { pose = newPose }
+        return dx
+    }
+
+    private func mayTakeOver(_ candidate: any Action) -> Bool {
+        candidate.priority > current.priority && (candidate.interrupts || current.givesWay)
+    }
+}

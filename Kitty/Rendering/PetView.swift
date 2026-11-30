@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The pet's window contents: draws the model's pose and passes on clicks and drags.
+/// The pet's window contents: draws the brain's pose and passes on clicks and drags.
 struct PetView: View {
     /// Size of one sprite pixel, in points.
     nonisolated static let pixel: CGFloat = 4
@@ -14,7 +14,7 @@ struct PetView: View {
     static let faceCentreFromBottom =
         CGFloat(gridHeight - effectsRows - CatArt.face.eyes[0].y - CatArt.face.eyeOpen.height / 2) * pixel
 
-    let model: PetModel
+    let brain: Brain
     let onPet: () -> Void
     let onDragBegan: (CGSize) -> Void
     let onDragChanged: () -> Void
@@ -27,7 +27,7 @@ struct PetView: View {
     var body: some View {
         // Read these here, outside the Canvas, so SwiftUI redraws when they change.
         let art = pet.art
-        let pose = model.pose
+        let pose = brain.pose
 
         // The hop is passed into the drawing so only the pet moves: the heart and the
         // ground shadow stay put, and nothing is pushed out of the top of the window.

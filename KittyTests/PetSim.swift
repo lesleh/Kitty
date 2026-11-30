@@ -48,13 +48,13 @@ final class PetSim {
     private var tickCount = 0
     private var anchor: CGPoint
     private var lastMouse: CGPoint
-    let model: PetModel
+    let brain: Brain
 
     init(x: CGFloat = 1584, seed: UInt64 = 1) {
         self.x = x
         anchor = CGPoint(x: x, y: y)
         lastMouse = CGPoint(x: x + 600, y: y + 300)
-        model = PetModel(now: now, random: Randomness(SeededRandom(state: seed)))
+        brain = CatBehaviour.brain(now: now, random: Randomness(SeededRandom(state: seed)))
     }
 
     /// Runs for `seconds`, calling `each` after every tick.
@@ -77,12 +77,12 @@ final class PetSim {
             mouse = CGPoint(x: anchor.x + offset.dx, y: anchor.y + offset.dy)
         }
         lastMouse = mouse
-        x += model.update(World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen))
+        x += brain.update(World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen))
     }
 
     /// Hands events over straight away, with no time passing and the cursor where it was.
     private func deliver(_ events: [PetEvent]) {
-        x += model.update(
+        x += brain.update(
             World(now: now, cursor: lastMouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, events: events))
     }
 
@@ -98,11 +98,13 @@ final class PetSim {
         deliver([.dropped(x: newX)])
     }
 
-    var allowedX: ClosedRange<CGFloat> { model.walkableX(onScreenX: Self.screen) }
+    var allowedX: ClosedRange<CGFloat> {
+        Wander.walkableX(home: brain.homeX, onScreenX: Self.screen, radius: CatTuning().wanderRadius)
+    }
 
     // What you would see, read from the pose the view draws.
 
-    var pose: Pose { model.pose }
+    var pose: Pose { brain.pose }
     var isAsleep: Bool { pose.animation == .sleep }
     var isWalking: Bool { pose.animation == .walk }
     var isFacingLeft: Bool { pose.isFlipped }

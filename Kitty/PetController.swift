@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// Owns the floating window, moves it when dragged and feeds the cursor position to the model.
+/// Owns the floating window, moves it when dragged and feeds what the pet senses to its brain.
 final class PetController {
-    private let model = PetModel()
+    private let brain = CatBehaviour.brain()
     private let panel: PetPanel
     private var timer: Timer?
 
-    /// Events since the last tick, handed to the model on the next one.
+    /// Events since the last tick, handed to the brain on the next one.
     private var events: [PetEvent] = []
     private var dragStartMouse: CGPoint = .zero
     private var dragStartOrigin: CGPoint = .zero
@@ -16,7 +16,7 @@ final class PetController {
         panel = PetPanel(size: PetView.windowSize)
 
         let view = PetView(
-            model: model,
+            brain: brain,
             onPet: { [weak self] in self?.events.append(.petted) },
             onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
             onDragChanged: { [weak self] in self?.continueDrag() },
@@ -52,7 +52,7 @@ final class PetController {
         let world = World(
             now: .now, cursor: NSEvent.mouseLocation, position: catCentre, onScreenX: onScreenX, events: events)
         events = []
-        let step = model.update(world)
+        let step = brain.update(world)
         if step != 0 {
             panel.setFrameOrigin(CGPoint(x: frame.minX + step, y: frame.minY))
         }
