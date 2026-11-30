@@ -2,11 +2,12 @@ import Foundation
 
 /// Curling up after a while with nothing happening, breathing slowly. Moving the cursor wakes the pet.
 final class Sleep: Action {
-    let after: TimeInterval
+    /// Seconds of nothing happening before a nap, which can depend on the time of day.
+    let after: (Date) -> TimeInterval
     let breathing: Clip
     private var playback: Playback?
 
-    init(after: TimeInterval, breathing: Clip) {
+    init(after: @escaping (Date) -> TimeInterval, breathing: Clip) {
         self.after = after
         self.breathing = breathing
     }
@@ -15,7 +16,7 @@ final class Sleep: Action {
     var interrupts: Bool { true }
 
     func wants(_ moment: Moment) -> Bool {
-        moment.now.timeIntervalSince(moment.memory.lastActiveAt) > after
+        moment.now.timeIntervalSince(moment.memory.lastActiveAt) > after(moment.now)
     }
 
     func start(_ moment: Moment) {

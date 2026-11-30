@@ -10,14 +10,14 @@ struct Cat: Species {
                 Idle(),
                 Held(),
                 React(duration: tuning.happyFor, purrAfter: tuning.purrAfter, purrFor: tuning.purrFor),
-                Sleep(after: tuning.sleepAfter, breathing: tuning.breathing),
+                Sleep(after: tuning.sleepAfter(at:), breathing: tuning.breathing),
                 Wander(
                     speed: tuning.walkSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestWalk,
-                    timeBetween: tuning.timeBetweenWalks, steps: tuning.steps, random: random),
+                    timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps, random: random),
                 Swat(zone: tuning.swatZone, clip: tuning.swatClip, cooldown: tuning.swatCooldown),
                 Zoomies(
                     speed: tuning.zoomiesSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestZoom,
-                    timeBetween: tuning.timeBetweenZoomies, steps: tuning.zoomiesSteps, random: random),
+                    timeBetween: tuning.timeBetweenZoomies(at:), steps: tuning.zoomiesSteps, random: random),
             ],
             details: [
                 LookAtCursor(lookAheadWithin: tuning.lookAheadWithin),

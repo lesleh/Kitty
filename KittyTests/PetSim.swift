@@ -42,7 +42,9 @@ final class PetSim {
     /// A 1728pt-wide screen with a 128pt-wide cat: its centre can be from 72 to 1656.
     static let screen: ClosedRange<CGFloat> = 72...1656
 
-    private(set) var now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    /// Midnight UTC on a day in 2026; runs start at `hour` past it.
+    private static let midnight = Date(timeIntervalSinceReferenceDate: 799_977_600)
+    private(set) var now: Date
     private(set) var x: CGFloat
     let y: CGFloat = 200
     private var tickCount = 0
@@ -50,11 +52,15 @@ final class PetSim {
     private var lastMouse: CGPoint
     let brain: Brain
 
-    init(x: CGFloat = 1584, seed: UInt64 = 1) {
+    /// Starts at midday by default, when the cat is neither sleepy nor lively.
+    init(x: CGFloat = 1584, seed: UInt64 = 1, hour: Int = 12) {
         self.x = x
+        now = Self.midnight + TimeInterval(hour) * 3600
         anchor = CGPoint(x: x, y: y)
         lastMouse = CGPoint(x: x + 600, y: y + 300)
-        brain = Cat().makeBrain(now: now, random: Randomness(SeededRandom(state: seed)))
+        var tuning = CatTuning()
+        tuning.calendar.timeZone = TimeZone(identifier: "UTC")!
+        brain = Cat(tuning: tuning).makeBrain(now: now, random: Randomness(SeededRandom(state: seed)))
     }
 
     /// Runs for `seconds`, calling `each` after every tick.

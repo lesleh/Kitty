@@ -3,8 +3,32 @@ import Foundation
 
 /// Every number that shapes how the cat behaves, in one place to tune by feel.
 struct CatTuning {
+    /// How lively the cat is. Like a real cat, it is sleepy at night and livelier in the evening.
+    enum Energy {
+        case sleepy
+        case normal
+        case lively
+    }
+
+    /// The calendar for telling the time of day. Tests fix it to one time zone.
+    var calendar = Calendar.current
+
+    func energy(at date: Date) -> Energy {
+        switch calendar.component(.hour, from: date) {
+        case 23, 0..<7: .sleepy
+        case 18..<23: .lively
+        default: .normal
+        }
+    }
+
     /// Seconds without cursor movement before the cat curls up.
-    var sleepAfter: TimeInterval = 20
+    func sleepAfter(at date: Date) -> TimeInterval {
+        switch energy(at: date) {
+        case .sleepy: 8
+        case .normal: 20
+        case .lively: 30
+        }
+    }
     var breathing = Clip(frameCount: 2, every: 1.4, loops: true)
     /// How long the happy face lasts after a pat.
     var happyFor: TimeInterval = 1.5
@@ -35,7 +59,13 @@ struct CatTuning {
     /// Points a second.
     var walkSpeed: CGFloat = 40
     var steps = Clip(frameCount: 4, every: 0.15, loops: true)
-    var timeBetweenWalks: ClosedRange<TimeInterval> = 8...20
+    func timeBetweenWalks(at date: Date) -> ClosedRange<TimeInterval> {
+        switch energy(at: date) {
+        case .sleepy: 16...40
+        case .normal: 8...20
+        case .lively: 6...14
+        }
+    }
     var shortestWalk: CGFloat = 80
     /// How far either side of home the cat will walk.
     var wanderRadius: CGFloat = 150
@@ -43,7 +73,14 @@ struct CatTuning {
     /// Zoomies: a sudden sprint to the far side of home.
     var zoomiesSpeed: CGFloat = 170
     var zoomiesSteps = Clip(frameCount: 4, every: 0.07, loops: true)
-    var timeBetweenZoomies: ClosedRange<TimeInterval> = 90...240
+    /// No zoomies at night.
+    func timeBetweenZoomies(at date: Date) -> ClosedRange<TimeInterval>? {
+        switch energy(at: date) {
+        case .sleepy: nil
+        case .normal: 90...240
+        case .lively: 30...90
+        }
+    }
     var shortestZoom: CGFloat = 120
 
     var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)

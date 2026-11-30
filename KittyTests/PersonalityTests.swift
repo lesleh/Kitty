@@ -79,4 +79,28 @@ struct PersonalityTests {
         sim.run(0.3, cursor: .farAway)
         #expect(sim.showsHeart)
     }
+
+    private func zoomiesIn15Minutes(hour: Int) -> Int {
+        let sim = PetSim(hour: hour)
+        var runs = 0
+        var wasRunning = false
+        sim.run(900, cursor: .farAway) { sim in
+            if sim.isRunning && !wasRunning { runs += 1 }
+            wasRunning = sim.isRunning
+        }
+        return runs
+    }
+
+    @Test func napsSoonerAtNight() {
+        let sim = PetSim(hour: 2)
+        sim.run(7.9, cursor: .farAwayStill)
+        #expect(!sim.isAsleep)
+        sim.run(0.3, cursor: .farAwayStill)
+        #expect(sim.isAsleep)
+    }
+
+    @Test func noZoomiesAtNightAndMoreInTheEvening() {
+        #expect(zoomiesIn15Minutes(hour: 2) == 0)
+        #expect(zoomiesIn15Minutes(hour: 19) > zoomiesIn15Minutes(hour: 12))
+    }
 }

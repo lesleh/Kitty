@@ -6,7 +6,8 @@ final class Zoomies: Action {
     let speed: CGFloat
     let radius: CGFloat
     let shortest: CGFloat
-    let timeBetween: ClosedRange<TimeInterval>
+    /// Time between runs, which can depend on the time of day. Nil means no zoomies at that time.
+    let timeBetween: (Date) -> ClosedRange<TimeInterval>?
     let steps: Clip
     private let random: Randomness
 
@@ -17,8 +18,8 @@ final class Zoomies: Action {
 
     /// `speed` is in points a second. Runs shorter than `shortest` are not worth the fuss.
     init(
-        speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: ClosedRange<TimeInterval>, steps: Clip,
-        random: Randomness
+        speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: @escaping (Date) -> ClosedRange<TimeInterval>?,
+        steps: Clip, random: Randomness
     ) {
         self.speed = speed
         self.radius = radius
@@ -36,6 +37,10 @@ final class Zoomies: Action {
 
     func wants(_ moment: Moment) -> Bool {
         guard let nextRunAt, moment.now >= nextRunAt else { return false }
+        guard timeBetween(moment.now) != nil else {
+            schedule(moment)
+            return false
+        }
         // Run to whichever end of home is further away.
         let range = Wander.walkableX(home: moment.memory.homeX, onScreenX: moment.world.onScreenX, radius: radius)
         let x = moment.world.position.x
@@ -64,7 +69,8 @@ final class Zoomies: Action {
 
     func stop(_ moment: Moment) { schedule(moment) }
 
+    /// With no zoomies due at this time of day, checks again in a minute.
     private func schedule(_ moment: Moment) {
-        nextRunAt = moment.now + random.interval(timeBetween)
+        nextRunAt = moment.now + (timeBetween(moment.now).map { random.interval($0) } ?? 60)
     }
 }

@@ -6,7 +6,8 @@ final class Wander: Action {
     let speed: CGFloat
     let radius: CGFloat
     let shortest: CGFloat
-    let timeBetween: ClosedRange<TimeInterval>
+    /// Time between walks, which can depend on the time of day.
+    let timeBetween: (Date) -> ClosedRange<TimeInterval>
     let steps: Clip
     private let random: Randomness
 
@@ -17,8 +18,8 @@ final class Wander: Action {
 
     /// `speed` is in points a second. Walks shorter than `shortest` are not worth getting up for.
     init(
-        speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: ClosedRange<TimeInterval>, steps: Clip,
-        random: Randomness
+        speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: @escaping (Date) -> ClosedRange<TimeInterval>,
+        steps: Clip, random: Randomness
     ) {
         self.speed = speed
         self.radius = radius
@@ -71,6 +72,6 @@ final class Wander: Action {
     func stop(_ moment: Moment) { schedule(moment) }
 
     private func schedule(_ moment: Moment) {
-        nextWalkAt = moment.now + random.interval(timeBetween)
+        nextWalkAt = moment.now + random.interval(timeBetween(moment.now))
     }
 }
