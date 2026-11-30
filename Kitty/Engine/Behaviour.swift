@@ -65,7 +65,7 @@ protocol Action: AnyObject {
     var interrupts: Bool { get }
     /// Lets any higher-priority action take over, whether or not it interrupts.
     var givesWay: Bool { get }
-    /// While running, the sitting details (blinking, gaze, tail swish) are layered on its pose.
+    /// While running, the sitting details, such as blinking, are layered on its pose.
     var showsSittingDetails: Bool { get }
 
     /// Called every tick while another action runs, for timers and cooldowns.

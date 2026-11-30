@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The Settings window. Kitty owns it directly, rather than using a SwiftUI `Settings` scene,
-/// because only the app's own menus can open that scene, and the cat's right-click menu cannot.
+/// because only the app's own menus can open that scene, and the pet's right-click menu cannot.
 final class SettingsWindow {
     static let shared = SettingsWindow()
 

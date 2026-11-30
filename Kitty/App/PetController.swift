@@ -83,15 +83,15 @@ final class PetController {
             showBrain()
         }
         let frame = panel.frame
-        let catCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
+        let petCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
 
-        // The cat walks along its current height, without leaving the screen it is on.
+        // The pet walks along its current height, without leaving the screen it is on.
         let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? frame
         let lowest = screen.minX + frame.width / 2
         let onScreenX = lowest...max(lowest, screen.maxX - frame.width / 2)
 
         let world = World(
-            now: .now, cursor: NSEvent.mouseLocation, position: catCentre, onScreenX: onScreenX, events: events)
+            now: .now, cursor: NSEvent.mouseLocation, position: petCentre, onScreenX: onScreenX, events: events)
         events = []
         let step = brain.update(world)
         if step != 0 {
@@ -123,7 +123,7 @@ final class PetController {
     }
 }
 
-/// Remembers where the cat was last dropped, so it comes back to the same spot on the next launch.
+/// Remembers where the pet was last dropped, so it comes back to the same spot on the next launch.
 enum SavedPlacement {
     private static let key = "catOrigin"
 
@@ -131,8 +131,8 @@ enum SavedPlacement {
         defaults.set([Double(origin.x), Double(origin.y)], forKey: key)
     }
 
-    /// The saved window origin, or nil if there is none or the cat would no longer be on any screen.
-    /// `screens` are whole screen frames, not visible frames: the cat may sit over the Dock if you put it there.
+    /// The saved window origin, or nil if there is none or the pet would no longer be on any screen.
+    /// `screens` are whole screen frames, not visible frames: the pet may sit over the Dock if you put it there.
     static func load(
         size: CGSize,
         screens: [CGRect] = NSScreen.screens.map(\.frame),

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The Settings window: choose which pet sits on the desktop.
 struct SettingsView: View {
-    @AppStorage(Pet.storageKey) private var pet: Pet = .gingerCat
+    @AppStorage(Pet.storageKey) private var pet: Pet = .default
 
     /// Two pets to a row, so more pets add rows rather than widening the window.
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)

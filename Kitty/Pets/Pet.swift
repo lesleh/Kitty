@@ -9,6 +9,8 @@ enum Pet: String, CaseIterable, Identifiable {
 
     /// The user defaults key for the chosen pet.
     static let storageKey = "pet"
+    /// The pet until one is chosen in Settings.
+    static let `default` = Pet.gingerCat
 
     var id: Self { self }
 
@@ -23,7 +25,7 @@ enum Pet: String, CaseIterable, Identifiable {
 
     /// The pet chosen in Settings.
     static var current: Pet {
-        UserDefaults.standard.string(forKey: storageKey).flatMap(Pet.init(rawValue:)) ?? .gingerCat
+        UserDefaults.standard.string(forKey: storageKey).flatMap(Pet.init(rawValue:)) ?? .default
     }
 
     var species: any Species {

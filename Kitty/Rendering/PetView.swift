@@ -27,7 +27,7 @@ struct PetView: View {
 
     @State private var isDragging = false
     /// The pet chosen in Settings. Changing it there redraws the pet straight away.
-    @AppStorage(Pet.storageKey) private var pet: Pet = .gingerCat
+    @AppStorage(Pet.storageKey) private var pet: Pet = .default
 
     var body: some View {
         // Read these here, outside the Canvas, so SwiftUI redraws when they change.
