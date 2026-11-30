@@ -7,6 +7,7 @@ colours. Patches are ellipses tied to a body part, so they stay in place as the 
 COATS = ["ginger", "calico"]
 
 ORANGE = {}  # ginger fur, unchanged
+LIGHT_GINGER = {"H": "h", "O": "o", "M": "n"}  # a paler, softer ginger
 WHITE = {"H": "C", "O": "C", "M": "c"}
 WHITE_SHADED = {"H": "C", "O": "c", "M": "c"}  # far-side legs, which sit in shadow
 BLACK = {"H": "E", "O": "D", "M": "F"}

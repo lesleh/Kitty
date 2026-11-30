@@ -86,7 +86,7 @@ def pet_art(coat, frames):
     )
 
 
-COAT_DOCS = {"ginger": "The ginger tabby.", "calico": "The calico: white, with orange and black patches."}
+COAT_DOCS = {"ginger": "The ginger and white tabby: pale ginger, with a white muzzle, chest, belly and legs.", "calico": "The calico: white, with orange and black patches."}
 
 
 def swift_source():

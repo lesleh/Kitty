@@ -38,6 +38,19 @@ CCmCmC
 """)
 
 
+def ginger_patches(b):
+    """Ginger and white, side-on: white muzzle and chin, chest, belly and legs."""
+    return [
+        coats.patch("head", 26.5, 18.6 + b, 4.6, 3.2, coats.WHITE),
+        coats.patch("body", 19.5, 22.5 + b, 3.8, 4.0, coats.WHITE),
+        coats.patch("body", 12.5, 26.4 + b, 8.0, 2.4, coats.WHITE),
+        coats.whole("nearfront", coats.WHITE),
+        coats.whole("nearback", coats.WHITE),
+        coats.whole("farfront", coats.WHITE_SHADED),
+        coats.whole("farback", coats.WHITE_SHADED),
+    ]
+
+
 def calico_patches(b):
     """Orange on the near side of the head, a black far ear, a black saddle, orange hips and a black tail."""
     return [
@@ -102,6 +115,8 @@ def walk(i, coat="ginger"):
             g[y + b][x] = "M"
     if coat == "calico":
         coats.recolour(g, c.part, calico_patches(b))
+    elif coat == "ginger":
+        coats.recolour(g, c.part, ginger_patches(b), base=coats.LIGHT_GINGER)
     ground_shadow(g, 3, 27)
     return g
 
@@ -197,5 +212,16 @@ def side(spec, coat="ginger"):
             coats.whole("farfront", coats.WHITE_SHADED),
             coats.whole("farback", coats.WHITE_SHADED),
         ])
+    elif coat == "ginger":
+        (rear_x, rear_y), (front_x, front_y) = spec["body"][0][0], spec["body"][0][-1]
+        coats.recolour(g, c.part, [
+            coats.patch("head", 26.5 + hx, 18.6 + hy, 4.6, 3.2, coats.WHITE),
+            coats.patch("body", front_x + 1, front_y + 1.5, 3.8, 3.6, coats.WHITE),
+            coats.patch("body", (rear_x + front_x) / 2, max(rear_y, front_y) + 4.2, 7.0, 2.4, coats.WHITE),
+            coats.whole("nearfront", coats.WHITE),
+            coats.whole("nearback", coats.WHITE),
+            coats.whole("farfront", coats.WHITE_SHADED),
+            coats.whole("farback", coats.WHITE_SHADED),
+        ], base=coats.LIGHT_GINGER)
     ground_shadow(g, 3, 29)
     return g

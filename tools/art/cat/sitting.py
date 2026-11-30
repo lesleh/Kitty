@@ -249,6 +249,19 @@ def body(tail="rest", pose=None):
     return c, g, ears
 
 
+def ginger_patches(head_x, head_y):
+    """Ginger and white: white muzzle, chin, chest, belly, legs and back feet; pale ginger everywhere else."""
+    return [
+        coats.patch("head", head_x, head_y + 4.6, 5.4, 3.0, coats.WHITE),
+        coats.patch("body", 16, 24.6, 5.0, 6.2, coats.WHITE),
+        coats.whole("legL", coats.WHITE),
+        coats.whole("legR", coats.WHITE),
+        coats.whole("swatleg", coats.WHITE),
+        coats.patch("body", 11.2, 29.4, 3.4, 1.6, coats.WHITE),
+        coats.patch("body", 20.8, 29.4, 3.4, 1.6, coats.WHITE),
+    ]
+
+
 def calico_patches(head_x, head_y):
     """Orange over the left ear, black over the right, a black haunch, an orange side and a black tail."""
     return [
@@ -314,6 +327,8 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
         g[y][x] = "P"
     if coat == "calico":
         coats.recolour(g, c.part, calico_patches(16 + hx, 12.5 + hy))
+    elif coat == "ginger":
+        coats.recolour(g, c.part, ginger_patches(16 + hx, 12.5 + hy), base=coats.LIGHT_GINGER)
     ground_shadow(g, 6, 30)
     return g
 

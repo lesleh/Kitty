@@ -27,6 +27,9 @@ enum Palette {
         "M": rgb(200, 98, 47),  // fur shadow and tabby stripes
         "O": rgb(238, 140, 58),  // fur
         "H": rgb(251, 182, 98),  // fur highlight
+        "h": rgb(250, 196, 132),  // pale ginger highlight
+        "o": rgb(241, 158, 84),  // pale ginger
+        "n": rgb(209, 116, 54),  // pale ginger shadow and stripes
         "E": rgb(118, 110, 128),  // black fur highlight
         "D": rgb(80, 74, 88),  // black fur
         "F": rgb(54, 49, 62),  // black fur shadow

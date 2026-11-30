@@ -17,6 +17,12 @@ BACK_STRIPES = [(18, 21), (18, 22), (21, 20), (21, 21), (24, 20), (24, 21), (27,
 TAIL_RINGS = [16, 17, 21, 22, 26, 27]
 
 
+# Ginger and white: a white muzzle and chin, and a white belly showing along the bottom of the curl.
+GINGER_PATCHES = [
+    coats.patch("head", 9.5, 28.2, 3.8, 2.2, coats.WHITE),
+    coats.patch("body", 19.5, 30.4, 9.0, 1.8, coats.WHITE),
+]
+
 CALICO_PATCHES = [
     coats.patch("head", 7, 20.5, 4.0, 3.2, coats.ORANGE),
     coats.patch("head", 13, 20, 2.8, 3.0, coats.BLACK),
@@ -49,6 +55,8 @@ def sleeping(breath, coat="ginger"):
                 g[y][x] = "M"
     if coat == "calico":
         coats.recolour(g, c.part, CALICO_PATCHES)
+    elif coat == "ginger":
+        coats.recolour(g, c.part, GINGER_PATCHES, base=coats.LIGHT_GINGER)
     ground_shadow(g, 5, 30)
     return g
 

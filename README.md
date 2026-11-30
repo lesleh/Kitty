@@ -20,7 +20,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
-There are two cats to choose from: a ginger tabby and a calico. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
+There are two cats to choose from: a ginger and white tabby, and a calico. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
 
 Kitty has no Dock icon. Right-click the cat for **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
