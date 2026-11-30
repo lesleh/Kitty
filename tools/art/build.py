@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import effects  # noqa: E402
+from coat import COATS  # noqa: E402
 import sitting  # noqa: E402
 import sleeping  # noqa: E402
 import walking  # noqa: E402
@@ -30,35 +31,62 @@ def literal(name, g, doc):
     return f'    /// {doc}\n    static let {name} = Sprite(\n        """\n{rows}\n        """)\n'
 
 
-def swat_list(side):
-    return ", ".join(f"swat{side}{i + 1}" for i in range(len(sitting.SWAT_FRAMES)))
-
-
-def swift_source():
-    parts = []
-    for tail, name, doc in (("rest", "sittingTailRest", "Sitting, facing you, without eyes: those are drawn on top."),
-                            ("up", "sittingTailUp", "The same, with the tail lifted."),
-                            ("down", "sittingTailDown", "The same, with the tail flopped flat.")):
-        parts.append(literal(name, sitting.sitting(tail=tail, eyes=False), doc))
+def coat_frames(coat):
+    """Every frame for one coat, as (name, grid, doc), names without the coat prefix."""
+    frames = []
+    for tail, name, doc in (("rest", "SittingTailRest", "Sitting, facing you, without eyes: those are drawn on top."),
+                            ("up", "SittingTailUp", "The same, with the tail lifted."),
+                            ("down", "SittingTailDown", "The same, with the tail flopped flat.")):
+        frames.append((name, sitting.sitting(tail=tail, eyes=False, coat=coat), doc))
     swat_docs = ["crouching, ears back", "paw raised beside the head", "swiping down and out, claws showing",
                  "following through, paw slammed down", "settling back"]
     for side in ("left", "right"):
         for i, what in enumerate(swat_docs):
             doc = f"Swat {i + 1} of {len(swat_docs)} with the paw on the {side} of the screen: {what}."
-            parts.append(literal(f"swat{side.capitalize()}{i + 1}", sitting.swat(side, i), doc))
+            frames.append((f"Swat{side.capitalize()}{i + 1}", sitting.swat(side, i, coat=coat), doc))
+    for i, frame in enumerate(sleeping.frames(coat)):
+        frames.append((f"Sleeping{i + 1}", frame,
+                       ["Curled up asleep, breathing in.", "Curled up asleep, breathing out."][i]))
+    walk_docs = ["Walking right: near front paw forward.", "Walking right: passing, body raised.",
+                 "Walking right: far front paw forward.", "Walking right: passing, body raised."]
+    for i, frame in enumerate(walking.frames(coat)):
+        frames.append((f"Walking{i + 1}", frame, walk_docs[i]))
+    return frames
+
+
+def pet_art(coat, frames):
+    names = [name for name, _, _ in frames]
+
+    def group(prefix):
+        return "[" + ", ".join(coat + n for n in names if n.startswith(prefix)) + "]"
+
+    return (
+        f"    static let {coat} = PetArt(\n"
+        f"        sitting: {group('Sitting')},\n"
+        f"        swatLeft: {group('SwatLeft')},\n"
+        f"        swatRight: {group('SwatRight')},\n"
+        f"        sleeping: {group('Sleeping')},\n"
+        f"        walking: {group('Walking')}\n"
+        "    )\n"
+    )
+
+
+COAT_DOCS = {"ginger": "The ginger tabby.", "calico": "The calico: white, with orange and black patches."}
+
+
+def swift_source():
+    pets = []
+    parts = []
+    for coat in COATS:
+        frames = coat_frames(coat)
+        pets.append(f"    /// {COAT_DOCS[coat]}\n" + pet_art(coat, frames))
+        parts += [literal(coat + name, g, doc) for name, g, doc in frames]
     parts.append(literal("eyeOpen", sitting.EYE_OPEN,
                          "An open eye with its glint, without the pupil. The pupil is added at run time."))
     parts.append(literal("eyeHunting", sitting.EYE_HUNTING, "Wide pupils, for when the cursor is close."))
     parts.append(literal("eyeHappy", sitting.EYE_HAPPY, "A happy squint."))
     parts.append(literal("eyeClosed", sitting.EYE_CLOSED, "A closed eye, for blinking."))
     parts.append(literal("mouthOpen", sitting.MOUTH_OPEN, "An open mouth, for the meow."))
-    for i, frame in enumerate(sleeping.frames()):
-        parts.append(literal(f"sleeping{i + 1}", frame,
-                             ["Curled up asleep, breathing in.", "Curled up asleep, breathing out."][i]))
-    walk_docs = ["Walking right: near front paw forward.", "Walking right: passing, body raised.",
-                 "Walking right: far front paw forward.", "Walking right: passing, body raised."]
-    for i, frame in enumerate(walking.frames()):
-        parts.append(literal(f"walking{i + 1}", frame, walk_docs[i]))
     parts.append(literal("heart", effects.HEART, "Shown above the cat when it is petted."))
     parts.append(literal("bigZ", effects.BIG_Z, "Floats above the sleeping cat."))
     parts.append(literal("smallZ", effects.SMALL_Z, "Floats above the sleeping cat."))
@@ -70,17 +98,12 @@ def swift_source():
         "\n"
         "/// The cat's pixel art, one letter per pixel. `Palette` lists what each letter means.\n"
         "/// Every cat frame is 32 x 32 pixels, so the window stays the same size whatever the cat is doing.\n"
+        "/// Each coat is a `PetArt`; the eyes, mouth, heart and Zs are shared by all of them.\n"
         "enum CatArt {\n"
+        + "\n".join(pets)
+        + "\n"
         + "\n".join(parts)
         + "\n"
-        "    /// The sitting frames, by tail position. `PetModel.tailFrame` indexes this.\n"
-        "    static let sitting = [sittingTailRest, sittingTailUp, sittingTailDown]\n"
-        "    /// Swat frames by side, played in order. They include the eyes, because the head moves.\n"
-        f"    static let swatLeft = [{swat_list('Left')}]\n"
-        f"    static let swatRight = [{swat_list('Right')}]\n"
-        "    static let sleeping = [sleeping1, sleeping2]\n"
-        "    static let walking = [walking1, walking2, walking3, walking4]\n"
-        "\n"
         "    /// Top-left corner of each eye in the sitting frames.\n"
         f"    static let eyes = [(x: {left_x}, y: {left_y}), (x: {right_x}, y: {right_y})]\n"
         "    /// The slit pupil inside `eyeOpen` when looking straight ahead. It moves a pixel towards the cursor.\n"
@@ -92,7 +115,7 @@ def swift_source():
 
 
 def showcase():
-    """The README image: sitting, swatting, meowing, asleep and walking, as the app shows them."""
+    """The README image: sitting, swatting, meowing, asleep and walking, as the app shows them, then the calico."""
     def framed(g):
         return blank(32, EFFECTS_ROWS) + [row[:] for row in g]
 
@@ -104,7 +127,8 @@ def showcase():
     stamp(asleep, effects.SMALL_Z, 15, 15)
     stamp(asleep, effects.BIG_Z, 20, 7)
     walk = framed(walking.frames()[0])
-    return sheet([looking, swatting, happy, asleep, walk])
+    calico = framed(sitting.sitting(1, 0, coat="calico"))
+    return sheet([looking, swatting, happy, asleep, walk, calico])
 
 
 def main():

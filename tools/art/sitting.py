@@ -1,6 +1,7 @@
 """The cat sitting and facing you: body, tail positions, swats, eyes and mouth."""
 import math
 
+import coat as coats
 from pixels import grid, ground_shadow, stamp
 from shapes import Canvas
 
@@ -219,7 +220,18 @@ def body(tail="rest", pose=None):
     return c, g, ears
 
 
-def finish(c, g, ears, pose, eye_sprites):
+def calico_patches(head_x, head_y):
+    """Orange over the left ear, black over the right, a black haunch, an orange side and a black tail."""
+    return [
+        coats.patch("head", head_x - 5, head_y - 5, 5.5, 5.0, coats.ORANGE),
+        coats.patch("head", head_x + 5.5, head_y - 6, 5.0, 4.0, coats.BLACK),
+        coats.whole("tail", coats.BLACK),
+        coats.patch("body", 10.5, 26.5, 4.2, 3.6, coats.BLACK),
+        coats.patch("body", 21.5, 22.5, 3.5, 4.0, coats.ORANGE),
+    ]
+
+
+def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
     """Adds the hand-placed details: inner ears, paws, muzzle, stripes and eyes."""
     hx, hy = pose.get("lean", 0), pose.get("drop", 0)
 
@@ -264,21 +276,23 @@ def finish(c, g, ears, pose, eye_sprites):
     if eye_sprites:
         for (x, y), sprite in zip(EYES, eye_sprites):
             stamp(g, sprite, x + hx, y + hy)
+    if coat == "calico":
+        coats.recolour(g, c.part, calico_patches(16 + hx, 12.5 + hy))
     ground_shadow(g, 6, 30)
     return g
 
 
-def sitting(gx=0, gy=0, tail="rest", eyes=True):
+def sitting(gx=0, gy=0, tail="rest", eyes=True, coat="ginger"):
     """The sitting cat. With eyes=False the eyes are left for the app to draw."""
     c, g, ears = body(tail)
-    return finish(c, g, ears, {}, [eye(gx, gy)] * 2 if eyes else None)
+    return finish(c, g, ears, {}, [eye(gx, gy)] * 2 if eyes else None, coat)
 
 
-def swat(side, index):
+def swat(side, index, coat="ginger"):
     """One frame of a swat, with the wide hunting eyes drawn in, since the head moves."""
     pose = swat_pose(side, index)
     c, g, ears = body(pose.get("tail", "rest"), pose)
-    return finish(c, g, ears, pose, [EYE_HUNTING] * 2)
+    return finish(c, g, ears, pose, [EYE_HUNTING] * 2, coat)
 
 
 def with_face(g, eye_sprite, mouth_open=False):

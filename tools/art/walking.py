@@ -1,4 +1,5 @@
 """The cat walking right, side on with a three-quarter head, in a four-frame step cycle."""
+import coat as coats
 from pixels import grid, ground_shadow, stamp
 from shapes import Canvas
 
@@ -37,7 +38,20 @@ CCmCmC
 """)
 
 
-def walk(i):
+def calico_patches(b):
+    """Orange on the near side of the head, a black far ear, a black saddle, orange hips and a black tail."""
+    return [
+        coats.patch("head", 19, 10 + b, 5.0, 4.5, coats.ORANGE),
+        coats.patch("head", 27.5, 8 + b, 3.5, 3.5, coats.BLACK),
+        coats.patch("body", 11, 18.5 + b, 5.5, 3.2, coats.BLACK),
+        coats.patch("body", 5.5, 21.5 + b, 3.5, 3.5, coats.ORANGE),
+        coats.whole("tail", coats.BLACK),
+        coats.whole("farfront", coats.WHITE_SHADED),
+        coats.whole("farback", coats.WHITE_SHADED),
+    ]
+
+
+def walk(i, coat="ginger"):
     near_front, far_front, near_back, far_back = POSES[i]
     b = BOB[i]
     c = Canvas(32, 32)
@@ -86,9 +100,11 @@ def walk(i):
                  (2, 12), (3, 12), (2, 15), (3, 15), (3, 9), (4, 9)):
         if g[y + b][x] in "HOM":
             g[y + b][x] = "M"
+    if coat == "calico":
+        coats.recolour(g, c.part, calico_patches(b))
     ground_shadow(g, 3, 27)
     return g
 
 
-def frames():
-    return [walk(i) for i in range(len(POSES))]
+def frames(coat="ginger"):
+    return [walk(i, coat) for i in range(len(POSES))]

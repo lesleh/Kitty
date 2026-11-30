@@ -1,4 +1,5 @@
 """The cat curled up asleep, facing left, in two breathing frames."""
+import coat as coats
 from pixels import ground_shadow
 from shapes import Canvas
 
@@ -16,7 +17,16 @@ BACK_STRIPES = [(18, 21), (18, 22), (21, 20), (21, 21), (24, 20), (24, 21), (27,
 TAIL_RINGS = [16, 17, 21, 22, 26, 27]
 
 
-def sleeping(breath):
+CALICO_PATCHES = [
+    coats.patch("head", 7, 20.5, 4.0, 3.2, coats.ORANGE),
+    coats.patch("head", 13, 20, 2.8, 3.0, coats.BLACK),
+    coats.patch("body", 22, 21.5, 5.5, 3.0, coats.BLACK),
+    coats.patch("body", 28, 25.5, 3.0, 3.2, coats.ORANGE),
+    coats.whole("tail", coats.BLACK),
+]
+
+
+def sleeping(breath, coat="ginger"):
     """breath is 0 (in) or 1 (out): the back rises a little on the out-breath."""
     c = Canvas(32, 32)
     b = breath * 0.6
@@ -37,9 +47,11 @@ def sleeping(breath):
         for y in (28, 29):
             if g[y][x] in "HOM":
                 g[y][x] = "M"
+    if coat == "calico":
+        coats.recolour(g, c.part, CALICO_PATCHES)
     ground_shadow(g, 5, 30)
     return g
 
 
-def frames():
-    return [sleeping(0), sleeping(1)]
+def frames(coat="ginger"):
+    return [sleeping(0, coat), sleeping(1, coat)]
