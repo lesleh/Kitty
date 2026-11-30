@@ -103,4 +103,34 @@ struct PersonalityTests {
         #expect(zoomiesIn15Minutes(hour: 2) == 0)
         #expect(zoomiesIn15Minutes(hour: 19) > zoomiesIn15Minutes(hour: 12))
     }
+
+    @Test func groomsItselfNowAndThen() {
+        let sim = PetSim()
+        var washes = 0
+        var frames = Set<Int>()
+        var wasGrooming = false
+        sim.run(300, cursor: .farAway) { sim in
+            let grooming = sim.pose.animation == .groom
+            if grooming {
+                frames.insert(sim.pose.frame)
+                #expect(sim.pose.eyes == nil)
+                if !wasGrooming { washes += 1 }
+            }
+            wasGrooming = grooming
+        }
+        #expect(washes >= 3)
+        #expect(frames == [0, 1, 2, 3])
+    }
+
+    @Test func aPatInterruptsAWash() {
+        let sim = PetSim()
+        var guardTicks = 0
+        while sim.pose.animation != .groom && guardTicks < 9000 {
+            sim.run(PetSim.tick, cursor: .farAway)
+            guardTicks += 1
+        }
+        #expect(sim.pose.animation == .groom)
+        sim.pet()
+        #expect(sim.eyes == .happy)
+    }
 }

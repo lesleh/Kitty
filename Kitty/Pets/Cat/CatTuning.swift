@@ -52,6 +52,11 @@ struct CatTuning {
     var earTwitch = Clip(frames: [3, 0, 3], frameTimes: [0.12, 0.08, 0.12])
     var timeBetweenEarTwitches: ClosedRange<TimeInterval> = 4...12
 
+    /// A wash: lick, lick, lick, then wipe the cheek and over the ear, twice. Frames index the grooming animation.
+    var groom = Clip(
+        frames: [0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2], frameTimes: Array(repeating: 0.22, count: 11))
+    var timeBetweenGrooms: ClosedRange<TimeInterval> = 25...70
+
     /// A blep: the tip of the tongue left poking out.
     var blepFor: TimeInterval = 2.5
     var timeBetweenBleps: ClosedRange<TimeInterval> = 40...120

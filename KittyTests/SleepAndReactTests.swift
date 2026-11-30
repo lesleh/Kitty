@@ -63,7 +63,7 @@ struct SleepAndReactTests {
     @Test func pettingStopsAWalk() {
         let sim = PetSim()
         var guardTicks = 0
-        while !sim.isWalking && guardTicks < 3000 {
+        while !sim.isWalking && guardTicks < 18000 {
             sim.run(PetSim.tick, cursor: .farAway)
             guardTicks += 1
         }
@@ -77,7 +77,7 @@ struct SleepAndReactTests {
     @Test func droppingTheCatStopsAWalk() {
         let sim = PetSim()
         var guardTicks = 0
-        while !sim.isWalking && guardTicks < 3000 {
+        while !sim.isWalking && guardTicks < 18000 {
             sim.run(PetSim.tick, cursor: .farAway)
             guardTicks += 1
         }

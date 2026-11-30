@@ -75,9 +75,10 @@ struct WanderTests {
     @Test func aLongGapBetweenTicksDoesNotMakeTheCatJump() {
         let sim = PetSim()
         sim.run(60, cursor: .farAway) { _ in }
-        // Find a moment mid-walk, then skip 10 seconds in one tick.
+        // Find a moment mid-walk, then skip 10 seconds in one tick. Walks can be minutes apart near the
+        // edge of home, so allow up to 10 minutes to find one.
         var guardTicks = 0
-        while !sim.isWalking && guardTicks < 3000 {
+        while !sim.isWalking && guardTicks < 18000 {
             sim.run(PetSim.tick, cursor: .farAway)
             guardTicks += 1
         }
