@@ -47,11 +47,13 @@ final class PetSim {
     let y: CGFloat = 200
     private var tickCount = 0
     private var anchor: CGPoint
+    private var lastMouse: CGPoint
     let model: PetModel
 
     init(x: CGFloat = 1584, seed: UInt64 = 1) {
         self.x = x
         anchor = CGPoint(x: x, y: y)
+        lastMouse = CGPoint(x: x + 600, y: y + 300)
         model = PetModel(now: now, random: Randomness(SeededRandom(state: seed)))
     }
 
@@ -74,18 +76,26 @@ final class PetSim {
         case .still(let offset):
             mouse = CGPoint(x: anchor.x + offset.dx, y: anchor.y + offset.dy)
         }
-        x += model.update(mouse: mouse, catCentre: CGPoint(x: x, y: y), onScreenX: Self.screen, now: now)
+        lastMouse = mouse
+        x += model.update(World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen))
+    }
+
+    /// Hands events over straight away, with no time passing and the cursor where it was.
+    private func deliver(_ events: [PetEvent]) {
+        x += model.update(
+            World(now: now, cursor: lastMouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, events: events))
     }
 
     func pet() {
-        model.pet(now: now)
+        deliver([.petted])
     }
 
-    /// Drops the cat at `x`, as at the end of a drag.
+    /// Picks the cat up and drops it at `x`, as a drag does.
     func drop(atX newX: CGFloat) {
+        deliver([.pickedUp])
         x = newX
         anchor = CGPoint(x: x, y: y)
-        model.placed(atX: newX, now: now)
+        deliver([.dropped(x: newX)])
     }
 
     var allowedX: ClosedRange<CGFloat> { model.walkableX(onScreenX: Self.screen) }

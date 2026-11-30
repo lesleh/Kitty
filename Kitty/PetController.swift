@@ -7,6 +7,8 @@ final class PetController {
     private let panel: PetPanel
     private var timer: Timer?
 
+    /// Events since the last tick, handed to the model on the next one.
+    private var events: [PetEvent] = []
     private var dragStartMouse: CGPoint = .zero
     private var dragStartOrigin: CGPoint = .zero
 
@@ -15,6 +17,7 @@ final class PetController {
 
         let view = PetView(
             model: model,
+            onPet: { [weak self] in self?.events.append(.petted) },
             onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
             onDragChanged: { [weak self] in self?.continueDrag() },
             onDragEnded: { [weak self] in self?.endDrag() }
@@ -46,7 +49,10 @@ final class PetController {
         let lowest = screen.minX + frame.width / 2
         let onScreenX = lowest...max(lowest, screen.maxX - frame.width / 2)
 
-        let step = model.update(mouse: NSEvent.mouseLocation, catCentre: catCentre, onScreenX: onScreenX)
+        let world = World(
+            now: .now, cursor: NSEvent.mouseLocation, position: catCentre, onScreenX: onScreenX, events: events)
+        events = []
+        let step = model.update(world)
         if step != 0 {
             panel.setFrameOrigin(CGPoint(x: frame.minX + step, y: frame.minY))
         }
@@ -58,6 +64,7 @@ final class PetController {
         let mouse = NSEvent.mouseLocation
         dragStartMouse = CGPoint(x: mouse.x - translation.width, y: mouse.y + translation.height)
         dragStartOrigin = panel.frame.origin
+        events.append(.pickedUp)
     }
 
     private func continueDrag() {
@@ -67,11 +74,10 @@ final class PetController {
                 x: (dragStartOrigin.x + mouse.x - dragStartMouse.x).rounded(),
                 y: (dragStartOrigin.y + mouse.y - dragStartMouse.y).rounded()
             ))
-        // Stops any walk, and makes wherever the cat is dropped its new home.
-        model.placed(atX: panel.frame.midX)
     }
 
     private func endDrag() {
+        events.append(.dropped(x: panel.frame.midX))
         SavedPlacement.save(panel.frame.origin)
     }
 }

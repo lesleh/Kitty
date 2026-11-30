@@ -15,6 +15,7 @@ struct PetView: View {
         CGFloat(gridHeight - effectsRows - CatArt.face.eyes[0].y - CatArt.face.eyeOpen.height / 2) * pixel
 
     let model: PetModel
+    let onPet: () -> Void
     let onDragBegan: (CGSize) -> Void
     let onDragChanged: () -> Void
     let onDragEnded: () -> Void
@@ -42,7 +43,7 @@ struct PetView: View {
         }
         .frame(width: Self.windowSize.width, height: Self.windowSize.height)
         .contentShape(PetHitArea())
-        .onTapGesture { model.pet() }
+        .onTapGesture { onPet() }
         .gesture(drag)
         .contextMenu {
             Button("Settings…") { SettingsWindow.shared.show() }

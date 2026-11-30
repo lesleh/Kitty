@@ -88,6 +88,8 @@ final class PetModel {
     private var homeX: CGFloat?
     private var nextSwishAt: Date
     private var swatting: Playback?
+    /// True while someone is dragging the pet.
+    private var isHeld = false
     private var sleeping: Playback?
     private var nextSwatAt: Date
 
@@ -104,15 +106,20 @@ final class PetModel {
     // Observation redraws the view on every assignment, so the update methods
     // only assign when a value changes.
 
-    /// Call on every tick with screen coordinates (y pointing up, as AppKit gives them).
-    /// `onScreenX` is where the cat's centre can be with the whole cat still on screen.
-    /// Returns how far to move the cat right, in points.
-    func update(
-        mouse: CGPoint,
-        catCentre: CGPoint,
-        onScreenX: ClosedRange<CGFloat>,
-        now: Date = .now
-    ) -> CGFloat {
+    /// Call on every tick. Returns how far to move the pet right, in points.
+    func update(_ world: World) -> CGFloat {
+        let now = world.now
+        let mouse = world.cursor
+        let catCentre = world.position
+        let onScreenX = world.onScreenX
+        for event in world.events {
+            handle(event, now: now)
+        }
+        if isHeld {
+            stopWalking(now: now)
+            endSwat(now: now)
+        }
+
         // Cap the time step so the cat does not jump after the Mac wakes from sleep.
         let elapsed = min(lastUpdateAt.map { now.timeIntervalSince($0) } ?? 0, 0.1)
         lastUpdateAt = now
@@ -151,22 +158,30 @@ final class PetModel {
         return dx
     }
 
-    func pet(now: Date = .now) {
+    private func handle(_ event: PetEvent, now: Date) {
+        switch event {
+        case .petted:
+            pet(now: now)
+        case .pickedUp:
+            isHeld = true
+            stopWalking(now: now)
+            endSwat(now: now)
+        case .dropped(let x):
+            // Wherever the pet is dropped becomes its new home.
+            isHeld = false
+            stopWalking(now: now)
+            endSwat(now: now)
+            homeX = x
+        }
+    }
+
+    private func pet(now: Date) {
         stopWalking(now: now)
         endSwat(now: now)
         mood = .happy
         happyUntil = now + Self.happyFor
         lastActivityAt = now
         petCount += 1
-        updatePose()
-    }
-
-    /// Call when someone moves the cat. Wherever it ends up becomes its new home.
-    func placed(atX x: CGFloat, now: Date = .now) {
-        stopWalking(now: now)
-        endSwat(now: now)
-        homeX = x
-        updatePose()
     }
 
     private func updatePose() {
