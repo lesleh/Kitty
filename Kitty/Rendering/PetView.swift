@@ -7,12 +7,12 @@ struct PetView: View {
     nonisolated static let pixel: CGFloat = 4
     /// Rows above the pet, for the heart and the Zs.
     static let effectsRows = 10
-    static let gridWidth = CatArt.ginger.sitting[0].width
-    static let gridHeight = effectsRows + CatArt.ginger.sitting[0].height
+    static let gridWidth = CatArt.ginger.frames(.sit)[0].width
+    static let gridHeight = effectsRows + CatArt.ginger.frames(.sit)[0].height
     static let windowSize = CGSize(width: CGFloat(gridWidth) * pixel, height: CGFloat(gridHeight) * pixel)
     /// Distance from the bottom of the window to the middle of the eyes.
     static let faceCentreFromBottom =
-        CGFloat(gridHeight - effectsRows - CatArt.eyes[0].y - CatArt.eyeOpen.height / 2) * pixel
+        CGFloat(gridHeight - effectsRows - CatArt.face.eyes[0].y - CatArt.face.eyeOpen.height / 2) * pixel
 
     let model: PetModel
     let onDragBegan: (CGSize) -> Void

@@ -2,24 +2,32 @@
 
 /// The cat's pixel art, one letter per pixel. `Palette` lists what each letter means.
 /// Every cat frame is 32 x 32 pixels, so the window stays the same size whatever the cat is doing.
-/// Each coat is a `PetArt`; the eyes, mouth, heart and Zs are shared by all of them.
+/// Each coat is a `PetArt`; they share the eyes, mouth, heart and Zs.
 enum CatArt {
     /// The ginger tabby.
     static let ginger = PetArt(
-        sitting: [gingerSittingTailRest, gingerSittingTailUp, gingerSittingTailDown],
-        swatLeft: [gingerSwatLeft1, gingerSwatLeft2, gingerSwatLeft3, gingerSwatLeft4, gingerSwatLeft5],
-        swatRight: [gingerSwatRight1, gingerSwatRight2, gingerSwatRight3, gingerSwatRight4, gingerSwatRight5],
-        sleeping: [gingerSleeping1, gingerSleeping2],
-        walking: [gingerWalking1, gingerWalking2, gingerWalking3, gingerWalking4]
+        animations: [
+            .sit: [gingerSittingTailRest, gingerSittingTailUp, gingerSittingTailDown],
+            .swatLeft: [gingerSwatLeft1, gingerSwatLeft2, gingerSwatLeft3, gingerSwatLeft4, gingerSwatLeft5],
+            .swatRight: [gingerSwatRight1, gingerSwatRight2, gingerSwatRight3, gingerSwatRight4, gingerSwatRight5],
+            .sleep: [gingerSleeping1, gingerSleeping2],
+            .walk: [gingerWalking1, gingerWalking2, gingerWalking3, gingerWalking4],
+        ],
+        face: face,
+        effects: effects
     )
 
     /// The calico: white, with orange and black patches.
     static let calico = PetArt(
-        sitting: [calicoSittingTailRest, calicoSittingTailUp, calicoSittingTailDown],
-        swatLeft: [calicoSwatLeft1, calicoSwatLeft2, calicoSwatLeft3, calicoSwatLeft4, calicoSwatLeft5],
-        swatRight: [calicoSwatRight1, calicoSwatRight2, calicoSwatRight3, calicoSwatRight4, calicoSwatRight5],
-        sleeping: [calicoSleeping1, calicoSleeping2],
-        walking: [calicoWalking1, calicoWalking2, calicoWalking3, calicoWalking4]
+        animations: [
+            .sit: [calicoSittingTailRest, calicoSittingTailUp, calicoSittingTailDown],
+            .swatLeft: [calicoSwatLeft1, calicoSwatLeft2, calicoSwatLeft3, calicoSwatLeft4, calicoSwatLeft5],
+            .swatRight: [calicoSwatRight1, calicoSwatRight2, calicoSwatRight3, calicoSwatRight4, calicoSwatRight5],
+            .sleep: [calicoSleeping1, calicoSleeping2],
+            .walk: [calicoWalking1, calicoWalking2, calicoWalking3, calicoWalking4],
+        ],
+        face: face,
+        effects: effects
     )
 
     /// Sitting, facing you, without eyes: those are drawn on top.
@@ -1515,10 +1523,25 @@ enum CatArt {
         XXXXXX
         """)
 
-    /// Top-left corner of each eye in the sitting frames.
-    static let eyes = [(x: 9, y: 10), (x: 18, y: 10)]
-    /// The slit pupil inside `eyeOpen` when looking straight ahead. It moves a pixel towards the cursor.
-    static let pupil = (x: 2, y: 2, width: 1, height: 2)
-    /// Top-left corner of `mouthOpen` in the sitting frames.
-    static let mouth = (x: 13, y: 15)
+    /// The cat's eyes and mouth, shared by every coat.
+    static let face = PetArt.Face(
+        eyeOpen: eyeOpen,
+        eyeHunting: eyeHunting,
+        eyeHappy: eyeHappy,
+        eyeClosed: eyeClosed,
+        mouthOpen: mouthOpen,
+        eyes: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
+        pupil: (x: 2, y: 2, width: 1, height: 2),
+        mouth: PetArt.Point(x: 13, y: 15)
+    )
+
+    /// The heart and Zs, shared by every coat. Zs sit above the sleeping cat's head.
+    static let effects = PetArt.Effects(
+        heart: heart,
+        heartTop: 2,
+        smallZ: smallZ,
+        smallZAt: PetArt.Point(x: 15, y: 15),
+        bigZ: bigZ,
+        bigZAt: PetArt.Point(x: 20, y: 7)
+    )
 }

@@ -54,19 +54,24 @@ def coat_frames(coat):
     return frames
 
 
+# Animation names in Swift, by the frame-name prefix the scripts use.
+ANIMATIONS = [(".sit", "Sitting"), (".swatLeft", "SwatLeft"), (".swatRight", "SwatRight"),
+              (".sleep", "Sleeping"), (".walk", "Walking")]
+
+
 def pet_art(coat, frames):
     names = [name for name, _, _ in frames]
-
-    def group(prefix):
-        return "[" + ", ".join(coat + n for n in names if n.startswith(prefix)) + "]"
-
+    lines = []
+    for swift_name, prefix in ANIMATIONS:
+        listed = ", ".join(coat + n for n in names if n.startswith(prefix))
+        lines.append(f"            {swift_name}: [{listed}],\n")
     return (
         f"    static let {coat} = PetArt(\n"
-        f"        sitting: {group('Sitting')},\n"
-        f"        swatLeft: {group('SwatLeft')},\n"
-        f"        swatRight: {group('SwatRight')},\n"
-        f"        sleeping: {group('Sleeping')},\n"
-        f"        walking: {group('Walking')}\n"
+        "        animations: [\n"
+        + "".join(lines)
+        + "        ],\n"
+        "        face: face,\n"
+        "        effects: effects\n"
         "    )\n"
     )
 
@@ -98,18 +103,33 @@ def swift_source():
         "\n"
         "/// The cat's pixel art, one letter per pixel. `Palette` lists what each letter means.\n"
         "/// Every cat frame is 32 x 32 pixels, so the window stays the same size whatever the cat is doing.\n"
-        "/// Each coat is a `PetArt`; the eyes, mouth, heart and Zs are shared by all of them.\n"
+        "/// Each coat is a `PetArt`; they share the eyes, mouth, heart and Zs.\n"
         "enum CatArt {\n"
         + "\n".join(pets)
         + "\n"
         + "\n".join(parts)
         + "\n"
-        "    /// Top-left corner of each eye in the sitting frames.\n"
-        f"    static let eyes = [(x: {left_x}, y: {left_y}), (x: {right_x}, y: {right_y})]\n"
-        "    /// The slit pupil inside `eyeOpen` when looking straight ahead. It moves a pixel towards the cursor.\n"
-        "    static let pupil = (x: 2, y: 2, width: 1, height: 2)\n"
-        "    /// Top-left corner of `mouthOpen` in the sitting frames.\n"
-        f"    static let mouth = (x: {mouth_x}, y: {mouth_y})\n"
+        "    /// The cat's eyes and mouth, shared by every coat.\n"
+        "    static let face = PetArt.Face(\n"
+        "        eyeOpen: eyeOpen,\n"
+        "        eyeHunting: eyeHunting,\n"
+        "        eyeHappy: eyeHappy,\n"
+        "        eyeClosed: eyeClosed,\n"
+        "        mouthOpen: mouthOpen,\n"
+        f"        eyes: [PetArt.Point(x: {left_x}, y: {left_y}), PetArt.Point(x: {right_x}, y: {right_y})],\n"
+        "        pupil: (x: 2, y: 2, width: 1, height: 2),\n"
+        f"        mouth: PetArt.Point(x: {mouth_x}, y: {mouth_y})\n"
+        "    )\n"
+        "\n"
+        "    /// The heart and Zs, shared by every coat. Zs sit above the sleeping cat's head.\n"
+        "    static let effects = PetArt.Effects(\n"
+        "        heart: heart,\n"
+        "        heartTop: 2,\n"
+        "        smallZ: smallZ,\n"
+        "        smallZAt: PetArt.Point(x: 15, y: 15),\n"
+        "        bigZ: bigZ,\n"
+        "        bigZAt: PetArt.Point(x: 20, y: 7)\n"
+        "    )\n"
         "}\n"
     )
 
