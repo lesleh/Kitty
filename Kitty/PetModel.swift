@@ -17,12 +17,6 @@ final class PetModel {
         case walking(targetX: CGFloat)
     }
 
-    /// Which way the pupils point, in whole sprite pixels: -1, 0 or 1 on each axis, y pointing down.
-    struct Gaze: Equatable {
-        var x = 0
-        var y = 0
-    }
-
     /// A swat at the cursor: crouch, raise the paw, swipe, follow through, settle.
     struct Swat: Equatable {
         /// Swatting with the paw on the left of the screen.
@@ -78,6 +72,8 @@ final class PetModel {
     private(set) var swat: Swat?
     /// True when the cursor is close and the cat is watching it with wide pupils.
     private(set) var isHunting = false
+    /// What to draw. The view reads only this.
+    private(set) var pose = Pose(animation: .sit, eyes: .open(Gaze()))
 
     private let random: Randomness
     private var lastUpdateAt: Date?
@@ -150,7 +146,9 @@ final class PetModel {
         updateSwat(mouse: mouse, catCentre: catCentre, mouseMoved: mouseMoved, now: now)
 
         if homeX == nil { homeX = catCentre.x }
-        return updateWalk(catX: catCentre.x, onScreenX: onScreenX, elapsed: elapsed, now: now)
+        let dx = updateWalk(catX: catCentre.x, onScreenX: onScreenX, elapsed: elapsed, now: now)
+        updatePose()
+        return dx
     }
 
     func pet(now: Date = .now) {
@@ -160,6 +158,7 @@ final class PetModel {
         happyUntil = now + Self.happyFor
         lastActivityAt = now
         petCount += 1
+        updatePose()
     }
 
     /// Call when someone moves the cat. Wherever it ends up becomes its new home.
@@ -167,6 +166,25 @@ final class PetModel {
         stopWalking(now: now)
         endSwat(now: now)
         homeX = x
+        updatePose()
+    }
+
+    private func updatePose() {
+        var newPose: Pose
+        if mood == .asleep {
+            newPose = Pose(animation: .sleep, frame: breathFrame, effects: [.sleepZs(rise: breathFrame)])
+        } else if case .walking = activity {
+            newPose = Pose(animation: .walk, frame: stepFrame, isFlipped: isFacingLeft)
+        } else if let swat {
+            newPose = Pose(animation: swat.isLeft ? .swatLeft : .swatRight, frame: swat.frame)
+        } else if mood == .happy {
+            newPose = Pose(animation: .sit, frame: tailFrame, eyes: .happy, isMouthOpen: true, effects: [.heart])
+        } else {
+            let eyes: Pose.Eyes = isHunting ? .hunting : isBlinking ? .closed : .open(gaze)
+            newPose = Pose(animation: .sit, frame: tailFrame, eyes: eyes)
+        }
+        newPose.hops = petCount
+        if newPose != pose { pose = newPose }
     }
 
     /// Where the cat may walk to: near home, and on screen.

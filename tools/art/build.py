@@ -22,7 +22,7 @@ from pixels import ROOT, blank, sheet, stamp, write_png  # noqa: E402
 
 SWIFT = ROOT / "Kitty" / "CatArt.swift"
 IMAGE = ROOT / "docs" / "kitty.png"
-# Rows above the cat in the app window, for the heart and the Zs. Matches CatView.effectsRows.
+# Rows above the cat in the app window, for the heart and the Zs. Matches PetView.effectsRows.
 EFFECTS_ROWS = 10
 
 

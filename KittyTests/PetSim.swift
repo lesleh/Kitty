@@ -90,39 +90,38 @@ final class PetSim {
 
     var allowedX: ClosedRange<CGFloat> { model.walkableX(onScreenX: Self.screen) }
 
-    // What you would see.
+    // What you would see, read from the pose the view draws.
 
-    var isAsleep: Bool { model.mood == .asleep }
-
-    var isWalking: Bool {
-        if case .walking = model.activity, !isAsleep { return true }
-        return false
-    }
-
-    var isFacingLeft: Bool { model.isFacingLeft }
+    var pose: Pose { model.pose }
+    var isAsleep: Bool { pose.animation == .sleep }
+    var isWalking: Bool { pose.animation == .walk }
+    var isFacingLeft: Bool { pose.isFlipped }
 
     /// The swat being drawn: which paw and which frame.
     var swat: (isLeft: Bool, frame: Int)? {
-        guard !isAsleep, !isWalking, let swat = model.swat else { return nil }
-        return (swat.isLeft, swat.frame)
+        switch pose.animation {
+        case .swatLeft: (true, pose.frame)
+        case .swatRight: (false, pose.frame)
+        default: nil
+        }
     }
-
-    var isSittingStill: Bool { !isAsleep && !isWalking && swat == nil }
 
     /// The eyes drawn on the sitting cat, or nil when the pose has its own eyes.
     var eyes: SeenEyes? {
-        guard isSittingStill else { return nil }
-        if model.mood == .happy { return .happy }
-        if model.isHunting { return .hunting }
-        if model.isBlinking { return .closed }
-        return .open(x: model.gaze.x, y: model.gaze.y)
+        switch pose.eyes {
+        case .open(let gaze): .open(x: gaze.x, y: gaze.y)
+        case .closed: .closed
+        case .happy: .happy
+        case .hunting: .hunting
+        case nil: nil
+        }
     }
 
-    var isMouthOpen: Bool { isSittingStill && model.mood == .happy }
-    var showsHeart: Bool { isMouthOpen }
-    /// Tail position while sitting still: 0 at rest, 1 up, 2 down.
-    var tailFrame: Int? { isSittingStill && model.mood != .happy ? model.tailFrame : (isSittingStill ? 0 : nil) }
-    var breathFrame: Int? { isAsleep ? model.breathFrame : nil }
-    var walkFrame: Int? { isWalking ? model.stepFrame % 4 : nil }
-    var hops: Int { model.petCount }
+    var isMouthOpen: Bool { pose.isMouthOpen }
+    var showsHeart: Bool { pose.effects.contains(.heart) }
+    /// Tail position while sitting: 0 at rest, 1 up, 2 down.
+    var tailFrame: Int? { pose.animation == .sit ? pose.frame : nil }
+    var breathFrame: Int? { isAsleep ? pose.frame : nil }
+    var walkFrame: Int? { isWalking ? pose.frame : nil }
+    var hops: Int { pose.hops }
 }

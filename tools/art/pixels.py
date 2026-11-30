@@ -1,7 +1,7 @@
 """Grids of palette letters: helpers to build them and write them out as PNG images.
 
 A grid is a list of rows, each a list of one-letter strings. "." is transparent. The colour of
-every other letter comes from Kitty/Sprite.swift, so the app and these scripts share one palette.
+every other letter comes from Kitty/Rendering/Sprite.swift, so the app and these scripts share one palette.
 """
 import re
 import struct
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_palette():
-    source = (ROOT / "Kitty" / "Sprite.swift").read_text()
+    source = (ROOT / "Kitty" / "Rendering" / "Sprite.swift").read_text()
     colours = {}
     for char, r, g, b in re.findall(r'"(.)": rgb\((\d+), (\d+), (\d+)\)', source):
         colours[char] = (int(r), int(g), int(b), 255)

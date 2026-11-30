@@ -34,7 +34,7 @@ private struct PetChoice: View {
         Button(action: choose) {
             VStack(spacing: 6) {
                 Canvas { context, _ in
-                    CatView.drawPortrait(of: pet.art, in: context, scale: Self.scale)
+                    PoseRenderer.drawPortrait(of: pet.art, scale: Self.scale, in: context)
                 }
                 .frame(width: 32 * Self.scale, height: 32 * Self.scale)
                 Text(pet.name)

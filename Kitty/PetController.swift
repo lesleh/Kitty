@@ -11,9 +11,9 @@ final class PetController {
     private var dragStartOrigin: CGPoint = .zero
 
     init() {
-        panel = PetPanel(size: CatView.windowSize)
+        panel = PetPanel(size: PetView.windowSize)
 
-        let view = CatView(
+        let view = PetView(
             model: model,
             onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
             onDragChanged: { [weak self] in self?.continueDrag() },
@@ -21,12 +21,12 @@ final class PetController {
         )
         panel.contentView = FirstClickHostingView(rootView: view)
 
-        if let saved = SavedPlacement.load(size: CatView.windowSize) {
+        if let saved = SavedPlacement.load(size: PetView.windowSize) {
             panel.setFrameOrigin(saved)
         } else if let screen = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(
                 CGPoint(
-                    x: screen.maxX - CatView.windowSize.width - 40,
+                    x: screen.maxX - PetView.windowSize.width - 40,
                     y: screen.minY + 40
                 ))
         }
@@ -39,7 +39,7 @@ final class PetController {
 
     private func tick() {
         let frame = panel.frame
-        let catCentre = CGPoint(x: frame.midX, y: frame.minY + CatView.faceCentreFromBottom)
+        let catCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.faceCentreFromBottom)
 
         // The cat walks along its current height, without leaving the screen it is on.
         let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? frame
