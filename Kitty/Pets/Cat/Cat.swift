@@ -9,7 +9,7 @@ struct Cat: Species {
             actions: [
                 Idle(),
                 Held(),
-                React(duration: tuning.happyFor),
+                React(duration: tuning.happyFor, purrAfter: tuning.purrAfter, purrFor: tuning.purrFor),
                 Sleep(after: tuning.sleepAfter, breathing: tuning.breathing),
                 Wander(
                     speed: tuning.walkSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestWalk,

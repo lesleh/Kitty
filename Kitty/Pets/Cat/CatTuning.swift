@@ -8,6 +8,10 @@ struct CatTuning {
     var breathing = Clip(frameCount: 2, every: 1.4, loops: true)
     /// How long the happy face lasts after a pat.
     var happyFor: TimeInterval = 1.5
+    /// Pats in a row, each before the last one's happy face fades, that start the cat purring.
+    var purrAfter = 3
+    /// How long purring lasts after the last pat.
+    var purrFor: TimeInterval = 3
 
     var blink = Clip(frames: [0], frameTimes: [0.15])
     var timeBetweenBlinks: ClosedRange<TimeInterval> = 2...6

@@ -51,4 +51,32 @@ struct PersonalityTests {
         }
         #expect(sequence.contains("0303"))
     }
+
+    @Test func purrsAfterThreePatsInARow() {
+        let sim = PetSim()
+        sim.run(1, cursor: .farAway)
+        for _ in 0..<3 {
+            sim.pet()
+            sim.run(0.3, cursor: .farAway)
+        }
+        var shivers = Set<Int>()
+        sim.run(2.5, cursor: .farAway) { sim in
+            #expect(sim.pose.effects == [.purr])
+            #expect(sim.pose.eyes == .happy && sim.pose.mouth == .closed)
+            shivers.insert(sim.pose.offsetX)
+        }
+        #expect(shivers == [0, 1])
+        sim.run(0.4, cursor: .farAway)
+        #expect(!sim.pose.effects.contains(.purr))
+        #expect(sim.pose.offsetX == 0)
+    }
+
+    @Test func oneOrTwoPatsStillGetTheHeart() {
+        let sim = PetSim()
+        sim.pet()
+        sim.run(0.3, cursor: .farAway)
+        sim.pet()
+        sim.run(0.3, cursor: .farAway)
+        #expect(sim.showsHeart)
+    }
 }
