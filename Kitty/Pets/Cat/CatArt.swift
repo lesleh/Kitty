@@ -60,7 +60,8 @@ enum CatArt {
             ],
         ],
         face: face,
-        effects: effects
+        effects: effects,
+        effectsRows: 10
     )
 
     /// The calico: white, with orange and black patches.
@@ -120,7 +121,8 @@ enum CatArt {
             ],
         ],
         face: face,
-        effects: effects
+        effects: effects,
+        effectsRows: 10
     )
 
     /// The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.
@@ -180,7 +182,8 @@ enum CatArt {
             ],
         ],
         face: blackFace,
-        effects: effects
+        effects: effects,
+        effectsRows: 10
     )
 
     /// The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.
@@ -240,7 +243,8 @@ enum CatArt {
             ],
         ],
         face: brownTabbyFace,
-        effects: effects
+        effects: effects,
+        effectsRows: 10
     )
 
     /// The cat's eyes and mouths, shared by most coats.

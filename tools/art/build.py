@@ -98,7 +98,8 @@ def species_source(species, out):
                     f"    static let {identifier(coat)} = PetArt(\n"
                     "        animations: [\n" + "".join(lines) + "        ],\n"
                     f"        face: {face},\n"
-                    "        effects: effects\n"
+                    "        effects: effects,\n"
+                    f"        effectsRows: {species.EFFECTS_ROWS}\n"
                     "    )\n")
 
     faces = [("face", None, f"The {prefix}'s eyes and mouths, shared by most coats.")]

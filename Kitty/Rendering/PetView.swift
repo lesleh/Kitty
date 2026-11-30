@@ -5,18 +5,16 @@ import SwiftUI
 struct PetView: View {
     /// Size of one sprite pixel, in points.
     nonisolated static let pixel: CGFloat = 4
-    /// Rows above the pet, for the heart and the Zs.
-    static let effectsRows = 10
 
     /// The window size for a pet: its frames plus the effects rows above.
     static func windowSize(for art: PetArt) -> CGSize {
-        let frame = art.frames(.sit)[0]
-        return CGSize(width: CGFloat(frame.width) * pixel, height: CGFloat(effectsRows + frame.height) * pixel)
+        let frame = art.frameSize
+        return CGSize(width: CGFloat(frame.width) * pixel, height: CGFloat(art.effectsRows + frame.height) * pixel)
     }
 
     /// How far above the bottom of the window the middle of the pet's eyes is, for working out where it looks.
     static func eyeHeight(for art: PetArt) -> CGFloat {
-        let frame = art.frames(.sit)[0]
+        let frame = art.frameSize
         let eyeMiddle = (art.face.eyesAt.first?.y ?? 0) + (art.face.eyesOpen[Gaze()]?.height ?? 0) / 2
         return CGFloat(frame.height - eyeMiddle) * pixel
     }
@@ -42,14 +40,14 @@ struct PetView: View {
             // Snap to whole sprite pixels so the hop stays crisp.
             let lift = max(0, Int(hop.rounded()))
             Canvas { context, _ in
-                PoseRenderer.draw(pose, art: art, top: Self.effectsRows, lift: lift, scale: Self.pixel, in: context)
+                PoseRenderer.draw(pose, art: art, top: art.effectsRows, lift: lift, scale: Self.pixel, in: context)
             }
         } keyframes: { _ in
             CubicKeyframe(4, duration: 0.12)
             SpringKeyframe(0, duration: 0.4, spring: .bouncy)
         }
         .frame(width: Self.windowSize(for: art).width, height: Self.windowSize(for: art).height)
-        .contentShape(PetHitArea())
+        .contentShape(PetHitArea(top: CGFloat(art.effectsRows) * Self.pixel))
         .onTapGesture { onPet() }
         .gesture(drag)
         .contextMenu {
@@ -77,8 +75,10 @@ struct PetView: View {
 
 /// Clicks count only on the pet, not on the empty space above it.
 private struct PetHitArea: Shape {
+    /// The height of the effects rows, in points.
+    let top: CGFloat
+
     func path(in rect: CGRect) -> Path {
-        let top = CGFloat(PetView.effectsRows) * PetView.pixel
-        return Path(CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: rect.height - top))
+        Path(CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: rect.height - top))
     }
 }

@@ -20,12 +20,13 @@ COAT_DOCS = {
 OWN_FACE = coats.REPAINTS
 # Animations that reuse another animation's frames.
 SAME_FRAMES = {"run": "walk"}
-# Each effect's sprites and where they go, in window grid pixels (the 10 rows above the cat included).
+# Each effect's sprites and where they go, in window grid pixels (the EFFECTS_ROWS above the cat included).
 EFFECTS = {
     "heart": [(effects.HEART, (13, 2))],
     "purr": [(effects.PURR, (22, 5))],
     "sleep": [(effects.SMALL_Z, (15, 15)), (effects.BIG_Z, (20, 7))],
 }
+# Rows above the cat in its window, for the effects. The app gets it from the art.
 EFFECTS_ROWS = 10
 
 

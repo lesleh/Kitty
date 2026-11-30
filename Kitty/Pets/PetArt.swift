@@ -1,7 +1,7 @@
 import Foundation
 
 /// Everything one pet looks like: its animations by name, the parts drawn on top, and where they go.
-/// All animation frames are 32 x 32 sprite pixels.
+/// All of a pet's frames are the same size.
 struct PetArt {
     /// Where something is drawn, in sprite pixels from the top-left.
     struct Point {
@@ -38,9 +38,17 @@ struct PetArt {
     let face: Face
     /// Effects by name, placed in window grid pixels (the effects rows above the pet included).
     let effects: [EffectName: [Placed]]
+    /// Rows of sprite pixels above the pet, so its effects fit in the window.
+    let effectsRows: Int
 
     /// The frames for an animation. Every pet must have `sit`, which stands in for anything missing.
     func frames(_ name: AnimationName) -> [Sprite] {
         animations[name] ?? animations[.sit] ?? []
+    }
+
+    /// The size of every frame, in sprite pixels.
+    var frameSize: (width: Int, height: Int) {
+        let frame = frames(.sit)[0]
+        return (frame.width, frame.height)
     }
 }
