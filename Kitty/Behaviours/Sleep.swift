@@ -4,12 +4,18 @@ import Foundation
 final class Sleep: Action {
     /// Seconds of nothing happening before a nap, which can depend on the time of day.
     let after: (Date) -> TimeInterval
+    /// Frames index `animation`, one for each breath.
     let breathing: Clip
+    let animation: AnimationName
+    /// Drawn above the sleeping pet, rising a pixel on each breath.
+    let zs: EffectName
     private var playback: Playback?
 
-    init(after: @escaping (Date) -> TimeInterval, breathing: Clip) {
+    init(after: @escaping (Date) -> TimeInterval, breathing: Clip, animation: AnimationName, zs: EffectName) {
         self.after = after
         self.breathing = breathing
+        self.animation = animation
+        self.zs = zs
     }
 
     var priority: Int { 70 }
@@ -29,6 +35,6 @@ final class Sleep: Action {
             return nil
         }
         let breath = playback?.frame(at: moment.now) ?? 0
-        return ActionStep(pose: Pose(animation: .sleep, frame: breath, effects: [.sleepZs(rise: breath)]))
+        return ActionStep(pose: Pose(animation: animation, frame: breath, effects: [zs], effectsRise: breath))
     }
 }

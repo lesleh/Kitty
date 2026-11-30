@@ -24,8 +24,8 @@ final class Blep: Detail {
         } else if until == nil, isSitting, now >= next {
             until = now + duration
         }
-        if until != nil, isSitting, pose.animation == .sit, pose.mouth == .closed {
-            pose.mouth = .tongue
+        if until != nil, isSitting, pose.animation == .sit, pose.mouth == nil {
+            pose.mouth = Cat.Mouth.tongue
         }
     }
 }

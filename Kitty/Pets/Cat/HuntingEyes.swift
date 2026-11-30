@@ -11,6 +11,6 @@ final class HuntingEyes: Detail {
     func adjust(_ pose: inout Pose, _ moment: Moment, isSitting: Bool) {
         guard isSitting, pose.eyes != nil else { return }
         let offset = moment.cursorOffset
-        if hypot(offset.dx, offset.dy) < within { pose.eyes = .hunting }
+        if hypot(offset.dx, offset.dy) < within { pose.eyes = .named(Cat.Eyes.hunting) }
     }
 }

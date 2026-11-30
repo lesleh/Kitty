@@ -8,7 +8,9 @@ final class Wander: Action {
     let shortest: CGFloat
     /// Time between walks, which can depend on the time of day.
     let timeBetween: (Date) -> ClosedRange<TimeInterval>
+    /// Frames index `animation`.
     let steps: Clip
+    let animation: AnimationName
     private let random: Randomness
 
     private var nextWalkAt: Date?
@@ -19,13 +21,14 @@ final class Wander: Action {
     /// `speed` is in points a second. Walks shorter than `shortest` are not worth getting up for.
     init(
         speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: @escaping (Date) -> ClosedRange<TimeInterval>,
-        steps: Clip, random: Randomness
+        steps: Clip, animation: AnimationName, random: Randomness
     ) {
         self.speed = speed
         self.radius = radius
         self.shortest = shortest
         self.timeBetween = timeBetween
         self.steps = steps
+        self.animation = animation
         self.random = random
     }
 
@@ -64,7 +67,7 @@ final class Wander: Action {
         let step = min(abs(remaining), speed * moment.elapsed)
         let frame = playback?.frame(at: moment.now) ?? 0
         return ActionStep(
-            pose: Pose(animation: .walk, frame: frame, isFlipped: isFacingLeft),
+            pose: Pose(animation: animation, frame: frame, isFlipped: isFacingLeft),
             dx: remaining < 0 ? -step : step,
             isLast: abs(remaining) <= step)
     }

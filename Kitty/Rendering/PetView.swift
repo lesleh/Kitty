@@ -17,7 +17,7 @@ struct PetView: View {
     /// How far above the bottom of the window the middle of the pet's eyes is, for working out where it looks.
     static func eyeHeight(for art: PetArt) -> CGFloat {
         let frame = art.frames(.sit)[0]
-        let eyeMiddle = (art.face.eyes.first?.y ?? 0) + (art.face.eyesOpen[Gaze()]?.height ?? 0) / 2
+        let eyeMiddle = (art.face.eyesAt.first?.y ?? 0) + (art.face.eyesOpen[Gaze()]?.height ?? 0) / 2
         return CGFloat(frame.height - eyeMiddle) * pixel
     }
 

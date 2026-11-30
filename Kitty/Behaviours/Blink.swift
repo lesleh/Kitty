@@ -4,13 +4,16 @@ import Foundation
 final class Blink: Detail {
     let clip: Clip
     let timeBetween: ClosedRange<TimeInterval>
+    /// The closed eyes in the pet's art.
+    let closedEyes: FaceName
     private let random: Randomness
     private var nextBlinkAt: Date?
     private var playback: Playback?
 
-    init(clip: Clip, timeBetween: ClosedRange<TimeInterval>, random: Randomness) {
+    init(clip: Clip, timeBetween: ClosedRange<TimeInterval>, closedEyes: FaceName, random: Randomness) {
         self.clip = clip
         self.timeBetween = timeBetween
+        self.closedEyes = closedEyes
         self.random = random
     }
 
@@ -27,7 +30,7 @@ final class Blink: Detail {
             playback = Playback(clip: clip, startedAt: now)
         }
         if playback != nil, case .open = pose.eyes {
-            pose.eyes = .closed
+            pose.eyes = .named(closedEyes)
         }
     }
 }

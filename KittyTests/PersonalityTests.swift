@@ -30,7 +30,7 @@ struct PersonalityTests {
         var bleps = 0
         var wasBlepping = false
         sim.run(600, cursor: .farAway) { sim in
-            let blepping = sim.pose.mouth == .tongue
+            let blepping = sim.pose.mouth == Cat.Mouth.tongue
             if blepping {
                 #expect(sim.pose.animation == .sit)
                 if !wasBlepping { bleps += 1 }
@@ -61,13 +61,13 @@ struct PersonalityTests {
         }
         var shivers = Set<Int>()
         sim.run(2.5, cursor: .farAway) { sim in
-            #expect(sim.pose.effects == [.purr])
-            #expect(sim.pose.eyes == .happy && sim.pose.mouth == .closed)
+            #expect(sim.pose.effects == [Cat.Effect.purr])
+            #expect(sim.eyes == .happy && sim.pose.mouth == nil)
             shivers.insert(sim.pose.offsetX)
         }
         #expect(shivers == [0, 1])
         sim.run(0.4, cursor: .farAway)
-        #expect(!sim.pose.effects.contains(.purr))
+        #expect(!sim.pose.effects.contains(Cat.Effect.purr))
         #expect(sim.pose.offsetX == 0)
     }
 
@@ -110,7 +110,7 @@ struct PersonalityTests {
         var frames = Set<Int>()
         var wasGrooming = false
         sim.run(300, cursor: .farAway) { sim in
-            let grooming = sim.pose.animation == .groom
+            let grooming = sim.pose.animation == Cat.Animation.groom
             if grooming {
                 frames.insert(sim.pose.frame)
                 #expect(sim.pose.eyes == nil)
@@ -125,11 +125,11 @@ struct PersonalityTests {
     @Test func aPatInterruptsAWash() {
         let sim = PetSim()
         var guardTicks = 0
-        while sim.pose.animation != .groom && guardTicks < 9000 {
+        while sim.pose.animation != Cat.Animation.groom && guardTicks < 9000 {
             sim.run(PetSim.tick, cursor: .farAway)
             guardTicks += 1
         }
-        #expect(sim.pose.animation == .groom)
+        #expect(sim.pose.animation == Cat.Animation.groom)
         sim.pet()
         #expect(sim.eyes == .happy)
     }
@@ -139,9 +139,9 @@ struct PersonalityTests {
         sim.run(21, cursor: .farAwayStill)
         #expect(sim.isAsleep)
         sim.run(0.2, cursor: .farAway)
-        #expect(sim.pose.mouth == .yawn && sim.eyes == .closed)
+        #expect(sim.pose.mouth == Cat.Mouth.yawn && sim.eyes == .closed)
         sim.run(1.3, cursor: .farAway)
-        #expect(sim.pose.animation == .stretch)
+        #expect(sim.pose.animation == Cat.Animation.stretch)
         sim.run(1.6, cursor: .farAway)
         #expect(sim.pose.animation == .sit)
     }
@@ -152,21 +152,21 @@ struct PersonalityTests {
         sim.pet()
         #expect(sim.eyes == .happy)
         sim.run(1.6, cursor: .farAwayStill)
-        #expect(sim.pose.mouth != .yawn)
+        #expect(sim.pose.mouth != Cat.Mouth.yawn)
     }
 
     @Test func kneadsWhenTheCursorRestsOnItsFace() {
         let sim = PetSim()
         sim.run(1.2, cursor: .still(CGVector(dx: 0, dy: 10)))
-        #expect(sim.pose.animation != .knead)
+        #expect(sim.pose.animation != Cat.Animation.knead)
         var frames = Set<Int>()
         sim.run(2, cursor: .still(CGVector(dx: 0, dy: 10))) { sim in
-            if sim.pose.animation == .knead { frames.insert(sim.pose.frame) }
+            if sim.pose.animation == Cat.Animation.knead { frames.insert(sim.pose.frame) }
         }
         #expect(frames == [0, 1])
-        #expect(sim.pose.eyes == .happy && sim.pose.effects == [.purr])
+        #expect(sim.eyes == .happy && sim.pose.effects == [Cat.Effect.purr])
         sim.run(PetSim.tick * 2, cursor: .moving(CGVector(dx: 0, dy: 10)))
-        #expect(sim.pose.animation != .knead)
+        #expect(sim.pose.animation != Cat.Animation.knead)
     }
 
     @Test(arguments: [200.0, -200.0])
@@ -177,8 +177,8 @@ struct PersonalityTests {
         var highest = 0
         var flipped: Bool?
         sim.run(3, cursor: .still(CGVector(dx: side, dy: 0))) { sim in
-            if sim.pose.animation == .crouch { crouched = true }
-            if sim.pose.animation == .leap {
+            if sim.pose.animation == Cat.Animation.crouch { crouched = true }
+            if sim.pose.animation == Cat.Animation.leap {
                 highest = max(highest, sim.pose.lift)
                 flipped = sim.pose.isFlipped
             }
@@ -188,13 +188,13 @@ struct PersonalityTests {
         #expect(flipped == (side < 0))
         // Landed just short of the cursor, and sitting again.
         #expect(abs(abs(sim.x - cursorX) - 30) < 1)
-        #expect(sim.pose.animation != .leap)
+        #expect(sim.pose.animation != Cat.Animation.leap)
     }
 
     @Test func leavesAFarOffCursorAlone() {
         let sim = PetSim(x: 800)
         sim.run(3, cursor: .still(CGVector(dx: 400, dy: 0))) { sim in
-            #expect(sim.pose.animation != .crouch && sim.pose.animation != .leap)
+            #expect(sim.pose.animation != Cat.Animation.crouch && sim.pose.animation != Cat.Animation.leap)
         }
         #expect(sim.x == 800)
     }

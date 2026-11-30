@@ -94,15 +94,19 @@ The brain runs 2 kinds of behaviour:
 - **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Swat, Groom, Knead and Pounce. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
 - **Details** add small touches to a sitting pose: LookAtCursor, Blink and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
 
-A `Pose` is only what to draw: an animation name, a frame, the eyes, the mouth and any effects such as the heart. `PoseRenderer` draws it with the chosen pet's `PetArt`. The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviour-as-actions-and-details.md).
+A `Pose` is only what to draw: an animation, a frame, the eyes, the mouth and any effects such as the heart. Each is a name from the pet's art, so the engine needs no list of what a pet can look like. `PoseRenderer` draws the pose with the chosen pet's `PetArt`.
+
+The art build generates a constant for every name in a species' art, such as `Cat.Animation.walk` or `Cat.Eyes.happy`. The species passes these names to the behaviours any pet can use, so those behaviours know nothing about cats.
+
+The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviour-as-actions-and-details.md) and [ADR-002](docs/decisions/ADR-002-pet-art-as-image-assets-with-names-from-the-art.md).
 
 | Folder | What it holds |
 |---|---|
 | `Kitty/App` | The app, the floating window and drag handling, hiding during full screen, the saved spot and the Settings window |
-| `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose`, `Clip` and `Playback` for animation timing, and `Randomness` |
-| `Kitty/Behaviours` | Behaviours any pet can use |
+| `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose` and the names it uses, `Clip` and `Playback` for animation timing, and `Randomness` |
+| `Kitty/Behaviours` | Behaviours any pet can use, each given the names of what to draw |
 | `Kitty/Pets` | `Pet` (the choices in Settings), `Species` and `PetArt` |
-| `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` |
+| `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` with the names of everything the art can draw |
 | `Kitty/Rendering` | `PetView`, `PoseRenderer`, and `Sprite`, which loads an image from the asset catalog and draws it with square pixels |
 
 ## Adding a pet
@@ -120,7 +124,7 @@ A new species needs its own art and behaviours:
 
 1. Draw its poses in a new folder under `tools/art`, with its own `palette.py` and an `export.py` like the cat's, and add the export to `SPECIES` in `tools/art/build.py`. Its art must include a `sit` animation, which stands in for any animation it lacks.
 2. Put behaviours only this species uses in `Kitty/Pets/<Species>`, and reuse the ones in `Kitty/Behaviours`.
-3. Add a type that conforms to `Species` and builds a `Brain` from its actions and details. One action must give way, as Idle does.
+3. Add a type that conforms to `Species` and builds a `Brain` from its actions and details. Pass the reused behaviours the names generated from its art. One action must give way, as Idle does.
 4. Add a case to `Pet`.
 5. Add behaviour tests, as `KittyTests` does for the cat.
 

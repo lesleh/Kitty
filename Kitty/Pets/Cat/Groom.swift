@@ -31,7 +31,7 @@ final class Groom: Action {
 
     func update(_ moment: Moment) -> ActionStep? {
         guard let frame = playback?.frame(at: moment.now) else { return nil }
-        return ActionStep(pose: Pose(animation: .groom, frame: frame))
+        return ActionStep(pose: Pose(animation: Cat.Animation.groom, frame: frame))
     }
 
     func stop(_ moment: Moment) { schedule(moment) }

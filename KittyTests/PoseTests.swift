@@ -10,7 +10,7 @@ struct PoseTests {
         sim.run(21, cursor: .farAwayStill)
         var seen: Set<Int> = []
         sim.run(3, cursor: .farAwayStill) { sim in
-            #expect(sim.pose.effects == [.sleepZs(rise: sim.pose.frame)])
+            #expect(sim.pose.effects == [Cat.Effect.sleep] && sim.pose.effectsRise == sim.pose.frame)
             seen.insert(sim.pose.frame)
         }
         #expect(seen == [0, 1])
@@ -28,6 +28,10 @@ struct PoseTests {
         sim.run(0.5, cursor: .farAway)
         sim.pet()
         sim.run(0.5, cursor: .farAway)
-        #expect(sim.pose == Pose(animation: .sit, eyes: .happy, mouth: .open, effects: [.heart], hops: 1))
+        #expect(
+            sim.pose
+                == Pose(
+                    animation: .sit, eyes: .named(Cat.Eyes.happy), mouth: Cat.Mouth.open, effects: [Cat.Effect.heart],
+                    hops: 1))
     }
 }

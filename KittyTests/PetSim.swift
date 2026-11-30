@@ -33,6 +33,8 @@ enum SeenEyes: Equatable {
     case closed
     case happy
     case hunting
+    /// Eyes in the art that the tests do not name.
+    case other(String)
 }
 
 /// Runs a pet in fake time at 30 ticks a second and reports what you would see.
@@ -111,16 +113,16 @@ final class PetSim {
     // What you would see, read from the pose the view draws.
 
     var pose: Pose { brain.pose }
-    var isAsleep: Bool { pose.animation == .sleep }
-    var isWalking: Bool { pose.animation == .walk }
-    var isRunning: Bool { pose.animation == .run }
+    var isAsleep: Bool { pose.animation == Cat.Animation.sleep }
+    var isWalking: Bool { pose.animation == Cat.Animation.walk }
+    var isRunning: Bool { pose.animation == Cat.Animation.run }
     var isFacingLeft: Bool { pose.isFlipped }
 
     /// The swat being drawn: which paw and which frame.
     var swat: (isLeft: Bool, frame: Int)? {
         switch pose.animation {
-        case .swatLeft: (true, pose.frame)
-        case .swatRight: (false, pose.frame)
+        case Cat.Animation.swatLeft: (true, pose.frame)
+        case Cat.Animation.swatRight: (false, pose.frame)
         default: nil
         }
     }
@@ -129,15 +131,16 @@ final class PetSim {
     var eyes: SeenEyes? {
         switch pose.eyes {
         case .open(let gaze): .open(x: gaze.x, y: gaze.y)
-        case .closed: .closed
-        case .happy: .happy
-        case .hunting: .hunting
+        case .named(Cat.Eyes.closed): .closed
+        case .named(Cat.Eyes.happy): .happy
+        case .named(Cat.Eyes.hunting): .hunting
+        case .named(let other): .other(other.rawValue)
         case nil: nil
         }
     }
 
-    var isMouthOpen: Bool { pose.mouth == .open }
-    var showsHeart: Bool { pose.effects.contains(.heart) }
+    var isMouthOpen: Bool { pose.mouth == Cat.Mouth.open }
+    var showsHeart: Bool { pose.effects.contains(Cat.Effect.heart) }
     /// Tail position while sitting: 0 at rest, 1 up, 2 down.
     var tailFrame: Int? { pose.animation == .sit ? pose.frame : nil }
     var breathFrame: Int? { isAsleep ? pose.frame : nil }

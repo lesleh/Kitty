@@ -8,7 +8,9 @@ final class Zoomies: Action {
     let shortest: CGFloat
     /// Time between runs, which can depend on the time of day. Nil means no zoomies at that time.
     let timeBetween: (Date) -> ClosedRange<TimeInterval>?
+    /// Frames index `animation`.
     let steps: Clip
+    let animation: AnimationName
     private let random: Randomness
 
     private var nextRunAt: Date?
@@ -19,13 +21,14 @@ final class Zoomies: Action {
     /// `speed` is in points a second. Runs shorter than `shortest` are not worth the fuss.
     init(
         speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: @escaping (Date) -> ClosedRange<TimeInterval>?,
-        steps: Clip, random: Randomness
+        steps: Clip, animation: AnimationName, random: Randomness
     ) {
         self.speed = speed
         self.radius = radius
         self.shortest = shortest
         self.timeBetween = timeBetween
         self.steps = steps
+        self.animation = animation
         self.random = random
     }
 
@@ -62,7 +65,7 @@ final class Zoomies: Action {
         let remaining = targetX - moment.world.position.x
         let step = min(abs(remaining), speed * moment.elapsed)
         return ActionStep(
-            pose: Pose(animation: .run, frame: playback?.frame(at: moment.now) ?? 0, isFlipped: isFacingLeft),
+            pose: Pose(animation: animation, frame: playback?.frame(at: moment.now) ?? 0, isFlipped: isFacingLeft),
             dx: remaining < 0 ? -step : step,
             isLast: abs(remaining) <= step)
     }

@@ -31,6 +31,8 @@ final class Knead: Action {
     func update(_ moment: Moment) -> ActionStep? {
         if moment.cursorMoved { return nil }
         let frame = playback?.frame(at: moment.now) ?? 0
-        return ActionStep(pose: Pose(animation: .knead, frame: frame, eyes: .happy, effects: [.purr]))
+        return ActionStep(
+            pose: Pose(
+                animation: Cat.Animation.knead, frame: frame, eyes: .named(Cat.Eyes.happy), effects: [Cat.Effect.purr]))
     }
 }

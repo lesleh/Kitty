@@ -6,55 +6,41 @@ struct Gaze: Hashable {
     var y = 0
 }
 
-/// The name of one of a pet's animations, such as sitting or walking.
-struct AnimationName: Hashable {
+/// The name of an animation in a pet's art, such as walking. Each species names its own, in the
+/// constants generated with its art.
+struct AnimationName: Hashable, ExpressibleByStringLiteral {
     let rawValue: String
 
-    static let sit = AnimationName(rawValue: "sit")
-    static let walk = AnimationName(rawValue: "walk")
-    static let sleep = AnimationName(rawValue: "sleep")
-    static let swatLeft = AnimationName(rawValue: "swat.left")
-    static let swatRight = AnimationName(rawValue: "swat.right")
-    /// Running flat out: the walk, played faster.
-    static let run = AnimationName(rawValue: "run")
-    static let groom = AnimationName(rawValue: "groom")
-    static let knead = AnimationName(rawValue: "knead")
-    /// Crouched and shifting from side to side before a pounce.
-    static let crouch = AnimationName(rawValue: "crouch")
-    static let stretch = AnimationName(rawValue: "stretch")
-    static let leap = AnimationName(rawValue: "leap")
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(stringLiteral value: String) { self.init(rawValue: value) }
+
+    /// Sitting still. Every pet's art has it, and it stands in for any animation the art lacks.
+    static let sit: AnimationName = "sit"
 }
 
-extension AnimationName: ExpressibleByStringLiteral {
-    init(stringLiteral value: String) {
-        self.init(rawValue: value)
-    }
+/// The name of eyes or a mouth in a pet's art, such as a happy squint or a yawn.
+struct FaceName: Hashable, ExpressibleByStringLiteral {
+    let rawValue: String
+
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(stringLiteral value: String) { self.init(rawValue: value) }
+}
+
+/// The name of something drawn around a pet, such as a heart.
+struct EffectName: Hashable, ExpressibleByStringLiteral {
+    let rawValue: String
+
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(stringLiteral value: String) { self.init(rawValue: value) }
 }
 
 /// What to draw this moment, and nothing else. The view draws a pose without knowing why the pet is in it.
 struct Pose: Equatable {
     enum Eyes: Equatable {
+        /// Open, with the pupils pointing a pixel towards something.
         case open(Gaze)
-        case closed
-        case happy
-        /// Wide pupils, locked on to something close.
-        case hunting
-    }
-
-    enum Mouth: Equatable {
-        case closed
-        case open
-        /// Closed, with the tip of the tongue poking out.
-        case tongue
-        case yawn
-    }
-
-    enum Effect: Equatable {
-        case heart
-        /// A wavy line by the head, for purring.
-        case purr
-        /// The Zs above a sleeping pet; `rise` lifts them a pixel on each breath.
-        case sleepZs(rise: Int)
+        /// Any other eyes in the pet's art, such as closed ones.
+        case named(FaceName)
     }
 
     var animation: AnimationName
@@ -63,8 +49,11 @@ struct Pose: Equatable {
     var isFlipped = false
     /// Eyes drawn over the frame, for animations that leave them to the app. Nil when the frame has its own.
     var eyes: Eyes?
-    var mouth = Mouth.closed
-    var effects: [Effect] = []
+    /// A mouth drawn over the frame's own closed one. Nil leaves the mouth closed.
+    var mouth: FaceName?
+    var effects: [EffectName] = []
+    /// Pixels to raise the effects by, so they can bob up and down.
+    var effectsRise = 0
     /// Pixels to shift the pet sideways, for a purring shiver.
     var offsetX = 0
     /// Pixels to raise the pet off the ground, for a leap. The ground shadow stays put.

@@ -64,7 +64,7 @@ final class Pounce: Action {
     func update(_ moment: Moment) -> ActionStep? {
         let elapsed = moment.now.timeIntervalSince(startedAt ?? moment.now)
         if let frame = Playback(clip: wiggle, startedAt: startedAt ?? moment.now).frame(at: moment.now) {
-            return ActionStep(pose: Pose(animation: .crouch, frame: frame))
+            return ActionStep(pose: Pose(animation: Cat.Animation.crouch, frame: frame))
         }
 
         // The leap: decide where to land at take-off, then follow an arc there.
@@ -78,7 +78,8 @@ final class Pounce: Action {
         let wanted = (fromX ?? x) + (toX - (fromX ?? x)) * progress
         let lift = Int((sin(.pi * progress) * Double(height)).rounded())
         return ActionStep(
-            pose: Pose(animation: .leap, isFlipped: isLeft, lift: lift), dx: wanted - x, isLast: progress >= 1)
+            pose: Pose(animation: Cat.Animation.leap, isFlipped: isLeft, lift: lift), dx: wanted - x,
+            isLast: progress >= 1)
     }
 
     func stop(_ moment: Moment) {

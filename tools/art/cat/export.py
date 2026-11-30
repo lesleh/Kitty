@@ -6,6 +6,8 @@ from cat.palette import COLOURS
 from pixels import blank, stamp
 
 NAME = "cat"
+# The Swift species type, which gets the art's names, and the type holding the art.
+SPECIES_TYPE = "Cat"
 SWIFT_TYPE = "CatArt"
 COATS = coats.COATS
 COAT_DOCS = {
@@ -17,12 +19,11 @@ COAT_DOCS = {
 OWN_FACE = {"black": coats.BLACK_CAT}
 # Animations that reuse another animation's frames.
 SAME_FRAMES = {"run": "walk"}
-# Where each effect sits, in window grid pixels (the 10 rows above the cat included).
+# Each effect's sprites and where they go, in window grid pixels (the 10 rows above the cat included).
 EFFECTS = {
-    "heart": (effects.HEART, (13, 2)),
-    "small-z": (effects.SMALL_Z, (15, 15)),
-    "big-z": (effects.BIG_Z, (20, 7)),
-    "purr": (effects.PURR, (22, 5)),
+    "heart": [(effects.HEART, (13, 2))],
+    "purr": [(effects.PURR, (22, 5))],
+    "sleep": [(effects.SMALL_Z, (15, 15)), (effects.BIG_Z, (20, 7))],
 }
 EFFECTS_ROWS = 10
 
@@ -45,18 +46,14 @@ def animations(coat):
 
 
 def face(colours=None):
-    """The eyes and mouths drawn over the sitting frames. `colours` repaints a coat's own mouths."""
+    """The eyes and mouths drawn over the sitting frames, by name. `colours` repaints a coat's own mouths."""
     def own(sprite):
         return [[colours.get(ch, ch) if colours and ch in "Cc" else ch for ch in row] for row in sprite]
 
     return {
         "eyes-open": {(gx, gy): sitting.eye(gx, gy) for gx in (-1, 0, 1) for gy in (-1, 0, 1)},
-        "eye-hunting": sitting.EYE_HUNTING,
-        "eye-happy": sitting.EYE_HAPPY,
-        "eye-closed": sitting.EYE_CLOSED,
-        "mouth-open": own(sitting.MOUTH_OPEN),
-        "mouth-yawn": own(sitting.MOUTH_YAWN),
-        "tongue": sitting.TONGUE,
+        "eyes": {"hunting": sitting.EYE_HUNTING, "happy": sitting.EYE_HAPPY, "closed": sitting.EYE_CLOSED},
+        "mouths": {"open": own(sitting.MOUTH_OPEN), "yawn": own(sitting.MOUTH_YAWN), "tongue": sitting.TONGUE},
         "eyes-at": sitting.EYES,
         "mouth-at": sitting.MOUTH_AT,
     }

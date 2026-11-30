@@ -183,61 +183,106 @@ enum CatArt {
         effects: effects
     )
 
-    /// The cat's eyes and mouth, shared by most coats.
+    /// The cat's eyes and mouths, shared by most coats.
     static let face = PetArt.Face(
         eyesOpen: [
-            Gaze(x: -1, y: -1): Sprite("cat-eye-open-left-up"),
-            Gaze(x: -1, y: 0): Sprite("cat-eye-open-left-middle"),
-            Gaze(x: -1, y: 1): Sprite("cat-eye-open-left-down"),
-            Gaze(x: 0, y: -1): Sprite("cat-eye-open-middle-up"),
-            Gaze(x: 0, y: 0): Sprite("cat-eye-open-middle-middle"),
-            Gaze(x: 0, y: 1): Sprite("cat-eye-open-middle-down"),
-            Gaze(x: 1, y: -1): Sprite("cat-eye-open-right-up"),
-            Gaze(x: 1, y: 0): Sprite("cat-eye-open-right-middle"),
-            Gaze(x: 1, y: 1): Sprite("cat-eye-open-right-down"),
+            Gaze(x: -1, y: -1): Sprite("cat-eyes-open-left-up"),
+            Gaze(x: -1, y: 0): Sprite("cat-eyes-open-left-middle"),
+            Gaze(x: -1, y: 1): Sprite("cat-eyes-open-left-down"),
+            Gaze(x: 0, y: -1): Sprite("cat-eyes-open-middle-up"),
+            Gaze(x: 0, y: 0): Sprite("cat-eyes-open-middle-middle"),
+            Gaze(x: 0, y: 1): Sprite("cat-eyes-open-middle-down"),
+            Gaze(x: 1, y: -1): Sprite("cat-eyes-open-right-up"),
+            Gaze(x: 1, y: 0): Sprite("cat-eyes-open-right-middle"),
+            Gaze(x: 1, y: 1): Sprite("cat-eyes-open-right-down"),
         ],
-        eyeHunting: Sprite("cat-eye-hunting"),
-        eyeHappy: Sprite("cat-eye-happy"),
-        eyeClosed: Sprite("cat-eye-closed"),
-        mouthOpen: Sprite("cat-mouth-open"),
-        mouthYawn: Sprite("cat-mouth-yawn"),
-        tongue: Sprite("cat-tongue"),
-        eyes: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
-        mouth: PetArt.Point(x: 13, y: 15)
+        eyes: [
+            "hunting": Sprite("cat-eyes-hunting"),
+            "happy": Sprite("cat-eyes-happy"),
+            "closed": Sprite("cat-eyes-closed"),
+        ],
+        mouths: [
+            "open": Sprite("cat-mouth-open"),
+            "yawn": Sprite("cat-mouth-yawn"),
+            "tongue": Sprite("cat-mouth-tongue"),
+        ],
+        eyesAt: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
+        mouthAt: PetArt.Point(x: 13, y: 15)
     )
 
-    /// The eyes and mouth for the black coat.
+    /// The eyes and mouths for the black coat.
     static let blackFace = PetArt.Face(
         eyesOpen: [
-            Gaze(x: -1, y: -1): Sprite("cat-eye-open-left-up"),
-            Gaze(x: -1, y: 0): Sprite("cat-eye-open-left-middle"),
-            Gaze(x: -1, y: 1): Sprite("cat-eye-open-left-down"),
-            Gaze(x: 0, y: -1): Sprite("cat-eye-open-middle-up"),
-            Gaze(x: 0, y: 0): Sprite("cat-eye-open-middle-middle"),
-            Gaze(x: 0, y: 1): Sprite("cat-eye-open-middle-down"),
-            Gaze(x: 1, y: -1): Sprite("cat-eye-open-right-up"),
-            Gaze(x: 1, y: 0): Sprite("cat-eye-open-right-middle"),
-            Gaze(x: 1, y: 1): Sprite("cat-eye-open-right-down"),
+            Gaze(x: -1, y: -1): Sprite("cat-eyes-open-left-up"),
+            Gaze(x: -1, y: 0): Sprite("cat-eyes-open-left-middle"),
+            Gaze(x: -1, y: 1): Sprite("cat-eyes-open-left-down"),
+            Gaze(x: 0, y: -1): Sprite("cat-eyes-open-middle-up"),
+            Gaze(x: 0, y: 0): Sprite("cat-eyes-open-middle-middle"),
+            Gaze(x: 0, y: 1): Sprite("cat-eyes-open-middle-down"),
+            Gaze(x: 1, y: -1): Sprite("cat-eyes-open-right-up"),
+            Gaze(x: 1, y: 0): Sprite("cat-eyes-open-right-middle"),
+            Gaze(x: 1, y: 1): Sprite("cat-eyes-open-right-down"),
         ],
-        eyeHunting: Sprite("cat-eye-hunting"),
-        eyeHappy: Sprite("cat-eye-happy"),
-        eyeClosed: Sprite("cat-eye-closed"),
-        mouthOpen: Sprite("cat-black-mouth-open"),
-        mouthYawn: Sprite("cat-black-mouth-yawn"),
-        tongue: Sprite("cat-tongue"),
-        eyes: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
-        mouth: PetArt.Point(x: 13, y: 15)
+        eyes: [
+            "hunting": Sprite("cat-eyes-hunting"),
+            "happy": Sprite("cat-eyes-happy"),
+            "closed": Sprite("cat-eyes-closed"),
+        ],
+        mouths: [
+            "open": Sprite("cat-black-mouth-open"),
+            "yawn": Sprite("cat-black-mouth-yawn"),
+            "tongue": Sprite("cat-black-mouth-tongue"),
+        ],
+        eyesAt: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
+        mouthAt: PetArt.Point(x: 13, y: 15)
     )
 
     /// The heart, Zs and purr, shared by every coat. Zs sit above the sleeping cat's head.
-    static let effects = PetArt.Effects(
-        heart: Sprite("cat-heart"),
-        heartTop: 2,
-        smallZ: Sprite("cat-small-z"),
-        smallZAt: PetArt.Point(x: 15, y: 15),
-        bigZ: Sprite("cat-big-z"),
-        bigZAt: PetArt.Point(x: 20, y: 7),
-        purr: Sprite("cat-purr"),
-        purrAt: PetArt.Point(x: 22, y: 5)
-    )
+    static let effects: [EffectName: [PetArt.Placed]] = [
+        "heart": [PetArt.Placed(Sprite("cat-effect-heart-0"), at: PetArt.Point(x: 13, y: 2))],
+        "purr": [PetArt.Placed(Sprite("cat-effect-purr-0"), at: PetArt.Point(x: 22, y: 5))],
+        "sleep": [
+            PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 15, y: 15)),
+            PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 20, y: 7)),
+        ],
+    ]
+}
+
+/// The names of what the cat's art can draw. Every coat has all of them.
+extension Cat {
+    /// The cat's animations.
+    enum Animation {
+        static let sit: AnimationName = "sit"
+        static let swatLeft: AnimationName = "swat.left"
+        static let swatRight: AnimationName = "swat.right"
+        static let sleep: AnimationName = "sleep"
+        static let walk: AnimationName = "walk"
+        static let groom: AnimationName = "groom"
+        static let knead: AnimationName = "knead"
+        static let crouch: AnimationName = "crouch"
+        static let stretch: AnimationName = "stretch"
+        static let leap: AnimationName = "leap"
+        static let run: AnimationName = "run"
+    }
+
+    /// Eyes drawn over a frame, besides open eyes.
+    enum Eyes {
+        static let hunting: FaceName = "hunting"
+        static let happy: FaceName = "happy"
+        static let closed: FaceName = "closed"
+    }
+
+    /// Mouths drawn over a frame's closed mouth.
+    enum Mouth {
+        static let open: FaceName = "open"
+        static let yawn: FaceName = "yawn"
+        static let tongue: FaceName = "tongue"
+    }
+
+    /// Effects drawn around the pet.
+    enum Effect {
+        static let heart: EffectName = "heart"
+        static let purr: EffectName = "purr"
+        static let sleep: EffectName = "sleep"
+    }
 }

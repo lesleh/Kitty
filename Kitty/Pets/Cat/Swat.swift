@@ -45,7 +45,8 @@ final class Swat: Action {
 
     func update(_ moment: Moment) -> ActionStep? {
         guard let frame = playback?.frame(at: moment.now) else { return nil }
-        return ActionStep(pose: Pose(animation: isLeft ? .swatLeft : .swatRight, frame: frame))
+        return ActionStep(
+            pose: Pose(animation: isLeft ? Cat.Animation.swatLeft : Cat.Animation.swatRight, frame: frame))
     }
 
     func stop(_ moment: Moment) {

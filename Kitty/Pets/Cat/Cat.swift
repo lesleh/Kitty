@@ -9,12 +9,21 @@ struct Cat: Species {
             actions: [
                 Idle(),
                 Held(),
-                React(duration: tuning.happyFor, purrAfter: tuning.purrAfter, purrFor: tuning.purrFor),
-                Sleep(after: tuning.sleepAfter(at:), breathing: tuning.breathing),
-                WakeUp(yawnFor: tuning.yawnFor, stretchFor: tuning.stretchFor, random: random),
+                React(
+                    duration: tuning.happyFor, purrAfter: tuning.purrAfter, purrFor: tuning.purrFor,
+                    looks: React.Looks(
+                        happyEyes: Eyes.happy, openMouth: Mouth.open, heart: Effect.heart, purr: Effect.purr)),
+                Sleep(
+                    after: tuning.sleepAfter(at:), breathing: tuning.breathing, animation: Animation.sleep,
+                    zs: Effect.sleep),
+                WakeUp(
+                    yawnFor: tuning.yawnFor, stretchFor: tuning.stretchFor,
+                    looks: WakeUp.Looks(yawnEyes: Eyes.closed, yawn: Mouth.yawn, stretch: Animation.stretch),
+                    random: random),
                 Wander(
                     speed: tuning.walkSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestWalk,
-                    timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps, random: random),
+                    timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps, animation: Animation.walk,
+                    random: random),
                 Swat(zone: tuning.swatZone, clip: tuning.swatClip, cooldown: tuning.swatCooldown),
                 Groom(clip: tuning.groom, timeBetween: tuning.timeBetweenGrooms, random: random),
                 Knead(within: tuning.kneadWithin, after: tuning.kneadAfter, clip: tuning.knead),
@@ -24,11 +33,13 @@ struct Cat: Species {
                     cooldown: tuning.pounceCooldown),
                 Zoomies(
                     speed: tuning.zoomiesSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestZoom,
-                    timeBetween: tuning.timeBetweenZoomies(at:), steps: tuning.zoomiesSteps, random: random),
+                    timeBetween: tuning.timeBetweenZoomies(at:), steps: tuning.zoomiesSteps, animation: Animation.run,
+                    random: random),
             ],
             details: [
                 LookAtCursor(lookAheadWithin: tuning.lookAheadWithin),
-                Blink(clip: tuning.blink, timeBetween: tuning.timeBetweenBlinks, random: random),
+                Blink(
+                    clip: tuning.blink, timeBetween: tuning.timeBetweenBlinks, closedEyes: Eyes.closed, random: random),
                 HuntingEyes(within: tuning.huntWithin),
                 TailSwish(clip: tuning.swish, timeBetween: tuning.timeBetweenSwishes, random: random),
                 EarTwitch(clip: tuning.earTwitch, timeBetween: tuning.timeBetweenEarTwitches, random: random),

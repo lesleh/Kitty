@@ -6,15 +6,25 @@ final class React: Action {
     let duration: TimeInterval
     let purrAfter: Int
     let purrFor: TimeInterval
+    let looks: Looks
     private var until: Date?
     private var lastPatAt: Date?
     private var patsInARow = 0
 
+    /// What the pet's art draws for a pat and for purring.
+    struct Looks {
+        let happyEyes: FaceName
+        let openMouth: FaceName
+        let heart: EffectName
+        let purr: EffectName
+    }
+
     /// `purrAfter` is how many pats in a row start the purring.
-    init(duration: TimeInterval, purrAfter: Int, purrFor: TimeInterval) {
+    init(duration: TimeInterval, purrAfter: Int, purrFor: TimeInterval, looks: Looks) {
         self.duration = duration
         self.purrAfter = purrAfter
         self.purrFor = purrFor
+        self.looks = looks
     }
 
     var priority: Int { 90 }
@@ -35,9 +45,12 @@ final class React: Action {
         if isPurring {
             // Shiver a pixel sideways and back, 10 times a second.
             let shiver = Int(moment.now.timeIntervalSinceReferenceDate * 20) % 2
-            return ActionStep(pose: Pose(animation: .sit, eyes: .happy, effects: [.purr], offsetX: shiver))
+            return ActionStep(
+                pose: Pose(animation: .sit, eyes: .named(looks.happyEyes), effects: [looks.purr], offsetX: shiver))
         }
-        return ActionStep(pose: Pose(animation: .sit, eyes: .happy, mouth: .open, effects: [.heart]))
+        return ActionStep(
+            pose: Pose(
+                animation: .sit, eyes: .named(looks.happyEyes), mouth: looks.openMouth, effects: [looks.heart]))
     }
 
     func stop(_ moment: Moment) { patsInARow = 0 }

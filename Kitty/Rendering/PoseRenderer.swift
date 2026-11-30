@@ -18,31 +18,16 @@ enum PoseRenderer {
 
         let face = art.face
         if let eyes = pose.eyes {
-            for eye in face.eyes {
-                drawEye(eyes, face: face, x: x + eye.x, y: y + eye.y, scale: scale, in: context)
+            for eye in face.eyesAt {
+                drawEyes(eyes, face: face, x: x + eye.x, y: y + eye.y, scale: scale, in: context)
             }
         }
-        let mouth: Sprite? =
-            switch pose.mouth {
-            case .closed: nil
-            case .open: face.mouthOpen
-            case .tongue: face.tongue
-            case .yawn: face.mouthYawn
-            }
-        if let mouth {
-            context.draw(mouth, x: x + face.mouth.x, y: y + face.mouth.y, scale: scale)
+        if let mouth = pose.mouth.flatMap({ face.mouths[$0] }) {
+            context.draw(mouth, x: x + face.mouthAt.x, y: y + face.mouthAt.y, scale: scale)
         }
-        let effects = art.effects
         for effect in pose.effects {
-            switch effect {
-            case .heart:
-                let x = (frames[0].width - effects.heart.width + 1) / 2
-                context.draw(effects.heart, x: x, y: effects.heartTop, scale: scale)
-            case .purr:
-                context.draw(effects.purr, x: effects.purrAt.x, y: effects.purrAt.y, scale: scale)
-            case .sleepZs(let rise):
-                context.draw(effects.smallZ, x: effects.smallZAt.x, y: effects.smallZAt.y - rise, scale: scale)
-                context.draw(effects.bigZ, x: effects.bigZAt.x, y: effects.bigZAt.y - rise, scale: scale)
+            for placed in art.effects[effect] ?? [] {
+                context.draw(placed.sprite, x: placed.at.x, y: placed.at.y - pose.effectsRise, scale: scale)
             }
         }
     }
@@ -52,18 +37,17 @@ enum PoseRenderer {
         draw(Pose(animation: .sit, eyes: .open(Gaze())), art: art, top: 0, lift: 0, scale: scale, in: context)
     }
 
-    private static func drawEye(
+    private static func drawEyes(
         _ eyes: Pose.Eyes, face: PetArt.Face, x: Int, y: Int, scale: CGFloat, in context: GraphicsContext
     ) {
-        switch eyes {
-        case .happy: context.draw(face.eyeHappy, x: x, y: y, scale: scale)
-        case .hunting: context.draw(face.eyeHunting, x: x, y: y, scale: scale)
-        case .closed: context.draw(face.eyeClosed, x: x, y: y, scale: scale)
-        case .open(let gaze):
-            let looking = Gaze(x: gaze.x.clamped(to: -1...1), y: gaze.y.clamped(to: -1...1))
-            if let eye = face.eyesOpen[looking] ?? face.eyesOpen[Gaze()] {
-                context.draw(eye, x: x, y: y, scale: scale)
+        let sprite =
+            switch eyes {
+            case .named(let name): face.eyes[name]
+            case .open(let gaze):
+                face.eyesOpen[Gaze(x: gaze.x.clamped(to: -1...1), y: gaze.y.clamped(to: -1...1))]
             }
+        if let sprite {
+            context.draw(sprite, x: x, y: y, scale: scale)
         }
     }
 

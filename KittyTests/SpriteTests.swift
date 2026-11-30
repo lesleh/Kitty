@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct SpriteTests {
     @Test func imagesKeepTheirExactColours() throws {
-        let eye = try pixels(of: Sprite("cat-eye-open-middle-middle").image)
+        let eye = try pixels(of: Sprite("cat-eyes-open-middle-middle").image)
         #expect(eye[0][0] == [0, 0, 0, 0])
         #expect(eye[0][1] == [59, 31, 43, 255])
         #expect(eye[1][1] == [255, 255, 255, 255])
