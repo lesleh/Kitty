@@ -17,6 +17,7 @@ struct CatView: View {
     let model: PetModel
     let onDragBegan: (CGSize) -> Void
     let onDragChanged: () -> Void
+    let onDragEnded: () -> Void
 
     @State private var isDragging = false
 
@@ -147,7 +148,10 @@ struct CatView: View {
                 }
                 onDragChanged()
             }
-            .onEnded { _ in isDragging = false }
+            .onEnded { _ in
+                isDragging = false
+                onDragEnded()
+            }
     }
 }
 

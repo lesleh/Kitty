@@ -12,7 +12,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Move the cursor beside it and it crouches, flattens its ears and swats with the paw on that side, then pauses before the next swat. A cursor that stays still is safe.
 - It blinks every 2 to 6 seconds, and flicks its tail every 3 to 8 seconds.
 - Click it and it hops, opens its mouth in a silent meow, and shows a heart.
-- Drag it to move it. Wherever you drop it becomes its new home.
+- Drag it to move it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it.
 

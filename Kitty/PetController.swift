@@ -16,11 +16,14 @@ final class PetController {
         let view = CatView(
             model: model,
             onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
-            onDragChanged: { [weak self] in self?.continueDrag() }
+            onDragChanged: { [weak self] in self?.continueDrag() },
+            onDragEnded: { [weak self] in self?.endDrag() }
         )
         panel.contentView = FirstClickHostingView(rootView: view)
 
-        if let screen = NSScreen.main?.visibleFrame {
+        if let saved = SavedPlacement.load(size: CatView.windowSize) {
+            panel.setFrameOrigin(saved)
+        } else if let screen = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(
                 CGPoint(
                     x: screen.maxX - CatView.windowSize.width - 40,
@@ -66,6 +69,31 @@ final class PetController {
             ))
         // Stops any walk, and makes wherever the cat is dropped its new home.
         model.placed(atX: panel.frame.midX)
+    }
+
+    private func endDrag() {
+        SavedPlacement.save(panel.frame.origin)
+    }
+}
+
+/// Remembers where the cat was last dropped, so it comes back to the same spot on the next launch.
+enum SavedPlacement {
+    private static let key = "catOrigin"
+
+    static func save(_ origin: CGPoint) {
+        UserDefaults.standard.set([Double(origin.x), Double(origin.y)], forKey: key)
+    }
+
+    /// The saved window origin, or nil if there is none or the cat would no longer be on any screen.
+    static func load(size: CGSize) -> CGPoint? {
+        guard let values = UserDefaults.standard.array(forKey: key) as? [Double], values.count == 2 else {
+            return nil
+        }
+        let origin = CGPoint(x: values[0], y: values[1])
+        // Whole screen frames, not visible frames: the cat may sit over the Dock if you put it there.
+        let centre = CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
+        guard NSScreen.screens.contains(where: { $0.frame.contains(centre) }) else { return nil }
+        return origin
     }
 }
 
