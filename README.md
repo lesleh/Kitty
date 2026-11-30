@@ -56,16 +56,16 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `cat/walking.py` | The cat's four-frame walk cycle |
 | `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out |
 | `cat/palette.py` | The cat's colours, one letter for each |
+| `cat/coat.py` | Recolours the ginger fur into other coats, using patches tied to body parts |
+| `cat/effects.py` | The heart, the purr and the sleep Zs |
 | `cat/export.py` | Everything the build needs from the cat: its coats, animations, face and effects |
-| `effects.py` | The heart and the sleep Zs |
-| `coat.py` | Recolours the ginger fur into other coats, using patches tied to body parts |
 | `shapes.py` | Turns shapes into outlined, shaded pixels |
 | `pixels.py` | Grid helpers and PNG output |
 | `build.py` | Writes the images and the Swift file for every species |
 
 The poses draw ginger fur. Every other coat is the same poses recoloured: for example, the calico is white with an orange patch on one ear, a black patch on the other, a black saddle and a black tail. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
 
-The black cat and the brown tabby repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `coat.py`.
+The black cat and the brown tabby repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `cat/coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `cat/coat.py`.
 
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
@@ -93,7 +93,7 @@ Thirty times a second, `PetController` gathers what the pet senses into a `World
 
 The brain runs 2 kinds of behaviour:
 
-- **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Swat, Groom, Knead and Pounce. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
+- **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Purr, Swat, Groom, Knead and Pounce. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
 - **Details** add small touches to a sitting pose: LookAtCursor, Blink and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
 
 A `Pose` is only what to draw: an animation, a frame, the eyes, the mouth and any effects such as the heart. Each is a name from the pet's art, so the engine needs no list of what a pet can look like. `PoseRenderer` draws the pose with the chosen pet's `PetArt`.
@@ -106,8 +106,8 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 |---|---|
 | `Kitty/App` | The app, the floating window and drag handling, hiding during full screen, the saved spot and the Settings window |
 | `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose` and the names it uses, `Clip` and `Playback` for animation timing, and `Randomness` |
-| `Kitty/Behaviours` | Behaviours any pet can use, each given the names of what to draw |
-| `Kitty/Pets` | `Pet` (the choices in Settings), `Species` and `PetArt` |
+| `Kitty/Behaviours` | Behaviours any pet can use, with nothing species-specific in them. Each is given the names of what to draw |
+| `Kitty/Pets` | `Pet` (the choices in Settings), `Species`, `Hop` and `PetArt` |
 | `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` with the names of everything the art can draw |
 | `Kitty/Rendering` | `PetView`, `PoseRenderer`, and `Sprite`, which loads an image from the asset catalog and draws it with square pixels |
 
@@ -115,8 +115,8 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 
 A new coat for the cat is mostly art:
 
-1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/coat.py`, as the black cat does.
-2. Add the coat's name to `COATS` in `tools/art/coat.py` and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`.
+1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/cat/coat.py`, as the black cat does.
+2. Add the coat's name to `COATS` in `tools/art/cat/coat.py` and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`.
 3. Run `python3 tools/art/build.py`.
 4. Add a case to `Pet` in `Kitty/Pets/Pet.swift`, with the cat as its species and the new coat as its art.
 
@@ -124,9 +124,9 @@ The Settings window shows the new pet automatically.
 
 A new species needs its own art and behaviours:
 
-1. Draw its poses in a new folder under `tools/art`, with its own `palette.py` and an `export.py` like the cat's, and add the export to `SPECIES` in `tools/art/build.py`. Its art must include a `sit` animation, which stands in for any animation it lacks.
+1. Draw its poses in a new folder under `tools/art`, with its own `palette.py` and an `export.py` like the cat's, and add the export to `SPECIES` in `tools/art/build.py`. Its art must include a `sit` animation, which stands in for any animation it lacks. Its `EFFECTS_ROWS` sets the space above it for effects, and its `showcase()` adds frames to the image at the top of this README.
 2. Put behaviours only this species uses in `Kitty/Pets/<Species>`, and reuse the ones in `Kitty/Behaviours`.
-3. Add a type that conforms to `Species` and builds a `Brain` from its actions and details. Pass the reused behaviours the names generated from its art. One action must give way, as Idle does.
+3. Add a type that conforms to `Species`, giving its hop when patted and building a `Brain` from its actions and details. Pass the reused behaviours the names generated from its art. One action must give way, as Idle does.
 4. Add a case to `Pet`.
 5. Add behaviour tests, as `KittyTests` does for the cat.
 
