@@ -33,6 +33,8 @@ struct CatTuning {
     /// On waking: a yawn, then a stretch.
     var yawnFor: TimeInterval = 1.3
     var stretchFor: TimeInterval = 1.6
+    /// A small hop when patted.
+    var hop = Hop(height: 4, riseFor: 0.12, settleFor: 0.4)
     /// How long the happy face lasts after a pat.
     var happyFor: TimeInterval = 1.5
     /// Pats in a row, each before the last one's happy face fades, that start the cat purring.

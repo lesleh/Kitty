@@ -32,19 +32,20 @@ struct PetView: View {
     var body: some View {
         // Read these here, outside the Canvas, so SwiftUI redraws when they change.
         let art = pet.art
+        let hop = pet.species.hop
         let pose = brain.pose
 
         // The hop is passed into the drawing so only the pet moves: the heart and the
         // ground shadow stay put, and nothing is pushed out of the top of the window.
-        KeyframeAnimator(initialValue: 0.0, trigger: pose.hops) { hop in
+        KeyframeAnimator(initialValue: 0.0, trigger: pose.hops) { height in
             // Snap to whole sprite pixels so the hop stays crisp.
-            let lift = max(0, Int(hop.rounded()))
+            let lift = max(0, Int(height.rounded()))
             Canvas { context, _ in
                 PoseRenderer.draw(pose, art: art, top: art.effectsRows, lift: lift, scale: Self.pixel, in: context)
             }
         } keyframes: { _ in
-            CubicKeyframe(4, duration: 0.12)
-            SpringKeyframe(0, duration: 0.4, spring: .bouncy)
+            CubicKeyframe(hop.height, duration: hop.riseFor)
+            SpringKeyframe(0, duration: hop.settleFor, spring: .bouncy)
         }
         .frame(width: Self.windowSize(for: art).width, height: Self.windowSize(for: art).height)
         .contentShape(PetHitArea(top: CGFloat(art.effectsRows) * Self.pixel))

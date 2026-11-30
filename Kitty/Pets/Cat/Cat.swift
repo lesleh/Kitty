@@ -4,6 +4,8 @@ import Foundation
 struct Cat: Species {
     var tuning = CatTuning()
 
+    var hop: Hop { tuning.hop }
+
     func makeBrain(now: Date = .now, random: Randomness = Randomness()) -> Brain {
         Brain(
             actions: [
