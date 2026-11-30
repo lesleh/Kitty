@@ -23,6 +23,18 @@ final class PetModel {
         var y = 0
     }
 
+    /// A swat at the cursor: the paw rises, strikes out to the side, then rises again on its way down.
+    struct Swat: Equatable {
+        enum Phase: Int {
+            case windUp
+            case strike
+        }
+
+        /// Swatting with the paw on the left of the screen.
+        var isLeft: Bool
+        var phase: Phase
+    }
+
     static let sleepAfter: TimeInterval = 20
     static let happyFor: TimeInterval = 1.5
     static let blinkFor: TimeInterval = 0.15
@@ -46,6 +58,17 @@ final class PetModel {
     static let breathFor: TimeInterval = 1.4
     static let timeBetweenSwishes: ClosedRange<TimeInterval> = 3...8
 
+    /// Pupils widen when the cursor is this close.
+    static let huntWithin: CGFloat = 150
+    /// Where a moving cursor gets swatted, measured from the cat's eyes (y pointing up).
+    /// Closer than `minX` it is over the cat's face, which is for petting, not swatting.
+    static let swatZone = (minX: CGFloat(24), maxX: CGFloat(120), minY: CGFloat(-70), maxY: CGFloat(50))
+    static let swatWindUpFor: TimeInterval = 0.09
+    static let swatStrikeFor: TimeInterval = 0.22
+    static let swatRecoverFor: TimeInterval = 0.09
+    /// Rest between the end of one swat and the start of the next.
+    static let swatCooldown: TimeInterval = 0.8
+
     private(set) var mood: Mood = .awake
     private(set) var activity: Activity = .sitting
     private(set) var isFacingLeft = false
@@ -58,6 +81,9 @@ final class PetModel {
     private(set) var breathFrame = 0
     /// Goes up by one on every pet, so the view can trigger a hop.
     private(set) var petCount = 0
+    private(set) var swat: Swat?
+    /// True when the cursor is close and the cat is watching it with wide pupils.
+    private(set) var isHunting = false
 
     private var lastUpdateAt: Date?
     private var lastMouse: CGPoint?
@@ -69,6 +95,8 @@ final class PetModel {
     /// Where the cat's centre sits when at home. Set on the first update, then wherever the cat is dropped.
     private var homeX: CGFloat?
     private var nextSwishAt = Date() + .random(in: timeBetweenSwishes)
+    private var swatStartedAt = Date()
+    private var nextSwatAt = Date()
 
     // Observation redraws the view on every assignment, so the update methods
     // only assign when a value changes.
@@ -86,7 +114,8 @@ final class PetModel {
         let elapsed = min(lastUpdateAt.map { now.timeIntervalSince($0) } ?? 0, 0.1)
         lastUpdateAt = now
 
-        if mouse != lastMouse {
+        let mouseMoved = mouse != lastMouse
+        if mouseMoved {
             lastMouse = mouse
             lastActivityAt = now
             if mood == .asleep { mood = .awake }
@@ -109,12 +138,15 @@ final class PetModel {
         let newGaze = Self.gaze(from: catCentre, to: mouse)
         if newGaze != gaze { gaze = newGaze }
 
+        updateSwat(mouse: mouse, catCentre: catCentre, mouseMoved: mouseMoved, now: now)
+
         if homeX == nil { homeX = catCentre.x }
         return updateWalk(catX: catCentre.x, onScreenX: onScreenX, elapsed: elapsed, now: now)
     }
 
     func pet(now: Date = .now) {
         stopWalking(now: now)
+        endSwat(now: now)
         mood = .happy
         happyUntil = now + Self.happyFor
         lastActivityAt = now
@@ -124,6 +156,7 @@ final class PetModel {
     /// Call when someone moves the cat. Wherever it ends up becomes its new home.
     func placed(atX x: CGFloat, now: Date = .now) {
         stopWalking(now: now)
+        endSwat(now: now)
         homeX = x
     }
 
@@ -146,7 +179,7 @@ final class PetModel {
     {
         switch activity {
         case .sitting:
-            guard mood == .awake, now >= nextWalkAt else { return 0 }
+            guard mood == .awake, swat == nil, now >= nextWalkAt else { return 0 }
             let targetX = CGFloat.random(in: walkableX(onScreenX: onScreenX))
             guard abs(targetX - catX) >= Self.shortestWalk else {
                 nextWalkAt = now + .random(in: Self.timeBetweenWalks)
@@ -171,6 +204,45 @@ final class PetModel {
             if abs(remaining) <= step { stopWalking(now: now) }
             return remaining < 0 ? -step : step
         }
+    }
+
+    /// Cats swat at things that move, so only a moving cursor in the zone starts a swat.
+    private func updateSwat(mouse: CGPoint, catCentre: CGPoint, mouseMoved: Bool, now: Date) {
+        let dx = mouse.x - catCentre.x
+        let dy = mouse.y - catCentre.y
+        let canPlay = mood == .awake && activity == .sitting
+
+        let hunting = canPlay && hypot(dx, dy) < Self.huntWithin
+        if hunting != isHunting { isHunting = hunting }
+
+        if let current = swat {
+            let t = now.timeIntervalSince(swatStartedAt)
+            let phase: Swat.Phase
+            if t < Self.swatWindUpFor {
+                phase = .windUp
+            } else if t < Self.swatWindUpFor + Self.swatStrikeFor {
+                phase = .strike
+            } else if t < Self.swatWindUpFor + Self.swatStrikeFor + Self.swatRecoverFor && canPlay {
+                phase = .windUp
+            } else {
+                endSwat(now: now)
+                return
+            }
+            if phase != current.phase { swat = Swat(isLeft: current.isLeft, phase: phase) }
+            return
+        }
+
+        let zone = Self.swatZone
+        let inZone = (zone.minX...zone.maxX).contains(abs(dx)) && (zone.minY...zone.maxY).contains(dy)
+        if canPlay, mouseMoved, inZone, now >= nextSwatAt {
+            swat = Swat(isLeft: dx < 0, phase: .windUp)
+            swatStartedAt = now
+        }
+    }
+
+    private func endSwat(now: Date) {
+        if swat != nil { swat = nil }
+        nextSwatAt = now + Self.swatCooldown
     }
 
     private func updateTail(now: Date) {

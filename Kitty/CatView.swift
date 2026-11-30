@@ -30,6 +30,8 @@ struct CatView: View {
         var stepFrame: Int
         var tailFrame: Int
         var breathFrame: Int
+        var swat: PetModel.Swat?
+        var isHunting: Bool
     }
 
     var body: some View {
@@ -42,7 +44,9 @@ struct CatView: View {
             isBlinking: model.isBlinking,
             stepFrame: model.stepFrame,
             tailFrame: model.tailFrame,
-            breathFrame: model.breathFrame
+            breathFrame: model.breathFrame,
+            swat: model.swat,
+            isHunting: model.isHunting
         )
 
         // The hop is passed into the drawing so only the cat moves: the heart and the
@@ -85,13 +89,22 @@ struct CatView: View {
             return
         }
 
-        context.draw(CatArt.sitting[pose.tailFrame], x: 0, y: top, scale: pixel, groundOffset: lift)
+        let body: Sprite
+        if let swat = pose.swat {
+            body = (swat.isLeft ? CatArt.swatLeft : CatArt.swatRight)[swat.phase.rawValue]
+        } else {
+            body = CatArt.sitting[pose.tailFrame]
+        }
+        context.draw(body, x: 0, y: top, scale: pixel, groundOffset: lift)
 
         for eye in CatArt.eyes {
             let x = eye.x
             let y = top + eye.y
             if pose.mood == .happy {
                 context.draw(CatArt.eyeHappy, x: x, y: y, scale: pixel)
+            } else if pose.isHunting {
+                // Locked on: no blinking, no pupil tracking.
+                context.draw(CatArt.eyeHunting, x: x, y: y, scale: pixel)
             } else if pose.isBlinking {
                 context.draw(CatArt.eyeClosed, x: x, y: y, scale: pixel)
             } else {
