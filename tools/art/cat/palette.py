@@ -17,6 +17,13 @@ COLOURS = {
     "h": (250, 196, 132, 255),  # pale ginger highlight
     "o": (241, 158, 84, 255),  # pale ginger
     "n": (209, 116, 54, 255),  # pale ginger shadow and stripes
+    "A": (201, 164, 112, 255),  # brown tabby: fur highlight
+    "B": (156, 115, 74, 255),  # brown tabby: fur
+    "N": (112, 79, 54, 255),  # brown tabby: fur shadow
+    "V": (84, 58, 44, 255),  # brown tabby: soft inner line
+    "Y": (50, 34, 30, 255),  # brown tabby: stripes
+    "a": (238, 222, 194, 255),  # brown tabby: buff muzzle, chest and paws
+    "b": (208, 184, 150, 255),  # brown tabby: buff shadow
     "E": (118, 110, 128, 255),  # black fur highlight
     "D": (80, 74, 88, 255),  # black fur
     "F": (54, 49, 62, 255),  # black fur shadow

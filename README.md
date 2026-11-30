@@ -2,7 +2,7 @@
 
 A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at it when it gets close, greets you with a heart when you click it, wanders about, and curls up to sleep when you leave it alone.
 
-![The ginger cat sitting, swatting, meowing with a heart, asleep and walking, then the calico and black cats](docs/kitty.png)
+![The ginger cat sitting, swatting, meowing with a heart, asleep and walking, then the calico, black and brown tabby cats](docs/kitty.png)
 
 ## Behaviour
 
@@ -20,7 +20,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
-There are three cats to choose from: a ginger and white tabby, a calico, and a black cat with ghost stripes. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
+There are four cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, and a brown tabby. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
 
 Kitty has no Dock icon. Right-click the cat for **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
@@ -64,6 +64,8 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `build.py` | Writes the images and the Swift file for every species |
 
 The poses draw ginger fur. Every other coat is the same poses recoloured: for example, the calico is white with an orange patch on one ear, a black patch on the other, a black saddle and a black tail. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
+
+The black cat and the brown tabby repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `coat.py`.
 
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
@@ -113,7 +115,7 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 
 A new coat for the cat is mostly art:
 
-1. In each pose script in `tools/art/cat`, add the coat's patches, as the calico does.
+1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/coat.py`, as the black cat does.
 2. Add the coat's name to `COATS` in `tools/art/coat.py` and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`.
 3. Run `python3 tools/art/build.py`.
 4. Add a case to `Pet` in `Kitty/Pets/Pet.swift`, with the cat as its species and the new coat as its art.

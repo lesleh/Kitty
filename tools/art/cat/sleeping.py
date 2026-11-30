@@ -57,8 +57,8 @@ def sleeping(breath, coat="ginger"):
         coats.recolour(g, c.part, CALICO_PATCHES)
     elif coat == "ginger":
         coats.recolour(g, c.part, GINGER_PATCHES, base=coats.LIGHT_GINGER)
-    elif coat == "black":
-        coats.repaint(g, c.part, coats.BLACK_CAT)
+    elif coat in coats.REPAINTS:
+        coats.repaint(g, c.part, coat)
     ground_shadow(g, 5, 30)
     return g
 

@@ -117,8 +117,8 @@ def walk(i, coat="ginger"):
         coats.recolour(g, c.part, calico_patches(b))
     elif coat == "ginger":
         coats.recolour(g, c.part, ginger_patches(b), base=coats.LIGHT_GINGER)
-    elif coat == "black":
-        coats.repaint(g, c.part, coats.BLACK_CAT)
+    elif coat in coats.REPAINTS:
+        coats.repaint(g, c.part, coat)
     ground_shadow(g, 3, 27)
     return g
 
@@ -225,7 +225,7 @@ def side(spec, coat="ginger"):
             coats.whole("farfront", coats.WHITE_SHADED),
             coats.whole("farback", coats.WHITE_SHADED),
         ], base=coats.LIGHT_GINGER)
-    elif coat == "black":
-        coats.repaint(g, c.part, coats.BLACK_CAT)
+    elif coat in coats.REPAINTS:
+        coats.repaint(g, c.part, coat)
     ground_shadow(g, 3, 29)
     return g

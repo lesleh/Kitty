@@ -93,16 +93,17 @@ def species_source(species, out):
             else:
                 lines.append(f'            "{animation}": [\n'
                              + "".join(f"                {s},\n" for s in sprites) + "            ],\n")
-        face = f"{coat}Face" if coat in species.OWN_FACE else "face"
+        face = f"{identifier(coat)}Face" if coat in species.OWN_FACE else "face"
         pets.append(f"    /// {species.COAT_DOCS[coat]}\n"
-                    f"    static let {coat} = PetArt(\n"
+                    f"    static let {identifier(coat)} = PetArt(\n"
                     "        animations: [\n" + "".join(lines) + "        ],\n"
                     f"        face: {face},\n"
                     "        effects: effects\n"
                     "    )\n")
 
     faces = [("face", None, f"The {prefix}'s eyes and mouths, shared by most coats.")]
-    faces += [(f"{coat}Face", coat, f"The eyes and mouths for the {coat} coat.") for coat in species.OWN_FACE]
+    faces += [(f"{identifier(coat)}Face", coat, f"The eyes and mouths for the {coat.replace('-', ' ')} coat.")
+              for coat in species.OWN_FACE]
     face_sources = []
     for swift_name, coat, doc in faces:
         parts = species.face(species.OWN_FACE.get(coat))

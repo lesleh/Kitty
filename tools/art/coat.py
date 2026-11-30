@@ -4,7 +4,7 @@ The poses draw ginger fur ("H", "O" and "M", light to dark). A coat maps those l
 colours. Patches are ellipses tied to a body part, so they stay in place as the cat moves.
 """
 
-COATS = ["ginger", "calico", "black"]
+COATS = ["ginger", "calico", "black", "brown-tabby"]
 
 # Tabby stripes get their own letter, so a coat can colour them apart from the fur's shadow.
 STRIPE = "T"
@@ -17,6 +17,10 @@ BLACK = {"H": "E", "O": "D", "M": "F", "T": "F"}
 # A black cat all over: rusty black fur with a cool sheen, ghost stripes a deeper black, and the cream
 # muzzle, chest and paws black too.
 BLACK_CAT = {"H": "J", "O": "K", "M": "L", "T": "U", "S": "L", "C": "K", "c": "L"}
+# A brown tabby all over: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.
+BROWN_TABBY = {"H": "A", "O": "B", "M": "N", "T": "Y", "S": "V", "C": "a", "c": "b"}
+# Coats that repaint the whole pet, muzzle included, rather than recolouring patches of fur.
+REPAINTS = {"black": BLACK_CAT, "brown-tabby": BROWN_TABBY}
 
 
 def patch(part, cx, cy, rx, ry, colours):
@@ -28,12 +32,34 @@ def whole(part, colours):
     return patch(part, 0, 0, 999, 999, colours)
 
 
-def repaint(g, parts, colours):
-    """Swaps letters on every pixel of the pet, whatever its colour: for coats that change more than the fur."""
+def tabby_stripes(part, x, y, front):
+    """Bold tabby stripes: bars down the body (across the flanks from the front), and rings round the tail and legs."""
+    if part == "body":
+        return y % 3 == 0 if front else (x + y // 3) % 4 == 0
+    if part == "tail":
+        return (x + y) % 3 == 0
+    # The right legs' bars sit a row lower, so the bars on side-by-side legs do not join up.
+    return part in LEGS and (y + (part in RIGHT_LEGS)) % 3 == 0
+
+
+LEGS = {"legL", "legR", "swatleg", "nearfront", "nearback", "farfront", "farback"}
+RIGHT_LEGS = {"legR", "nearback", "farback"}
+# Coats with more stripes than the poses draw, as a test of body part and position.
+STRIPES = {"brown-tabby": tabby_stripes}
+
+
+def repaint(g, parts, coat, front=False):
+    """Repaints every pixel of the pet for one of the REPAINTS coats, whatever its colour, adding any STRIPES.
+    `front` is for poses that face the viewer."""
+    stripes = STRIPES.get(coat)
+    colours = REPAINTS[coat]
     for y, row in enumerate(g):
         for x, ch in enumerate(row):
-            if parts[y][x] and ch in colours:
-                g[y][x] = colours[ch]
+            if not parts[y][x]:
+                continue
+            if stripes and ch in "HOM" and stripes(parts[y][x], x, y, front):
+                ch = STRIPE
+            g[y][x] = colours.get(ch, ch)
 
 
 def recolour(g, parts, patches, base=WHITE):

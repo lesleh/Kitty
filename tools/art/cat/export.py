@@ -14,9 +14,10 @@ COAT_DOCS = {
     "ginger": "The ginger and white tabby: pale ginger, with a white muzzle, chest, belly and legs.",
     "calico": "The calico: white, with orange and black patches.",
     "black": "The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.",
+    "brown-tabby": "The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.",
 }
 # Coats whose mouths need their own colours, because the shared ones have a cream muzzle.
-OWN_FACE = {"black": coats.BLACK_CAT}
+OWN_FACE = coats.REPAINTS
 # Animations that reuse another animation's frames.
 SAME_FRAMES = {"run": "walk"}
 # Each effect's sprites and where they go, in window grid pixels (the 10 rows above the cat included).
@@ -74,4 +75,5 @@ def showcase():
     walk = framed(walking.frames()[0])
     calico = framed(sitting.sitting(1, 0, coat="calico"))
     black = framed(sitting.sitting(-1, 0, coat="black"))
-    return [looking, swatting, happy, asleep, walk, calico, black]
+    tabby = framed(sitting.sitting(0, 0, coat="brown-tabby"))
+    return [looking, swatting, happy, asleep, walk, calico, black, tabby]

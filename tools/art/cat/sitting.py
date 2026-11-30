@@ -329,8 +329,8 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
         coats.recolour(g, c.part, calico_patches(16 + hx, 12.5 + hy))
     elif coat == "ginger":
         coats.recolour(g, c.part, ginger_patches(16 + hx, 12.5 + hy), base=coats.LIGHT_GINGER)
-    elif coat == "black":
-        coats.repaint(g, c.part, coats.BLACK_CAT)
+    elif coat in coats.REPAINTS:
+        coats.repaint(g, c.part, coat, front=True)
     ground_shadow(g, 6, 30)
     return g
 

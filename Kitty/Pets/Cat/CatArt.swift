@@ -183,6 +183,66 @@ enum CatArt {
         effects: effects
     )
 
+    /// The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.
+    static let brownTabby = PetArt(
+        animations: [
+            "sit": [
+                Sprite("cat-brown-tabby-sit-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-sit-1", shadow: 6..<30),
+                Sprite("cat-brown-tabby-sit-2", shadow: 6..<30),
+                Sprite("cat-brown-tabby-sit-3", shadow: 6..<30),
+            ],
+            "swat.left": [
+                Sprite("cat-brown-tabby-swat-left-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-left-1", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-left-2", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-left-3", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-left-4", shadow: 6..<30),
+            ],
+            "swat.right": [
+                Sprite("cat-brown-tabby-swat-right-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-right-1", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-right-2", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-right-3", shadow: 6..<30),
+                Sprite("cat-brown-tabby-swat-right-4", shadow: 6..<30),
+            ],
+            "sleep": [
+                Sprite("cat-brown-tabby-sleep-0", shadow: 5..<30),
+                Sprite("cat-brown-tabby-sleep-1", shadow: 5..<30),
+            ],
+            "walk": [
+                Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
+                Sprite("cat-brown-tabby-walk-1", shadow: 3..<27),
+                Sprite("cat-brown-tabby-walk-2", shadow: 3..<27),
+                Sprite("cat-brown-tabby-walk-3", shadow: 3..<27),
+            ],
+            "groom": [
+                Sprite("cat-brown-tabby-groom-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-groom-1", shadow: 6..<30),
+                Sprite("cat-brown-tabby-groom-2", shadow: 6..<30),
+                Sprite("cat-brown-tabby-groom-3", shadow: 6..<30),
+            ],
+            "knead": [
+                Sprite("cat-brown-tabby-knead-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-knead-1", shadow: 6..<30),
+            ],
+            "crouch": [
+                Sprite("cat-brown-tabby-crouch-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-crouch-1", shadow: 6..<30),
+            ],
+            "stretch": [Sprite("cat-brown-tabby-stretch-0", shadow: 3..<29)],
+            "leap": [Sprite("cat-brown-tabby-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
+                Sprite("cat-brown-tabby-walk-1", shadow: 3..<27),
+                Sprite("cat-brown-tabby-walk-2", shadow: 3..<27),
+                Sprite("cat-brown-tabby-walk-3", shadow: 3..<27),
+            ],
+        ],
+        face: brownTabbyFace,
+        effects: effects
+    )
+
     /// The cat's eyes and mouths, shared by most coats.
     static let face = PetArt.Face(
         eyesOpen: [
@@ -232,6 +292,33 @@ enum CatArt {
             "open": Sprite("cat-black-mouth-open"),
             "yawn": Sprite("cat-black-mouth-yawn"),
             "tongue": Sprite("cat-black-mouth-tongue"),
+        ],
+        eyesAt: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
+        mouthAt: PetArt.Point(x: 13, y: 15)
+    )
+
+    /// The eyes and mouths for the brown tabby coat.
+    static let brownTabbyFace = PetArt.Face(
+        eyesOpen: [
+            Gaze(x: -1, y: -1): Sprite("cat-eyes-open-left-up"),
+            Gaze(x: -1, y: 0): Sprite("cat-eyes-open-left-middle"),
+            Gaze(x: -1, y: 1): Sprite("cat-eyes-open-left-down"),
+            Gaze(x: 0, y: -1): Sprite("cat-eyes-open-middle-up"),
+            Gaze(x: 0, y: 0): Sprite("cat-eyes-open-middle-middle"),
+            Gaze(x: 0, y: 1): Sprite("cat-eyes-open-middle-down"),
+            Gaze(x: 1, y: -1): Sprite("cat-eyes-open-right-up"),
+            Gaze(x: 1, y: 0): Sprite("cat-eyes-open-right-middle"),
+            Gaze(x: 1, y: 1): Sprite("cat-eyes-open-right-down"),
+        ],
+        eyes: [
+            "hunting": Sprite("cat-eyes-hunting"),
+            "happy": Sprite("cat-eyes-happy"),
+            "closed": Sprite("cat-eyes-closed"),
+        ],
+        mouths: [
+            "open": Sprite("cat-brown-tabby-mouth-open"),
+            "yawn": Sprite("cat-brown-tabby-mouth-yawn"),
+            "tongue": Sprite("cat-brown-tabby-mouth-tongue"),
         ],
         eyesAt: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
         mouthAt: PetArt.Point(x: 13, y: 15)
