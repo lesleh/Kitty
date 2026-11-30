@@ -4,10 +4,13 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(Pet.storageKey) private var pet: Pet = .gingerCat
 
+    /// Two pets to a row, so more pets add rows rather than widening the window.
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
+
     var body: some View {
         Form {
             Section("Pet") {
-                HStack(spacing: 12) {
+                LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(Pet.allCases) { choice in
                         PetChoice(pet: choice, isSelected: choice == pet) { pet = choice }
                     }
