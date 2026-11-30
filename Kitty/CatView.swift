@@ -7,8 +7,8 @@ struct CatView: View {
     nonisolated static let pixel: CGFloat = 4
     /// Rows above the cat, for the heart and the Zs.
     static let effectsRows = 10
-    static let gridWidth = CatArt.sitting.width
-    static let gridHeight = effectsRows + CatArt.sitting.height
+    static let gridWidth = CatArt.sitting[0].width
+    static let gridHeight = effectsRows + CatArt.sitting[0].height
     static let windowSize = CGSize(width: CGFloat(gridWidth) * pixel, height: CGFloat(gridHeight) * pixel)
     /// Distance from the bottom of the window to the middle of the eyes.
     static let faceCentreFromBottom =
@@ -74,8 +74,8 @@ struct CatView: View {
             let breath = pose.breathFrame
             context.draw(CatArt.sleeping[breath], x: 0, y: top, scale: pixel)
             // The Zs drift up a pixel on each breath.
-            context.draw(CatArt.smallZ, x: 15, y: 13 - breath, scale: pixel)
-            context.draw(CatArt.bigZ, x: 20, y: 5 - breath, scale: pixel)
+            context.draw(CatArt.smallZ, x: 15, y: 15 - breath, scale: pixel)
+            context.draw(CatArt.bigZ, x: 20, y: 7 - breath, scale: pixel)
             return
         }
 
@@ -85,9 +85,7 @@ struct CatView: View {
             return
         }
 
-        context.draw(CatArt.sitting, x: 0, y: top, scale: pixel, groundOffset: lift)
-        let tail = CatArt.tails[pose.tailFrame]
-        context.draw(tail.sprite, x: tail.x, y: top + tail.y, scale: pixel)
+        context.draw(CatArt.sitting[pose.tailFrame], x: 0, y: top, scale: pixel, groundOffset: lift)
 
         for eye in CatArt.eyes {
             let x = eye.x
@@ -108,19 +106,22 @@ struct CatView: View {
         }
     }
 
-    /// A 2 x 2 pupil, moved one pixel towards the cursor and kept inside the iris, then the glint on top.
+    /// The slit pupil, moved one pixel towards the cursor and kept inside the iris.
     private static func drawPupil(in context: GraphicsContext, eyeX: Int, eyeY: Int, gaze: PetModel.Gaze) {
-        guard let pupil = Palette.colours["k"], let glint = Palette.colours["W"] else { return }
-        func fill(_ x: Int, _ y: Int, _ colour: Color) {
-            let rect = CGRect(x: CGFloat(eyeX + x) * pixel, y: CGFloat(eyeY + y) * pixel, width: pixel, height: pixel)
-            context.fill(Path(rect), with: .color(colour))
-        }
-        for y in (2 + gaze.y)..<(4 + gaze.y) {
-            for x in (2 + gaze.x)..<(4 + gaze.x) where ["G", "g"].contains(CatArt.eyeOpen.pixel(x: x, y: y)) {
-                fill(x, y, pupil)
+        guard let colour = Palette.colours["k"] else { return }
+        let pupil = CatArt.pupil
+        for y in (pupil.y + gaze.y)..<(pupil.y + gaze.y + pupil.height) {
+            for x in (pupil.x + gaze.x)..<(pupil.x + gaze.x + pupil.width)
+            where ["G", "g"].contains(CatArt.eyeOpen.pixel(x: x, y: y)) {
+                let rect = CGRect(
+                    x: CGFloat(eyeX + x) * pixel,
+                    y: CGFloat(eyeY + y) * pixel,
+                    width: pixel,
+                    height: pixel
+                )
+                context.fill(Path(rect), with: .color(colour))
             }
         }
-        fill(CatArt.glint.x, CatArt.glint.y, glint)
     }
 
     private var drag: some Gesture {

@@ -39,7 +39,7 @@ final class PetModel {
     /// How far either side of home the cat will walk.
     static let wanderRadius: CGFloat = 150
 
-    /// Tail frames for one swish, as indexes into `CatArt.tails`: 0 at rest, 1 up, 2 down.
+    /// Tail frames for one swish, as indexes into `CatArt.sitting`: 0 at rest, 1 up, 2 down.
     static let swish = [1, 0, 2, 0]
     static let swishFrameFor: TimeInterval = 0.18
     /// Time for one breath in or out while asleep.
