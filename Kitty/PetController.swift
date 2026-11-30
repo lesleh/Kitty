@@ -52,8 +52,8 @@ final class PetController {
         let mouse = NSEvent.mouseLocation
         panel.setFrameOrigin(
             CGPoint(
-                x: dragStartOrigin.x + mouse.x - dragStartMouse.x,
-                y: dragStartOrigin.y + mouse.y - dragStartMouse.y
+                x: (dragStartOrigin.x + mouse.x - dragStartMouse.x).rounded(),
+                y: (dragStartOrigin.y + mouse.y - dragStartMouse.y).rounded()
             ))
     }
 }
