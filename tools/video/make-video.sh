@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the Kitty promo video for TikTok from a desktop screenshot.
+# Renders the Kitty video for TikTok from a desktop screenshot.
 #
 #   tools/video/make-video.sh <screenshot> [out-dir]
 #

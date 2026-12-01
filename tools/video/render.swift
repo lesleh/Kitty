@@ -1,4 +1,4 @@
-// Renders a 20-second vertical promo video of Kitty, for TikTok and other short-video apps.
+// Renders a 20-second vertical video of Kitty, for TikTok and other short-video apps.
 // The cat is drawn from the app's own sprites, sitting on the Dock of a real desktop screenshot.
 // Run it through tools/video/make-video.sh, which builds this file and encodes the output with ffmpeg.
 //
@@ -429,18 +429,18 @@ func scene(_ t: Double) -> Shot {
 /// On-screen text, each shown until the next one. *Stars* mark words in the accent colour,
 /// and a line starting with ~ is set small.
 let captions: [(Double, String)] = [
-    (0.0, "POV: your Mac\nhas a cat now"),
-    (1.5, "it *hates*\nyour cursor"),
+    (0.0, "I made a cat\nthat lives on my Mac"),
+    (1.5, "it *hates*\nmy cursor"),
     (3.0, "but it *loves*\nhead pats"),
     (4.5, "3 pats =\n*purr mode*"),
-    (6.0, "leave your\ncursor still..."),
+    (6.0, "so I left my\ncursor still..."),
     (leapStart, "*big mistake*"),
     (9.0, "*orange cat*\nbehavior"),
     (11.0, "mandatory\n*self-care* break"),
-    (13.0, "ignore it =\n*nap time*"),
-    (14.0, "move the mouse =\n*big stretch*"),
-    (16.0, "*4 cats* to\nchoose from"),
-    (18.0, "Kitty for Mac\n*free + open source*\n~github.com/lesleh/Kitty"),
+    (13.0, "when I ignore it:\n*nap time*"),
+    (14.0, "I wiggle the mouse:\n*big stretch*"),
+    (16.0, "I've drawn\n*4 cats* so far"),
+    (18.0, "I called it *Kitty*\n~what should it do next?"),
 ]
 
 // MARK: - Drawing
@@ -579,7 +579,7 @@ func layOut(_ text: String) -> [CaptionLine] {
     text.split(separator: "\n").map { raw in
         let small = raw.hasPrefix("~")
         let body = small ? String(raw.dropFirst()) : String(raw)
-        let font = NSFont.systemFont(ofSize: small ? 40 : 64, weight: small ? .semibold : .black)
+        let font = NSFont.systemFont(ofSize: small ? 50 : 64, weight: small ? .semibold : .black)
         let colour = small ? CGColor(gray: 0.28, alpha: 1) : ink
         let attributed = NSMutableAttributedString()
         for (i, part) in body.components(separatedBy: "*").enumerated() {

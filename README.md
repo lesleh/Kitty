@@ -130,7 +130,7 @@ A new species needs its own art and behaviours:
 4. Add a case to `Pet`.
 5. Add behaviour tests, as `KittyTests` does for the cat.
 
-## Making the promo video
+## Making the TikTok video
 
 `tools/video` makes a 20-second vertical video of the cat for TikTok and other short-video apps. It draws the cat from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg.
 
