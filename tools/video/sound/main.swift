@@ -272,9 +272,9 @@ func writeWAV(_ track: Track, to url: URL) {
 
 // MARK: - Audacity project
 
-/// Writes an Audacity 2 project (.aup), which Audacity 3 opens and converts. Each track is a row of clips,
+/// Writes an Audacity 2 project (.aup), which Audacity 3 and 4 open and convert. Each track is a row of clips,
 /// and each clip points at a mono WAV in the project's data folder. A sample used more than once is one file,
-/// and every clip that uses it shares it, so the repeats are easy to see.
+/// and every clip that uses it shares it, so the repeats are easy to see. Label tracks show each clip's sample.
 final class AudacityProject {
     struct Clip {
         let at: Double
@@ -375,6 +375,20 @@ final class AudacityProject {
                     """
             }
             xml += "\t</wavetrack>\n"
+        }
+        // Audacity 4 names imported clips after temporary files and ignores their names, so each track
+        // also gets a label track with the sample name over every clip.
+        for track in tracks {
+            xml += "\t<labeltrack name=\"\(track.name) samples\" numlabels=\"\(track.clips.count)\">\n"
+            for clip in track.clips {
+                let end = clip.at + Double(lengths[clip.sample]!) / sampleRate
+                xml += """
+                    \t\t<label t="\(String(format: "%.8f", clip.at))" t1="\(String(format: "%.8f", end))" \
+                    title="\(clip.sample)"/>
+
+                    """
+            }
+            xml += "\t</labeltrack>\n"
         }
         xml += "</project>\n"
         try xml.write(to: file, atomically: true, encoding: .utf8)
