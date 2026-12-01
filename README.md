@@ -26,7 +26,7 @@ Kitty has no Dock icon. Right-click the cat for **Settings…** and **Quit Kitty
 
 ## Building and running
 
-Kitty needs macOS 26.7 or later. The project was made with Xcode 27.2, and older versions are untested.
+Kitty needs macOS 14 or later. It has been tested only on macOS 26. The project was made with Xcode 27.2, and older versions of Xcode are untested.
 
 To run it from Xcode:
 
