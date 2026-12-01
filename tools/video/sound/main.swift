@@ -308,12 +308,16 @@ final class AudacityProject {
         return name
     }
 
-    /// A track cut into clips of a fixed length, such as one bar of music each.
+    /// A track cut into clips of a fixed length, such as one bar of music each, with any silence
+    /// at either end of a clip trimmed off.
     func addTrack(_ name: String, gain: Double, samples: [Float], every seconds: Double) {
         let step = Int(seconds * sampleRate)
-        let clips = stride(from: 0, to: samples.count, by: step).map { start in
-            let slice = Array(samples[start..<min(start + step, samples.count)])
-            return Clip(at: Double(start) / sampleRate, sample: sample(slice, kind: name.lowercased()))
+        let clips = stride(from: 0, to: samples.count, by: step).compactMap { start -> Clip? in
+            let piece = samples[start..<min(start + step, samples.count)]
+            guard let first = piece.firstIndex(where: { $0 != 0 }), let last = piece.lastIndex(where: { $0 != 0 })
+            else { return nil }
+            return Clip(
+                at: Double(first) / sampleRate, sample: sample(Array(piece[first...last]), kind: name.lowercased()))
         }
         tracks.append((name, gain, clips))
     }
@@ -358,7 +362,7 @@ final class AudacityProject {
             for clip in track.clips {
                 let length = lengths[clip.sample]!
                 xml += """
-                    \t\t<waveclip offset="\(String(format: "%.8f", clip.at))">
+                    \t\t<waveclip offset="\(String(format: "%.8f", clip.at))" name="\(clip.sample)">
                     \t\t\t<sequence maxsamples="262144" sampleformat="262159" numsamples="\(length)">
                     \t\t\t\t<waveblock start="0">
                     \t\t\t\t\t<pcmaliasblockfile summaryfile="\(clip.sample).auf" aliasfile="\(clip.sample).wav" \
