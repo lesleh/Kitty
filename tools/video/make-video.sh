@@ -40,7 +40,7 @@ normalise() {
 }
 
 ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx.wav" \
-  -filter_complex "[0]volume=0.7[m];[m][1]amix=inputs=2:normalize=0" "$out/mix.wav"
+  -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix.wav"
 normalise "$out/mix.wav" "$out/mix-14.wav"
 normalise "$out/sfx.wav" "$out/sfx-14.wav"
 
