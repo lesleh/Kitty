@@ -1,7 +1,8 @@
 // Makes the music and sound effects for the TikTok video, as 48 kHz stereo WAV files.
 // Run it through tools/video/make-sound.sh, which builds it with shared.swift, then mixes and sets the loudness.
 //
-//   sound <out-dir>   writes music.wav, sfx.wav, and stems/<instrument>.wav for each instrument
+//   sound <out-dir>   writes music.wav, sfx.wav, stems/<instrument>.wav for each instrument,
+//                     and an Audacity project in audacity/
 
 import Foundation
 
@@ -59,12 +60,24 @@ func glide(from: Double, to: Double, over: Double) -> (Double) -> Double {
     }
 }
 
-/// Original chiptune at 120 beats a minute: F, C, Dm, Bb, one bar each. The 10 bars end on C,
-/// so the loop resolves back into F. Drums drop out for the nap and come back on the wake.
 /// The instruments in the music, for writing each one to its own file.
 enum Part: String, CaseIterable {
     case drums, bass, chords, melody
+    /// The crashes, and the rising build into the wake.
+    case transitions
 }
+
+/// Fixed noise for each drum sound, so every hit of one drum is the same and repeated bars match.
+enum Seed {
+    static let clap: UInt64 = 0x1f83_d9ab_fb41_bd6b
+    static let hat: UInt64 = 0x5be0_cd19_137e_2179
+    static let riser: UInt64 = 0x6a09_e667_f3bc_c908
+    static let roll: UInt64 = 0xbb67_ae85_84ca_a73b
+    static let crash: UInt64 = 0x3c6e_f372_fe94_f82b
+}
+
+/// Original chiptune at 120 beats a minute: F, C, Dm, Bb, one bar each. The 10 bars end on C,
+/// so the loop resolves back into F. Drums drop out for the nap and come back on the wake.
 
 func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     let track = Track(seconds: duration)
@@ -76,13 +89,12 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
         [72, nil, 69, nil, 72, 74, 72, nil], [67, nil, 64, nil, 67, 69, 67, nil],
         [69, nil, 65, nil, 69, 72, 74, nil], [72, nil, 70, nil, 69, nil, 65, nil],
     ]
-    var noise = Noise()
-
     for b in 0..<Int(duration / beat) where parts.contains(.drums) {
         let t = Double(b) * beat
         guard !breakdown.contains(t) else { continue }
         track.add(at: t, length: 0.2, gain: 0.8, glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) })
         if b % 2 == 1 {
+            var noise = Noise(state: Seed.clap)
             var hp = 0.0
             track.add(at: t, length: 0.18, gain: 0.3) { u in
                 let n = noise.next()
@@ -90,6 +102,7 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
                 return (n - hp) * exp(-u * 22)
             }
         }
+        var noise = Noise(state: Seed.hat)
         var hiss = 0.0
         track.add(at: t + beat / 2, length: 0.05, gain: 0.1) { u in
             let n = noise.next()
@@ -124,11 +137,13 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
         }
     }
 
-    guard parts.contains(.drums) else { return track }
+    guard parts.contains(.transitions) else { return track }
     // The build into the wake: a rising noise sweep and a snare roll, then a crash on the drop.
     var filter = LowPass()
-    track.add(at: Cue.nap, length: 1.0, gain: 0.28) { u in filter(noise.next(), cutoff: 300 + 6000 * u * u) * u }
+    var riser = Noise(state: Seed.riser)
+    track.add(at: Cue.nap, length: 1.0, gain: 0.28) { u in filter(riser.next(), cutoff: 300 + 6000 * u * u) * u }
     for i in 0..<8 {
+        var noise = Noise(state: Seed.roll)
         var hp = 0.0
         track.add(at: 13.5 + Double(i) * 0.0625, length: 0.06, gain: 0.08 + 0.03 * Double(i)) { u in
             let n = noise.next()
@@ -137,6 +152,7 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
         }
     }
     for crash in [0, Cue.wake] {
+        var noise = Noise(state: Seed.crash)
         var hp = 0.0
         track.add(at: crash, length: 1.4, gain: 0.16) { u in
             let n = noise.next()
@@ -157,9 +173,11 @@ func >>> (sound: @escaping (Double) -> Double, shape: @escaping (Double, Double)
 /// Sound effects in time with the pictures.
 func effects() -> Track {
     let track = Track(seconds: duration)
-    var noise = Noise(state: 0x9e37_79b9_7f4a_7c15)
+    // Each kind of sound gets the same noise every time, so repeats of it match.
+    let seed: UInt64 = 0x9e37_79b9_7f4a_7c15
 
     func swipe(_ at: Double) {
+        var noise = Noise(state: seed)
         var filter = LowPass()
         track.add(at: at - 0.03, length: 0.16, gain: 0.7) { u in
             filter(noise.next(), cutoff: 9000 * exp(-u * 18) + 500) * min(1, u * 120) * exp(-u * 20)
@@ -175,10 +193,12 @@ func effects() -> Track {
             glide(from: 520 * pitch, to: 1350 * pitch, over: 0.07) >>> { $0 * exp(-$1 * 22) })
     }
     func tick(_ at: Double, gain: Double = 0.18) {
+        var noise = Noise(state: seed)
         var filter = LowPass()
         track.add(at: at, length: 0.03, gain: gain) { u in filter(noise.next(), cutoff: 2500) * exp(-u * 150) }
     }
     func whoosh(_ at: Double, length: Double, gain: Double) {
+        var noise = Noise(state: seed)
         var filter = LowPass()
         track.add(at: at, length: length, gain: gain) { u in
             let shape = sin(.pi * u / length)
@@ -197,6 +217,7 @@ func effects() -> Track {
 
     // The purr: a rumble pulsing about 24 times a second.
     var purrFilter = LowPass()
+    var noise = Noise(state: seed)
     track.add(at: Cue.pats[3], length: 1.0, gain: 2.0) { u in
         let pulse = pow(0.5 + 0.5 * sin(2 * .pi * 24 * u), 2)
         return purrFilter(noise.next(), cutoff: 650) * pulse * min(1, u * 10) * min(1, (1 - u) * 6)
@@ -249,6 +270,135 @@ func writeWAV(_ track: Track, to url: URL) {
     try! data.write(to: url)
 }
 
+// MARK: - Audacity project
+
+/// Writes an Audacity 2 project (.aup), which Audacity 3 opens and converts. Each track is a row of clips,
+/// and each clip points at a mono WAV in the project's data folder. A sample used more than once is one file,
+/// and every clip that uses it shares it, so the repeats are easy to see.
+final class AudacityProject {
+    struct Clip {
+        let at: Double
+        let sample: String
+    }
+
+    private let file: URL
+    private let data: URL
+    private var names: [[Float]: String] = [:]
+    private var lengths: [String: Int] = [:]
+    private var counts: [String: Int] = [:]
+    private var tracks: [(name: String, gain: Double, clips: [Clip])] = []
+
+    init(_ file: URL) throws {
+        self.file = file
+        data = file.deletingLastPathComponent()
+            .appendingPathComponent(file.deletingPathExtension().lastPathComponent + "_data")
+        try? FileManager.default.removeItem(at: data)
+        try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
+    }
+
+    /// The name of the sample file for these samples, writing it the first time they appear.
+    private func sample(_ samples: [Float], kind: String) -> String {
+        if let name = names[samples] { return name }
+        let number = (counts[kind] ?? 0) + 1
+        counts[kind] = number
+        let name = "\(kind)-\(number)"
+        names[samples] = name
+        lengths[name] = samples.count
+        writeMonoWAV(samples, to: data.appendingPathComponent("\(name).wav"))
+        return name
+    }
+
+    /// A track cut into clips of a fixed length, such as one bar of music each.
+    func addTrack(_ name: String, gain: Double, samples: [Float], every seconds: Double) {
+        let step = Int(seconds * sampleRate)
+        let clips = stride(from: 0, to: samples.count, by: step).map { start in
+            let slice = Array(samples[start..<min(start + step, samples.count)])
+            return Clip(at: Double(start) / sampleRate, sample: sample(slice, kind: name.lowercased()))
+        }
+        tracks.append((name, gain, clips))
+    }
+
+    /// A track cut into clips wherever there is a gap of silence, one clip for each sound.
+    func addTrack(_ name: String, gain: Double, samples: [Float], gap seconds: Double = 0.05) {
+        let gap = Int(seconds * sampleRate)
+        var clips: [Clip] = []
+        var i = 0
+        while i < samples.count {
+            guard samples[i] != 0 else {
+                i += 1
+                continue
+            }
+            let start = i
+            var end = i
+            while i < samples.count && i - end <= gap {
+                if samples[i] != 0 { end = i }
+                i += 1
+            }
+            let slice = Array(samples[start...end])
+            clips.append(Clip(at: Double(start) / sampleRate, sample: sample(slice, kind: name.lowercased())))
+        }
+        tracks.append((name, gain, clips))
+    }
+
+    func write() throws {
+        var xml = """
+            <?xml version="1.0" standalone="no" ?>
+            <!DOCTYPE project PUBLIC "-//audacityproject-1.3.0//DTD//EN" \
+            "http://audacity.sourceforge.net/xml/audacityproject-1.3.0.dtd" >
+            <project xmlns="http://audacity.sourceforge.net/xml/" projname="\(data.lastPathComponent)" \
+            version="1.3.0" audacityversion="2.4.2" sel0="0.0" sel1="0.0" vpos="0" h="0.0" zoom="86.0" rate="48000.0">
+
+            """
+        for track in tracks {
+            xml += """
+                \t<wavetrack name="\(track.name)" channel="2" linked="0" mute="0" solo="0" height="100" \
+                minimized="0" isSelected="0" rate="48000" gain="\(String(format: "%.4f", track.gain))" pan="0.0">
+
+                """
+            for clip in track.clips {
+                let length = lengths[clip.sample]!
+                xml += """
+                    \t\t<waveclip offset="\(String(format: "%.8f", clip.at))">
+                    \t\t\t<sequence maxsamples="262144" sampleformat="262159" numsamples="\(length)">
+                    \t\t\t\t<waveblock start="0">
+                    \t\t\t\t\t<pcmaliasblockfile summaryfile="\(clip.sample).auf" aliasfile="\(clip.sample).wav" \
+                    aliasstart="0" aliaslen="\(length)" aliaschannel="0"/>
+                    \t\t\t\t</waveblock>
+                    \t\t\t</sequence>
+                    \t\t\t<envelope numpoints="0"/>
+                    \t\t</waveclip>
+
+                    """
+            }
+            xml += "\t</wavetrack>\n"
+        }
+        xml += "</project>\n"
+        try xml.write(to: file, atomically: true, encoding: .utf8)
+    }
+}
+
+/// A mono WAV of 32-bit float samples, which Audacity reads without any loss.
+func writeMonoWAV(_ samples: [Float], to url: URL) {
+    var data = Data()
+    func append32(_ v: UInt32) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
+    func append16(_ v: UInt16) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
+    let bytes = UInt32(samples.count * 4)
+    data.append("RIFF".data(using: .ascii)!)
+    append32(36 + bytes)
+    data.append("WAVEfmt ".data(using: .ascii)!)
+    append32(16)
+    append16(3)
+    append16(1)
+    append32(UInt32(sampleRate))
+    append32(UInt32(sampleRate) * 4)
+    append16(4)
+    append16(32)
+    data.append("data".data(using: .ascii)!)
+    append32(bytes)
+    for sample in samples { append32(sample.bitPattern) }
+    try! data.write(to: url)
+}
+
 // MARK: - Main
 
 guard CommandLine.arguments.count == 2 else {
@@ -263,3 +413,15 @@ try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: 
 for part in Part.allCases {
     writeWAV(music([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
 }
+
+// The Audacity project: the music cut into bars, and the other sounds cut where they stop. The music
+// is at half the volume of the effects, as in the video's mix, and everything is turned down so the
+// loudest moment stays under full scale when Audacity plays it.
+let level = 0.6
+let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
+for part in [Part.drums, .bass, .chords, .melody] {
+    project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, every: 2)
+}
+project.addTrack("Transitions", gain: 0.5 * level, samples: music([.transitions]).samples)
+project.addTrack("Effects", gain: level, samples: effects().samples)
+try project.write()

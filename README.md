@@ -158,6 +158,8 @@ tools/video/make-sound.sh
 
 This writes the mix to `build/video/mix-14.wav`, and each instrument and the sound effects on their own to `build/video/parts`.
 
+It also writes an Audacity project, `build/video/audacity/kitty-music.aup`, with a track for each instrument and one for the sound effects. The music is cut into one clip per bar, and the sound effects into one clip per sound. Repeated bars and sounds share one sample file, in `kitty-music_data`. The project is in the format of Audacity 2, which Audacity 3 opens and converts. Keep the `.aup` file and the data folder together.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

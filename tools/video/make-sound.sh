@@ -7,6 +7,7 @@
 #   mix-14.wav   the music and sound effects mixed, at -14 LUFS
 #   sfx-14.wav   the sound effects alone, at -14 LUFS
 #   parts/       each instrument and the sound effects on their own, each at -14 LUFS
+#   audacity/    an Audacity project of the music in bars and the sound effects, one clip per sound
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,10 +36,11 @@ normalise "$out/mix.wav" "$out/mix-14.wav"
 normalise "$out/sfx.wav" "$out/sfx-14.wav"
 
 mkdir -p "$out/parts"
-for part in drums bass chords melody; do
+for part in drums bass chords melody transitions; do
   normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
 done
 cp "$out/sfx-14.wav" "$out/parts/effects.wav"
 
 echo "$out/mix-14.wav"
 echo "$out/parts"
+echo "$out/audacity/kitty-music.aup"
