@@ -130,6 +130,18 @@ A new species needs its own art and behaviours:
 4. Add a case to `Pet`.
 5. Add behaviour tests, as `KittyTests` does for the cat.
 
+## Making the promo video
+
+`tools/video` makes a 20-second vertical video of the cat for TikTok and other short-video apps. It draws the cat from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg.
+
+The screenshot is not in the repo. It must be a Retina capture of the bottom-left of a desktop with the Dock in view. The Dock positions in `tools/video/render.swift` are measured from the original screenshot, so a different one needs them measured again.
+
+```bash
+tools/video/make-video.sh path/to/screenshot.png
+```
+
+This writes `kitty-tiktok.mp4` and `kitty-tiktok-no-music.mp4` to `build/video`. The second has only the sound effects, for adding a sound in the TikTok app.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
