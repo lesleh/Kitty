@@ -203,9 +203,14 @@ func eyes(lookingAt cursor: CGPoint?, catX: Double) -> Eyes {
 struct Camera {
     var x: Double
     var zoom: Double
-    /// Nil puts the cat's feet low in the frame, under the captions, with the Dock below.
-    var y: Double? = nil
+    /// Where the cat's feet sit on screen, in video pixels. Low by default, under the captions and effects.
+    var feet = 1540.0
+    /// Points of extra water allowed below the screenshot, so the cat can sit higher in the frame.
+    var below = 0.0
 }
+
+/// The opening and ending put the cat higher, so the Dock shows above TikTok's caption and username.
+let opening = Camera(x: home + faceOffset.x, zoom: 2.3, feet: 1350, below: 30)
 
 struct Burst {
     let at: CGPoint
@@ -243,24 +248,26 @@ func clicks(_ times: [Double], at point: CGPoint, _ t: Double, into shot: inout 
     }
 }
 
-/// 0 to 3 s. The cursor creeps up and gets swatted, twice. The swipes hit on the beat.
+/// 0 to 3 s. The cursor is already beside the cat on the first frame, and gets swatted twice, on the beat.
+/// The camera pushes in from the first frame, so it never looks like a still.
 func hook(_ t: Double) -> Shot {
     var shot = Shot()
     shot.cursor = path(
         [
-            Key(0, 430, 615), Key(0.55, 306, 668, easeOut), Key(1.02, 306, 668), Key(1.2, 334, 606, easeOut),
-            Key(1.6, 334, 606), Key(2.15, 300, 672), Key(2.52, 300, 672), Key(2.75, 440, 560, easeOut),
+            Key(0, 330, 640), Key(0.25, 306, 668, easeOut), Key(0.52, 306, 668), Key(0.7, 334, 606, easeOut),
+            Key(1.1, 334, 606), Key(1.65, 300, 672), Key(2.02, 300, 672), Key(2.25, 440, 560, easeOut),
         ], t)
     shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
     if let frame = clipFrame(swatClip.0, swatClip.1, t - Cue.swats[0] + swatHitsAfter)
         ?? clipFrame(swatClip.0, swatClip.1, t - Cue.swats[1] + swatHitsAfter)
     {
         shot.pose = Pose(animation: "swat-right", frame: frame)
-    } else if let frame = clipFrame(swish, every: 0.18, t - 1.45) {
+    } else if let frame = clipFrame(swish, every: 0.18, t - 0.95) {
         shot.pose.frame = frame
     }
-    shot.camera.zoom = 2.4 + punch(t, 1.0) + punch(t, 2.5, 0.14)
-    shot.shake = shake(t, 1.0) + shake(t, 2.5, 22)
+    shot.camera = opening
+    shot.camera.zoom = ramp(t, 0, 3, 2.3, 2.6, { $0 }) + punch(t, Cue.swats[0]) + punch(t, Cue.swats[1], 0.14)
+    shot.shake = shake(t, Cue.swats[0]) + shake(t, Cue.swats[1], 22)
     return shot
 }
 
@@ -269,7 +276,7 @@ let headPat = CGPoint(x: 238, y: 646)
 /// 3 to 4.5 s. One pat: a hop, a silent meow and a heart.
 func pat(_ t: Double) -> Shot {
     var shot = Shot()
-    shot.cursor = path([Key(3.0, 318, 640), Key(3.38, headPat.x, headPat.y, easeOut)], t)
+    shot.cursor = path([Key(3.0, 318, 640), Key(3.25, headPat.x, headPat.y, easeOut)], t)
     clicks([Cue.pats[0]], at: headPat, t, into: &shot)
     if t < Cue.pats[0] {
         shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
@@ -396,14 +403,18 @@ func coats(_ t: Double) -> Shot {
     return shot
 }
 
-/// 18 to 20 s. The name, a blep, then the cursor creeps back in, ready for the loop to start again.
+/// 18 to 20 s. The name, a blep, then the cursor slides back in. The last frame leads straight into the
+/// first, with the same framing and the cursor where the opening picks it up.
 func outro(_ t: Double) -> Shot {
     var shot = Shot()
-    shot.cursor = path([Key(Cue.outro, 600, 615), Key(19.5, 600, 615), Key(20.0, 430, 615, easeIn)], t)
-    if t >= 19.5 {
+    shot.camera = opening
+    // A steady slide, at about the speed the cursor moves on the first frame, so the loop has no jolt.
+    let slide = 19.06
+    shot.cursor = path([Key(Cue.outro, 600, 615), Key(slide, 600, 615), Key(duration, 330, 640, { $0 })], t)
+    if t >= slide {
         shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
     } else {
-        shot.pose.eyes = t >= 19.0 && t < 19.15 ? .named("closed") : .gaze(0, 0)
+        shot.pose.eyes = t >= 18.85 && t < 19.0 ? .named("closed") : .gaze(0, 0)
     }
     if t >= 18.35 && t < 19.4 { shot.pose.mouth = "tongue" }
     if let frame = clipFrame(swish, every: 0.18, t - 18.6) { shot.pose.frame = frame }
@@ -427,7 +438,7 @@ func scene(_ t: Double) -> Shot {
 /// On-screen text, each shown until the next one. *Stars* mark words in the accent colour,
 /// and a line starting with ~ is set small.
 let captions: [(Double, String)] = [
-    (0.0, "I made a cat\nthat lives on my Mac"),
+    (0.0, "I made a cat that\nlives on my *Mac*\n~(wait for the pounce)"),
     (1.5, "it *hates*\nmy cursor"),
     (3.0, "but it *loves*\nhead pats"),
     (4.5, "3 pats =\n*purr mode*"),
@@ -645,6 +656,18 @@ let vignette = CGGradient(
     colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
     colors: [CGColor(gray: 0, alpha: 0), CGColor(gray: 0, alpha: 0.32)] as CFArray, locations: [0.5, 1])!
 
+/// Water from beside the Dock, stretched under the bottom of the screenshot and darkened towards the edge.
+/// It only shows behind TikTok's own buttons, when the cat sits high in the frame.
+func drawWaterBelow(_ desktop: CGImage, screen: CGSize, depth: Double, ctx: CGContext) {
+    guard let water = desktop.cropping(to: CGRect(x: 640, y: 1540, width: 500, height: 144)) else { return }
+    drawImage(water, in: CGRect(x: 0, y: screen.height - 2, width: screen.width, height: depth + 4), ctx: ctx)
+    let shade = CGGradient(
+        colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+        colors: [CGColor(gray: 0, alpha: 0), CGColor(gray: 0, alpha: 0.7)] as CFArray, locations: [0, 1])!
+    ctx.drawLinearGradient(
+        shade, start: CGPoint(x: 0, y: screen.height), end: CGPoint(x: 0, y: screen.height + depth), options: [])
+}
+
 func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     let shot = scene(t)
     ctx.saveGState()
@@ -659,9 +682,8 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     let halfH = height / 2 / scale
     let wobble = shot.shake / scale
     let cx = min(max(shot.camera.x + wobble * sin(t * 83), halfW), screen.width - halfW)
-    let feetOnScreen = 1540.0
-    let cameraY = shot.camera.y ?? ground - (feetOnScreen - height / 2) / scale
-    let cy = min(max(cameraY + wobble * cos(t * 71), halfH), screen.height - halfH)
+    let cameraY = ground - (shot.camera.feet - height / 2) / scale
+    let cy = min(max(cameraY + wobble * cos(t * 71), halfH), screen.height + shot.camera.below - halfH)
 
     ctx.saveGState()
     ctx.translateBy(x: width / 2, y: height / 2)
@@ -670,6 +692,7 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     ctx.interpolationQuality = .high
     let desktopSize = CGSize(
         width: Double(desktop.width) / pixelsPerPoint, height: Double(desktop.height) / pixelsPerPoint)
+    if shot.camera.below > 0 { drawWaterBelow(desktop, screen: screen, depth: shot.camera.below, ctx: ctx) }
     drawImage(desktop, in: CGRect(origin: .zero, size: desktopSize), ctx: ctx)
     if shot.speedLines { drawSpeedLines(catX: shot.catX, t: t, ctx: ctx) }
     for burst in shot.dust { drawDust(burst, ctx: ctx) }

@@ -8,7 +8,7 @@ let duration = 20.0
 /// When things happen, in seconds from the start. The picture and the sound both use these, so they stay in time.
 enum Cue {
     /// The moments the cat's paw hits the cursor.
-    static let swats = [1.0, 2.5]
+    static let swats = [0.5, 2.0]
     /// Clicks on the cat's head. The last one starts the purr.
     static let pats = [3.5, 4.5, 4.75, 5.0]
     /// The crouch before the pounce, shifting side to side every 0.12 seconds, 6 times.
