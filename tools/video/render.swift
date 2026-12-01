@@ -3,7 +3,7 @@
 // Run it through tools/video/make-video.sh, which builds this file and encodes the output with ffmpeg.
 //
 //   render frames <repo> <screenshot>            raw RGBA frames, 1080x1920 at 30 fps, to standard output
-//   render audio <repo> <screenshot> <out-dir>   music.wav and sfx.wav, 48 kHz stereo
+//   render audio <repo> <screenshot> <out-dir>   music.wav, sfx.wav and one file per instrument, 48 kHz stereo
 
 import AppKit
 import CoreGraphics
@@ -756,7 +756,12 @@ func glide(from: Double, to: Double, over: Double) -> (Double) -> Double {
 
 /// Original chiptune at 120 beats a minute: F, C, Dm, Bb, one bar each. The 10 bars end on C,
 /// so the loop resolves back into F. Drums drop out for the nap and come back on the wake.
-func music() -> Track {
+/// The instruments in the music, for writing each one to its own file.
+enum Part: String, CaseIterable {
+    case drums, bass, chords, melody
+}
+
+func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     let track = Track(seconds: duration)
     let beat = 0.5
     let breakdown = 13.0..<14.0
@@ -768,7 +773,7 @@ func music() -> Track {
     ]
     var noise = Noise()
 
-    for b in 0..<Int(duration / beat) {
+    for b in 0..<Int(duration / beat) where parts.contains(.drums) {
         let t = Double(b) * beat
         guard !breakdown.contains(t) else { continue }
         track.add(at: t, length: 0.2, gain: 0.8, glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) })
@@ -793,17 +798,17 @@ func music() -> Track {
         for step in 0..<8 {
             let t = Double(bar) * 2 + Double(step) * 0.25
             let quiet = breakdown.contains(t)
-            if !quiet {
+            if !quiet && parts.contains(.bass) {
                 let bassNote = midi(roots[bar % 4] + (step % 2) * 12)
                 track.add(at: t, length: 0.24, gain: 0.24) { u in triangle(u * bassNote) * exp(-u * 6) }
-                if let note = melody[bar % 4][step] {
-                    let f = midi(note + 12)
-                    track.add(at: t, length: 0.24, gain: 0.07) { u in
-                        square(u * f * (1 + 0.004 * sin(u * 35))) * min(1, u * 200) * exp(-u * 5)
-                    }
+            }
+            if !quiet && parts.contains(.melody), let note = melody[bar % 4][step] {
+                let f = midi(note + 12)
+                track.add(at: t, length: 0.24, gain: 0.07) { u in
+                    square(u * f * (1 + 0.004 * sin(u * 35))) * min(1, u * 200) * exp(-u * 5)
                 }
             }
-            for half in 0..<2 {
+            for half in 0..<2 where parts.contains(.chords) {
                 let s = step * 2 + half
                 let tones = chord + chord.map { $0 + 12 }
                 let f = midi(tones[[0, 1, 2, 3, 4, 5, 4, 3][s % 8]] + 12)
@@ -814,6 +819,7 @@ func music() -> Track {
         }
     }
 
+    guard parts.contains(.drums) else { return track }
     // The build into the wake: a rising noise sweep and a snare roll, then a crash on the drop.
     var filter = LowPass()
     track.add(at: 13.0, length: 1.0, gain: 0.28) { u in filter(noise.next(), cutoff: 300 + 6000 * u * u) * u }
@@ -945,6 +951,11 @@ if mode == "audio" {
     let out = URL(fileURLWithPath: arguments.count > 4 ? arguments[4] : ".")
     writeWAV(music(), to: out.appendingPathComponent("music.wav"))
     writeWAV(effects(), to: out.appendingPathComponent("sfx.wav"))
+    let stems = out.appendingPathComponent("stems")
+    try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: true)
+    for part in Part.allCases {
+        writeWAV(music([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
+    }
     exit(0)
 }
 

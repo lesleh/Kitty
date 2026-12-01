@@ -7,10 +7,11 @@
 # at least 9:16 wide. The Dock positions in render.swift are measured from the original one.
 # Writes kitty-tiktok.mp4 (music and sound effects) and kitty-tiktok-no-music.mp4 (sound
 # effects only, for adding a sound in the TikTok app) to out-dir, build/video by default.
+# Also writes each instrument and the sound effects on their own to out-dir/parts.
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-  sed -n '2,9p' "$0"
+  sed -n '2,10p' "$0"
   exit 2
 fi
 
@@ -44,6 +45,13 @@ ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx.wav" \
 normalise "$out/mix.wav" "$out/mix-14.wav"
 normalise "$out/sfx.wav" "$out/sfx-14.wav"
 
+# Each instrument on its own, turned up to the same loudness so each one is easy to hear.
+mkdir -p "$out/parts"
+for part in drums bass chords melody; do
+  normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
+done
+cp "$out/sfx-14.wav" "$out/parts/effects.wav"
+
 for version in "kitty-tiktok:mix-14" "kitty-tiktok-no-music:sfx-14"; do
   name=${version%%:*}
   audio=${version##*:}
@@ -53,3 +61,4 @@ done
 
 echo "$out/kitty-tiktok.mp4"
 echo "$out/kitty-tiktok-no-music.mp4"
+echo "$out/parts"
