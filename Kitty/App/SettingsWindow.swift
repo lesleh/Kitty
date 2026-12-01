@@ -8,12 +8,15 @@ final class SettingsWindow {
 
     private var window: NSWindow?
 
-    /// Opens the window in front. Kitty has no Dock icon and is never the active app, so it activates itself first.
+    /// Opens the window in front. Kitty has no Dock icon and is rarely the active app.
     func show() {
         let window = self.window ?? makeWindow()
         self.window = window
+        // macOS can turn down the request to activate, and an inactive app's window would open behind
+        // the active app's windows, so bring it to the front either way.
+        window.orderFrontRegardless()
+        window.makeKey()
         NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
     }
 
     private func makeWindow() -> NSWindow {
