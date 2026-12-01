@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Makes the music and sound effects for the Kitty TikTok video, without the picture.
+#
+#   tools/video/make-sound.sh [out-dir]
+#
+# Writes to out-dir, build/video by default:
+#   mix-14.wav   the music and sound effects mixed, at -14 LUFS
+#   sfx-14.wav   the sound effects alone, at -14 LUFS
+#   parts/       each instrument and the sound effects on their own, each at -14 LUFS
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+out=${1:-$root/build/video}
+mkdir -p "$out"
+
+swiftc -O "$root/tools/video/shared.swift" "$root/tools/video/sound/main.swift" -o "$out/sound"
+"$out/sound" "$out"
+
+# Sets a file to -14 LUFS, the loudness TikTok plays at, in two passes so the level is even.
+normalise() {
+  local input=$1 output=$2
+  local stats
+  stats=$(ffmpeg -hide_banner -i "$input" -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 |
+    sed -n '/^{/,/^}/p')
+  local measured
+  measured=$(python3 -c 'import json,sys; s=json.load(sys.stdin); print(":".join([
+    "measured_I="+s["input_i"], "measured_TP="+s["input_tp"], "measured_LRA="+s["input_lra"],
+    "measured_thresh="+s["input_thresh"], "offset="+s["target_offset"]]))' <<<"$stats")
+  ffmpeg -v error -y -i "$input" -af "loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:$measured" -ar 48000 "$output"
+}
+
+ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx.wav" \
+  -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix.wav"
+normalise "$out/mix.wav" "$out/mix-14.wav"
+normalise "$out/sfx.wav" "$out/sfx-14.wav"
+
+mkdir -p "$out/parts"
+for part in drums bass chords melody; do
+  normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
+done
+cp "$out/sfx-14.wav" "$out/parts/effects.wav"
+
+echo "$out/mix-14.wav"
+echo "$out/parts"

@@ -134,13 +134,29 @@ A new species needs its own art and behaviours:
 
 `tools/video` makes a 20-second vertical video of the cat for TikTok and other short-video apps. It draws the cat from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg.
 
-The screenshot is not in the repo. It must be a Retina capture of the bottom-left of a desktop with the Dock in view. The Dock positions in `tools/video/render.swift` are measured from the original screenshot, so a different one needs them measured again.
+| File | What it does |
+|---|---|
+| `picture/main.swift` | Draws every frame: the desktop, the cat, the cursor, the captions and the camera moves |
+| `sound/main.swift` | Writes the music and sound effects as numbers, sample by sample, with one file for each instrument |
+| `shared.swift` | The video's length and the moments both must agree on, such as when the paw hits the cursor |
+| `make-sound.sh` | Builds the sound, mixes it and sets its loudness |
+| `make-video.sh` | Runs `make-sound.sh`, draws the picture and puts the two together |
+
+The screenshot is not in the repo. It must be a Retina capture of the bottom-left of a desktop with the Dock in view. The Dock positions in `tools/video/picture/main.swift` are measured from the original screenshot, so a different one needs them measured again.
 
 ```bash
 tools/video/make-video.sh path/to/screenshot.png
 ```
 
 This writes `kitty-tiktok.mp4` and `kitty-tiktok-no-music.mp4` to `build/video`. The second has only the sound effects, for adding a sound in the TikTok app.
+
+To work on the music without drawing the picture, make only the sound. It needs no screenshot and takes a few seconds:
+
+```bash
+tools/video/make-sound.sh
+```
+
+This writes the mix to `build/video/mix-14.wav`, and each instrument and the sound effects on their own to `build/video/parts`.
 
 ## Licence
 
