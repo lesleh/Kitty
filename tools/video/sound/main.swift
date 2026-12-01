@@ -308,12 +308,12 @@ final class AudacityProject {
         return name
     }
 
-    /// A track cut into clips of a fixed length, such as one bar of music each, with any silence
-    /// at either end of a clip trimmed off.
-    func addTrack(_ name: String, gain: Double, samples: [Float], every seconds: Double) {
-        let step = Int(seconds * sampleRate)
-        let clips = stride(from: 0, to: samples.count, by: step).compactMap { start -> Clip? in
-            let piece = samples[start..<min(start + step, samples.count)]
+    /// A track cut into clips at the given times, such as bar lines, with any silence at either end
+    /// of a clip trimmed off.
+    func addTrack(_ name: String, gain: Double, samples: [Float], cuts: [Double]) {
+        let edges = Set(cuts.map { Int($0 * sampleRate) } + [0, samples.count]).sorted()
+        let clips = zip(edges, edges.dropFirst()).compactMap { start, end -> Clip? in
+            let piece = samples[start..<end]
             guard let first = piece.firstIndex(where: { $0 != 0 }), let last = piece.lastIndex(where: { $0 != 0 })
             else { return nil }
             return Clip(
@@ -437,8 +437,10 @@ for part in Part.allCases {
 // loudest moment stays under full scale when Audacity plays it.
 let level = 0.6
 let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
+// A clip for each bar, and the nap cut off on its own, because the music changes there mid-bar.
+let cuts = Array(stride(from: 0, to: duration, by: 2)) + [Cue.nap]
 for part in [Part.drums, .bass, .chords, .melody] {
-    project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, every: 2)
+    project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, cuts: cuts)
 }
 project.addTrack("Transitions", gain: 0.5 * level, samples: music([.transitions]).samples)
 project.addTrack("Effects", gain: level, samples: effects().samples)
