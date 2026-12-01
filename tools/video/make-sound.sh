@@ -17,17 +17,18 @@ mkdir -p "$out"
 swiftc -O "$root/tools/video/shared.swift" "$root/tools/video/sound/main.swift" -o "$out/sound"
 "$out/sound" "$out"
 
-# Sets a file to -14 LUFS, the loudness TikTok plays at, in two passes so the level is even.
+# Sets a file to -14 LUFS, the loudness TikTok plays at, in two passes so the level is even. The
+# -2 dB peak limit leaves room for the AAC encoder, which can push peaks a little higher.
 normalise() {
   local input=$1 output=$2
   local stats
-  stats=$(ffmpeg -hide_banner -i "$input" -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 |
+  stats=$(ffmpeg -hide_banner -i "$input" -af loudnorm=I=-14:TP=-2:LRA=11:print_format=json -f null - 2>&1 |
     sed -n '/^{/,/^}/p')
   local measured
   measured=$(python3 -c 'import json,sys; s=json.load(sys.stdin); print(":".join([
     "measured_I="+s["input_i"], "measured_TP="+s["input_tp"], "measured_LRA="+s["input_lra"],
     "measured_thresh="+s["input_thresh"], "offset="+s["target_offset"]]))' <<<"$stats")
-  ffmpeg -v error -y -i "$input" -af "loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:$measured" -ar 48000 "$output"
+  ffmpeg -v error -y -i "$input" -af "loudnorm=I=-14:TP=-2:LRA=11:linear=true:$measured" -ar 48000 "$output"
 }
 
 ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx.wav" \
