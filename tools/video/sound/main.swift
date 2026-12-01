@@ -151,6 +151,12 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
             return (n - hp) * exp(-u * 40)
         }
     }
+    // A short rise at the very end, so every replay starts on the crash.
+    var loopFilter = LowPass()
+    var loopNoise = Noise(state: Seed.riser)
+    track.add(at: duration - 0.5, length: 0.5, gain: 0.22) { u in
+        loopFilter(loopNoise.next(), cutoff: 400 + 8000 * pow(u / 0.5, 2)) * (u / 0.5)
+    }
     for crash in [0, Cue.wake] {
         var noise = Noise(state: Seed.crash)
         var hp = 0.0
@@ -211,6 +217,11 @@ func effects() -> Track {
     }
 
     for hit in Cue.swats { swipe(hit) }
+    // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
+    for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
+    click(Cue.glimpses[2])
+    pop(Cue.glimpses[2])
+    blip(Cue.glimpses[3], 89)
     for pat in Cue.pats { click(pat) }
     // The hearts, each pop a little higher.
     for (pat, pitch) in zip(Cue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }

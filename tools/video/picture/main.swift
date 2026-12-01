@@ -248,26 +248,41 @@ func clicks(_ times: [Double], at point: CGPoint, _ t: Double, into shot: inout 
     }
 }
 
-/// 0 to 3 s. The cursor is already beside the cat on the first frame, and gets swatted twice, on the beat.
-/// The camera pushes in from the first frame, so it never looks like a still.
+/// 0 to 3 s. The paw hits the cursor on the first frame. A flash-forward then shows glimpses of the best
+/// moments to come, and the story picks up with a second swat on the beat.
+/// The camera pushes in throughout, so it never looks like a still.
 func hook(_ t: Double) -> Shot {
+    if t >= Cue.glimpses[0] && t < Cue.story { return glimpse(t) }
     var shot = Shot()
     shot.cursor = path(
         [
-            Key(0, 330, 640), Key(0.25, 306, 668, easeOut), Key(0.52, 306, 668), Key(0.7, 334, 606, easeOut),
-            Key(1.1, 334, 606), Key(1.65, 300, 672), Key(2.02, 300, 672), Key(2.25, 440, 560, easeOut),
+            Key(0, 306, 668), Key(0.2, 352, 596, easeOut), Key(Cue.story, 334, 606), Key(1.75, 300, 672, easeOut),
+            Key(2.02, 300, 672), Key(2.25, 440, 560, easeOut),
         ], t)
     shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
     if let frame = clipFrame(swatClip.0, swatClip.1, t - Cue.swats[0] + swatHitsAfter)
         ?? clipFrame(swatClip.0, swatClip.1, t - Cue.swats[1] + swatHitsAfter)
     {
         shot.pose = Pose(animation: "swat-right", frame: frame)
-    } else if let frame = clipFrame(swish, every: 0.18, t - 0.95) {
-        shot.pose.frame = frame
     }
     shot.camera = opening
-    shot.camera.zoom = ramp(t, 0, 3, 2.3, 2.6, { $0 }) + punch(t, Cue.swats[0]) + punch(t, Cue.swats[1], 0.14)
-    shot.shake = shake(t, Cue.swats[0]) + shake(t, Cue.swats[1], 22)
+    shot.camera.zoom =
+        ramp(t, 0, 3, 2.3, 2.6, { $0 }) + punch(t, Cue.swats[0], 0.12) + punch(t, Cue.swats[1], 0.14)
+    shot.shake = shake(t, Cue.swats[0], 22) + shake(t, Cue.swats[1], 22)
+    return shot
+}
+
+/// The flash-forward: a quarter-second glimpse of a later shot at each cue, with a flash on the cut.
+/// The pounce plays at a little over half speed, so the leap reads.
+func glimpse(_ t: Double) -> Shot {
+    let glimpses: [(shot: (Double) -> Shot, from: Double, rate: Double)] = [
+        (pounce, 7.95, 0.6), (zoomies, 9.8, 1), (pat, Cue.pats[0], 1), (coats, Cue.coats + 0.25, 1),
+    ]
+    let index = Cue.glimpses.lastIndex(where: { $0 <= t })!
+    let since = t - Cue.glimpses[index]
+    let glimpse = glimpses[index]
+    var shot = glimpse.shot(glimpse.from + since * glimpse.rate)
+    shot.flash = max(shot.flash, 0.3 * exp(-since * 20))
     return shot
 }
 
@@ -403,21 +418,23 @@ func coats(_ t: Double) -> Shot {
     return shot
 }
 
-/// 18 to 20 s. The name, a blep, then the cursor slides back in. The last frame leads straight into the
-/// first, with the same framing and the cursor where the opening picks it up.
+/// 18 to 20 s. The name, a blep, then the cursor darts back in and the swat winds up, so the loop
+/// restarts on the hit, with the same framing as the first frame.
 func outro(_ t: Double) -> Shot {
     var shot = Shot()
     shot.camera = opening
-    // A steady slide, at about the speed the cursor moves on the first frame, so the loop has no jolt.
-    let slide = 19.06
-    shot.cursor = path([Key(Cue.outro, 600, 615), Key(slide, 600, 615), Key(duration, 330, 640, { $0 })], t)
-    if t >= slide {
+    let dart = 19.35
+    shot.cursor = path([Key(Cue.outro, 600, 615), Key(dart, 600, 615), Key(19.75, 306, 668, easeOut)], t)
+    if t >= dart {
         shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
     } else {
         shot.pose.eyes = t >= 18.85 && t < 19.0 ? .named("closed") : .gaze(0, 0)
     }
     if t >= 18.35 && t < 19.4 { shot.pose.mouth = "tongue" }
     if let frame = clipFrame(swish, every: 0.18, t - 18.6) { shot.pose.frame = frame }
+    if let frame = clipFrame(swatClip.0, swatClip.1, t - duration + swatHitsAfter) {
+        shot.pose = Pose(animation: "swat-right", frame: frame)
+    }
     return shot
 }
 
@@ -438,8 +455,7 @@ func scene(_ t: Double) -> Shot {
 /// On-screen text, each shown until the next one. *Stars* mark words in the accent colour,
 /// and a line starting with ~ is set small.
 let captions: [(Double, String)] = [
-    (0.0, "I made a cat that\nlives on my *Mac*\n~(wait for the pounce)"),
-    (1.5, "it *hates*\nmy cursor"),
+    (0.0, "I made a cat that\nhates my *cursor*"),
     (3.0, "but it *loves*\nhead pats"),
     (4.5, "3 pats =\n*purr mode*"),
     (6.0, "so I left my\ncursor still..."),
