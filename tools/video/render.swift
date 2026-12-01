@@ -440,7 +440,7 @@ let captions: [(Double, String)] = [
     (13.0, "when I ignore it:\n*nap time*"),
     (14.0, "I wiggle the mouse:\n*big stretch*"),
     (16.0, "I've drawn\n*4 cats* so far"),
-    (18.0, "I called it *Kitty*\n~what should it do next?"),
+    (18.0, "I called it *Critters*\n~what should it do next?"),
 ]
 
 // MARK: - Drawing
