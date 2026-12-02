@@ -146,7 +146,7 @@ A new species needs its own art and behaviours:
 
 `tools/video` makes 20-second vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music.
 
-Each video has its own script, named for the day it was made, which makes only that video.
+Each video has its own script and its own Swift file, named for the day it was made, such as `2026-12-02-yarn.sh` and `2026-12-02-yarn.swift`. The script makes only that video.
 
 | Script | What it shows |
 |---|---|
@@ -157,10 +157,11 @@ Each video has its own script, named for the day it was made, which makes only t
 
 | File | What it does |
 |---|---|
-| `picture/main.swift` | Draws every frame of each video: the desktop, the cats, the cursor, the captions and the camera moves |
-| `sound/main.swift` | Writes the music and each video's sound effects as numbers, sample by sample, with one file for each instrument |
+| `<date>-<video>.swift` | One video: the moments its picture and sound share, its scenes and captions (built with `-D PICTURE`), and its sound effects (built with `-D SOUND`) |
+| `picture/main.swift` | Draws every frame of a video from its scenes: the desktop, the cats, the cursor, the captions and the camera moves |
+| `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
-| `shared.swift` | The videos' length, the shape of the music, and the moments the picture and sound must agree on, such as when a paw hits the cursor |
+| `shared.swift` | What the picture and sound of every video share: the list of videos, their length and the shape of the music |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 
 The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/main.swift` are measured from it, so a different screenshot needs them measured again.

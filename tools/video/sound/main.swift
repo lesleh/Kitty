@@ -1,6 +1,6 @@
 // Makes the music and sound effects for the TikTok videos, as 48 kHz stereo WAV files.
-// Run it through a video's script, such as tools/video/2026-12-01-cursor.sh, which builds it with shared.swift,
-// then mixes and sets the loudness.
+// Each video's own sound effects are in its file, such as tools/video/2026-12-01-cursor.swift. Run it through
+// the video's script, such as 2026-12-01-cursor.sh, which builds it, then mixes and sets the loudness.
 //
 //   sound <out-dir> <video>   writes music.wav, the video's sound effects (sfx.wav for the cursor video,
 //                             sfx-<video>.wav for the others), stems/<instrument>.wav for each instrument,
@@ -190,8 +190,9 @@ func >>> (sound: @escaping (Double) -> Double, shape: @escaping (Double, Double)
     { u in shape(sound(u), u) }
 }
 
-/// Sound effects in time with a video's pictures.
-func effects(_ video: Video) -> Track {
+/// The sounds the videos' effects are made of, added to one track in time with a video's pictures. Each
+/// video's file adds its own effects to it, such as `cursor()` in 2026-12-01-cursor.swift.
+final class Effects {
     let track = Track(seconds: duration)
     // Each kind of sound gets the same noise every time, so repeats of it match.
     let seed: UInt64 = 0x9e37_79b9_7f4a_7c15
@@ -259,157 +260,18 @@ func effects(_ video: Video) -> Track {
     func sparkle(_ at: Double) {
         for (i, note) in [84, 89, 93, 96].enumerated() { blip(at + Double(i) * 0.06, note, gain: 0.1) }
     }
+}
 
+/// Sound effects in time with a video's pictures.
+func effects(_ video: Video) -> Track {
+    let effects = Effects()
     switch video {
-    case .cursor:
-        for hit in Cue.swats { swipe(hit) }
-        // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
-        for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
-        click(Cue.glimpses[2])
-        pop(Cue.glimpses[2])
-        blip(Cue.glimpses[3], 89)
-        for pat in Cue.pats { click(pat) }
-        // The hearts, each pop a little higher.
-        for (pat, pitch) in zip(Cue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
-        purr(Cue.pats[3])
-        pounce(wiggle: Cue.wiggle, leap: Cue.leap, landing: Cue.landing)
-        zoomies(Cue.zoomies)
-        // Licks while grooming.
-        for at in [11.18, 11.54, 11.9] { tick(at, gain: 0.08) }
-        whoosh(Cue.wake, length: 0.25, gain: 0.35)
-        sigh(14.1)
-        let scale = [77, 79, 81, 84, 86, 89, 91, 93]
-        for (i, note) in scale.enumerated() { blip(Cue.coats + Double(i) * 0.25, note) }
-        sparkle(Cue.outro)
-
-    case .coats:
-        for hit in CoatCue.swats { swipe(hit) }
-        // A chime as each coat gets its moment, a step higher each time.
-        let moments = [CoatCue.ginger, CoatCue.calico, CoatCue.black, CoatCue.tabby]
-        for (at, note) in zip(moments, [84, 86, 89, 91]) { blip(at, note, gain: 0.12) }
-        zoomies(CoatCue.ginger)
-        // Licks while the calico grooms.
-        for lick in [0.72, 1.16, 1.6] { tick(CoatCue.calico + lick, gain: 0.08) }
-        pounce(wiggle: CoatCue.wiggle, leap: CoatCue.leap, landing: CoatCue.landing)
-        for pat in CoatCue.pats { click(pat) }
-        for (pat, pitch) in zip(CoatCue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
-        purr(CoatCue.pats[3])
-        sigh(CoatCue.lightsOut + 0.1)
-        // The mystery cat hops in on the drop: a whoosh, a low pop and two questioning notes.
-        whoosh(CoatCue.reveal, length: 0.25, gain: 0.35)
-        pop(CoatCue.reveal, 0.7)
-        blip(CoatCue.reveal + 0.3, 81, gain: 0.12)
-        blip(CoatCue.reveal + 0.45, 86, gain: 0.12)
-        swipe(CoatCue.mysterySwat)
-        sparkle(CoatCue.outro)
-
-    case .sphynx:
-        swipe(SphynxCue.swat)
-        // A chime for each clue, a step higher each time.
-        for (at, note) in zip(SphynxCue.clues, [84, 86, 89, 91]) { blip(at, note, gain: 0.12) }
-        // The ears stretch up a step at a time, each a little higher.
-        for (i, at) in SphynxCue.earSteps.enumerated() {
-            let low = 300 * pow(1.25, Double(i))
-            track.add(
-                at: at, length: 0.16, gain: 0.3, glide(from: low, to: low * 2, over: 0.12) >>> { $0 * exp(-$1 * 14) })
-        }
-        // The tail thins with a quick downward zip.
-        for at in SphynxCue.tailSteps {
-            track.add(
-                at: at, length: 0.1, gain: 0.25, glide(from: 1800, to: 500, over: 0.08) >>> { $0 * exp(-$1 * 20) })
-        }
-        // Shivering: a rattle of teeth, and the odd tinkle of falling snow.
-        var rattle = Noise(state: seed)
-        var rattleFilter = LowPass()
-        track.add(at: SphynxCue.clues[2], length: 1.8, gain: 0.5) { u in
-            let chatter = 0.5 + 0.5 * sin(2 * .pi * 18 * u)
-            return rattleFilter(rattle.next(), cutoff: 1800) * chatter * min(1, u * 8) * min(1, (1.8 - u) * 4)
-        }
-        for (i, at) in [6.25, 6.75, 7.25, 7.75].enumerated() { blip(at, [96, 100, 98, 103][i], gain: 0.05) }
-        sparkle(SphynxCue.aqua)
-        for i in 0..<20 { tick(SphynxCue.wiggle + Double(i) * 0.12, gain: 0.1) }
-        // The drumroll: hits closer together and louder towards the drop.
-        var at = SphynxCue.drumroll
-        while at < SphynxCue.reveal - 0.03 {
-            let u = (at - SphynxCue.drumroll) / (SphynxCue.reveal - SphynxCue.drumroll)
-            tick(at, gain: 0.12 + 0.3 * u)
-            at += 0.12 - 0.08 * u
-        }
-        // The reveal: a whoosh, a burst, a thud and a sparkle.
-        whoosh(SphynxCue.reveal - 0.1, length: 0.3, gain: 0.4)
-        pop(SphynxCue.reveal, 0.9)
-        track.add(
-            at: SphynxCue.reveal, length: 0.3, gain: 0.8,
-            glide(from: 130, to: 40, over: 0.25) >>> { $0 * exp(-$1 * 12) })
-        sparkle(SphynxCue.reveal + 0.08)
-        // Licks while grooming.
-        for lick in [0.18, 0.58, 0.98] { tick(SphynxCue.groom + lick, gain: 0.08) }
-        sparkle(SphynxCue.outro)
-        // Lights off: a low pop as it turns back into a mystery cat.
-        pop(SphynxCue.lightsOff, 0.6)
-
-    case .yarn:
-        // Each hit: a swipe, and a chime a step higher for each one in the combo. The chime is a triangle
-        // wave with a short fade-in, because a square wave's hard edge on the beat pushes the encoded peak
-        // over full scale.
-        func chime(_ at: Double, _ note: Int, gain: Double = 0.14) {
-            let f = midi(note)
-            track.add(at: at, length: 0.16, gain: gain) { u in triangle(u * f) * min(1, u * 300) * exp(-u * 22) }
-        }
-        let hits = YarnCue.rally + YarnCue.bats
-        for (hit, note) in zip(hits, [84, 86, 88, 89, 91]) {
-            swipe(hit)
-            chime(hit + 0.04, note)
-        }
-        // The ball's own sounds, from its flight: a soft thud for each bounce, a boing off the edge of the screen.
-        for event in flyYarn().events {
-            switch event {
-            case .bounce(let at, let speed) where speed > 80:
-                track.add(
-                    at: at, length: 0.09, gain: 0.5 * min(1, speed / 600),
-                    glide(from: 220, to: 90, over: 0.08) >>> { $0 * exp(-$1 * 35) })
-            case .wall(let at, let speed):
-                track.add(at: at, length: 0.22, gain: 0.22 * min(1, speed / 300)) { u in
-                    triangle(u * (330 + 260 * sin(2 * .pi * 18 * u) * exp(-u * 12))) * exp(-u * 14)
-                }
-            default: break
-            }
-        }
-        // The yoink: a click, a whoosh up and a rising pop, then the paw swipes at nothing.
-        click(YarnCue.yoink)
-        whoosh(YarnCue.yoink - 0.02, length: 0.2, gain: 0.3)
-        pop(YarnCue.yoink, 1.3)
-        swipe(YarnCue.whiff)
-        chime(YarnCue.whiff + 0.05, 72, gain: 0.1)
-        // The ball sways on the beat while the cursor holds it, then a falling whistle when it lets go.
-        for at in [8.5, 9.0, 9.5, 10.0] { tick(at, gain: 0.08) }
-        click(YarnCue.letGo)
-        track.add(
-            at: YarnCue.letGo, length: 0.37, gain: 0.1,
-            glide(from: 1400, to: 500, over: 0.37) >>> { s, u in s * min(1, u * 40) * (1 - u / 0.37) })
-        // The drumroll: hits closer together and louder towards the drop.
-        var at = YarnCue.slowMotion
-        while at < YarnCue.airSwat - 0.03 {
-            let u = (at - YarnCue.slowMotion) / (YarnCue.airSwat - YarnCue.slowMotion)
-            tick(at, gain: 0.12 + 0.3 * u)
-            at += 0.12 - 0.08 * u
-        }
-        // The air swat: a whoosh, the swipe, a burst, a thud and a sparkle.
-        whoosh(YarnCue.airSwat - 0.1, length: 0.3, gain: 0.4)
-        swipe(YarnCue.airSwat)
-        pop(YarnCue.airSwat, 0.9)
-        chime(YarnCue.airSwat + 0.04, 96)
-        track.add(
-            at: YarnCue.airSwat, length: 0.3, gain: 0.8,
-            glide(from: 130, to: 40, over: 0.25) >>> { $0 * exp(-$1 * 12) })
-        sparkle(YarnCue.airSwat + 0.08)
-        sigh(YarnCue.bored + 0.1)
-        sparkle(YarnCue.outro)
-        // The cursor grabs the ball and flicks it home.
-        click(YarnCue.grab)
-        whoosh(YarnCue.flick - 0.05, length: 0.2, gain: 0.25)
+    case .cursor: effects.cursor()
+    case .coats: effects.coats()
+    case .sphynx: effects.sphynx()
+    case .yarn: effects.yarn()
     }
-    return track
+    return effects.track
 }
 
 func writeWAV(_ track: Track, to url: URL) {
@@ -609,7 +471,7 @@ for part in Part.allCases {
 let level = 0.6
 let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
 // A clip for each bar, and the nap cut off on its own, because the music changes there mid-bar.
-let cuts = Array(stride(from: 0, to: duration, by: 2)) + [Cue.nap]
+let cuts = Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
 for part in [Part.drums, .bass, .chords, .melody] {
     project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, cuts: cuts)
 }

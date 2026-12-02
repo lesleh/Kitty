@@ -39,7 +39,7 @@ make_sound() {
   local suffix
   suffix=$(suffix_of "$video")
   mkdir -p "$out/parts"
-  swiftc -O "$here/shared.swift" "$here/sound/main.swift" -o "$out/sound"
+  swiftc -O -D SOUND "$here/shared.swift" "$here"/20*.swift "$here/sound/main.swift" -o "$out/sound"
   "$out/sound" "$out" "$video"
   ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
     -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
@@ -90,7 +90,7 @@ make_video() {
   if declare -F draw_sprites >/dev/null; then
     draw_sprites "$out/stages"
   fi
-  swiftc -O "$here/shared.swift" "$here/picture/main.swift" -o "$out/picture"
+  swiftc -O -D PICTURE "$here/shared.swift" "$here"/20*.swift "$here/picture/main.swift" -o "$out/picture"
   "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
