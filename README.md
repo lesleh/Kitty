@@ -151,6 +151,7 @@ A new species needs its own art and behaviours:
 | `cursor` | The cat versus the cursor: swats, pats, a pounce, zoomies and a nap |
 | `coats` | The four coats one at a time, ending on a mystery cat and "which colour next?" |
 | `sphynx` | A guessing game: a mystery cat changes shape one clue at a time, then turns out to be the Sphynx on the music's drop |
+| `yarn` | The cat plays squash with a ball of yarn against the edge of the screen, then swats it in mid-air on the music's drop |
 
 | File | What it does |
 |---|---|
@@ -169,7 +170,7 @@ tools/video/make-video.sh
 
 To use a different screenshot, pass its path as the first argument.
 
-This writes `kitty-tiktok.mp4` (the cursor video), `kitty-tiktok-coats.mp4` and `kitty-tiktok-sphynx.mp4` to `build/video`. Each has a copy ending in `-no-music` with only the sound effects, for adding a sound in the TikTok app.
+This writes `kitty-tiktok.mp4` (the cursor video), `kitty-tiktok-coats.mp4`, `kitty-tiktok-sphynx.mp4` and `kitty-tiktok-yarn.mp4` to `build/video`. Each has a copy ending in `-no-music` with only the sound effects, for adding a sound in the TikTok app.
 
 To work on the music without drawing the picture, make only the sound. It needs no screenshot and takes a few seconds:
 
@@ -177,7 +178,7 @@ To work on the music without drawing the picture, make only the sound. It needs 
 tools/video/make-sound.sh
 ```
 
-This writes the mixes to `build/video/mix-14.wav`, `build/video/mix-coats-14.wav` and `build/video/mix-sphynx-14.wav`, and each instrument and the cursor video's sound effects on their own to `build/video/parts`.
+This writes the mixes to `build/video/mix-14.wav`, `build/video/mix-coats-14.wav`, `build/video/mix-sphynx-14.wav` and `build/video/mix-yarn-14.wav`, and each instrument and the cursor video's sound effects on their own to `build/video/parts`.
 
 It also writes an Audacity project, `build/video/audacity/kitty-music.aup`, with a track for each instrument and one for the sound effects. The music is cut into one clip per bar, and the sound effects into one clip per sound. Repeated bars and sounds share one sample file, in `kitty-music_data`. The project is in the format of Audacity 2, which Audacity 3 and 4 open and convert. Keep the `.aup` file and the data folder together. Audacity 4 ignores clip names in this format, so a label track for each instrument shows which sample each clip uses. Audacity puts the label tracks below the audio tracks.
 

@@ -2,7 +2,7 @@
 // sprites, sitting on the Dock of a real desktop screenshot.
 // Run it through tools/video/make-video.sh, which builds it with shared.swift and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx] [stages-dir]
+//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn] [stages-dir]
 //       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites.
 
 import AppKit
@@ -38,7 +38,7 @@ let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
 else {
     FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx] [stages-dir]\n".data(using: .utf8)!)
+        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn] [stages-dir]\n".data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -61,7 +61,8 @@ func sprite(_ name: String) -> CGImage {
         spriteCache[name] = loadImage(stage)
         return spriteCache[name]!
     }
-    let folder = repo.appendingPathComponent("Kitty/Assets.xcassets/Cat/\(name).imageset")
+    let group = name.hasPrefix("toy-") ? "Toys" : "Cat"
+    let folder = repo.appendingPathComponent("Kitty/Assets.xcassets/\(group)/\(name).imageset")
     guard
         let file = try? FileManager.default.contentsOfDirectory(atPath: folder.path).first(where: {
             $0.hasSuffix(".png")
@@ -263,6 +264,18 @@ struct Shot {
     var night = 0.0
     var speedLines = false
     var dust: [Burst] = []
+    /// The ball of yarn, drawn in front of the cat.
+    var yarn: YarnBall? = nil
+    /// Arcade-style text popping off a hit, such as a combo count.
+    var pops: [Pop] = []
+}
+
+struct Pop {
+    let text: String
+    let at: CGPoint
+    let age: Double
+    var size = 20.0
+    var colour = accent
 }
 
 let swatClip = ([0, 1, 2, 3, 4], [0.14, 0.07, 0.07, 0.16, 0.12])
@@ -473,6 +486,7 @@ func scene(_ t: Double) -> Shot {
     case .cursor: cursorScene(t)
     case .coats: coatsScene(t)
     case .sphynx: sphynxScene(t)
+    case .yarn: yarnScene(t)
     }
 }
 
@@ -824,6 +838,232 @@ let sphynxCaptions: [(Double, String)] = [
     (SphynxCue.outro, "which cat\nshould be *next*?"),
 ]
 
+// MARK: - The ball of yarn
+
+/// The ball's whole flight, from the app's own physics in shared.swift.
+let flight = flyYarn()
+
+/// Every swat at the ball: when the paw comes through, and whether it hits. The paw is on the left.
+let swats: [(at: Double, hits: Bool)] =
+    YarnCue.rally.map { ($0, true) } + [(YarnCue.whiff, false)] + YarnCue.bats.map { ($0, true) }
+/// Where the cat stands for each swat: the ball at its left paw, 44 points from its middle. For the miss, that
+/// is where the ball was when the cursor took it.
+func standing(at t: Double) -> Double { flight.ball(at: t == YarnCue.whiff ? YarnCue.yoink : t).x - 20 }
+
+/// Points a second, as in the app's CatTuning.
+let runSpeed = 220.0
+let walkSpeed = 40.0
+
+/// A move along the Dock at a steady speed, starting at `start`: where the cat is, and whether it is moving.
+func move(_ t: Double, from: Double, to: Double, start: Double, speed: Double) -> (x: Double, moving: Bool) {
+    let travelled = max(0, t - start) * speed
+    let distance = abs(to - from)
+    guard travelled < distance else { return (to, false) }
+    return (from + (to > from ? travelled : -travelled), t >= start)
+}
+
+/// The middle of the ball, in screen points.
+func middle(of ball: YarnBall) -> CGPoint { CGPoint(x: ball.x, y: ground - 24 - ball.height) }
+
+/// Eyes on the ball: up at it when it is high, and wide when it is close and low.
+func eyes(onBall ball: YarnBall, catX: Double) -> Eyes {
+    let dx = ball.x - (catX + 64)
+    if ball.height < 30 && abs(dx) < 130 { return .named("hunting") }
+    return .gaze(dx > 20 ? 1 : dx < -20 ? -1 : 0, ball.height > 30 ? -1 : 1)
+}
+
+/// The cat: where it stands and what it does, chasing the ball as the app's PlayWithYarn does.
+func yarnCat(_ t: Double, ball: YarnBall) -> (x: Double, pose: Pose) {
+    let spots = swats.map { standing(at: $0.at) }
+    let airSpot = standing(at: YarnCue.airSwat)
+    // The swat clips, timed so the paw comes through on each swat's beat. The loop's first swat winds up
+    // at the very end.
+    for swat in swats + [(duration, true)] {
+        let since = t - swat.at + swatHitsAfter
+        if let frame = clipFrame(swatClip.0, swatClip.1, since) {
+            // The fifth bat cuts its follow-through short to dash under the ball.
+            if swat.at == YarnCue.bats[1] && since > swatHitsAfter + 0.14 { break }
+            let x = swat.at == duration ? home : spots[swats.firstIndex { $0.at == swat.at }!]
+            return (x, Pose(animation: "swat-left", frame: frame))
+        }
+    }
+
+    // The air swat, in the ball's slow-motion time: a dash under the ball, then a hop that meets it.
+    let clock = yarnClock(t)
+    let dashFrom = YarnCue.bats[1] + 0.14
+    let hitClock = yarnClock(YarnCue.airSwat)
+    let hopStart = hitClock - swatHitsAfter
+    let hopEnd = hopStart + swatClip.1.reduce(0, +)
+    if clock >= dashFrom && clock < hopEnd {
+        let dash = move(clock, from: spots[4], to: airSpot, start: dashFrom, speed: runSpeed)
+        if clock >= hopStart, let frame = clipFrame(swatClip.0, swatClip.1, clock - hopStart) {
+            let lift = sin(.pi * (clock - hopStart) / (hopEnd - hopStart)) * 11
+            return (dash.x, Pose(animation: "swat-left", frame: frame, lift: lift.rounded()))
+        }
+        return (dash.x, Pose(animation: "walk", frame: Int(clock / 0.07) % 4, flipped: true))
+    }
+
+    // Bored: it sits a moment where it landed, then walks home.
+    if t >= videoTime(hopEnd) {
+        let walkFrom = 14.8
+        let walk = move(t, from: airSpot, to: home, start: walkFrom, speed: walkSpeed)
+        if walk.moving { return (walk.x, Pose(animation: "walk", frame: Int(t / 0.15) % 4)) }
+        var pose = Pose(eyes: t < walkFrom ? .gaze(0, 0) : eyes(onBall: ball, catX: walk.x))
+        if t < walkFrom { pose.eyes = .named("closed") }
+        return (walk.x, pose)
+    }
+
+    // Running to the ball between swats, then sitting with eyes on it.
+    let runs: [(start: Double, from: Double, to: Double)] = [
+        (0.35, home, spots[0 + 1]), (2.35, spots[1], spots[2]), (5.0, spots[2], spots[3]),
+        (YarnCue.bats[0] + 0.9, spots[4], spots[5]),
+    ]
+    var x = home
+    for run in runs where t >= run.start {
+        let step = move(t, from: run.from, to: run.to, start: run.start, speed: runSpeed)
+        x = step.x
+        if step.moving {
+            return (x, Pose(animation: "walk", frame: Int(t / 0.07) % 4, flipped: run.to < run.from))
+        }
+    }
+    var pose = Pose(eyes: eyes(onBall: ball, catX: x))
+    if t > 2.6 && t < 3.4, let frame = clipFrame(swish, every: 0.18, t - 2.6) { pose.frame = frame }
+    return (x, pose)
+}
+
+/// Where the cursor's tip is while it holds the ball: just off its middle.
+func holding(_ ball: YarnBall) -> CGPoint { middle(of: ball).applying(.init(translationX: 6, y: 4)) }
+
+/// The cursor: it snatches the ball, dangles it and drops it, then flicks it home at the end.
+func yarnCursor(_ t: Double, ball: YarnBall, into shot: inout Shot) {
+    let grab = holding(flight.ball(at: YarnCue.yoink))
+    let drop = holding(flight.ball(at: YarnCue.letGo - 0.01))
+    let flickFrom = holding(flight.ball(at: YarnCue.grab))
+    let flickTo = holding(flight.ball(at: YarnCue.flick - 0.01))
+    switch t {
+    case 5.4..<YarnCue.yoink:
+        shot.cursor = path([Key(5.4, 340, 560), Key(YarnCue.yoink, grab.x, grab.y, easeOut)], t)
+    case YarnCue.yoink..<YarnCue.letGo:
+        shot.cursor = holding(ball)
+    case YarnCue.letGo..<11.3:
+        shot.cursor = path([Key(YarnCue.letGo, drop.x, drop.y), Key(11.3, 360, 540, easeIn)], t)
+    case 18.1..<YarnCue.grab:
+        shot.cursor = path([Key(18.1, -20, 640), Key(YarnCue.grab, flickFrom.x, flickFrom.y, easeOut)], t)
+    case YarnCue.grab..<YarnCue.flick:
+        shot.cursor = holding(ball)
+    case YarnCue.flick..<19.6:
+        shot.cursor = path(
+            [
+                Key(YarnCue.flick, flickTo.x, flickTo.y), Key(19.0, flickTo.x + 40, flickTo.y - 30, easeOut),
+                Key(19.6, -20, 600, easeIn),
+            ], t)
+    default: break
+    }
+    for (press, release) in [(YarnCue.yoink, YarnCue.letGo), (YarnCue.grab, YarnCue.flick)] {
+        if let cursor = shot.cursor, t >= press && t < release {
+            shot.cursorPress = 1
+            clicks([press], at: cursor, t, into: &shot)
+        }
+    }
+}
+
+/// The camera: the opening framing, pulled out to show the whole court, in close for the held ball and the
+/// air swat, along with the cat on its walk home, and back to the opening for the loop.
+func yarnCamera(_ t: Double, catX: Double) -> Camera {
+    let court = Camera(x: 163, zoom: 1.45, feet: 1420, below: 20)
+    let held = Camera(x: standing(at: YarnCue.whiff) + 64, zoom: 2.05, feet: 1500)
+    let air = Camera(x: 100, zoom: 2.2, feet: 1520)
+    func blend(_ a: Camera, _ b: Camera, _ progress: Double) -> Camera {
+        let u = clamp01(progress)
+        return Camera(
+            x: lerp(a.x, b.x, u), zoom: lerp(a.zoom, b.zoom, u), feet: lerp(a.feet, b.feet, u),
+            below: lerp(a.below, b.below, u))
+    }
+    switch t {
+    case ..<0.3: return opening
+    case ..<0.9: return blend(opening, court, easeInOut((t - 0.3) / 0.6))
+    case ..<5.5:
+        var camera = court
+        camera.zoom += ramp(t, 0.9, 5.5, 0, 0.12, { $0 })
+        return camera
+    case ..<6.1: return blend(court, held, easeInOut((t - 5.5) / 0.6))
+    case ..<YarnCue.letGo:
+        var camera = held
+        camera.zoom += ramp(t, 6.1, YarnCue.letGo, 0, 0.15, { $0 })
+        return camera
+    case ..<11.3: return blend(held, court, easeInOut((t - YarnCue.letGo) / 0.675))
+    case ..<YarnCue.bats[1]: return court
+    case ..<YarnCue.airSwat:
+        var camera = blend(court, air, easeInOut((t - YarnCue.bats[1]) / 0.5))
+        camera.zoom += ramp(t, YarnCue.slowMotion, YarnCue.airSwat, 0, 0.35, easeIn)
+        return camera
+    case ..<14.7:
+        var camera = air
+        camera.zoom += 0.35
+        return blend(camera, court, easeInOut((t - YarnCue.airSwat) / 0.7))
+    case ..<18.1:
+        let follow = Camera(x: catX + 64, zoom: 1.75, feet: 1440, below: 20)
+        return blend(court, follow, easeInOut(clamp01((t - 14.7) / 0.8)))
+    case ..<19.2:
+        let follow = Camera(x: catX + 64, zoom: 1.75, feet: 1440, below: 20)
+        return blend(follow, court, easeInOut((t - 18.1) / 0.6))
+    default: return blend(court, opening, easeInOut(clamp01((t - 19.2) / 0.75)))
+    }
+}
+
+func yarnScene(_ t: Double) -> Shot {
+    var shot = Shot()
+    let ball = flight.ball(at: t)
+    shot.yarn = ball
+    let cat = yarnCat(t, ball: ball)
+    shot.catX = cat.x
+    shot.pose = cat.pose
+    yarnCursor(t, ball: ball, into: &shot)
+    shot.camera = yarnCamera(t, catX: cat.x)
+
+    // A hit lands on every swat: a punch in, a shake, a flash, and the combo count.
+    let hits = YarnCue.rally + YarnCue.bats + [YarnCue.airSwat]
+    for (n, at) in hits.enumerated() where t >= at {
+        let big = at == YarnCue.airSwat
+        shot.camera.zoom += punch(t, at, big ? 0.2 : 0.08)
+        shot.shake += shake(t, at, big ? 28 : 14)
+        shot.flash = max(shot.flash, (big ? 0.6 : 0.2) * exp(-(t - at) * (big ? 8 : 16)))
+        // Up and to the left of the ball, above the cat's head and inside the left edge of the screen.
+        let ball = middle(of: flight.ball(at: at))
+        let spot = CGPoint(x: max(ball.x - 30, big ? 34 : 22), y: ball.y - (big ? 40 : 60))
+        shot.pops.append(Pop(text: "x\(n + 1)", at: spot, age: t - at, size: big ? 34 : 20))
+    }
+    if t >= YarnCue.whiff {
+        let spot = CGPoint(x: standing(at: YarnCue.whiff) - 30, y: ground - 20)
+        shot.pops.append(
+            Pop(text: "miss", at: spot, age: t - YarnCue.whiff, size: 16, colour: CGColor(gray: 0.5, alpha: 1)))
+    }
+    // The breakdown dims the lights and shakes harder towards the drop.
+    if t >= YarnCue.slowMotion && t < YarnCue.airSwat {
+        shot.night = 0.4
+        shot.shake += ramp(t, YarnCue.slowMotion, YarnCue.airSwat, 0, 6, easeIn)
+    } else if t >= YarnCue.airSwat {
+        shot.night = 0.4 * (1 - clamp01((t - YarnCue.airSwat) / 0.15))
+        shot.confetti = [Burst(at: middle(of: flight.ball(at: YarnCue.airSwat)), age: t - YarnCue.airSwat, seed: 7)]
+    }
+    if t >= 14.35 {
+        shot.dust.append(Burst(at: CGPoint(x: standing(at: YarnCue.airSwat) + 64, y: ground), age: t - 14.35, seed: 8))
+    }
+    return shot
+}
+
+let yarnCaptions: [(Double, String)] = [
+    (0.0, "my Mac cat is\n*having a ball*\n~wait for the jump"),
+    (YarnCue.rally[1], "it plays *squash*\nwith my screen"),
+    (YarnCue.yoink, "*yoink*"),
+    (8.0, "hanging by\na *thread*"),
+    (YarnCue.bats[0], "it's *on a roll*"),
+    (YarnCue.slowMotion, "wait for it..."),
+    (YarnCue.airSwat, "*AIR SWAT*"),
+    (YarnCue.bored, "aaand it's\n*over it*"),
+    (YarnCue.outro, "what should it\nlearn *next*?"),
+]
+
 // MARK: - Drawing
 
 let width = Double(videoWidth)
@@ -915,6 +1155,42 @@ func drawCat(
                 scale: effectScale, ctx: ctx)
         }
     }
+}
+
+/// The ball of yarn, its threads turned by how far it has rolled, with a ground shadow while it is down.
+func drawYarn(_ ball: YarnBall, ctx: CGContext) {
+    let p = spritePixel
+    if ball.height == 0 {
+        ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
+        ctx.fill(CGRect(x: ball.x - 20 + 2 * p, y: ground - p, width: 6 * p, height: p))
+    }
+    let turned = Int((ball.rolled / p).rounded(.down))
+    drawSprite("toy-yarn-\(((turned % 4) + 4) % 4)", x: ball.x - 20, y: ground - p - 40 - ball.height, ctx: ctx)
+}
+
+/// Text that pops off a hit, as arcade games show a combo: it springs in, rises and fades.
+func drawPop(_ pop: Pop, ctx: CGContext) {
+    guard pop.age < 0.8 else { return }
+    let font = NSFont.systemFont(ofSize: pop.size, weight: .black)
+    let attributed = NSAttributedString(
+        string: pop.text,
+        attributes: [
+            .font: font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): pop.colour,
+            NSAttributedString.Key(kCTStrokeColorAttributeName as String): CGColor(gray: 1, alpha: 1),
+            NSAttributedString.Key(kCTStrokeWidthAttributeName as String): -7,
+        ])
+    let line = CTLineCreateWithAttributedString(attributed)
+    let width = CTLineGetTypographicBounds(line, nil, nil, nil)
+    let scale = pop.age < 0.15 ? lerp(0.4, 1, easeOutBack(pop.age / 0.15)) : 1
+    let rise = 34 * easeOut(clamp01(pop.age / 0.8))
+    ctx.saveGState()
+    ctx.setAlpha(clamp01((0.8 - pop.age) / 0.25))
+    ctx.translateBy(x: pop.at.x + 10, y: pop.at.y - 34 - rise)
+    ctx.scaleBy(x: scale, y: -scale)
+    ctx.textPosition = CGPoint(x: -width / 2, y: 0)
+    CTLineDraw(line, ctx)
+    ctx.restoreGState()
 }
 
 /// The macOS arrow pointer, tip at `point`, in screen points.
@@ -1048,6 +1324,7 @@ let captions =
     case .cursor: cursorCaptions
     case .coats: coatsCaptions
     case .sphynx: sphynxCaptions
+    case .yarn: yarnCaptions
     }
 let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
 
@@ -1141,8 +1418,10 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     drawCat(
         coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery,
         questionMark: shot.questionMark, t: t, ctx: ctx)
+    if let yarn = shot.yarn { drawYarn(yarn, ctx: ctx) }
     if let frost = shot.frost { drawFrost(catX: shot.catX, age: frost, ctx: ctx) }
     for burst in shot.confetti { drawConfetti(burst, ctx: ctx) }
+    for pop in shot.pops { drawPop(pop, ctx: ctx) }
     for (point, age) in shot.ripples { drawRipple(at: point, age: age, ctx: ctx) }
     if let cursor = shot.cursor { drawCursor(at: cursor, press: shot.cursorPress, ctx: ctx) }
     ctx.restoreGState()

@@ -6,9 +6,9 @@
 # The screenshot defaults to desktop.webp beside this script, which every posted video uses.
 # Another must be a 2x Retina capture of the bottom-left of a desktop, Dock included, at least
 # 9:16 wide, and needs the Dock positions in picture/main.swift measured again.
-# Writes kitty-tiktok.mp4 (the cat versus the cursor), kitty-tiktok-coats.mp4 (the four coats) and
-# kitty-tiktok-sphynx.mp4 (a guessing game that reveals the Sphynx) to out-dir, build/video by
-# default, each with a -no-music copy for adding a sound in the TikTok app.
+# Writes kitty-tiktok.mp4 (the cat versus the cursor), kitty-tiktok-coats.mp4 (the four coats),
+# kitty-tiktok-sphynx.mp4 (a guessing game) and kitty-tiktok-yarn.mp4 (squash with a ball of yarn)
+# to out-dir, build/video by default, each with a -no-music copy for adding a sound in TikTok.
 # The sound comes from make-sound.sh, which also writes each instrument on its own to out-dir/parts.
 set -euo pipefail
 
@@ -27,7 +27,7 @@ mkdir -p "$out"
 swiftc -O "$root/tools/video/shared.swift" "$root/tools/video/picture/main.swift" -o "$out/picture"
 python3 "$root/tools/video/stages/main.py" "$out/stages"
 
-for video in cursor coats sphynx; do
+for video in cursor coats sphynx yarn; do
   suffix=""
   [[ $video == cursor ]] || suffix="-$video"
   "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |

@@ -345,6 +345,67 @@ func effects(_ video: Video) -> Track {
         sparkle(SphynxCue.outro)
         // Lights off: a low pop as it turns back into a mystery cat.
         pop(SphynxCue.lightsOff, 0.6)
+
+    case .yarn:
+        // Each hit: a swipe, and a chime a step higher for each one in the combo. The chime is a triangle
+        // wave with a short fade-in, because a square wave's hard edge on the beat pushes the encoded peak
+        // over full scale.
+        func chime(_ at: Double, _ note: Int, gain: Double = 0.14) {
+            let f = midi(note)
+            track.add(at: at, length: 0.16, gain: gain) { u in triangle(u * f) * min(1, u * 300) * exp(-u * 22) }
+        }
+        let hits = YarnCue.rally + YarnCue.bats
+        for (hit, note) in zip(hits, [84, 86, 88, 89, 91]) {
+            swipe(hit)
+            chime(hit + 0.04, note)
+        }
+        // The ball's own sounds, from its flight: a soft thud for each bounce, a boing off the edge of the screen.
+        for event in flyYarn().events {
+            switch event {
+            case .bounce(let at, let speed) where speed > 80:
+                track.add(
+                    at: at, length: 0.09, gain: 0.5 * min(1, speed / 600),
+                    glide(from: 220, to: 90, over: 0.08) >>> { $0 * exp(-$1 * 35) })
+            case .wall(let at, let speed):
+                track.add(at: at, length: 0.22, gain: 0.22 * min(1, speed / 300)) { u in
+                    triangle(u * (330 + 260 * sin(2 * .pi * 18 * u) * exp(-u * 12))) * exp(-u * 14)
+                }
+            default: break
+            }
+        }
+        // The yoink: a click, a whoosh up and a rising pop, then the paw swipes at nothing.
+        click(YarnCue.yoink)
+        whoosh(YarnCue.yoink - 0.02, length: 0.2, gain: 0.3)
+        pop(YarnCue.yoink, 1.3)
+        swipe(YarnCue.whiff)
+        chime(YarnCue.whiff + 0.05, 72, gain: 0.1)
+        // The ball sways on the beat while the cursor holds it, then a falling whistle when it lets go.
+        for at in [8.5, 9.0, 9.5, 10.0] { tick(at, gain: 0.08) }
+        click(YarnCue.letGo)
+        track.add(
+            at: YarnCue.letGo, length: 0.37, gain: 0.1,
+            glide(from: 1400, to: 500, over: 0.37) >>> { s, u in s * min(1, u * 40) * (1 - u / 0.37) })
+        // The drumroll: hits closer together and louder towards the drop.
+        var at = YarnCue.slowMotion
+        while at < YarnCue.airSwat - 0.03 {
+            let u = (at - YarnCue.slowMotion) / (YarnCue.airSwat - YarnCue.slowMotion)
+            tick(at, gain: 0.12 + 0.3 * u)
+            at += 0.12 - 0.08 * u
+        }
+        // The air swat: a whoosh, the swipe, a burst, a thud and a sparkle.
+        whoosh(YarnCue.airSwat - 0.1, length: 0.3, gain: 0.4)
+        swipe(YarnCue.airSwat)
+        pop(YarnCue.airSwat, 0.9)
+        chime(YarnCue.airSwat + 0.04, 96)
+        track.add(
+            at: YarnCue.airSwat, length: 0.3, gain: 0.8,
+            glide(from: 130, to: 40, over: 0.25) >>> { $0 * exp(-$1 * 12) })
+        sparkle(YarnCue.airSwat + 0.08)
+        sigh(YarnCue.bored + 0.1)
+        sparkle(YarnCue.outro)
+        // The cursor grabs the ball and flicks it home.
+        click(YarnCue.grab)
+        whoosh(YarnCue.flick - 0.05, length: 0.2, gain: 0.25)
     }
     return track
 }
