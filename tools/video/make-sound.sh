@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Makes the music and sound effects for the Kitty TikTok video, without the picture.
+# Makes the music and sound effects for the Kitty TikTok videos, without the pictures.
 #
 #   tools/video/make-sound.sh [out-dir]
 #
-# Writes to out-dir, build/video by default:
-#   mix-14.wav   the music and sound effects mixed, at -14 LUFS
-#   sfx-14.wav   the sound effects alone, at -14 LUFS
-#   parts/       each instrument and the sound effects on their own, each at -14 LUFS
-#   audacity/    an Audacity project of the music in bars and the sound effects, one clip per sound
+# Writes to out-dir, build/video by default. The cursor video's files have no suffix, and the
+# coat video's end in -coats:
+#   mix-14.wav, mix-coats-14.wav   the music and sound effects mixed, at -14 LUFS
+#   sfx-14.wav, sfx-coats-14.wav   the sound effects alone, at -14 LUFS
+#   parts/       each instrument and the cursor video's sound effects on their own, each at -14 LUFS
+#   audacity/    an Audacity project of the music in bars and the cursor video's sound effects
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -31,10 +32,12 @@ normalise() {
   ffmpeg -v error -y -i "$input" -af "loudnorm=I=-14:TP=-2:LRA=11:linear=true:$measured" -ar 48000 "$output"
 }
 
-ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx.wav" \
-  -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix.wav"
-normalise "$out/mix.wav" "$out/mix-14.wav"
-normalise "$out/sfx.wav" "$out/sfx-14.wav"
+for suffix in "" "-coats"; do
+  ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
+    -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
+  normalise "$out/mix$suffix.wav" "$out/mix$suffix-14.wav"
+  normalise "$out/sfx$suffix.wav" "$out/sfx$suffix-14.wav"
+done
 
 mkdir -p "$out/parts"
 for part in drums bass chords melody transitions; do
@@ -43,5 +46,6 @@ done
 cp "$out/sfx-14.wav" "$out/parts/effects.wav"
 
 echo "$out/mix-14.wav"
+echo "$out/mix-coats-14.wav"
 echo "$out/parts"
 echo "$out/audacity/kitty-music.aup"

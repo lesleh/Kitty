@@ -1,8 +1,8 @@
 // Makes the music and sound effects for the TikTok video, as 48 kHz stereo WAV files.
 // Run it through tools/video/make-sound.sh, which builds it with shared.swift, then mixes and sets the loudness.
 //
-//   sound <out-dir>   writes music.wav, sfx.wav, stems/<instrument>.wav for each instrument,
-//                     and an Audacity project in audacity/
+//   sound <out-dir>   writes music.wav, sfx.wav for the cursor video, sfx-coats.wav for the coat video,
+//                     stems/<instrument>.wav for each instrument, and an Audacity project in audacity/
 
 import Foundation
 
@@ -82,7 +82,7 @@ enum Seed {
 func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     let track = Track(seconds: duration)
     let beat = 0.5
-    let breakdown = Cue.nap..<Cue.wake
+    let breakdown = Music.breakdown..<Music.drop
     let chords = [[65, 69, 72], [60, 64, 67], [62, 65, 69], [58, 62, 65]]
     let roots = [53, 48, 50, 46]
     let melody: [[Int?]] = [
@@ -141,7 +141,8 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     // The build into the wake: a rising noise sweep and a snare roll, then a crash on the drop.
     var filter = LowPass()
     var riser = Noise(state: Seed.riser)
-    track.add(at: Cue.nap, length: 1.0, gain: 0.28) { u in filter(riser.next(), cutoff: 300 + 6000 * u * u) * u }
+    track.add(at: Music.breakdown, length: 1.0, gain: 0.28) { u in filter(riser.next(), cutoff: 300 + 6000 * u * u) * u
+    }
     for i in 0..<8 {
         var noise = Noise(state: Seed.roll)
         var hp = 0.0
@@ -157,7 +158,7 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     track.add(at: duration - 0.5, length: 0.5, gain: 0.22) { u in
         loopFilter(loopNoise.next(), cutoff: 400 + 8000 * pow(u / 0.5, 2)) * (u / 0.5)
     }
-    for crash in [0, Cue.wake] {
+    for crash in [0, Music.drop] {
         var noise = Noise(state: Seed.crash)
         var hp = 0.0
         track.add(at: crash, length: 1.4, gain: 0.16) { u in
@@ -176,8 +177,8 @@ func >>> (sound: @escaping (Double) -> Double, shape: @escaping (Double, Double)
     { u in shape(sound(u), u) }
 }
 
-/// Sound effects in time with the pictures.
-func effects() -> Track {
+/// Sound effects in time with a video's pictures.
+func effects(_ video: Video) -> Track {
     let track = Track(seconds: duration)
     // Each kind of sound gets the same noise every time, so repeats of it match.
     let seed: UInt64 = 0x9e37_79b9_7f4a_7c15
@@ -216,42 +217,79 @@ func effects() -> Track {
         track.add(at: at, length: 0.1, gain: gain) { u in square(u * f) * exp(-u * 30) }
     }
 
-    for hit in Cue.swats { swipe(hit) }
-    // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
-    for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
-    click(Cue.glimpses[2])
-    pop(Cue.glimpses[2])
-    blip(Cue.glimpses[3], 89)
-    for pat in Cue.pats { click(pat) }
-    // The hearts, each pop a little higher.
-    for (pat, pitch) in zip(Cue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
-
     // The purr: a rumble pulsing about 24 times a second.
-    var purrFilter = LowPass()
-    var noise = Noise(state: seed)
-    track.add(at: Cue.pats[3], length: 1.0, gain: 2.0) { u in
-        let pulse = pow(0.5 + 0.5 * sin(2 * .pi * 24 * u), 2)
-        return purrFilter(noise.next(), cutoff: 650) * pulse * min(1, u * 10) * min(1, (1 - u) * 6)
+    func purr(_ at: Double) {
+        var purrFilter = LowPass()
+        var noise = Noise(state: seed)
+        track.add(at: at, length: 1.0, gain: 2.0) { u in
+            let pulse = pow(0.5 + 0.5 * sin(2 * .pi * 24 * u), 2)
+            return purrFilter(noise.next(), cutoff: 650) * pulse * min(1, u * 10) * min(1, (1 - u) * 6)
+        }
+    }
+    // The crouch shifting side to side, the leap, and the landing.
+    func pounce(wiggle: Double, leap: Double, landing: Double) {
+        for i in 0..<6 { tick(wiggle + Double(i) * 0.12, gain: 0.12) }
+        whoosh(leap, length: 0.9, gain: 0.45)
+        track.add(at: landing, length: 0.3, gain: 0.9, glide(from: 130, to: 40, over: 0.25) >>> { $0 * exp(-$1 * 12) })
+        tick(landing, gain: 0.4)
+    }
+    func zoomies(_ at: Double) {
+        whoosh(at, length: 0.45, gain: 0.45)
+        for i in 0..<Int(2.0 / 0.14) { tick(at + Double(i) * 0.14, gain: 0.16) }
+    }
+    // A sleepy downward sigh.
+    func sigh(_ at: Double) {
+        track.add(
+            at: at, length: 0.7, gain: 0.12, glide(from: 520, to: 260, over: 0.7) >>> { s, u in s * sin(.pi * u / 0.7) }
+        )
+    }
+    func sparkle(_ at: Double) {
+        for (i, note) in [84, 89, 93, 96].enumerated() { blip(at + Double(i) * 0.06, note, gain: 0.1) }
     }
 
-    for i in 0..<6 { tick(Cue.wiggle + Double(i) * 0.12, gain: 0.12) }
-    whoosh(Cue.leap, length: 0.9, gain: 0.45)
-    track.add(at: Cue.landing, length: 0.3, gain: 0.9, glide(from: 130, to: 40, over: 0.25) >>> { $0 * exp(-$1 * 12) })
-    tick(Cue.landing, gain: 0.4)
+    switch video {
+    case .cursor:
+        for hit in Cue.swats { swipe(hit) }
+        // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
+        for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
+        click(Cue.glimpses[2])
+        pop(Cue.glimpses[2])
+        blip(Cue.glimpses[3], 89)
+        for pat in Cue.pats { click(pat) }
+        // The hearts, each pop a little higher.
+        for (pat, pitch) in zip(Cue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
+        purr(Cue.pats[3])
+        pounce(wiggle: Cue.wiggle, leap: Cue.leap, landing: Cue.landing)
+        zoomies(Cue.zoomies)
+        // Licks while grooming.
+        for at in [11.18, 11.54, 11.9] { tick(at, gain: 0.08) }
+        whoosh(Cue.wake, length: 0.25, gain: 0.35)
+        sigh(14.1)
+        let scale = [77, 79, 81, 84, 86, 89, 91, 93]
+        for (i, note) in scale.enumerated() { blip(Cue.coats + Double(i) * 0.25, note) }
+        sparkle(Cue.outro)
 
-    whoosh(Cue.zoomies, length: 0.45, gain: 0.45)
-    for i in 0..<Int(2.0 / 0.14) { tick(Cue.zoomies + Double(i) * 0.14, gain: 0.16) }
-    // Licks while grooming.
-    for at in [11.18, 11.54, 11.9] { tick(at, gain: 0.08) }
-
-    whoosh(Cue.wake, length: 0.25, gain: 0.35)
-    // A sleepy downward sigh for the yawn.
-    track.add(
-        at: 14.1, length: 0.7, gain: 0.12, glide(from: 520, to: 260, over: 0.7) >>> { s, u in s * sin(.pi * u / 0.7) })
-
-    let scale = [77, 79, 81, 84, 86, 89, 91, 93]
-    for (i, note) in scale.enumerated() { blip(Cue.coats + Double(i) * 0.25, note) }
-    for (i, note) in [84, 89, 93, 96].enumerated() { blip(Cue.outro + Double(i) * 0.06, note, gain: 0.1) }
+    case .coats:
+        for hit in CoatCue.swats { swipe(hit) }
+        // A chime as each coat gets its moment, a step higher each time.
+        let moments = [CoatCue.ginger, CoatCue.calico, CoatCue.black, CoatCue.tabby]
+        for (at, note) in zip(moments, [84, 86, 89, 91]) { blip(at, note, gain: 0.12) }
+        zoomies(CoatCue.ginger)
+        // Licks while the calico grooms.
+        for lick in [0.72, 1.16, 1.6] { tick(CoatCue.calico + lick, gain: 0.08) }
+        pounce(wiggle: CoatCue.wiggle, leap: CoatCue.leap, landing: CoatCue.landing)
+        for pat in CoatCue.pats { click(pat) }
+        for (pat, pitch) in zip(CoatCue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
+        purr(CoatCue.pats[3])
+        sigh(CoatCue.lightsOut + 0.1)
+        // The mystery cat hops in on the drop: a whoosh, a low pop and two questioning notes.
+        whoosh(CoatCue.reveal, length: 0.25, gain: 0.35)
+        pop(CoatCue.reveal, 0.7)
+        blip(CoatCue.reveal + 0.3, 81, gain: 0.12)
+        blip(CoatCue.reveal + 0.45, 86, gain: 0.12)
+        swipe(CoatCue.mysterySwat)
+        sparkle(CoatCue.outro)
+    }
     return track
 }
 
@@ -436,7 +474,8 @@ guard CommandLine.arguments.count == 2 else {
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
 writeWAV(music(), to: out.appendingPathComponent("music.wav"))
-writeWAV(effects(), to: out.appendingPathComponent("sfx.wav"))
+writeWAV(effects(.cursor), to: out.appendingPathComponent("sfx.wav"))
+writeWAV(effects(.coats), to: out.appendingPathComponent("sfx-coats.wav"))
 let stems = out.appendingPathComponent("stems")
 try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: true)
 for part in Part.allCases {
@@ -454,5 +493,5 @@ for part in [Part.drums, .bass, .chords, .melody] {
     project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, cuts: cuts)
 }
 project.addTrack("Transitions", gain: 0.5 * level, samples: music([.transitions]).samples)
-project.addTrack("Effects", gain: level, samples: effects().samples)
+project.addTrack("Effects", gain: level, samples: effects(.cursor).samples)
 try project.write()

@@ -130,17 +130,22 @@ A new species needs its own art and behaviours:
 4. Add a case to `Pet`.
 5. Add behaviour tests, as `KittyTests` does for the cat.
 
-## Making the TikTok video
+## Making the TikTok videos
 
-`tools/video` makes a 20-second vertical video of the cat for TikTok and other short-video apps. It draws the cat from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg.
+`tools/video` makes 20-second vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. Both videos use the same music.
+
+| Video | What it shows |
+|---|---|
+| `cursor` | The cat versus the cursor: swats, pats, a pounce, zoomies and a nap |
+| `coats` | The four coats one at a time, ending on a mystery cat and "which colour next?" |
 
 | File | What it does |
 |---|---|
-| `picture/main.swift` | Draws every frame: the desktop, the cat, the cursor, the captions and the camera moves |
-| `sound/main.swift` | Writes the music and sound effects as numbers, sample by sample, with one file for each instrument |
-| `shared.swift` | The video's length and the moments both must agree on, such as when the paw hits the cursor |
+| `picture/main.swift` | Draws every frame of either video: the desktop, the cats, the cursor, the captions and the camera moves |
+| `sound/main.swift` | Writes the music and each video's sound effects as numbers, sample by sample, with one file for each instrument |
+| `shared.swift` | The videos' length, the shape of the music, and the moments the picture and sound must agree on, such as when a paw hits the cursor |
 | `make-sound.sh` | Builds the sound, mixes it and sets its loudness |
-| `make-video.sh` | Runs `make-sound.sh`, draws the picture and puts the two together |
+| `make-video.sh` | Runs `make-sound.sh`, draws both videos' pictures and puts each together with its sound |
 
 The screenshot is not in the repo. It must be a Retina capture of the bottom-left of a desktop with the Dock in view. The Dock positions in `tools/video/picture/main.swift` are measured from the original screenshot, so a different one needs them measured again.
 
@@ -148,7 +153,7 @@ The screenshot is not in the repo. It must be a Retina capture of the bottom-lef
 tools/video/make-video.sh path/to/screenshot.png
 ```
 
-This writes `kitty-tiktok.mp4` and `kitty-tiktok-no-music.mp4` to `build/video`. The second has only the sound effects, for adding a sound in the TikTok app.
+This writes `kitty-tiktok.mp4` (the cursor video) and `kitty-tiktok-coats.mp4` to `build/video`. Each has a copy ending in `-no-music` with only the sound effects, for adding a sound in the TikTok app.
 
 To work on the music without drawing the picture, make only the sound. It needs no screenshot and takes a few seconds:
 
@@ -156,7 +161,7 @@ To work on the music without drawing the picture, make only the sound. It needs 
 tools/video/make-sound.sh
 ```
 
-This writes the mix to `build/video/mix-14.wav`, and each instrument and the sound effects on their own to `build/video/parts`.
+This writes the mixes to `build/video/mix-14.wav` and `build/video/mix-coats-14.wav`, and each instrument and the cursor video's sound effects on their own to `build/video/parts`.
 
 It also writes an Audacity project, `build/video/audacity/kitty-music.aup`, with a track for each instrument and one for the sound effects. The music is cut into one clip per bar, and the sound effects into one clip per sound. Repeated bars and sounds share one sample file, in `kitty-music_data`. The project is in the format of Audacity 2, which Audacity 3 and 4 open and convert. Keep the `.aup` file and the data folder together. Audacity 4 ignores clip names in this format, so a label track for each instrument shows which sample each clip uses. Audacity puts the label tracks below the audio tracks.
 
