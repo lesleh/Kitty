@@ -12,7 +12,7 @@ The user reads these numbers from TikTok's analytics. Add new results to this ta
 | `cursor`, first Dock version (Desktop file `kitty-tiktok.mp4`) | 11 s, then 10.1 s at 118 views | 42% | 25% | 23.1%, then 20.6% | "Most viewers stopped watching at 0:02". 82% of views from the For You feed, none from followers |
 | `cursor` v2 and v3, with faster openings | - | - | - | - | Not posted |
 | `coats` | - | - | - | - | No numbers shared yet |
-| `sphynx`, the guessing game | 12.0 s at 137 views | - | - | 15.53% | Posted 2 December 2026. Numbers from about 4 hours in: 32 min total play time, 0 new followers. The best average watch so far, but fewer watched to the end than `cursor` |
+| `sphynx`, the guessing game | 12.0 s at 137 views | - | - | 15.53% | Posted 2 December 2026. Numbers from about 4 hours in: 32 min total play time, 0 new followers. "Most viewers stopped watching at 0:02". 85.2% of views from the For You feed, 9.3% from the profile, 4.3% from direct messages. The best average watch so far, but fewer watched to the end than `cursor` |
 | `yarn`, squash and an air swat (Desktop file `kitty-tiktok-yarn.mp4`) | - | - | - | - | Made 2 December 2026, not posted yet |
 
 The account had 96 followers before these posts, and posts rarely.
@@ -35,6 +35,7 @@ Most viewers leave in the first 2 seconds. What the data and the user's feedback
 - One short hook caption, readable in half a second.
 - Write hooks for cat people, not developers. The user turned down "my desktop cat learned *yarn*" as a nerdy pun on the Yarn package manager, and then 3 plain hooks as boring. They chose the silly pun "my Mac cat is *having a ball*". Offer puns and silly lines first.
 - Show the Dock clearly early on, so viewers see it is a Mac app and not a drawing.
+- Both Dock videos lost most viewers at 0:02, and the viewers who stayed past it mostly stayed on, so the opening is where the views are lost. The Sphynx video opened on a black silhouette and a question about a vote that viewers from the For You feed never saw. A likely cause, not yet tested: frame 0 must read at a glance as a cat doing something on a Mac, with no context needed.
 
 ## Loops
 
