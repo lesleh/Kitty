@@ -148,12 +148,12 @@ enum Coat: String {
     case ginger, calico, black
     case brownTabby = "brown-tabby"
 
-    var mouthPrefix: String {
-        switch self {
-        case .ginger, .calico: "cat-mouth"
-        case .black: "cat-black-mouth"
-        case .brownTabby: "cat-brown-tabby-mouth"
-        }
+    /// This coat's own version of an eye or mouth image, such as "eyes-hunting", where the art has one,
+    /// or else the shared one, as CatArt.swift picks them.
+    func face(_ name: String) -> String {
+        let own = "cat-\(rawValue)-\(name)"
+        let folder = repo.appendingPathComponent("Kitty/Assets.xcassets/Cat/\(own).imageset")
+        return FileManager.default.fileExists(atPath: folder.path) ? own : "cat-\(name)"
     }
 }
 
@@ -709,14 +709,14 @@ func drawCat(
     if let eyes = pose.eyes {
         let name =
             switch eyes {
-            case .named(let name): "cat-eyes-\(name)"
+            case .named(let name): coat.face("eyes-\(name)")
             case .gaze(let gx, let gy):
-                "cat-eyes-open-\(["left", "middle", "right"][gx + 1])-\(["up", "middle", "down"][gy + 1])"
+                coat.face("eyes-open-\(["left", "middle", "right"][gx + 1])-\(["up", "middle", "down"][gy + 1])")
             }
         for eyeX in [9.0, 18.0] { drawSprite(name, x: x + eyeX * p, y: y + 10 * p, ctx: ctx) }
     }
     if let mouth = pose.mouth, !mystery {
-        drawSprite("\(coat.mouthPrefix)-\(mouth)", x: x + 13 * p, y: y + 15 * p, ctx: ctx)
+        drawSprite(coat.face("mouth-\(mouth)"), x: x + 13 * p, y: y + 15 * p, ctx: ctx)
     }
     let windowTop = frameTop - 10 * p
     for effect in pose.effects {
