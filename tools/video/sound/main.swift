@@ -16,11 +16,15 @@ final class Track {
         samples = Array(repeating: 0, count: Int(seconds * sampleRate))
     }
 
-    /// Adds a sound starting at `at`. The closure gets seconds since the sound started.
+    /// Adds a sound starting at `at`. The closure gets seconds since the sound started. The last
+    /// 3 milliseconds fade out, so a sound cut off while still playing doesn't end in a click.
     func add(at: Double, length: Double, gain: Double = 1, _ sound: (Double) -> Double) {
         let start = Int(at * sampleRate)
-        for i in 0..<Int(length * sampleRate) where start + i >= 0 && start + i < samples.count {
-            samples[start + i] += Float(sound(Double(i) / sampleRate) * gain)
+        let count = Int(length * sampleRate)
+        let fade = Double(Int(0.003 * sampleRate))
+        for i in 0..<count where start + i >= 0 && start + i < samples.count {
+            let tail = min(1, Double(count - i) / fade)
+            samples[start + i] += Float(sound(Double(i) / sampleRate) * gain * tail)
         }
     }
 }
@@ -123,7 +127,9 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
             let quiet = breakdown.contains(t)
             if !quiet && parts.contains(.bass) {
                 let bassNote = midi(roots[form[bar]] + (step % 2) * 12)
-                track.add(at: t, length: 0.24, gain: 0.24) { u in triangle(u * bassNote) * exp(-u * 6) }
+                // A 3-millisecond fade-in, because a triangle wave starts at its peak and would click.
+                track.add(at: t, length: 0.24, gain: 0.24) { u in triangle(u * bassNote) * min(1, u * 333) * exp(-u * 6)
+                }
             }
             if !quiet && parts.contains(.melody), let note = melody[form[bar]][step] {
                 let f = midi(note + 12)
