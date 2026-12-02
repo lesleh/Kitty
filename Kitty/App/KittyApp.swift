@@ -15,6 +15,8 @@ struct KittyApp: App {
     var body: some Scene {
         // The app has no Dock icon, so the menu bar item is the way to reach Settings and quit.
         MenuBarExtra("Kitty", systemImage: "cat.fill") {
+            Button("Give yarn") { appDelegate.giveYarn() }
+            Divider()
             Button("Settings…") { SettingsWindow.shared.show() }
                 .keyboardShortcut(",")
             Divider()
@@ -29,6 +31,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         pet = PetController()
+    }
+
+    func giveYarn() {
+        pet?.giveYarn()
     }
 
     /// Opening Kitty again while it is running shows Settings, since there is no Dock icon to click.

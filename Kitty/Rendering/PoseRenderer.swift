@@ -63,5 +63,5 @@ enum PoseRenderer {
         context.fill(Path(rect), with: .color(groundShadow))
     }
 
-    private static let groundShadow = Color.black.opacity(0.22)
+    static let groundShadow = Color.black.opacity(0.22)
 }

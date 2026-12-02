@@ -20,6 +20,7 @@ final class Sleep: Action {
 
     var priority: Int { 70 }
     var interrupts: Bool { true }
+    var isAsleep: Bool { true }
 
     func wants(_ moment: Moment) -> Bool {
         moment.now.timeIntervalSince(moment.memory.lastActiveAt) > after(moment.now)

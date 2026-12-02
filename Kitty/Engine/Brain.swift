@@ -2,6 +2,14 @@ import CoreGraphics
 import Foundation
 import Observation
 
+/// What the pet did in one tick, for the app to carry out.
+struct BrainStep: Equatable {
+    /// How far to move the pet right, in points.
+    var dx: CGFloat = 0
+    /// How hard the pet hit the ball of yarn, if it did.
+    var bat: CGVector?
+}
+
 /// Runs one pet's behaviours: picks the action, layers on the details and publishes the pose to draw.
 @Observable
 final class Brain {
@@ -32,8 +40,11 @@ final class Brain {
     /// Where the pet's centre sits when at home, once known.
     var homeX: CGFloat? { memory.homeX }
 
-    /// Call on every tick. Returns how far to move the pet right, in points.
-    func update(_ world: World) -> CGFloat {
+    /// Asleep, as opposed to sitting, playing or anything else.
+    var isAsleep: Bool { current.isAsleep }
+
+    /// Call on every tick. Returns what the pet did: how far it moved and whether it hit the ball.
+    func update(_ world: World) -> BrainStep {
         let now = world.now
         let elapsed = min(lastUpdateAt.map { now.timeIntervalSince($0) } ?? 0, 0.1)
         lastUpdateAt = now
@@ -58,10 +69,12 @@ final class Brain {
 
         // An action that finishes hands over to whatever wants to go next, in the same tick.
         var dx: CGFloat = 0
+        var bat: CGVector?
         var step = current.update(moment)
         var handovers = 0
         while step == nil || step?.isLast == true, handovers < actions.count {
             dx += step?.dx ?? 0
+            bat = bat ?? step?.bat
             let finished = current
             finished.stop(moment)
             current = actions.first { $0 !== finished && $0.wants(moment) } ?? idle
@@ -72,12 +85,13 @@ final class Brain {
 
         var newPose = step?.pose ?? pose
         dx += step?.dx ?? 0
+        bat = bat ?? step?.bat
         for detail in details {
             detail.adjust(&newPose, moment, isSitting: current.showsSittingDetails)
         }
         newPose.hops = memory.hops
         if newPose != pose { pose = newPose }
-        return dx
+        return BrainStep(dx: dx, bat: bat)
     }
 
     private func mayTakeOver(_ candidate: any Action) -> Bool {

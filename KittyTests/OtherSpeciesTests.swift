@@ -39,7 +39,7 @@ struct OtherSpeciesTests {
         var chased = false
         for tick in 1...120 {
             cursor += tick % 2 == 0 ? 1 : -1
-            x += brain.update(world(Double(tick) / 30, pet: x, cursor: cursor))
+            x += brain.update(world(Double(tick) / 30, pet: x, cursor: cursor)).dx
             if brain.pose.animation == Chase.animation {
                 chased = true
                 #expect(!brain.pose.isFlipped)

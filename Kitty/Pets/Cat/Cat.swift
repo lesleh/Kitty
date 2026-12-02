@@ -1,6 +1,6 @@
 import Foundation
 
-/// A cat: sits, wanders, naps, reacts to a pat, purrs and swats at a moving cursor.
+/// A cat: sits, wanders, naps, reacts to a pat, purrs, swats at a moving cursor and plays with yarn.
 struct Cat: Species {
     var tuning = CatTuning()
 
@@ -33,6 +33,11 @@ struct Cat: Species {
                     zone: tuning.pounceZone, after: tuning.pounceAfter, wiggle: tuning.pounceWiggle,
                     leapFor: tuning.pounceLeapFor, height: tuning.pounceHeight, landShort: tuning.pounceLandShort,
                     cooldown: tuning.pounceCooldown),
+                PlayWithYarn(
+                    tuning: tuning.yarn,
+                    looks: PlayWithYarn.Looks(
+                        run: tuning.zoomiesSteps, walk: tuning.steps, swat: tuning.swatClip, hitFrame: 2),
+                    random: random),
                 Zoomies(
                     speed: tuning.zoomiesSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestZoom,
                     timeBetween: tuning.timeBetweenZoomies(at:), steps: tuning.zoomiesSteps, animation: Animation.run,

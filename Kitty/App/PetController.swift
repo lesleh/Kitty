@@ -2,8 +2,11 @@ import AppKit
 import SwiftUI
 
 /// Owns the floating window, moves it when dragged and feeds what the pet senses to its brain.
+/// Also looks after the ball of yarn, which plays out along the pet's ground.
 final class PetController {
     private var brain: Brain
+    private let playroom = Playroom()
+    private let yarnWindow: YarnController
     /// The species the brain was made for. Choosing a pet of another species in Settings makes a new brain.
     private var species: ObjectIdentifier
     private let panel: PetPanel
@@ -23,6 +26,7 @@ final class PetController {
         brain = pet.species.makeBrain(now: .now, random: Randomness())
         species = ObjectIdentifier(type(of: pet.species))
         panel = PetPanel(size: PetView.windowSize(for: pet.art))
+        yarnWindow = YarnController(playroom: playroom)
         showBrain()
 
         if let saved = SavedPlacement.load(size: panel.frame.size) {
@@ -53,6 +57,7 @@ final class PetController {
         isHiddenForFullScreen = covered
         if covered {
             panel.orderOut(nil)
+            yarnWindow.hide()
         } else {
             panel.orderFrontRegardless()
         }
@@ -65,7 +70,8 @@ final class PetController {
             onPet: { [weak self] in self?.events.append(.petted) },
             onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
             onDragChanged: { [weak self] in self?.continueDrag() },
-            onDragEnded: { [weak self] in self?.endDrag() }
+            onDragEnded: { [weak self] in self?.endDrag() },
+            onGiveYarn: { [weak self] in self?.giveYarn() }
         )
         panel.contentView = FirstClickHostingView(rootView: view)
     }
@@ -86,17 +92,33 @@ final class PetController {
         let petCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
 
         // The pet walks along its current height, without leaving the screen it is on.
-        let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? frame
-        let lowest = screen.minX + frame.width / 2
-        let onScreenX = lowest...max(lowest, screen.maxX - frame.width / 2)
+        let walls = self.walls
+        let lowest = walls.lowerBound + frame.width / 2
+        let onScreenX = lowest...max(lowest, walls.upperBound - frame.width / 2)
 
+        let now = Date.now
         let world = World(
-            now: .now, cursor: NSEvent.mouseLocation, position: petCentre, onScreenX: onScreenX, events: events)
+            now: now, cursor: NSEvent.mouseLocation, position: petCentre, onScreenX: onScreenX, events: events,
+            yarn: playroom.yarn)
         events = []
         let step = brain.update(world)
-        if step != 0 {
-            panel.setFrameOrigin(CGPoint(x: frame.minX + step, y: frame.minY))
+        if step.dx != 0 {
+            panel.setFrameOrigin(CGPoint(x: frame.minX + step.dx, y: frame.minY))
         }
+        playroom.update(
+            now: now, petX: frame.midX + step.dx, petIsAwake: !brain.isAsleep, bat: step.bat, walls: walls)
+        yarnWindow.show(ground: frame.minY, walls: walls, now: now)
+    }
+
+    /// The left and right edges of the screen the pet is on.
+    private var walls: ClosedRange<CGFloat> {
+        let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? panel.frame
+        return screen.minX...max(screen.minX, screen.maxX)
+    }
+
+    /// Tosses a ball of yarn in beside the pet.
+    func giveYarn() {
+        playroom.give(near: panel.frame.midX, walls: walls, now: .now)
     }
 
     // SwiftUI reports drag distance relative to the window, which moves with the drag.

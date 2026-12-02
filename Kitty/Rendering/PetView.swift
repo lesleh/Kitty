@@ -24,6 +24,7 @@ struct PetView: View {
     let onDragBegan: (CGSize) -> Void
     let onDragChanged: () -> Void
     let onDragEnded: () -> Void
+    let onGiveYarn: () -> Void
 
     @State private var isDragging = false
     /// The pet chosen in Settings. Changing it there redraws the pet straight away.
@@ -52,6 +53,8 @@ struct PetView: View {
         .onTapGesture { onPet() }
         .gesture(drag)
         .contextMenu {
+            Button("Give yarn") { onGiveYarn() }
+            Divider()
             Button("Settings…") { SettingsWindow.shared.show() }
             Divider()
             Button("Quit Kitty") { NSApp.terminate(nil) }

@@ -53,6 +53,8 @@ struct ActionStep {
     var dx: CGFloat = 0
     /// The action's last tick: it finishes after this move.
     var isLast = false
+    /// How hard to hit the ball of yarn, in points a second, y pointing up. Nil leaves it alone.
+    var bat: CGVector?
 }
 
 /// One thing the pet can be doing, such as sitting, walking or swatting. Only one runs at a time.
@@ -67,6 +69,8 @@ protocol Action: AnyObject {
     var givesWay: Bool { get }
     /// While running, the sitting details, such as blinking, are layered on its pose.
     var showsSittingDetails: Bool { get }
+    /// The pet is asleep while it runs.
+    var isAsleep: Bool { get }
 
     /// Called every tick while another action runs, for timers and cooldowns.
     func notice(_ moment: Moment)
@@ -83,6 +87,7 @@ extension Action {
     var interrupts: Bool { false }
     var givesWay: Bool { false }
     var showsSittingDetails: Bool { false }
+    var isAsleep: Bool { false }
     func notice(_ moment: Moment) {}
     func start(_ moment: Moment) {}
     func stop(_ moment: Moment) {}

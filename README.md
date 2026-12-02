@@ -1,6 +1,6 @@
 # Kitty
 
-A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at it when it gets close, greets you with a heart when you click it, wanders about, and curls up to sleep when you leave it alone.
+A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at it when it gets close, greets you with a heart when you click it, plays with a ball of yarn, wanders about, and curls up to sleep when you leave it alone.
 
 ![The ginger cat sitting, swatting, meowing with a heart, asleep and walking, then the calico, black, brown tabby and Sphynx cats](docs/kitty.png)
 
@@ -15,6 +15,9 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Rest the cursor on its face and it kneads, treading with its front paws and purring.
 - Leave the cursor still a little way off and it crouches, wiggles, and pounces.
 - Every so often it grooms itself, or gets the zoomies and sprints across its patch.
+- Right-click it and select **Give yarn** for a ball of yarn. The cat bats the ball along the bottom of the screen and runs after it, as far as the ball goes. It swats a ball on the ground, hops to swat one a little higher, and waits underneath one that is out of reach. After 3 to 5 bats it gets bored and walks home. A bat never sends the ball higher than one cat height.
+- Now and then a ball of yarn rolls in on its own, every 10 to 30 minutes while the cat is awake.
+- Grab the ball with the cursor to carry it or flick it. It goes no higher than one cat height. A flick starts a new game, even with a bored cat. A ball nobody touches for 2 minutes fades away.
 - Drag it to move it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
@@ -22,7 +25,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 
 There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
 
-Kitty has no Dock icon. Right-click the cat for **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
+Kitty has no Dock icon. Right-click the cat for **Give yarn**, **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
 ## Building and running
 
@@ -58,6 +61,8 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `cat/palette.py` | The cat's colours, one letter for each |
 | `cat/coat.py` | Recolours the ginger fur into other coats, using patches tied to body parts |
 | `cat/effects.py` | The heart, the purr and the sleep Zs |
+| `toys/yarn.py` | The ball of yarn, with a frame for each pixel it rolls |
+| `toys/export.py` | The toys' colours and everything the build needs from them |
 | `cat/export.py` | Everything the build needs from the cat: its coats, animations, face and effects |
 | `shapes.py` | Turns shapes into outlined, shaded pixels |
 | `pixels.py` | Grid helpers and PNG output |
@@ -73,7 +78,7 @@ Each coat has its own eye colour: green for the ginger, amber for the calico, ye
 
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
-After changing a script, rebuild the art. This writes a PNG image for every frame, eye, mouth and effect into `Kitty/Assets.xcassets/Cat`, writes `Kitty/Pets/Cat/CatArt.swift` to say which image is which, and redraws the image at the top of this README:
+After changing a script, rebuild the art. This writes a PNG image for every frame, eye, mouth and effect into `Kitty/Assets.xcassets/Cat`, writes `Kitty/Pets/Cat/CatArt.swift` to say which image is which, does the same for the toys in `Kitty/Assets.xcassets/Toys` and `Kitty/Toys/ToyArt.swift`, and redraws the image at the top of this README:
 
 ```bash
 python3 tools/art/build.py
@@ -93,11 +98,13 @@ The tests are in `KittyTests`. Behaviour tests drive the pet through `PetSim`, w
 
 ## How it works
 
-Thirty times a second, `PetController` gathers what the pet senses into a `World`: the time, the cursor, the pet's position, the screen bounds, and any clicks or drags since the last tick. It hands the `World` to the pet's `Brain`, moves the window by however far the pet walked, and the view draws the brain's current `Pose`.
+Thirty times a second, `PetController` gathers what the pet senses into a `World`: the time, the cursor, the pet's position, the screen bounds, and any clicks or drags since the last tick, and the ball of yarn if one is out. It hands the `World` to the pet's `Brain`, moves the window by however far the pet walked, and the view draws the brain's current `Pose`.
+
+The ball of yarn has a small window of its own. `Playroom` owns the ball: it brings one out, passes on the pet's bats and the cursor's flicks, and moves it with `Yarn`, which makes it fall, bounce and roll to a stop. The brain reports a bat in a `BrainStep`, along with how far the pet moved.
 
 The brain runs 2 kinds of behaviour:
 
-- **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Purr, Swat, Groom, Knead and Pounce. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
+- **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Purr, Swat, Groom, Knead, Pounce and PlayWithYarn. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
 - **Details** add small touches to a sitting pose: LookAtCursor, Blink and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
 
 A `Pose` is only what to draw: an animation, a frame, the eyes, the mouth and any effects such as the heart. Each is a name from the pet's art, so the engine needs no list of what a pet can look like. `PoseRenderer` draws the pose with the chosen pet's `PetArt`.
@@ -108,12 +115,13 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 
 | Folder | What it holds |
 |---|---|
-| `Kitty/App` | The app, the floating window and drag handling, hiding during full screen, the saved spot and the Settings window |
+| `Kitty/App` | The app, the floating windows for the pet and the ball of yarn, drag handling, hiding during full screen, the saved spot and the Settings window |
 | `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose` and the names it uses, `Clip` and `Playback` for animation timing, and `Randomness` |
 | `Kitty/Behaviours` | Behaviours any pet can use, with nothing species-specific in them. Each is given the names of what to draw |
 | `Kitty/Pets` | `Pet` (the choices in Settings), `Species`, `Hop` and `PetArt` |
 | `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` with the names of everything the art can draw |
-| `Kitty/Rendering` | `PetView`, `PoseRenderer`, and `Sprite`, which loads an image from the asset catalog and draws it with square pixels |
+| `Kitty/Toys` | `Yarn`, how the ball moves, and `Playroom`, which looks after it. The generated `ToyArt.swift` names the ball's images |
+| `Kitty/Rendering` | `PetView`, `YarnView`, `PoseRenderer`, and `Sprite`, which loads an image from the asset catalog and draws it with square pixels |
 
 ## Adding a pet
 

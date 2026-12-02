@@ -16,4 +16,8 @@ final class Randomness {
     func value(in range: ClosedRange<CGFloat>) -> CGFloat {
         CGFloat.random(in: range, using: &generator)
     }
+
+    func count(in range: ClosedRange<Int>) -> Int {
+        Int.random(in: range, using: &generator)
+    }
 }

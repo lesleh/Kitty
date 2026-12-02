@@ -20,4 +20,6 @@ struct World {
     /// Where the pet's centre can be with the whole pet still on screen.
     var onScreenX: ClosedRange<CGFloat>
     var events: [PetEvent] = []
+    /// The ball of yarn, while there is one out. It sits on the same ground as the pet.
+    var yarn: Yarn?
 }

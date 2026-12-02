@@ -1,0 +1,174 @@
+import CoreGraphics
+import Foundation
+
+/// Chasing a ball of yarn along the ground and batting it away. A ball low enough gets a swat, one a little
+/// higher gets a hop and a swat, and one higher still gets waited for underneath. After a few bats the cat
+/// gets bored, walks home and leaves that ball alone until it is given or thrown again.
+final class PlayWithYarn: Action {
+    struct Tuning {
+        /// Points a second, running after the ball and walking home.
+        var runSpeed: CGFloat
+        var walkSpeed: CGFloat
+        /// How far from the ball the cat's centre stops to bat it, in points.
+        var reach: CGFloat
+        /// How high the bottom of the ball can be for a swat from the ground, and for a hop and a swat.
+        var pawReach: CGFloat
+        var jumpReach: CGFloat
+        /// How hard a bat hits the ball, in points a second: away from the cat, and up.
+        var batAcross: ClosedRange<CGFloat>
+        var batUp: ClosedRange<CGFloat>
+        var batsBeforeBored: ClosedRange<Int>
+    }
+
+    /// What the cat's art draws while it plays.
+    struct Looks {
+        let run: Clip
+        let walk: Clip
+        /// Frames index the swat animations. The paw hits the ball as `hitFrame` starts.
+        let swat: Clip
+        let hitFrame: Int
+    }
+
+    private enum Phase {
+        case chasing
+        case batting(startedAt: Date, isLeft: Bool, jump: Int, hasHit: Bool)
+        case goingHome
+
+        var isGoingHome: Bool {
+            if case .goingHome = self { return true }
+            return false
+        }
+    }
+
+    let tuning: Tuning
+    let looks: Looks
+    private let random: Randomness
+
+    private var phase = Phase.chasing
+    /// The game being played, the bats in it so far, and how many it takes to get bored.
+    private var game: Int?
+    private var bats = 0
+    private var boredAfter = 0
+    private var boredOf: Int?
+    private var steps: Playback?
+
+    init(tuning: Tuning, looks: Looks, random: Randomness) {
+        self.tuning = tuning
+        self.looks = looks
+        self.random = random
+    }
+
+    var priority: Int { 42 }
+    var interrupts: Bool { true }
+
+    func wants(_ moment: Moment) -> Bool {
+        guard let yarn = moment.world.yarn else { return false }
+        return yarn.game != boredOf
+    }
+
+    func start(_ moment: Moment) {
+        phase = .chasing
+        steps = Playback(clip: looks.run, startedAt: moment.now)
+        if let yarn = moment.world.yarn, yarn.game != game {
+            game = yarn.game
+            bats = 0
+            boredAfter = random.count(in: tuning.batsBeforeBored)
+        }
+    }
+
+    func update(_ moment: Moment) -> ActionStep? {
+        guard let yarn = moment.world.yarn else { return nil }
+        if phase.isGoingHome { return walkHome(moment) }
+        moment.memory.lastActiveAt = moment.now
+        if yarn.game != game {
+            start(moment)
+        }
+        if case .batting(let startedAt, let isLeft, let jump, let hasHit) = phase {
+            return bat(yarn, moment, startedAt: startedAt, isLeft: isLeft, jump: jump, hasHit: hasHit)
+        }
+        return chase(yarn, moment)
+    }
+
+    func stop(_ moment: Moment) {
+        steps = nil
+        if phase.isGoingHome { phase = .chasing }
+    }
+
+    /// Runs to the near side of the ball, then bats it or waits for it to come down.
+    private func chase(_ yarn: Yarn, _ moment: Moment) -> ActionStep {
+        let x = moment.world.position.x
+        let isLeft = yarn.x < x
+        let target = (yarn.x + (isLeft ? tuning.reach : -tuning.reach)).clamped(to: moment.world.onScreenX)
+        let remaining = target - x
+        let step = min(abs(remaining), tuning.runSpeed * moment.elapsed)
+
+        if !yarn.isHeld, abs(remaining) <= step + 2 {
+            if yarn.height <= tuning.pawReach {
+                return startBat(isLeft: isLeft, jump: 0, moment, dx: remaining)
+            }
+            if yarn.height <= tuning.jumpReach, yarn.velocity.dy <= 0 {
+                let jump = max(2, Int((yarn.height / 4).rounded()))
+                return startBat(isLeft: isLeft, jump: jump, moment, dx: remaining)
+            }
+        }
+        if abs(remaining) > step + 2, !yarn.isHeld {
+            let frame = steps?.frame(at: moment.now) ?? 0
+            return ActionStep(
+                pose: Pose(animation: Cat.Animation.run, frame: frame, isFlipped: remaining < 0),
+                dx: remaining < 0 ? -step : step)
+        }
+        // Underneath a ball too high to reach, or one in the cursor's hold: sit and watch it.
+        let gaze = Gaze(x: isLeft ? -1 : 1, y: yarn.height > tuning.pawReach ? -1 : 1)
+        return ActionStep(pose: Pose(animation: .sit, eyes: .open(gaze)), dx: yarn.isHeld ? 0 : remaining)
+    }
+
+    private func startBat(isLeft: Bool, jump: Int, _ moment: Moment, dx: CGFloat) -> ActionStep {
+        phase = .batting(startedAt: moment.now, isLeft: isLeft, jump: jump, hasHit: false)
+        return ActionStep(pose: swatPose(isLeft: isLeft, frame: looks.swat.frames[0], lift: 0), dx: dx)
+    }
+
+    /// A swat, from the ground or in a hop. The ball is hit as the paw comes through, if it is still in reach.
+    private func bat(
+        _ yarn: Yarn, _ moment: Moment, startedAt: Date, isLeft: Bool, jump: Int, hasHit: Bool
+    ) -> ActionStep {
+        let playback = Playback(clip: looks.swat, startedAt: startedAt)
+        guard let frame = playback.frame(at: moment.now) else {
+            phase = bats >= boredAfter ? .goingHome : .chasing
+            steps = Playback(clip: phase.isGoingHome ? looks.walk : looks.run, startedAt: moment.now)
+            if phase.isGoingHome { boredOf = game }
+            return phase.isGoingHome ? walkHome(moment) : chase(yarn, moment)
+        }
+        let progress = moment.now.timeIntervalSince(startedAt) / looks.swat.duration
+        let lift = Int((sin(.pi * progress) * Double(jump)).rounded())
+        var step = ActionStep(pose: swatPose(isLeft: isLeft, frame: frame, lift: lift))
+
+        if !hasHit, frame >= looks.hitFrame {
+            phase = .batting(startedAt: startedAt, isLeft: isLeft, jump: jump, hasHit: true)
+            let reachesAcross = abs(yarn.x - moment.world.position.x) <= tuning.reach + 28
+            let reachesUp = yarn.height <= (jump > 0 ? tuning.jumpReach + 20 : tuning.pawReach + 12)
+            if reachesAcross, reachesUp, !yarn.isHeld {
+                let across = random.value(in: tuning.batAcross)
+                let up = random.value(in: tuning.batUp) * (jump > 0 ? 0.5 : 1)
+                step.bat = CGVector(dx: isLeft ? -across : across, dy: up)
+                bats += 1
+            }
+        }
+        return step
+    }
+
+    private func swatPose(isLeft: Bool, frame: Int, lift: Int) -> Pose {
+        Pose(animation: isLeft ? Cat.Animation.swatLeft : Cat.Animation.swatRight, frame: frame, lift: lift)
+    }
+
+    /// Bored: walks back home and finishes there.
+    private func walkHome(_ moment: Moment) -> ActionStep {
+        let x = moment.world.position.x
+        let home = (moment.memory.homeX ?? x).clamped(to: moment.world.onScreenX)
+        let remaining = home - x
+        let step = min(abs(remaining), tuning.walkSpeed * moment.elapsed)
+        let frame = steps?.frame(at: moment.now) ?? 0
+        return ActionStep(
+            pose: Pose(animation: Cat.Animation.walk, frame: frame, isFlipped: remaining < 0),
+            dx: remaining < 0 ? -step : step, isLast: abs(remaining) <= step)
+    }
+}

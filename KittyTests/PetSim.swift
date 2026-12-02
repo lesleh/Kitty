@@ -43,6 +43,8 @@ final class PetSim {
     static let tick: TimeInterval = 1.0 / 30
     /// A 1728pt-wide screen with a 128pt-wide cat: its centre can be from 72 to 1656.
     static let screen: ClosedRange<CGFloat> = 72...1656
+    /// The screen's edges, which the ball of yarn bounces off.
+    static let walls: ClosedRange<CGFloat> = 0...1728
 
     /// Midnight UTC on a day in 2026; runs start at `hour` past it.
     private static let midnight = Date(timeIntervalSinceReferenceDate: 799_977_600)
@@ -53,6 +55,9 @@ final class PetSim {
     private var anchor: CGPoint
     private var lastMouse: CGPoint
     let brain: Brain
+    let playroom: Playroom
+    /// Every time the cat hit the ball: how high the ball was, and how high the cat had hopped.
+    private(set) var bats: [(height: CGFloat, lift: Int)] = []
 
     /// Starts at midday by default, when the cat is neither sleepy nor lively.
     init(x: CGFloat = 1584, seed: UInt64 = 1, hour: Int = 12) {
@@ -63,6 +68,7 @@ final class PetSim {
         var tuning = CatTuning()
         tuning.calendar.timeZone = TimeZone(identifier: "UTC")!
         brain = Cat(tuning: tuning).makeBrain(now: now, random: Randomness(SeededRandom(state: seed)))
+        playroom = Playroom(random: Randomness(SeededRandom(state: seed &+ 1000)))
     }
 
     /// Runs for `seconds`, calling `each` after every tick.
@@ -85,13 +91,21 @@ final class PetSim {
             mouse = CGPoint(x: anchor.x + offset.dx, y: anchor.y + offset.dy)
         }
         lastMouse = mouse
-        x += brain.update(World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen))
+        let step = brain.update(
+            World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, yarn: playroom.yarn))
+        x += step.dx
+        if step.bat != nil, let yarn = playroom.yarn { bats.append((yarn.height, pose.lift)) }
+        playroom.update(now: now, petX: x, petIsAwake: !brain.isAsleep, bat: step.bat, walls: Self.walls)
     }
 
     /// Hands events over straight away, with no time passing and the cursor where it was.
     private func deliver(_ events: [PetEvent]) {
-        x += brain.update(
-            World(now: now, cursor: lastMouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, events: events))
+        x +=
+            brain.update(
+                World(
+                    now: now, cursor: lastMouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, events: events,
+                    yarn: playroom.yarn)
+            ).dx
     }
 
     func pet() {
@@ -104,6 +118,21 @@ final class PetSim {
         x = newX
         anchor = CGPoint(x: x, y: y)
         deliver([.dropped(x: newX)])
+    }
+
+    /// Picks Give yarn from the menu.
+    func giveYarn() {
+        playroom.give(near: x, walls: Self.walls, now: now)
+    }
+
+    /// Grabs the ball with the cursor, drags it through `points` one tick apart, and lets go.
+    func flick(through points: [(x: CGFloat, height: CGFloat)]) {
+        playroom.grab(now: now)
+        for point in points {
+            step(cursor: .farAway, by: Self.tick)
+            playroom.drag(toX: point.x, height: point.height, walls: Self.walls, now: now)
+        }
+        playroom.release(now: now)
     }
 
     var allowedX: ClosedRange<CGFloat> {
@@ -146,4 +175,5 @@ final class PetSim {
     var breathFrame: Int? { isAsleep ? pose.frame : nil }
     var walkFrame: Int? { isWalking ? pose.frame : nil }
     var hops: Int { pose.hops }
+    var yarn: Yarn? { playroom.yarn }
 }
