@@ -1,8 +1,8 @@
-// Makes the music and sound effects for the TikTok video, as 48 kHz stereo WAV files.
+// Makes the music and sound effects for the TikTok videos, as 48 kHz stereo WAV files.
 // Run it through tools/video/make-sound.sh, which builds it with shared.swift, then mixes and sets the loudness.
 //
-//   sound <out-dir>   writes music.wav, sfx.wav for the cursor video, sfx-coats.wav for the coat video,
-//                     stems/<instrument>.wav for each instrument, and an Audacity project in audacity/
+//   sound <out-dir>   writes music.wav, sfx.wav for the cursor video, sfx-coats.wav and sfx-sphynx.wav for
+//                     the others, stems/<instrument>.wav for each instrument, and an Audacity project in audacity/
 
 import Foundation
 
@@ -259,13 +259,20 @@ func effects(_ video: Video) -> Track {
     }
 
     switch video {
-    case .cursor:
+    case .cursor, .sphynx:
         for hit in Cue.swats { swipe(hit) }
-        // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
-        for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
-        click(Cue.glimpses[2])
-        pop(Cue.glimpses[2])
-        blip(Cue.glimpses[3], 89)
+        if video == .cursor {
+            // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
+            for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
+            click(Cue.glimpses[2])
+            pop(Cue.glimpses[2])
+            blip(Cue.glimpses[3], 89)
+        } else {
+            // The mystery cat turns into the Sphynx: a whoosh, a pop and a sparkle.
+            whoosh(SphynxCue.reveal - 0.06, length: 0.2, gain: 0.35)
+            pop(SphynxCue.reveal, 0.8)
+            sparkle(SphynxCue.reveal + 0.05)
+        }
         for pat in Cue.pats { click(pat) }
         // The hearts, each pop a little higher.
         for (pat, pitch) in zip(Cue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
@@ -485,8 +492,10 @@ guard CommandLine.arguments.count == 2 else {
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
 writeWAV(music(), to: out.appendingPathComponent("music.wav"))
-writeWAV(effects(.cursor), to: out.appendingPathComponent("sfx.wav"))
-writeWAV(effects(.coats), to: out.appendingPathComponent("sfx-coats.wav"))
+for video in Video.allCases {
+    let suffix = video == .cursor ? "" : "-\(video.rawValue)"
+    writeWAV(effects(video), to: out.appendingPathComponent("sfx\(suffix).wav"))
+}
 let stems = out.appendingPathComponent("stems")
 try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: true)
 for part in Part.allCases {

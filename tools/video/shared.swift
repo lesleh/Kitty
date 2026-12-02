@@ -8,12 +8,14 @@ enum Video: String, CaseIterable {
     case cursor
     /// The four coats, one at a time, ending on a mystery cat and "which colour next?".
     case coats
+    /// A reply to the comment that asked for a Sphynx: the cursor video's story, starring the Sphynx.
+    case sphynx
 }
 
 /// The video's length in seconds.
 let duration = 20.0
 
-/// The shape of the music, which both videos are cut to.
+/// The shape of the music, which every video is cut to.
 enum Music {
     /// The drums drop out and the music builds.
     static let breakdown = 13.0
@@ -62,6 +64,12 @@ enum CoatCue {
     static let guesses = 16.0
     static let mysterySwat = 17.0
     static let outro = 18.0
+}
+
+/// When things happen in the Sphynx video. After its opening, it is the cursor video's story.
+enum SphynxCue {
+    /// The mystery cat swats the cursor on the first frame, and turns into the Sphynx on the next beat.
+    static let reveal = 0.5
 }
 
 func clamp01(_ x: Double) -> Double { min(1, max(0, x)) }

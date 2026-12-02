@@ -2,7 +2,7 @@
 // sprites, sitting on the Dock of a real desktop screenshot.
 // Run it through tools/video/make-video.sh, which builds it with shared.swift and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats]   raw RGBA frames, 1080x1920 at 30 fps, to standard output
+//   picture <repo> <screenshot> [cursor|coats|sphynx]   raw RGBA frames, 1080x1920 at 30 fps, to standard output
 
 import AppKit
 import CoreGraphics
@@ -36,7 +36,7 @@ let ink = CGColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 1)
 let arguments = CommandLine.arguments
 guard (3...4).contains(arguments.count), let video = Video(rawValue: arguments.count == 4 ? arguments[3] : "cursor")
 else {
-    FileHandle.standardError.write("usage: picture <repo> <screenshot> [cursor|coats]\n".data(using: .utf8)!)
+    FileHandle.standardError.write("usage: picture <repo> <screenshot> [cursor|coats|sphynx]\n".data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -145,7 +145,7 @@ func hash(_ n: Int) -> Double {
 // MARK: - The cat
 
 enum Coat: String {
-    case ginger, calico, black
+    case ginger, calico, black, sphynx
     case brownTabby = "brown-tabby"
 
     /// This coat's own version of an eye or mouth image, such as "eyes-hunting", where the art has one,
@@ -234,6 +234,8 @@ struct Shot {
     var effectScale = 1.0
     /// The main cat is a dark shape with glowing eyes and a question mark: the next coat, still a secret.
     var mystery = false
+    /// Whether a mystery cat has its question mark.
+    var questionMark = true
     /// More cats, drawn behind the main one.
     var others: [RowCat] = []
     var cursor: CGPoint? = nil
@@ -288,7 +290,7 @@ func hook(_ t: Double) -> Shot {
 /// The pounce plays at a little over half speed, so the leap reads.
 func glimpse(_ t: Double) -> Shot {
     let glimpses: [(shot: (Double) -> Shot, from: Double, rate: Double)] = [
-        (pounce, 7.95, 0.6), (zoomies, 9.8, 1), (pat, Cue.pats[0], 1), (coats, Cue.coats + 0.25, 1),
+        (pounce, 7.95, 0.6), (zoomies, 9.8, 1), (pat, Cue.pats[0], 1), ({ coats($0) }, Cue.coats + 0.25, 1),
     ]
     let index = Cue.glimpses.lastIndex(where: { $0 <= t })!
     let since = t - Cue.glimpses[index]
@@ -417,7 +419,7 @@ func nap(_ t: Double) -> Shot {
 let roulette: [Coat] = [.calico, .black, .brownTabby, .ginger]
 
 /// 16 to 18 s. Every coat in turn, a new one on each eighth note.
-func coats(_ t: Double) -> Shot {
+func coats(_ t: Double, roulette: [Coat] = roulette) -> Shot {
     var shot = Shot()
     let step = Int((t - Cue.coats) / 0.25)
     let since = t - Cue.coats - Double(step) * 0.25
@@ -454,6 +456,7 @@ func scene(_ t: Double) -> Shot {
     switch video {
     case .cursor: cursorScene(t)
     case .coats: coatsScene(t)
+    case .sphynx: sphynxScene(t)
     }
 }
 
@@ -636,6 +639,72 @@ let coatsCaptions: [(Double, String)] = [
     (CoatCue.outro, "tell me your\n*cat's colour*\n~I'll draw it next"),
 ]
 
+// MARK: - The Sphynx reply
+
+/// 0 to 3 s. The mystery cat swats the cursor on the first frame, then a flash on the next beat turns it into
+/// the Sphynx, which swats again on the beat. The same framing and cursor as the cursor video's opening.
+func sphynxHook(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.coat = .sphynx
+    shot.cursor = path(
+        [
+            Key(0, 306, 668), Key(0.2, 352, 596, easeOut), Key(Cue.story, 334, 606), Key(1.75, 300, 672, easeOut),
+            Key(2.02, 300, 672), Key(2.25, 440, 560, easeOut),
+        ], t)
+    let since = t - SphynxCue.reveal
+    if since < 0 {
+        // No question mark: it would sit under the caption on the first frame, which is the cover.
+        shot.mystery = true
+        shot.questionMark = false
+        shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
+    } else {
+        shot.pose = Pose(
+            eyes: since < 0.5 ? .named("happy") : eyes(lookingAt: shot.cursor, catX: home),
+            mouth: since < 0.4 ? "open" : nil, lift: hop(since, height: 6))
+        shot.flash = 0.5 * exp(-since * 10)
+    }
+    if let frame = clipFrame(swatClip.0, swatClip.1, t - Cue.swats[0] + swatHitsAfter)
+        ?? clipFrame(swatClip.0, swatClip.1, t - Cue.swats[1] + swatHitsAfter)
+    {
+        shot.pose = Pose(animation: "swat-right", frame: frame)
+    }
+    shot.camera = opening
+    shot.camera.zoom =
+        ramp(t, 0, 3, 2.3, 2.6, { $0 }) + punch(t, Cue.swats[0], 0.12) + punch(t, SphynxCue.reveal, 0.15)
+        + punch(t, Cue.swats[1], 0.14)
+    shot.shake = shake(t, Cue.swats[0], 22) + shake(t, SphynxCue.reveal, 14) + shake(t, Cue.swats[1], 22)
+    return shot
+}
+
+/// The coat roulette for the Sphynx video: the other four once each, then the Sphynx hopping on every step.
+let sphynxRoulette: [Coat] = [.ginger, .calico, .black, .brownTabby, .sphynx, .sphynx, .sphynx, .sphynx]
+
+func sphynxScene(_ t: Double) -> Shot {
+    switch t {
+    case ..<3: return sphynxHook(t)
+    case Cue.coats..<Cue.outro: return coats(t, roulette: sphynxRoulette)
+    default:
+        var shot = cursorScene(t)
+        shot.coat = .sphynx
+        return shot
+    }
+}
+
+let sphynxCaptions: [(Double, String)] = [
+    (0.0, "you asked for\na *sphynx cat*"),
+    (SphynxCue.reveal, "so I *drew one*"),
+    (3.0, "no fur,\n*all ears*"),
+    (4.5, "*very* into\nhead pats"),
+    (6.0, "same old\n*cursor beef*"),
+    (Cue.leap, "*big mistake*"),
+    (Cue.zoomies, "no fur =\n*aerodynamic*"),
+    (Cue.groom, "grooming...\n*what exactly?*"),
+    (Cue.nap, "needs a\n*tiny blanket*"),
+    (Cue.wake, "*big stretch*\n~wrinkles everywhere"),
+    (Cue.coats, "that's *5 cats*\nnow"),
+    (Cue.outro, "keep them *coming*\n~which cat next?"),
+]
+
 // MARK: - Drawing
 
 let width = Double(videoWidth)
@@ -660,13 +729,14 @@ func drawSprite(_ name: String, x: Double, y: Double, flipped: Bool = false, sca
 }
 
 /// A question mark in sprite pixels, for the mystery cat.
-let questionMark = [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."]
+let questionMarkPixels = [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."]
 
 /// A cat, drawn as the app's PoseRenderer draws it, with `catX` the left edge of its window.
-/// A mystery cat is drawn as a dark shape, with its eyes and a question mark over its head.
+/// A mystery cat is drawn as a dark shape, with its eyes and, unless `questionMark` is false, a question mark
+/// over its head.
 func drawCat(
-    coat: Coat, catX: Double, pose: Pose, effectScale: Double = 1, mystery: Bool = false, t: Double,
-    ctx: CGContext
+    coat: Coat, catX: Double, pose: Pose, effectScale: Double = 1, mystery: Bool = false, questionMark: Bool = true,
+    t: Double, ctx: CGContext
 ) {
     let p = spritePixel
     let frameTop = ground - 32 * p
@@ -691,7 +761,7 @@ func drawCat(
         ctx.endTransparencyLayer()
         ctx.restoreGState()
         let bob = (sin(t * 5) * 1.2).rounded() * p
-        for (row, line) in questionMark.enumerated() {
+        for (row, line) in questionMarkPixels.enumerated() where questionMark {
             for (column, pixel) in line.enumerated() where pixel == "#" {
                 let square = CGRect(
                     x: catX + (13.5 + Double(column)) * p, y: frameTop - 9 * p + Double(row) * p + bob, width: p,
@@ -822,7 +892,13 @@ func layOut(_ text: String) -> [CaptionLine] {
     }
 }
 
-let laidCaptions = (video == .cursor ? cursorCaptions : coatsCaptions).map { ($0.0, layOut($0.1)) }
+let captions =
+    switch video {
+    case .cursor: cursorCaptions
+    case .coats: coatsCaptions
+    case .sphynx: sphynxCaptions
+    }
+let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
 
 /// A caption in the style of TikTok's own text: each line on a white rounded box, popping in.
 func drawCaption(_ lines: [CaptionLine], age: Double, ctx: CGContext) {
@@ -912,8 +988,8 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     for burst in shot.dust { drawDust(burst, ctx: ctx) }
     for cat in shot.others { drawCat(coat: cat.coat, catX: cat.x, pose: cat.pose, t: t, ctx: ctx) }
     drawCat(
-        coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery, t: t,
-        ctx: ctx)
+        coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery,
+        questionMark: shot.questionMark, t: t, ctx: ctx)
     for (point, age) in shot.ripples { drawRipple(at: point, age: age, ctx: ctx) }
     if let cursor = shot.cursor { drawCursor(at: cursor, press: shot.cursorPress, ctx: ctx) }
     ctx.restoreGState()
