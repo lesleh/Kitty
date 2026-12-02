@@ -259,20 +259,13 @@ func effects(_ video: Video) -> Track {
     }
 
     switch video {
-    case .cursor, .sphynx:
+    case .cursor:
         for hit in Cue.swats { swipe(hit) }
-        if video == .cursor {
-            // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
-            for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
-            click(Cue.glimpses[2])
-            pop(Cue.glimpses[2])
-            blip(Cue.glimpses[3], 89)
-        } else {
-            // The mystery cat turns into the Sphynx: a whoosh, a pop and a sparkle.
-            whoosh(SphynxCue.reveal - 0.06, length: 0.2, gain: 0.35)
-            pop(SphynxCue.reveal, 0.8)
-            sparkle(SphynxCue.reveal + 0.05)
-        }
+        // The flash-forward: a quick whoosh into each glimpse, the pat's click and heart, and a coat blip.
+        for at in Cue.glimpses { whoosh(at - 0.06, length: 0.16, gain: 0.3) }
+        click(Cue.glimpses[2])
+        pop(Cue.glimpses[2])
+        blip(Cue.glimpses[3], 89)
         for pat in Cue.pats { click(pat) }
         // The hearts, each pop a little higher.
         for (pat, pitch) in zip(Cue.pats, [1, 1.12, 1.26]) { pop(pat, pitch) }
@@ -307,6 +300,51 @@ func effects(_ video: Video) -> Track {
         blip(CoatCue.reveal + 0.45, 86, gain: 0.12)
         swipe(CoatCue.mysterySwat)
         sparkle(CoatCue.outro)
+
+    case .sphynx:
+        swipe(SphynxCue.swat)
+        // A chime for each clue, a step higher each time.
+        for (at, note) in zip(SphynxCue.clues, [84, 86, 89, 91]) { blip(at, note, gain: 0.12) }
+        // The ears stretch up a step at a time, each a little higher.
+        for (i, at) in SphynxCue.earSteps.enumerated() {
+            let low = 300 * pow(1.25, Double(i))
+            track.add(
+                at: at, length: 0.16, gain: 0.3, glide(from: low, to: low * 2, over: 0.12) >>> { $0 * exp(-$1 * 14) })
+        }
+        // The tail thins with a quick downward zip.
+        for at in SphynxCue.tailSteps {
+            track.add(
+                at: at, length: 0.1, gain: 0.25, glide(from: 1800, to: 500, over: 0.08) >>> { $0 * exp(-$1 * 20) })
+        }
+        // Shivering: a rattle of teeth, and the odd tinkle of falling snow.
+        var rattle = Noise(state: seed)
+        var rattleFilter = LowPass()
+        track.add(at: SphynxCue.clues[2], length: 1.8, gain: 0.5) { u in
+            let chatter = 0.5 + 0.5 * sin(2 * .pi * 18 * u)
+            return rattleFilter(rattle.next(), cutoff: 1800) * chatter * min(1, u * 8) * min(1, (1.8 - u) * 4)
+        }
+        for (i, at) in [6.25, 6.75, 7.25, 7.75].enumerated() { blip(at, [96, 100, 98, 103][i], gain: 0.05) }
+        sparkle(SphynxCue.aqua)
+        for i in 0..<20 { tick(SphynxCue.wiggle + Double(i) * 0.12, gain: 0.1) }
+        // The drumroll: hits closer together and louder towards the drop.
+        var at = SphynxCue.drumroll
+        while at < SphynxCue.reveal - 0.03 {
+            let u = (at - SphynxCue.drumroll) / (SphynxCue.reveal - SphynxCue.drumroll)
+            tick(at, gain: 0.12 + 0.3 * u)
+            at += 0.12 - 0.08 * u
+        }
+        // The reveal: a whoosh, a burst, a thud and a sparkle.
+        whoosh(SphynxCue.reveal - 0.1, length: 0.3, gain: 0.4)
+        pop(SphynxCue.reveal, 0.9)
+        track.add(
+            at: SphynxCue.reveal, length: 0.3, gain: 0.8,
+            glide(from: 130, to: 40, over: 0.25) >>> { $0 * exp(-$1 * 12) })
+        sparkle(SphynxCue.reveal + 0.08)
+        // Licks while grooming.
+        for lick in [0.18, 0.58, 0.98] { tick(SphynxCue.groom + lick, gain: 0.08) }
+        sparkle(SphynxCue.outro)
+        // Lights off: a low pop as it turns back into a mystery cat.
+        pop(SphynxCue.lightsOff, 0.6)
     }
     return track
 }

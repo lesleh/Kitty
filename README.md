@@ -142,12 +142,13 @@ A new species needs its own art and behaviours:
 |---|---|
 | `cursor` | The cat versus the cursor: swats, pats, a pounce, zoomies and a nap |
 | `coats` | The four coats one at a time, ending on a mystery cat and "which colour next?" |
-| `sphynx` | A reply to the comment that asked for a Sphynx: the mystery cat turns into the Sphynx, then the cursor video's story with the Sphynx in it |
+| `sphynx` | A guessing game: a mystery cat changes shape one clue at a time, then turns out to be the Sphynx on the music's drop |
 
 | File | What it does |
 |---|---|
 | `picture/main.swift` | Draws every frame of each video: the desktop, the cats, the cursor, the captions and the camera moves |
 | `sound/main.swift` | Writes the music and each video's sound effects as numbers, sample by sample, with one file for each instrument |
+| `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `shared.swift` | The videos' length, the shape of the music, and the moments the picture and sound must agree on, such as when a paw hits the cursor |
 | `make-sound.sh` | Builds the sound, mixes it and sets its loudness |
 | `make-video.sh` | Runs `make-sound.sh`, draws each video's picture and puts each together with its sound |

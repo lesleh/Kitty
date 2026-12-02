@@ -2,7 +2,8 @@
 // sprites, sitting on the Dock of a real desktop screenshot.
 // Run it through tools/video/make-video.sh, which builds it with shared.swift and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx]   raw RGBA frames, 1080x1920 at 30 fps, to standard output
+//   picture <repo> <screenshot> [cursor|coats|sphynx] [stages-dir]
+//       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites.
 
 import AppKit
 import CoreGraphics
@@ -34,12 +35,15 @@ let ink = CGColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 1)
 // MARK: - Arguments and images
 
 let arguments = CommandLine.arguments
-guard (3...4).contains(arguments.count), let video = Video(rawValue: arguments.count == 4 ? arguments[3] : "cursor")
+guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
 else {
-    FileHandle.standardError.write("usage: picture <repo> <screenshot> [cursor|coats|sphynx]\n".data(using: .utf8)!)
+    FileHandle.standardError.write(
+        "usage: picture <repo> <screenshot> [cursor|coats|sphynx] [stages-dir]\n".data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
+/// Sprites drawn only for the videos, from tools/video/stages, when the app's asset catalog has no such image.
+let stages = arguments.count == 5 ? URL(fileURLWithPath: arguments[4]) : nil
 
 func loadImage(_ url: URL) -> CGImage {
     guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
@@ -53,6 +57,10 @@ var spriteCache: [String: CGImage] = [:]
 /// A sprite from the app's asset catalog, by its asset name.
 func sprite(_ name: String) -> CGImage {
     if let image = spriteCache[name] { return image }
+    if let stage = stages?.appendingPathComponent("\(name).png"), FileManager.default.fileExists(atPath: stage.path) {
+        spriteCache[name] = loadImage(stage)
+        return spriteCache[name]!
+    }
     let folder = repo.appendingPathComponent("Kitty/Assets.xcassets/Cat/\(name).imageset")
     guard
         let file = try? FileManager.default.contentsOfDirectory(atPath: folder.path).first(where: {
@@ -174,6 +182,8 @@ struct Pose {
     var offsetX = 0
     /// Sprite pixels above the ground.
     var lift = 0.0
+    /// A sprite to draw in place of the coat's own frame, such as a stage of the Sphynx clues.
+    var sprite: String? = nil
 }
 
 /// The columns of each animation's bottom row that get a ground shadow, from CatArt.swift.
@@ -208,6 +218,8 @@ struct Camera {
     var feet = 1540.0
     /// Points of extra water allowed below the screenshot, so the cat can sit higher in the frame.
     var below = 0.0
+    /// A height on the desktop, in points, to put in the middle of the frame instead of placing the feet.
+    var middle: Double? = nil
 }
 
 /// The opening and ending put the cat higher, so the Dock shows above TikTok's caption and username.
@@ -234,8 +246,12 @@ struct Shot {
     var effectScale = 1.0
     /// The main cat is a dark shape with glowing eyes and a question mark: the next coat, still a secret.
     var mystery = false
-    /// Whether a mystery cat has its question mark.
+    /// Whether a mystery cat has its question mark. Close up, it would run into the caption.
     var questionMark = true
+    /// Snow falling round the cat, this many seconds after it started.
+    var frost: Double? = nil
+    /// Pixel confetti bursting from the cat.
+    var confetti: [Burst] = []
     /// More cats, drawn behind the main one.
     var others: [RowCat] = []
     var cursor: CGPoint? = nil
@@ -290,7 +306,7 @@ func hook(_ t: Double) -> Shot {
 /// The pounce plays at a little over half speed, so the leap reads.
 func glimpse(_ t: Double) -> Shot {
     let glimpses: [(shot: (Double) -> Shot, from: Double, rate: Double)] = [
-        (pounce, 7.95, 0.6), (zoomies, 9.8, 1), (pat, Cue.pats[0], 1), ({ coats($0) }, Cue.coats + 0.25, 1),
+        (pounce, 7.95, 0.6), (zoomies, 9.8, 1), (pat, Cue.pats[0], 1), (coats, Cue.coats + 0.25, 1),
     ]
     let index = Cue.glimpses.lastIndex(where: { $0 <= t })!
     let since = t - Cue.glimpses[index]
@@ -419,7 +435,7 @@ func nap(_ t: Double) -> Shot {
 let roulette: [Coat] = [.calico, .black, .brownTabby, .ginger]
 
 /// 16 to 18 s. Every coat in turn, a new one on each eighth note.
-func coats(_ t: Double, roulette: [Coat] = roulette) -> Shot {
+func coats(_ t: Double) -> Shot {
     var shot = Shot()
     let step = Int((t - Cue.coats) / 0.25)
     let since = t - Cue.coats - Double(step) * 0.25
@@ -639,70 +655,173 @@ let coatsCaptions: [(Double, String)] = [
     (CoatCue.outro, "tell me your\n*cat's colour*\n~I'll draw it next"),
 ]
 
-// MARK: - The Sphynx reply
+// MARK: - The Sphynx guessing game
 
-/// 0 to 3 s. The mystery cat swats the cursor on the first frame, then a flash on the next beat turns it into
-/// the Sphynx, which swats again on the beat. The same framing and cursor as the cursor video's opening.
-func sphynxHook(_ t: Double) -> Shot {
-    var shot = Shot()
-    shot.coat = .sphynx
-    shot.cursor = path(
-        [
-            Key(0, 306, 668), Key(0.2, 352, 596, easeOut), Key(Cue.story, 334, 606), Key(1.75, 300, 672, easeOut),
-            Key(2.02, 300, 672), Key(2.25, 440, 560, easeOut),
-        ], t)
-    let since = t - SphynxCue.reveal
-    if since < 0 {
-        // No question mark: it would sit under the caption on the first frame, which is the cover.
-        shot.mystery = true
-        shot.questionMark = false
-        shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
-    } else {
-        shot.pose = Pose(
-            eyes: since < 0.5 ? .named("happy") : eyes(lookingAt: shot.cursor, catX: home),
-            mouth: since < 0.4 ? "open" : nil, lift: hop(since, height: 6))
-        shot.flash = 0.5 * exp(-since * 10)
+/// The silhouette's sprite as the clues go by: the ginger's shape, then bigger ears, then a thinner tail,
+/// then the Sphynx's own. The stages have the sitting frames with the tail at rest, up and down.
+func clueSprite(_ t: Double, frame: Int) -> String {
+    let ears = SphynxCue.earSteps.filter { $0 <= t }.count
+    let tail = SphynxCue.tailSteps.filter { $0 <= t }.count
+    switch (ears, tail) {
+    case (0, _): return "cat-ginger-sit-\(frame)"
+    case (_, 0): return "cat-stage-ears-\(ears)-sit-\(frame)"
+    case (_, 1): return "cat-stage-tail-1-sit-\(frame)"
+    default: return "cat-sphynx-sit-\(frame)"
     }
-    if let frame = clipFrame(swatClip.0, swatClip.1, t - Cue.swats[0] + swatHitsAfter)
-        ?? clipFrame(swatClip.0, swatClip.1, t - Cue.swats[1] + swatHitsAfter)
-    {
+}
+
+/// 0 to 2 s. A mystery cat in the ginger's shape swats the cursor on the first frame.
+func guessHook(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.mystery = true
+    shot.cursor = path([Key(0, 306, 668), Key(0.2, 352, 596, easeOut), Key(1.2, 380, 610), Key(1.9, 470, 560)], t)
+    shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: home)
+    if let frame = clipFrame(swatClip.0, swatClip.1, t - SphynxCue.swat + swatHitsAfter) {
         shot.pose = Pose(animation: "swat-right", frame: frame)
     }
-    shot.camera = opening
-    shot.camera.zoom =
-        ramp(t, 0, 3, 2.3, 2.6, { $0 }) + punch(t, Cue.swats[0], 0.12) + punch(t, SphynxCue.reveal, 0.15)
-        + punch(t, Cue.swats[1], 0.14)
-    shot.shake = shake(t, Cue.swats[0], 22) + shake(t, SphynxCue.reveal, 14) + shake(t, Cue.swats[1], 22)
+    shot.camera.zoom = ramp(t, 0, 2, 2.4, 2.55, { $0 }) + punch(t, SphynxCue.swat, 0.12)
+    shot.shake = shake(t, SphynxCue.swat, 22)
     return shot
 }
 
-/// The coat roulette for the Sphynx video: the other four once each, then the Sphynx hopping on every step.
-let sphynxRoulette: [Coat] = [.ginger, .calico, .black, .brownTabby, .sphynx, .sphynx, .sphynx, .sphynx]
+/// 2 to 6 s. The first two clues: the ears grow a step on each beat, then the tail thins and swishes.
+func shapeClues(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.mystery = true
+    let swishing = t >= SphynxCue.clues[1]
+    let frame = swishing ? swish[Int((t - SphynxCue.clues[1]) / 0.18) % swish.count] : 0
+    let step = (SphynxCue.earSteps + SphynxCue.tailSteps).last(where: { $0 <= t })
+    shot.pose = Pose(
+        eyes: .gaze(0, 0), lift: step.map { hop(t - $0, height: 3) } ?? 0, sprite: clueSprite(t, frame: frame))
+    if let step {
+        shot.flash = 0.25 * exp(-(t - step) * 14)
+        shot.camera.zoom += punch(t, step, 0.06)
+    }
+    // Over to the tail for its clue.
+    shot.camera.x = home + faceOffset.x + (swishing ? ramp(t, SphynxCue.clues[1], SphynxCue.tailSteps[0], 0, 24) : 0)
+    shot.camera.zoom += ramp(t, SphynxCue.clues[0], SphynxCue.clues[2], 0, 0.3, { $0 })
+    return shot
+}
+
+/// 6 to 8 s. The third clue: it shivers in the snow, looking up at it.
+func coldClue(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.mystery = true
+    shot.pose = Pose(eyes: .gaze(0, -1), offsetX: Int(t * 24) % 2, sprite: "cat-sphynx-sit-0")
+    shot.frost = t - SphynxCue.clues[2]
+    shot.night = 0.18
+    shot.camera.zoom = 2.6 + punch(t, SphynxCue.clues[2], 0.08)
+    return shot
+}
+
+/// 8 to 10 s. The last clue, close up: the eyes blink, and open aqua.
+func eyesClue(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.mystery = true
+    shot.questionMark = false
+    shot.coat = t >= SphynxCue.aqua ? .sphynx : .ginger
+    let blinking = t >= SphynxCue.blink && t < SphynxCue.aqua
+    shot.pose = Pose(eyes: blinking ? .named("closed") : .gaze(0, 0), sprite: "cat-sphynx-sit-0")
+    shot.camera = Camera(
+        x: home + faceOffset.x,
+        zoom: ramp(t, SphynxCue.clues[3], SphynxCue.lastChance, 3.7, 4.0, { $0 })
+            + punch(t, SphynxCue.aqua, 0.25), middle: ground - 80)
+    shot.flash = t >= SphynxCue.aqua ? 0.35 * exp(-(t - SphynxCue.aqua) * 10) : 0
+    return shot
+}
+
+/// 10 to 14 s. Last chance to guess: it wiggles at a parked cursor, then the lights go down for the drumroll.
+func lastChance(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.mystery = true
+    shot.coat = .sphynx
+    shot.cursor = path([Key(SphynxCue.lastChance, 30, 560), Key(10.4, 94, 690, easeOut)], t)
+    shot.pose = Pose(eyes: .named("hunting"), sprite: "cat-sphynx-sit-\(swish[Int(t / 0.18) % swish.count])")
+    if t >= SphynxCue.wiggle { shot.pose.offsetX = Int((t - SphynxCue.wiggle) / 0.12) % 2 == 0 ? -1 : 1 }
+    if t < SphynxCue.drumroll {
+        shot.camera.zoom = ramp(t, SphynxCue.lastChance, SphynxCue.drumroll, 2.4, 2.7)
+    } else {
+        shot.night = 0.55
+        shot.camera.zoom = ramp(t, SphynxCue.drumroll, SphynxCue.reveal, 2.7, 3.1, easeIn)
+        shot.shake = ramp(t, SphynxCue.drumroll, SphynxCue.reveal, 0, 8, easeIn)
+    }
+    return shot
+}
+
+/// 14 to 15.5 s. The reveal on the drop: the Sphynx bursts out of the silhouette in a shower of confetti.
+func reveal(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.coat = .sphynx
+    let since = t - SphynxCue.reveal
+    shot.pose = Pose(
+        eyes: since < 0.6 ? .named("happy") : .gaze(0, 0), mouth: since < 0.5 ? "open" : nil, effects: ["heart"],
+        lift: hop(since, height: 7))
+    shot.effectScale = easeOutBack(clamp01(since / 0.2))
+    shot.flash = 0.7 * exp(-since * 8)
+    shot.night = 0.55 * (1 - clamp01(since / 0.15))
+    shot.shake = shake(t, SphynxCue.reveal, 26)
+    shot.camera.zoom = 2.5 + punch(t, SphynxCue.reveal, 0.2)
+    shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3)]
+    return shot
+}
+
+/// 15.5 to 18 s. It grooms, from the app's grooming clip, with no fur to groom.
+func sphynxGroom(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.coat = .sphynx
+    if let frame = clipFrame([0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2], every: 0.2, t - SphynxCue.groom) {
+        shot.pose = Pose(animation: "groom", frame: frame)
+    } else {
+        shot.pose.eyes = .gaze(0, 0)
+    }
+    shot.camera.zoom = ramp(t, SphynxCue.groom, SphynxCue.outro, 2.6, 2.9)
+    return shot
+}
+
+/// 18 to 20 s. A blep and a tail swish, then it turns back into a mystery cat in the ginger's shape, which
+/// winds up the swat that starts the loop.
+func guessOutro(_ t: Double) -> Shot {
+    var shot = Shot()
+    shot.coat = .sphynx
+    shot.cursor = path([Key(SphynxCue.outro, 600, 615), Key(19.3, 600, 615), Key(19.75, 306, 668, easeOut)], t)
+    shot.pose.eyes = t >= 18.85 && t < 19.0 ? .named("closed") : eyes(lookingAt: shot.cursor, catX: home)
+    if t >= 18.35 && t < 19.3 { shot.pose.mouth = "tongue" }
+    if let frame = clipFrame(swish, every: 0.18, t - 18.6) { shot.pose.frame = frame }
+    if t >= SphynxCue.lightsOff {
+        shot.mystery = true
+        shot.coat = .ginger
+        shot.flash = 0.4 * exp(-(t - SphynxCue.lightsOff) * 12)
+    }
+    if let frame = clipFrame(swatClip.0, swatClip.1, t - duration + swatHitsAfter) {
+        shot.pose = Pose(animation: "swat-right", frame: frame)
+    }
+    return shot
+}
 
 func sphynxScene(_ t: Double) -> Shot {
     switch t {
-    case ..<3: return sphynxHook(t)
-    case Cue.coats..<Cue.outro: return coats(t, roulette: sphynxRoulette)
-    default:
-        var shot = cursorScene(t)
-        shot.coat = .sphynx
-        return shot
+    case ..<SphynxCue.clues[0]: guessHook(t)
+    case ..<SphynxCue.clues[2]: shapeClues(t)
+    case ..<SphynxCue.clues[3]: coldClue(t)
+    case ..<SphynxCue.lastChance: eyesClue(t)
+    case ..<SphynxCue.reveal: lastChance(t)
+    case ..<SphynxCue.groom: reveal(t)
+    case ..<SphynxCue.outro: sphynxGroom(t)
+    default: guessOutro(t)
     }
 }
 
 let sphynxCaptions: [(Double, String)] = [
-    (0.0, "you asked for\na *sphynx cat*"),
-    (SphynxCue.reveal, "so I *drew one*"),
-    (3.0, "no fur,\n*all ears*"),
-    (4.5, "*very* into\nhead pats"),
-    (6.0, "same old\n*cursor beef*"),
-    (Cue.leap, "*big mistake*"),
-    (Cue.zoomies, "no fur =\n*aerodynamic*"),
-    (Cue.groom, "grooming...\n*what exactly?*"),
-    (Cue.nap, "needs a\n*tiny blanket*"),
-    (Cue.wake, "*big stretch*\n~wrinkles everywhere"),
-    (Cue.coats, "that's *5 cats*\nnow"),
-    (Cue.outro, "keep them *coming*\n~which cat next?"),
+    (0.0, "which cat got\n*chosen*??\n~guess before the reveal"),
+    (SphynxCue.clues[0], "clue 1:\n*huge ears*"),
+    (SphynxCue.clues[1], "clue 2:\n*noodle tail*"),
+    (SphynxCue.clues[2], "clue 3:\n*always cold*"),
+    (SphynxCue.clues[3], "clue 4:\n*aqua eyes*"),
+    (SphynxCue.lastChance, "*last chance*\nto guess"),
+    (SphynxCue.drumroll, "it's a..."),
+    (SphynxCue.reveal, "*SPHYNX!*"),
+    (SphynxCue.groom, "grooming...\n*what exactly?*"),
+    (SphynxCue.outro, "which cat\nshould be *next*?"),
 ]
 
 // MARK: - Drawing
@@ -750,7 +869,7 @@ func drawCat(
     }
 
     let y = frameTop - pose.lift * p
-    let body = "cat-\(coat.rawValue)-\(pose.animation)-\(pose.frame)"
+    let body = pose.sprite ?? "cat-\(coat.rawValue)-\(pose.animation)-\(pose.frame)"
     if mystery {
         ctx.saveGState()
         ctx.beginTransparencyLayer(auxiliaryInfo: nil)
@@ -834,6 +953,38 @@ func drawRipple(at point: CGPoint, age: Double, ctx: CGContext) {
 }
 
 /// Chunky pixel streaks trailing a running cat.
+/// Snow drifting down round the cat, in sprite-sized pixels, fading in.
+func drawFrost(catX: Double, age: Double, ctx: CGContext) {
+    let snap = { (v: Double) in (v / spritePixel).rounded() * spritePixel }
+    ctx.setFillColor(CGColor(gray: 1, alpha: 0.85 * clamp01(age / 0.3)))
+    for i in 0..<18 {
+        let fall = (age * (40 + 40 * hash(i + 300)) + 200 * hash(i + 400)).truncatingRemainder(dividingBy: 200)
+        let x = catX - 20 + 170 * hash(i + 500) + 6 * sin(age * 3 + Double(i))
+        let size = hash(i + 600) > 0.7 ? spritePixel * 2 : spritePixel
+        ctx.fill(CGRect(x: snap(x), y: snap(ground - 210 + fall), width: size, height: size))
+    }
+}
+
+let confettiColours = [
+    accent, CGColor(srgbRed: 0.93, green: 0.75, blue: 0.67, alpha: 1),
+    CGColor(srgbRed: 0.5, green: 0.84, blue: 0.75, alpha: 1),
+    CGColor(gray: 1, alpha: 1), CGColor(srgbRed: 0.97, green: 0.63, blue: 0.69, alpha: 1),
+]
+
+/// Pixel confetti that bursts up and out, then falls and fades.
+func drawConfetti(_ burst: Burst, ctx: CGContext) {
+    guard burst.age < 1.4 else { return }
+    let fade = clamp01((1.4 - burst.age) / 0.4)
+    for i in 0..<36 {
+        let angle = -Double.pi * (0.1 + 0.8 * hash(burst.seed * 41 + i))
+        let speed = 160 + 260 * hash(burst.seed * 23 + i)
+        let x = burst.at.x + cos(angle) * speed * burst.age
+        let y = burst.at.y + sin(angle) * speed * burst.age + 380 * burst.age * burst.age
+        ctx.setFillColor(confettiColours[i % confettiColours.count].copy(alpha: fade)!)
+        ctx.fill(CGRect(x: x, y: min(y, ground - 4), width: spritePixel, height: spritePixel))
+    }
+}
+
 func drawSpeedLines(catX: Double, t: Double, ctx: CGContext) {
     ctx.setFillColor(CGColor(gray: 1, alpha: 0.75))
     for i in 0..<7 {
@@ -972,7 +1123,7 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     let halfH = height / 2 / scale
     let wobble = shot.shake / scale
     let cx = min(max(shot.camera.x + wobble * sin(t * 83), halfW), screen.width - halfW)
-    let cameraY = ground - (shot.camera.feet - height / 2) / scale
+    let cameraY = shot.camera.middle ?? ground - (shot.camera.feet - height / 2) / scale
     let cy = min(max(cameraY + wobble * cos(t * 71), halfH), screen.height + shot.camera.below - halfH)
 
     ctx.saveGState()
@@ -990,6 +1141,8 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     drawCat(
         coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery,
         questionMark: shot.questionMark, t: t, ctx: ctx)
+    if let frost = shot.frost { drawFrost(catX: shot.catX, age: frost, ctx: ctx) }
+    for burst in shot.confetti { drawConfetti(burst, ctx: ctx) }
     for (point, age) in shot.ripples { drawRipple(at: point, age: age, ctx: ctx) }
     if let cursor = shot.cursor { drawCursor(at: cursor, press: shot.cursorPress, ctx: ctx) }
     ctx.restoreGState()

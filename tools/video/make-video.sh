@@ -6,7 +6,7 @@
 # The screenshot must be a 2x Retina capture of the bottom-left of a desktop, Dock included,
 # at least 9:16 wide. The Dock positions in picture/main.swift are measured from the original one.
 # Writes kitty-tiktok.mp4 (the cat versus the cursor), kitty-tiktok-coats.mp4 (the four coats) and
-# kitty-tiktok-sphynx.mp4 (the reply to the comment that asked for a Sphynx) to out-dir, build/video by
+# kitty-tiktok-sphynx.mp4 (a guessing game that reveals the Sphynx) to out-dir, build/video by
 # default, each with a -no-music copy for adding a sound in the TikTok app.
 # The sound comes from make-sound.sh, which also writes each instrument on its own to out-dir/parts.
 set -euo pipefail
@@ -24,11 +24,12 @@ mkdir -p "$out"
 "$root/tools/video/make-sound.sh" "$out" >/dev/null
 
 swiftc -O "$root/tools/video/shared.swift" "$root/tools/video/picture/main.swift" -o "$out/picture"
+python3 "$root/tools/video/stages/main.py" "$out/stages"
 
 for video in cursor coats sphynx; do
   suffix=""
   [[ $video == cursor ]] || suffix="-$video"
-  "$out/picture" "$root" "$screenshot" "$video" |
+  "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
   for version in "kitty-tiktok$suffix:mix$suffix-14" "kitty-tiktok$suffix-no-music:sfx$suffix-14"; do

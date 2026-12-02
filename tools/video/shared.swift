@@ -8,7 +8,7 @@ enum Video: String, CaseIterable {
     case cursor
     /// The four coats, one at a time, ending on a mystery cat and "which colour next?".
     case coats
-    /// A reply to the comment that asked for a Sphynx: the cursor video's story, starring the Sphynx.
+    /// A guessing game: a mystery cat changes shape one clue at a time, and turns out to be the Sphynx.
     case sphynx
 }
 
@@ -66,10 +66,28 @@ enum CoatCue {
     static let outro = 18.0
 }
 
-/// When things happen in the Sphynx video. After its opening, it is the cursor video's story.
+/// When things happen in the Sphynx video.
 enum SphynxCue {
-    /// The mystery cat swats the cursor on the first frame, and turns into the Sphynx on the next beat.
-    static let reveal = 0.5
+    /// The mystery cat swats the cursor on the first frame.
+    static let swat = 0.0
+    /// A new clue every 2 seconds: ears, tail, cold, eyes.
+    static let clues = [2.0, 4.0, 6.0, 8.0]
+    /// The ears grow a step on each of these beats, then the tail thins on each of the next.
+    static let earSteps = [2.5, 3.0, 3.5]
+    static let tailSteps = [4.5, 5.0]
+    /// The eyes close, then open aqua.
+    static let blink = 8.4
+    static let aqua = 8.55
+    static let lastChance = 10.0
+    /// The butt wiggle at the cursor, a shift every 0.12 seconds.
+    static let wiggle = 10.6
+    /// A drumroll under the music's build, then the reveal on the drop.
+    static let drumroll = Music.breakdown
+    static let reveal = Music.drop
+    static let groom = 15.5
+    static let outro = 18.0
+    /// The Sphynx turns back into a mystery cat, so the loop starts on the next mystery.
+    static let lightsOff = 19.55
 }
 
 func clamp01(_ x: Double) -> Double { min(1, max(0, x)) }
