@@ -1,0 +1,15 @@
+{
+  "images" : [
+    {
+      "filename" : "cat-calico-eyes-open-left-up.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "compression-type" : "lossless"
+  }
+}

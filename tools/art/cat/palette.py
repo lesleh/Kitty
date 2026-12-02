@@ -32,8 +32,14 @@ COLOURS = {
     "P": (247, 161, 176, 255),  # pink ears and nose
     "p": (217, 102, 126, 255),  # pink shadow
     "m": (107, 46, 54, 255),  # mouth
-    "G": (143, 209, 106, 255),  # iris
+    "G": (143, 209, 106, 255),  # iris: green, for the ginger
     "g": (78, 154, 74, 255),  # iris shadow
+    "I": (238, 168, 54, 255),  # calico: amber iris
+    "i": (178, 108, 34, 255),  # calico: amber iris shadow
+    "Q": (242, 208, 70, 255),  # black cat: yellow-gold iris
+    "q": (186, 146, 40, 255),  # black cat: yellow-gold iris shadow
+    "e": (172, 168, 84, 255),  # brown tabby: hazel iris
+    "f": (122, 110, 56, 255),  # brown tabby: hazel iris shadow
     "k": (26, 19, 38, 255),  # pupil
     "W": (255, 255, 255, 255),  # eye glint and claws
     "w": (255, 255, 255, 153),  # motion blur behind a swat

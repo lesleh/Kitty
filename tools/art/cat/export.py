@@ -17,7 +17,9 @@ COAT_DOCS = {
     "brown-tabby": "The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.",
 }
 # Coats whose mouths need their own colours, because the shared ones have a cream muzzle.
-OWN_FACE = coats.REPAINTS
+OWN_MOUTHS = set(coats.REPAINTS)
+# Coats with a face of their own: their own eye colour, their own mouths, or both.
+OWN_FACE = [coat for coat in COATS if coats.EYES.get(coat) or coat in OWN_MOUTHS]
 # Animations that reuse another animation's frames.
 SAME_FRAMES = {"run": "walk"}
 # Each effect's sprites and where they go, in window grid pixels (the EFFECTS_ROWS above the cat included).
@@ -31,8 +33,8 @@ EFFECTS_ROWS = 10
 
 
 def animations(coat):
-    """Every animation for one coat, by name, as lists of frames."""
-    return {
+    """Every animation for one coat, by name, as lists of frames, with the coat's eye colour."""
+    frames = {
         "sit": [sitting.sitting(tail=tail, eyes=False, coat=coat) for tail in ("rest", "up", "down")]
         + [sitting.sitting(eyes=False, coat=coat, ear_flick=True)],
         "swat.left": [sitting.swat("left", i, coat) for i in range(5)],
@@ -45,16 +47,24 @@ def animations(coat):
         "stretch": [walking.side(walking.STRETCH, coat)],
         "leap": [walking.side(walking.LEAP, coat)],
     }
+    return {name: [coats.eye_colours(g, coat) for g in grids] for name, grids in frames.items()}
 
 
-def face(colours=None):
-    """The eyes and mouths drawn over the sitting frames, by name. `colours` repaints a coat's own mouths."""
+def face(coat=None):
+    """The eyes and mouths drawn over the sitting frames, by name, in a coat's own colours.
+    With no coat, the shared green eyes and cream-muzzled mouths."""
+    colours = coats.REPAINTS.get(coat) if coat in OWN_MOUTHS else None
+
     def own(sprite):
         return [[colours.get(ch, ch) if colours and ch in "Cc" else ch for ch in row] for row in sprite]
 
+    def eyes(sprite):
+        return coats.eye_colours([row[:] for row in sprite], coat)
+
     return {
-        "eyes-open": {(gx, gy): sitting.eye(gx, gy) for gx in (-1, 0, 1) for gy in (-1, 0, 1)},
-        "eyes": {"hunting": sitting.EYE_HUNTING, "happy": sitting.EYE_HAPPY, "closed": sitting.EYE_CLOSED},
+        "eyes-open": {(gx, gy): eyes(sitting.eye(gx, gy)) for gx in (-1, 0, 1) for gy in (-1, 0, 1)},
+        "eyes": {name: eyes(sprite) for name, sprite in (
+            ("hunting", sitting.EYE_HUNTING), ("happy", sitting.EYE_HAPPY), ("closed", sitting.EYE_CLOSED))},
         "mouths": {"open": own(sitting.MOUTH_OPEN), "yawn": own(sitting.MOUTH_YAWN), "tongue": sitting.TONGUE},
         "eyes-at": sitting.EYES,
         "mouth-at": sitting.MOUTH_AT,
@@ -74,7 +84,7 @@ def showcase():
     stamp(asleep, effects.SMALL_Z, 15, 15)
     stamp(asleep, effects.BIG_Z, 20, 7)
     walk = framed(walking.frames()[0])
-    calico = framed(sitting.sitting(1, 0, coat="calico"))
-    black = framed(sitting.sitting(-1, 0, coat="black"))
-    tabby = framed(sitting.sitting(0, 0, coat="brown-tabby"))
+    calico = framed(coats.eye_colours(sitting.sitting(1, 0, coat="calico"), "calico"))
+    black = framed(coats.eye_colours(sitting.sitting(-1, 0, coat="black"), "black"))
+    tabby = framed(coats.eye_colours(sitting.sitting(0, 0, coat="brown-tabby"), "brown-tabby"))
     return [looking, swatting, happy, asleep, walk, calico, black, tabby]

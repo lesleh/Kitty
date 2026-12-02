@@ -67,6 +67,8 @@ The poses draw ginger fur. Every other coat is the same poses recoloured: for ex
 
 The black cat and the brown tabby repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `cat/coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `cat/coat.py`.
 
+Each coat has its own eye colour: green for the ginger, amber for the calico, yellow-gold for the black cat and hazel for the brown tabby. The poses draw green irises, and `EYES` in `cat/coat.py` maps them to each coat's colours. A coat gets its own eye images only where its eyes look different, so eyes with no iris showing, such as closed ones, stay shared.
+
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
 After changing a script, rebuild the art. This writes a PNG image for every frame, eye, mouth and effect into `Kitty/Assets.xcassets/Cat`, writes `Kitty/Pets/Cat/CatArt.swift` to say which image is which, and redraws the image at the top of this README:
@@ -116,7 +118,7 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 A new coat for the cat is mostly art:
 
 1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/cat/coat.py`, as the black cat does.
-2. Add the coat's name to `COATS` in `tools/art/cat/coat.py` and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`.
+2. Add the coat's name to `COATS` in `tools/art/cat/coat.py`, with its eye colours in `EYES`, and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`. New eye colours need their own letters in `tools/art/cat/palette.py`.
 3. Run `python3 tools/art/build.py`.
 4. Add a case to `Pet` in `Kitty/Pets/Pet.swift`, with the cat as its species and the new coat as its art.
 

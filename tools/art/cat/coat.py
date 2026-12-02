@@ -21,6 +21,22 @@ BLACK_CAT = {"H": "J", "O": "K", "M": "L", "T": "U", "S": "L", "C": "K", "c": "L
 BROWN_TABBY = {"H": "A", "O": "B", "M": "N", "T": "Y", "S": "V", "C": "a", "c": "b"}
 # Coats that repaint the whole pet, muzzle included, rather than recolouring patches of fur.
 REPAINTS = {"black": BLACK_CAT, "brown-tabby": BROWN_TABBY}
+# Each coat's iris colours, in place of the green the poses draw ("G", and "g" in shadow).
+EYES = {
+    "ginger": {},  # green
+    "calico": {"G": "I", "g": "i"},  # amber
+    "black": {"G": "Q", "g": "q"},  # yellow-gold
+    "brown-tabby": {"G": "e", "g": "f"},  # hazel
+}
+
+
+def eye_colours(g, coat):
+    """Recolours the irises in a grid for one coat, in place, and returns the grid."""
+    colours = EYES.get(coat, {})
+    for row in g:
+        for x, ch in enumerate(row):
+            row[x] = colours.get(ch, ch)
+    return g
 
 
 def patch(part, cx, cy, rx, ry, colours):
