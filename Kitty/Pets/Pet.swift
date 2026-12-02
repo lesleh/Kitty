@@ -6,6 +6,7 @@ enum Pet: String, CaseIterable, Identifiable {
     case calicoCat
     case blackCat
     case brownTabbyCat
+    case sphynxCat
 
     /// The user defaults key for the chosen pet.
     static let storageKey = "pet"
@@ -20,6 +21,7 @@ enum Pet: String, CaseIterable, Identifiable {
         case .calicoCat: "Calico cat"
         case .blackCat: "Black cat"
         case .brownTabbyCat: "Brown tabby cat"
+        case .sphynxCat: "Sphynx cat"
         }
     }
 
@@ -30,7 +32,7 @@ enum Pet: String, CaseIterable, Identifiable {
 
     var species: any Species {
         switch self {
-        case .gingerCat, .calicoCat, .blackCat, .brownTabbyCat: Cat()
+        case .gingerCat, .calicoCat, .blackCat, .brownTabbyCat, .sphynxCat: Cat()
         }
     }
 
@@ -40,6 +42,7 @@ enum Pet: String, CaseIterable, Identifiable {
         case .calicoCat: CatArt.calico
         case .blackCat: CatArt.black
         case .brownTabbyCat: CatArt.brownTabby
+        case .sphynxCat: CatArt.sphynx
         }
     }
 }

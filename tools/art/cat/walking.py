@@ -1,5 +1,6 @@
 """The cat walking right, side on with a three-quarter head, in a four-frame step cycle."""
 from cat import coat as coats
+from cat.sitting import inner_ears
 from pixels import grid, ground_shadow, stamp
 from shapes import Canvas
 
@@ -77,14 +78,16 @@ def walk(i, coat="ginger"):
 
     leg("farfront", front_x + 2, far_front, "furdark")
     leg("farback", back_x + 2, far_back, "furdark")
-    c.capsule("tail", [(4, 21 + b), (2.2, 15 + b), (2.8, 10 + b), (5, 7.5 + b)], [1.8, 1.7, 1.6, 1.5])
+    c.capsule("tail", [(4, 21 + b), (2.2, 15 + b), (2.8, 10 + b), (5, 7.5 + b)], coats.tail([1.8, 1.7, 1.6, 1.5], coat))
     c.ellipse("body", 12.5, 21.5 + b, 9, 5)
     c.ellipse("body", 7.5, 21.5 + b, 5, 5.3)
     leg("nearback", back_x, near_back, "fur")
     leg("nearfront", front_x, near_front, "fur")
     c.ellipse("head", 22, 14.5 + b, 8.5, 7.3)
-    c.poly("head", [(14.2, 12 + b), (15.2, 3.5 + b), (20.5, 8.2 + b)])
-    c.poly("head", [(23.5, 7.8 + b), (28.5, 3 + b), (29.8, 11 + b)])
+    ears = [coats.ear([(14.2, 12 + b), (15.2, 3.5 + b), (20.5, 8.2 + b)], coat),
+            coats.ear([(23.5, 7.8 + b), (28.5, 3 + b), (29.8, 11 + b)], coat)]
+    for ear in ears:
+        c.poly("head", ear)
     g = c.render()
 
     # cream paws: the bottom rows of each near leg, above the outline
@@ -95,9 +98,12 @@ def walk(i, coat="ginger"):
                 if c.part[y][x] == name and g[y][x] not in "XS":
                     g[y][x] = "C" if y == rows[-3] else "c"
 
-    for x, y, ch in ((16, 7, "P"), (16, 8, "P"), (17, 8, "p"), (16, 9, "C"), (27, 6, "P"), (27, 7, "p"), (26, 7, "P")):
-        if g[y + b][x] != ".":
-            g[y + b][x] = ch
+    if coats.big_ears(coat):
+        inner_ears(c, g, ears)
+    else:
+        for x, y, ch in ((16, 7, "P"), (16, 8, "P"), (17, 8, "p"), (16, 9, "C"), (27, 6, "P"), (27, 7, "p"), (26, 7, "P")):
+            if g[y + b][x] != ".":
+                g[y + b][x] = ch
     stamp(g, NEAR_EYE, 18, 11 + b)
     stamp(g, FAR_EYE, 25, 11 + b)
     stamp(g, MUZZLE, 23, 16 + b)
@@ -172,13 +178,16 @@ def side(spec, coat="ginger"):
     c = Canvas(32, 32)
     for name, hip, foot, ramp in spec["legs"][:2]:
         c.capsule(name, [hip, foot], [2.0, 1.7], ramp=ramp)
-    c.capsule("tail", *spec["tail"])
+    path, radii = spec["tail"]
+    c.capsule("tail", path, coats.tail(radii, coat))
     c.capsule("body", *spec["body"])
     for name, hip, foot, ramp in spec["legs"][2:]:
         c.capsule(name, [hip, foot], [2.0, 1.7], ramp=ramp)
     c.ellipse("head", 22 + hx, 14.5 + hy, 8.5, 7.3)
-    c.poly("head", [(14.2 + hx, 12 + hy), (15.2 + hx, 3.5 + hy), (20.5 + hx, 8.2 + hy)])
-    c.poly("head", [(23.5 + hx, 7.8 + hy), (28.5 + hx, 3 + hy), (29.8 + hx, 11 + hy)])
+    ears = [coats.ear([(14.2 + hx, 12 + hy), (15.2 + hx, 3.5 + hy), (20.5 + hx, 8.2 + hy)], coat),
+            coats.ear([(23.5 + hx, 7.8 + hy), (28.5 + hx, 3 + hy), (29.8 + hx, 11 + hy)], coat)]
+    for ear in ears:
+        c.poly("head", ear)
     g = c.render()
 
     # cream paws: the two pixels at the end of each near leg
@@ -188,9 +197,12 @@ def side(spec, coat="ginger"):
                 for x in range(32):
                     if c.part[y][x] == name and g[y][x] not in "XS" and (x + .5 - foot[0]) ** 2 + (y + .5 - foot[1]) ** 2 <= 2.2:
                         g[y][x] = "C"
-    for x, y, ch in ((16, 7, "P"), (16, 8, "P"), (17, 8, "p"), (16, 9, "C"), (27, 6, "P"), (27, 7, "p"), (26, 7, "P")):
-        if 0 <= y + hy < 32 and g[y + hy][x + hx] != ".":
-            g[y + hy][x + hx] = ch
+    if coats.big_ears(coat):
+        inner_ears(c, g, ears)
+    else:
+        for x, y, ch in ((16, 7, "P"), (16, 8, "P"), (17, 8, "p"), (16, 9, "C"), (27, 6, "P"), (27, 7, "p"), (26, 7, "P")):
+            if 0 <= y + hy < 32 and g[y + hy][x + hx] != ".":
+                g[y + hy][x + hx] = ch
     near, far = spec["eyes"]
     stamp(g, near, 18 + hx, 11 + hy)
     stamp(g, far, 25 + hx, 11 + hy)

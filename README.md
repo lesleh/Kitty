@@ -2,7 +2,7 @@
 
 A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at it when it gets close, greets you with a heart when you click it, wanders about, and curls up to sleep when you leave it alone.
 
-![The ginger cat sitting, swatting, meowing with a heart, asleep and walking, then the calico, black and brown tabby cats](docs/kitty.png)
+![The ginger cat sitting, swatting, meowing with a heart, asleep and walking, then the calico, black, brown tabby and Sphynx cats](docs/kitty.png)
 
 ## Behaviour
 
@@ -20,7 +20,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
-There are four cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, and a brown tabby. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
+There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
 
 Kitty has no Dock icon. Right-click the cat for **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
@@ -65,9 +65,11 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 
 The poses draw ginger fur. Every other coat is the same poses recoloured: for example, the calico is white with an orange patch on one ear, a black patch on the other, a black saddle and a black tail. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
 
-The black cat and the brown tabby repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `cat/coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `cat/coat.py`.
+The black cat, the brown tabby and the Sphynx repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `cat/coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `cat/coat.py`. The Sphynx turns the stripes into wrinkles.
 
-Each coat has its own eye colour: green for the ginger, amber for the calico, yellow-gold for the black cat and hazel for the brown tabby. The poses draw green irises, and `EYES` in `cat/coat.py` maps them to each coat's colours. A coat gets its own eye images only where its eyes look different, so eyes with no iris showing, such as closed ones, stay shared.
+The Sphynx also has a different shape: bigger ears and a thinner tail, from `SHAPES` in `cat/coat.py`. Each pose draws its ears and tail through `coats.ear` and `coats.tail`, which apply the shape. Bigger ears are too big for the hand-placed pink inside the usual ears, so their pink is worked out from each ear's shape.
+
+Each coat has its own eye colour: green for the ginger, amber for the calico, yellow-gold for the black cat, hazel for the brown tabby and aqua for the Sphynx. The poses draw green irises, and `EYES` in `cat/coat.py` maps them to each coat's colours. A coat gets its own eye images only where its eyes look different, so eyes with no iris showing, such as closed ones, stay shared.
 
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
@@ -117,7 +119,7 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 
 A new coat for the cat is mostly art:
 
-1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/cat/coat.py`, as the black cat does.
+1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/cat/coat.py`, as the black cat does. For a cat of a different shape, such as the Sphynx, add its ears and tail to `SHAPES`.
 2. Add the coat's name to `COATS` in `tools/art/cat/coat.py`, with its eye colours in `EYES`, and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`. New eye colours need their own letters in `tools/art/cat/palette.py`.
 3. Run `python3 tools/art/build.py`.
 4. Add a case to `Pet` in `Kitty/Pets/Pet.swift`, with the cat as its species and the new coat as its art.

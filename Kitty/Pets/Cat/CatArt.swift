@@ -247,6 +247,67 @@ enum CatArt {
         effectsRows: 10
     )
 
+    /// The Sphynx: hairless pink skin with wrinkles, big ears and a thin tail.
+    static let sphynx = PetArt(
+        animations: [
+            "sit": [
+                Sprite("cat-sphynx-sit-0", shadow: 6..<30),
+                Sprite("cat-sphynx-sit-1", shadow: 6..<30),
+                Sprite("cat-sphynx-sit-2", shadow: 6..<30),
+                Sprite("cat-sphynx-sit-3", shadow: 6..<30),
+            ],
+            "swat.left": [
+                Sprite("cat-sphynx-swat-left-0", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-left-1", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-left-2", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-left-3", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-left-4", shadow: 6..<30),
+            ],
+            "swat.right": [
+                Sprite("cat-sphynx-swat-right-0", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-right-1", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-right-2", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-right-3", shadow: 6..<30),
+                Sprite("cat-sphynx-swat-right-4", shadow: 6..<30),
+            ],
+            "sleep": [
+                Sprite("cat-sphynx-sleep-0", shadow: 5..<30),
+                Sprite("cat-sphynx-sleep-1", shadow: 5..<30),
+            ],
+            "walk": [
+                Sprite("cat-sphynx-walk-0", shadow: 3..<27),
+                Sprite("cat-sphynx-walk-1", shadow: 3..<27),
+                Sprite("cat-sphynx-walk-2", shadow: 3..<27),
+                Sprite("cat-sphynx-walk-3", shadow: 3..<27),
+            ],
+            "groom": [
+                Sprite("cat-sphynx-groom-0", shadow: 6..<30),
+                Sprite("cat-sphynx-groom-1", shadow: 6..<30),
+                Sprite("cat-sphynx-groom-2", shadow: 6..<30),
+                Sprite("cat-sphynx-groom-3", shadow: 6..<30),
+            ],
+            "knead": [
+                Sprite("cat-sphynx-knead-0", shadow: 6..<30),
+                Sprite("cat-sphynx-knead-1", shadow: 6..<30),
+            ],
+            "crouch": [
+                Sprite("cat-sphynx-crouch-0", shadow: 6..<30),
+                Sprite("cat-sphynx-crouch-1", shadow: 6..<30),
+            ],
+            "stretch": [Sprite("cat-sphynx-stretch-0", shadow: 3..<29)],
+            "leap": [Sprite("cat-sphynx-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-sphynx-walk-0", shadow: 3..<27),
+                Sprite("cat-sphynx-walk-1", shadow: 3..<27),
+                Sprite("cat-sphynx-walk-2", shadow: 3..<27),
+                Sprite("cat-sphynx-walk-3", shadow: 3..<27),
+            ],
+        ],
+        face: sphynxFace,
+        effects: effects,
+        effectsRows: 10
+    )
+
     /// The cat's green eyes and cream-muzzled mouths, for coats without their own.
     static let face = PetArt.Face(
         eyesOpen: [
@@ -350,6 +411,33 @@ enum CatArt {
             "open": Sprite("cat-brown-tabby-mouth-open"),
             "yawn": Sprite("cat-brown-tabby-mouth-yawn"),
             "tongue": Sprite("cat-brown-tabby-mouth-tongue"),
+        ],
+        eyesAt: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
+        mouthAt: PetArt.Point(x: 13, y: 15)
+    )
+
+    /// The eyes and mouths for the sphynx coat.
+    static let sphynxFace = PetArt.Face(
+        eyesOpen: [
+            Gaze(x: -1, y: -1): Sprite("cat-sphynx-eyes-open-left-up"),
+            Gaze(x: -1, y: 0): Sprite("cat-sphynx-eyes-open-left-middle"),
+            Gaze(x: -1, y: 1): Sprite("cat-sphynx-eyes-open-left-down"),
+            Gaze(x: 0, y: -1): Sprite("cat-sphynx-eyes-open-middle-up"),
+            Gaze(x: 0, y: 0): Sprite("cat-sphynx-eyes-open-middle-middle"),
+            Gaze(x: 0, y: 1): Sprite("cat-sphynx-eyes-open-middle-down"),
+            Gaze(x: 1, y: -1): Sprite("cat-sphynx-eyes-open-right-up"),
+            Gaze(x: 1, y: 0): Sprite("cat-sphynx-eyes-open-right-middle"),
+            Gaze(x: 1, y: 1): Sprite("cat-sphynx-eyes-open-right-down"),
+        ],
+        eyes: [
+            "hunting": Sprite("cat-sphynx-eyes-hunting"),
+            "happy": Sprite("cat-eyes-happy"),
+            "closed": Sprite("cat-eyes-closed"),
+        ],
+        mouths: [
+            "open": Sprite("cat-sphynx-mouth-open"),
+            "yawn": Sprite("cat-sphynx-mouth-yawn"),
+            "tongue": Sprite("cat-sphynx-mouth-tongue"),
         ],
         eyesAt: [PetArt.Point(x: 9, y: 10), PetArt.Point(x: 18, y: 10)],
         mouthAt: PetArt.Point(x: 13, y: 15)

@@ -40,6 +40,14 @@ COLOURS = {
     "q": (186, 146, 40, 255),  # black cat: yellow-gold iris shadow
     "e": (172, 168, 84, 255),  # brown tabby: hazel iris
     "f": (122, 110, 56, 255),  # brown tabby: hazel iris shadow
+    "j": (252, 222, 206, 255),  # sphynx: skin highlight
+    "s": (238, 190, 172, 255),  # sphynx: skin
+    "d": (214, 154, 142, 255),  # sphynx: skin shadow
+    "v": (166, 106, 106, 255),  # sphynx: soft inner line
+    "u": (200, 138, 130, 255),  # sphynx: wrinkles
+    "l": (255, 236, 226, 255),  # sphynx: pale muzzle and paws
+    "t": (128, 214, 192, 255),  # sphynx: aqua iris
+    "y": (62, 150, 140, 255),  # sphynx: aqua iris shadow
     "k": (26, 19, 38, 255),  # pupil
     "W": (255, 255, 255, 255),  # eye glint and claws
     "w": (255, 255, 255, 153),  # motion blur behind a swat

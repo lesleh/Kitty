@@ -15,6 +15,7 @@ COAT_DOCS = {
     "calico": "The calico: white, with orange and black patches.",
     "black": "The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.",
     "brown-tabby": "The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.",
+    "sphynx": "The Sphynx: hairless pink skin with wrinkles, big ears and a thin tail.",
 }
 # Coats whose mouths need their own colours, because the shared ones have a cream muzzle.
 OWN_MOUTHS = set(coats.REPAINTS)
@@ -72,7 +73,7 @@ def face(coat=None):
 
 
 def showcase():
-    """The README image: the ginger cat sitting, swatting, meowing, asleep and walking, then the other coats."""
+    """The README image: the ginger cat sitting, swatting, meowing, asleep and walking, then the other cats."""
     def framed(g):
         return blank(32, EFFECTS_ROWS) + [row[:] for row in g]
 
@@ -87,4 +88,5 @@ def showcase():
     calico = framed(coats.eye_colours(sitting.sitting(1, 0, coat="calico"), "calico"))
     black = framed(coats.eye_colours(sitting.sitting(-1, 0, coat="black"), "black"))
     tabby = framed(coats.eye_colours(sitting.sitting(0, 0, coat="brown-tabby"), "brown-tabby"))
-    return [looking, swatting, happy, asleep, walk, calico, black, tabby]
+    sphynx = framed(coats.eye_colours(sitting.sitting(1, 0, coat="sphynx"), "sphynx"))
+    return [looking, swatting, happy, asleep, walk, calico, black, tabby, sphynx]

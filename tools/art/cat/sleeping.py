@@ -1,5 +1,6 @@
 """The cat curled up asleep, facing left, in two breathing frames."""
 from cat import coat as coats
+from cat.sitting import inner_ears
 from pixels import ground_shadow
 from shapes import Canvas
 
@@ -39,12 +40,16 @@ def sleeping(breath, coat="ginger"):
     c.ellipse("body", 19.5, 26 - b / 2, 9, 4.5 + b / 2)
     c.ellipse("body", 21.5, 25 - b / 2, 6.5, 5 + b / 2)
     c.ellipse("paw", 9.5, 29, 3, 1.6, ramp="cream")
-    c.capsule("tail", [(31, 27.5), (27.5, 29.4), (18, 29.6), (12, 29.2)], [1.5, 1.8, 1.8, 1.5])
+    c.capsule("tail", [(31, 27.5), (27.5, 29.4), (18, 29.6), (12, 29.2)], coats.tail([1.5, 1.8, 1.8, 1.5], coat))
     c.ellipse("head", 9.5, 24.6, 6.6, 5.2)
-    c.poly("head", [(3.4, 22.2), (3.9, 16.7), (8.7, 20.2)])
-    c.poly("head", [(9.7, 19.7), (13.5, 16.2), (14.8, 21.6)])
+    ears = [coats.ear([(3.4, 22.2), (3.9, 16.7), (8.7, 20.2)], coat),
+            coats.ear([(9.7, 19.7), (13.5, 16.2), (14.8, 21.6)], coat)]
+    for ear in ears:
+        c.poly("head", ear)
     g = c.render()
-    for (x, y), ch in EARS_INNER + list(FACE.items()):
+    if coats.big_ears(coat):
+        inner_ears(c, g, ears)
+    for (x, y), ch in (list(FACE.items()) if coats.big_ears(coat) else EARS_INNER + list(FACE.items())):
         g[y][x] = ch
     for x, y in BACK_STRIPES:
         if g[y - breath][x] in "HOM":

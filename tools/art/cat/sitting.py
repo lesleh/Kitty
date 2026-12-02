@@ -146,6 +146,15 @@ def inside_triangle(px, py, triangle, shrink=1.0):
     return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
 
 
+def inner_ears(c, g, ears):
+    """Pink inside each ear, worked out from the ear's shape."""
+    for y in range(len(g)):
+        for x in range(len(g[0])):
+            if c.part[y][x] == "head" and g[y][x] not in "XS" and any(
+                    inside_triangle(x + .5, y + .5, ear, 0.45) for ear in ears):
+                g[y][x] = "P"
+
+
 def tail_rings(c, g, path):
     """Tabby rings: every other 2.5px stretch along the tail, measured from where it leaves the body."""
     lengths = [0]
@@ -166,7 +175,7 @@ def tail_rings(c, g, path):
                 g[y][x] = coats.STRIPE
 
 
-def body(tail="rest", pose=None):
+def body(tail="rest", pose=None, coat="ginger"):
     """Blocks out, outlines and shades the sitting cat. pose comes from swat_pose, or None to sit still."""
     pose = pose or {}
     hx, hy = pose.get("lean", 0), pose.get("drop", 0)
@@ -179,10 +188,12 @@ def body(tail="rest", pose=None):
     ears = [[(x + hx, y + hy) for x, y in ears], [(32 - x + hx, y + hy) for x, y in ears]]
     if pose.get("ear_flick"):
         ears[1] = [(x + hx, y + hy) for x, y in EAR_FLICK_RIGHT]
+    ears = [coats.ear(triangle, coat) for triangle in ears]
     lift_left, lift_right = pose.get("lift_legs", (0, 0))
 
     c = Canvas(32, 32)
-    c.capsule("tail", *TAIL_PATHS[tail])
+    path, radii = TAIL_PATHS[tail]
+    c.capsule("tail", path, coats.tail(radii, coat))
     c.ellipse("body", 16 + tx, 23.5 + ty, 6.3, 6)
     c.ellipse("body", 11.2, 26.6, 4.3, 3.6)
     c.ellipse("body", 20.8, 26.6, 4.3, 3.6)
@@ -282,13 +293,12 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
             g[y][x] = ch
 
     # inner ears: hand-placed for upright ears, worked out from the ear's shape for any other
-    auto_ears = ears if pose.get("ears_back") else ears[1:] if pose.get("ear_flick") else []
-    for y in range(32):
-        for x in range(32):
-            if c.part[y][x] == "head" and g[y][x] not in "XS" and any(
-                    inside_triangle(x + .5, y + .5, ear, 0.45) for ear in auto_ears):
-                g[y][x] = "P"
-    if not pose.get("ears_back"):
+    if pose.get("ears_back") or coats.big_ears(coat):
+        auto_ears = ears
+    else:
+        auto_ears = ears[1:] if pose.get("ear_flick") else []
+    inner_ears(c, g, auto_ears)
+    if not (pose.get("ears_back") or coats.big_ears(coat)):
         upright = [(x, y) for x, y in ((9, 4), (9, 5), (10, 5), (10, 6), (22, 4), (22, 5), (21, 5), (21, 6))
                    if x < 16 or not pose.get("ear_flick")]
         for x, y in upright:
@@ -338,7 +348,7 @@ def finish(c, g, ears, pose, eye_sprites, coat="ginger"):
 def sitting(gx=0, gy=0, tail="rest", eyes=True, coat="ginger", ear_flick=False):
     """The sitting cat. With eyes=False the eyes are left for the app to draw."""
     pose = {"ear_flick": True} if ear_flick else {}
-    c, g, ears = body(tail, pose)
+    c, g, ears = body(tail, pose, coat)
     return finish(c, g, ears, pose, [eye(gx, gy)] * 2 if eyes else None, coat)
 
 
@@ -367,28 +377,28 @@ GROOM_FRAMES = [
 def groom(index, coat="ginger"):
     """One grooming frame, eyes closed in concentration."""
     pose = dict(GROOM_FRAMES[index], side="left")
-    c, g, ears = body("rest", pose)
+    c, g, ears = body("rest", pose, coat)
     return finish(c, g, ears, pose, [EYE_CLOSED] * 2, coat)
 
 
 def knead(index, coat="ginger"):
     """Kneading: one front paw lifted, then the other. The app draws the eyes."""
     pose = {"lift_legs": [(3, 0), (0, 3)][index]}
-    c, g, ears = body("rest", pose)
+    c, g, ears = body("rest", pose, coat)
     return finish(c, g, ears, pose, None, coat)
 
 
 def crouch(index, coat="ginger"):
     """Crouched low with ears back, shifting from side to side before a pounce."""
     pose = dict(lean=[-1, 1][index], drop=1, ears_back=True)
-    c, g, ears = body("rest", pose)
+    c, g, ears = body("rest", pose, coat)
     return finish(c, g, ears, pose, [EYE_HUNTING] * 2, coat)
 
 
 def swat(side, index, coat="ginger"):
     """One frame of a swat, with the wide hunting eyes drawn in, since the head moves."""
     pose = swat_pose(side, index)
-    c, g, ears = body(pose.get("tail", "rest"), pose)
+    c, g, ears = body(pose.get("tail", "rest"), pose, coat)
     return finish(c, g, ears, pose, [EYE_HUNTING] * 2, coat)
 
 

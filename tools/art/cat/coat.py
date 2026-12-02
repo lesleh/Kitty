@@ -4,7 +4,7 @@ The poses draw ginger fur ("H", "O" and "M", light to dark). A coat maps those l
 colours. Patches are ellipses tied to a body part, so they stay in place as the cat moves.
 """
 
-COATS = ["ginger", "calico", "black", "brown-tabby"]
+COATS = ["ginger", "calico", "black", "brown-tabby", "sphynx"]
 
 # Tabby stripes get their own letter, so a coat can colour them apart from the fur's shadow.
 STRIPE = "T"
@@ -19,15 +19,41 @@ BLACK = {"H": "E", "O": "D", "M": "F", "T": "F"}
 BLACK_CAT = {"H": "J", "O": "K", "M": "L", "T": "U", "S": "L", "C": "K", "c": "L"}
 # A brown tabby all over: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.
 BROWN_TABBY = {"H": "A", "O": "B", "M": "N", "T": "Y", "S": "V", "C": "a", "c": "b"}
+# A hairless Sphynx: pink skin, with wrinkles where the other coats have stripes, and a pale muzzle.
+SPHYNX = {"H": "j", "O": "s", "M": "d", "T": "u", "S": "v", "C": "l", "c": "j"}
 # Coats that repaint the whole pet, muzzle included, rather than recolouring patches of fur.
-REPAINTS = {"black": BLACK_CAT, "brown-tabby": BROWN_TABBY}
+REPAINTS = {"black": BLACK_CAT, "brown-tabby": BROWN_TABBY, "sphynx": SPHYNX}
 # Each coat's iris colours, in place of the green the poses draw ("G", and "g" in shadow).
 EYES = {
     "ginger": {},  # green
     "calico": {"G": "I", "g": "i"},  # amber
     "black": {"G": "Q", "g": "q"},  # yellow-gold
     "brown-tabby": {"G": "e", "g": "f"},  # hazel
+    "sphynx": {"G": "t", "g": "y"},  # aqua
 }
+# Coats with a cat of a different shape: how much bigger the ears are, and how thick the tail is.
+SHAPES = {"sphynx": {"ears": 1.25, "tail": 0.65}}
+
+
+def ear(triangle, coat):
+    """An ear triangle for one coat, its tip in the middle. Bigger ears grow out from the middle of their
+    base, but the tip stays inside the frame."""
+    grow = SHAPES.get(coat, {}).get("ears", 1)
+    (ax, ay), (_, top), (cx, cy) = triangle
+    mx, my = (ax + cx) / 2, (ay + cy) / 2
+    near, (tx, ty), far = [(mx + (x - mx) * grow, my + (y - my) * grow) for x, y in triangle]
+    return [near, (tx, max(ty, min(top, 0.6))), far]
+
+
+def big_ears(coat):
+    """Whether a coat's ears are too big for the hand-placed pink inside the usual ears."""
+    return SHAPES.get(coat, {}).get("ears", 1) != 1
+
+
+def tail(radii, coat):
+    """A tail's radii for one coat."""
+    thick = SHAPES.get(coat, {}).get("tail", 1)
+    return [r * thick for r in radii]
 
 
 def eye_colours(g, coat):
