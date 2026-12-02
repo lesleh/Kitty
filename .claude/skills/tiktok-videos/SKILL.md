@@ -49,7 +49,7 @@ The desktop behind every video is `tools/video/desktop.webp`, and `make-video.sh
 
 You cannot hear the audio or watch the video. Check by measuring and by looking at frames, then tell the user what only listening can confirm.
 
-1. Before you change anything, save the md5 of every existing video and mix: `md5 -q build/video/kitty-tiktok*.mp4 build/video/mix*-14.wav`. After the render, the videos you did not mean to change must match. A change to the shared music changes them all, so say so.
+1. Before you change anything, save the md5 of every existing video and mix: `md5 -r build/video/kitty-tiktok*.mp4 build/video/mix*-14.wav`. After the render, the videos you did not mean to change must match. A change to the shared music changes them all, so say so. The AAC encoder sometimes gives different bytes for the same picture and sound, so if only an `.mp4` differs while its mix and picture match, render again before you blame your change.
 2. Make a contact sheet of the new video, a frame every third of a second, with ffmpeg's `select` and `tile` filters. Look at every frame. No caption may cover the cat, a heart or an icon. In the opening the Dock must show above TikTok's username and caption, which the `opening` camera in `picture/main.swift` does.
 3. Make a sheet of the last 8 frames and the first 4 frames. The loop must flow straight through, with nothing jumping.
 4. Measure the loudness with `ffmpeg -i <video> -af ebur128=peak=true -f null -`. The integrated loudness must be about -14 LUFS, and the peak must stay under 0 dBFS.

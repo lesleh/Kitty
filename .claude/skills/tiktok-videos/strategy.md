@@ -13,6 +13,7 @@ The user reads these numbers from TikTok's analytics. Add new results to this ta
 | `cursor` v2 and v3, with faster openings | - | - | - | - | Not posted |
 | `coats` | - | - | - | - | No numbers shared yet |
 | `sphynx`, the guessing game | - | - | - | - | Posted 2 December 2026, no numbers yet |
+| `yarn`, squash and an air swat (Desktop file `kitty-tiktok-yarn.mp4`) | - | - | - | - | Made 2 December 2026, not posted yet |
 
 The account had 96 followers before these posts, and posts rarely.
 
@@ -32,6 +33,7 @@ Most viewers leave in the first 2 seconds. What the data and the user's feedback
 - Something on every half-beat for the first 2 seconds: a hit, a whoosh on each cut, a pop on each caption. The user's view: the Dock video did better because it was "more flashy, more sound effects that are timed to the music".
 - A reason to stay. A flash-forward of the best moments, a promise ("wait for the pounce"), or an open question that the drop answers ("which cat got chosen??").
 - One short hook caption, readable in half a second.
+- Write hooks for cat people, not developers. The user turned down "my desktop cat learned *yarn*" as a nerdy pun on the Yarn package manager, and then 3 plain hooks as boring. They chose the silly pun "my Mac cat is *having a ball*". Offer puns and silly lines first.
 - Show the Dock clearly early on, so viewers see it is a Mac app and not a drawing.
 
 ## Loops
@@ -62,7 +64,7 @@ Every video uses the same theme, so post with the original audio. All the videos
 
 ## Ideas not made yet
 
-- A new behaviour as a "my desktop cat learned something" series. The ball of yarn is the first, in [lesleh/Kitty#2](https://github.com/lesleh/Kitty/issues/2). Build the feature in the app first, then film it. Open on the swat and end with the ball bouncing back to the cat, so it loops.
+- A new behaviour as a "my desktop cat learned something" series. The ball of yarn is the first, made as the `yarn` video. Build the feature in the app first, then film it, and keep to what the app does: the yarn video's bats stay inside the app's limits, and its ball moves with the app's own physics.
 - A Siamese that develops like a photo. Siamese kittens are born white, and the points darken from the coldest parts first. It can end on a loud yowl, the first meow in any video.
 - "POV: you got a Siamese", or any breed: owners send these to friends.
 - "3 weird things about" a breed, acted out, with the best one last.
