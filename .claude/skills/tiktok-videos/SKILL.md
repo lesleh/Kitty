@@ -25,14 +25,15 @@ The plan is done when every second from 0 to 20 has a beat in the table, frame 0
 
 ## Build it
 
-A new video touches 4 files and adds 1. Follow how the `sphynx` video does it:
+A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touches 3. Follow how the `sphynx` video does it:
 
-- `shared.swift`: a case in `Video`, and a cue enum with every moment the picture and sound share
-- `picture/main.swift`: the scene and the captions
-- `sound/main.swift`: a case in `effects(_:)`
+- `<date>-<video>.swift`: the whole video. At the top, a cue enum with every moment the picture and sound share. Under `#if PICTURE`, its scenes, a `<video>Scene(_:)` that picks between them, and its captions. Under `#if SOUND`, an `Effects` extension with a `<video>()` method that adds its sound effects
+- `shared.swift`: a case in `Video`
+- `picture/main.swift`: the video's case in `scene(_:)` and `captions`
+- `sound/main.swift`: the video's case in `effects(_:)`
 - `<date>-<video>.sh`: a new script that makes only this video, named for the day it is made as `YYYY-MM-DD`, such as `2026-12-02-yarn.sh`. Copy another video's script: it sources `lib.sh` and calls `make_video <video>`. A video that needs sprites of its own defines `draw_sprites`, as `2026-12-02-sphynx.sh` does
 
-Steps every video shares go in `lib.sh`, not in a video's script. Render only the video you are working on.
+Code every video shares goes in `shared.swift`, `picture/main.swift` or `sound/main.swift`, and steps every video shares go in `lib.sh`, not in a video's files. Change an older video's file only when the user asks for a change to that video. Render only the video you are working on.
 
 Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar every 2 seconds. Use `Music.breakdown` (13 seconds) for the hush before the payoff and `Music.drop` (14 seconds) for the payoff itself.
 
