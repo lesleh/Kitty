@@ -76,19 +76,24 @@ enum Seed {
     static let crash: UInt64 = 0x3c6e_f372_fe94_f82b
 }
 
-/// Original chiptune at 120 beats a minute: F, C, Dm, Bb, one bar each. The 10 bars end on C,
-/// so the loop resolves back into F. Drums drop out for the nap and come back on the wake.
+/// Original chiptune at 120 beats a minute, in 10 bars of 2 seconds: F, C, Dm, Bb, twice, then a Gm, C7
+/// turnaround whose tune climbs into the first bar, so the loop pulls back into the start. The drums drop
+/// out for the breakdown and come back on the drop.
 
 func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     let track = Track(seconds: duration)
     let beat = 0.5
     let breakdown = Music.breakdown..<Music.drop
-    let chords = [[65, 69, 72], [60, 64, 67], [62, 65, 69], [58, 62, 65]]
-    let roots = [53, 48, 50, 46]
+    // F, C, Dm and Bb, then the turnaround: Gm and C7.
+    let chords = [[65, 69, 72], [60, 64, 67], [62, 65, 69], [58, 62, 65], [62, 67, 70], [60, 64, 70]]
+    let roots = [53, 48, 50, 46, 43, 48]
     let melody: [[Int?]] = [
         [72, nil, 69, nil, 72, 74, 72, nil], [67, nil, 64, nil, 67, 69, 67, nil],
         [69, nil, 65, nil, 69, 72, 74, nil], [72, nil, 70, nil, 69, nil, 65, nil],
+        [70, nil, 67, nil, 70, 72, 70, nil], [67, nil, 64, nil, 67, 69, 70, 71],
     ]
+    // Which chord each bar plays.
+    let form = [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]
     for b in 0..<Int(duration / beat) where parts.contains(.drums) {
         let t = Double(b) * beat
         guard !breakdown.contains(t) else { continue }
@@ -112,15 +117,15 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     }
 
     for bar in 0..<Int(duration / 2) {
-        let chord = chords[bar % 4]
+        let chord = chords[form[bar]]
         for step in 0..<8 {
             let t = Double(bar) * 2 + Double(step) * 0.25
             let quiet = breakdown.contains(t)
             if !quiet && parts.contains(.bass) {
-                let bassNote = midi(roots[bar % 4] + (step % 2) * 12)
+                let bassNote = midi(roots[form[bar]] + (step % 2) * 12)
                 track.add(at: t, length: 0.24, gain: 0.24) { u in triangle(u * bassNote) * exp(-u * 6) }
             }
-            if !quiet && parts.contains(.melody), let note = melody[bar % 4][step] {
+            if !quiet && parts.contains(.melody), let note = melody[form[bar]][step] {
                 let f = midi(note + 12)
                 track.add(at: t, length: 0.24, gain: 0.07) { u in
                     square(u * f * (1 + 0.004 * sin(u * 35))) * min(1, u * 200) * exp(-u * 5)
