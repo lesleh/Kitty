@@ -1,6 +1,6 @@
 // Draws the picture of a TikTok video: 20 seconds, vertical, with the cats drawn from the app's own
 // sprites, sitting on the Dock of a real desktop screenshot.
-// Run it through tools/video/make-video.sh, which builds it with shared.swift and encodes the output with ffmpeg.
+// Run it through a video's script, such as tools/video/2026-12-01-cursor.sh, which builds it with shared.swift and encodes the output with ffmpeg.
 //
 //   picture <repo> <screenshot> [cursor|coats|sphynx|yarn] [stages-dir]
 //       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites.

@@ -15,7 +15,7 @@ Every video uses one 20-second chiptune theme, made sample by sample in `sound/m
 - Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".
 - Change the length only in whole 2-second bars, and keep it in step with `duration` in `shared.swift`.
 - Keep the bass above about 100 Hz. Phone speakers barely play anything lower, so a deeper bass disappears on TikTok.
-- The music is mixed at half volume (`volume=0.5` in `make-sound.sh`) under the sound effects. The user found it too loud before that.
+- The music is mixed at half volume (`volume=0.5` in `make_sound` in `lib.sh`) under the sound effects. The user found it too loud before that.
 - Noise uses fixed seeds (`Seed`), so repeated bars come out identical. The Audacity project depends on that to share one sample file between repeats.
 
 ## Sound bugs already fixed

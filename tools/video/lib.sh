@@ -1,0 +1,104 @@
+# Shared steps for the TikTok videos' scripts, which source this file and call make_video with their
+# video's name. Each script makes only its own video.
+#
+#   tools/video/<date>-<video>.sh [screenshot] [out-dir]   the video, and a copy with only the sound effects
+#   tools/video/<date>-<video>.sh --sound [out-dir]        only the sound, which takes a few seconds
+#
+# The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
+# 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
+# positions in picture/main.swift measured again. out-dir is build/video by default.
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+here=$root/tools/video
+
+# Sets a file to -14 LUFS, the loudness TikTok plays at, in two passes so the level is even. The -2 dB peak
+# limit leaves room for the AAC encoder, which can push peaks a little higher.
+normalise() {
+  local input=$1 output=$2
+  local stats
+  stats=$(ffmpeg -hide_banner -i "$input" -af loudnorm=I=-14:TP=-2:LRA=11:print_format=json -f null - 2>&1 |
+    sed -n '/^{/,/^}/p')
+  local measured
+  measured=$(python3 -c 'import json,sys; s=json.load(sys.stdin); print(":".join([
+    "measured_I="+s["input_i"], "measured_TP="+s["input_tp"], "measured_LRA="+s["input_lra"],
+    "measured_thresh="+s["input_thresh"], "offset="+s["target_offset"]]))' <<<"$stats")
+  ffmpeg -v error -y -i "$input" -af "loudnorm=I=-14:TP=-2:LRA=11:linear=true:$measured" -ar 48000 "$output"
+}
+
+# The ending of a video's files: none for the cursor video, -<video> for the others.
+suffix_of() {
+  [[ $1 == cursor ]] || echo "-$1"
+}
+
+# Writes the music and one video's sound effects, mixed and alone, at -14 LUFS:
+#   mix<suffix>-14.wav, sfx<suffix>-14.wav
+#   parts/      each instrument and the video's sound effects on their own, each at -14 LUFS
+#   audacity/   an Audacity project of the music in bars and the video's sound effects
+make_sound() {
+  local video=$1 out=$2
+  local suffix
+  suffix=$(suffix_of "$video")
+  mkdir -p "$out/parts"
+  swiftc -O "$here/shared.swift" "$here/sound/main.swift" -o "$out/sound"
+  "$out/sound" "$out" "$video"
+  ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
+    -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
+  normalise "$out/mix$suffix.wav" "$out/mix$suffix-14.wav"
+  normalise "$out/sfx$suffix.wav" "$out/sfx$suffix-14.wav"
+  for part in drums bass chords melody transitions; do
+    normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
+  done
+  cp "$out/sfx$suffix-14.wav" "$out/parts/effects.wav"
+}
+
+# Draws one video's picture and puts it together with its sound, as kitty-tiktok<suffix>.mp4 and
+# kitty-tiktok<suffix>-no-music.mp4. Options as in the comment at the top of this file.
+make_video() {
+  local video=$1
+  shift
+  local sound_only=false
+  if [[ ${1:-} == --sound ]]; then
+    sound_only=true
+    shift
+  fi
+  if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+    awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
+    echo
+    sed -n '4,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 0
+  fi
+  local screenshot=$here/desktop.webp
+  if ! $sound_only; then
+    screenshot=${1:-$screenshot}
+    shift || true
+  fi
+  local out=${1:-$root/build/video}
+  local suffix
+  suffix=$(suffix_of "$video")
+  mkdir -p "$out"
+
+  make_sound "$video" "$out"
+  if $sound_only; then
+    echo "$out/mix$suffix-14.wav"
+    echo "$out/parts"
+    echo "$out/audacity/kitty-music.aup"
+    return
+  fi
+
+  # A script whose video needs sprites the app does not have defines draw_sprites, which writes them to
+  # the folder it is given.
+  if declare -F draw_sprites >/dev/null; then
+    draw_sprites "$out/stages"
+  fi
+  swiftc -O "$here/shared.swift" "$here/picture/main.swift" -o "$out/picture"
+  "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
+    ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i - \
+      -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
+  for version in "kitty-tiktok$suffix:mix$suffix-14" "kitty-tiktok$suffix-no-music:sfx$suffix-14"; do
+    local name=${version%%:*} audio=${version##*:}
+    ffmpeg -v error -y -i "$out/picture$suffix.mp4" -i "$out/$audio.wav" -map 0:v -map 1:a \
+      -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$out/$name.mp4"
+    echo "$out/$name.mp4"
+  done
+  echo "$out/parts"
+}
