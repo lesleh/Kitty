@@ -18,7 +18,7 @@ let videoHeight = 1920
 let fps = 30.0
 
 // The desktop is laid out in screen points. The screenshot is a Retina capture: 2 pixels to a point.
-// The Dock positions below are measured from the screenshot this was made with.
+// The Dock positions below are measured from desktop.webp, the screenshot every video uses.
 let pixelsPerPoint = 2.0
 /// Points per sprite pixel, as in the app.
 let spritePixel = 4.0

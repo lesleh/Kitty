@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
 # Renders the Kitty videos for TikTok from a desktop screenshot.
 #
-#   tools/video/make-video.sh <screenshot> [out-dir]
+#   tools/video/make-video.sh [screenshot] [out-dir]
 #
-# The screenshot must be a 2x Retina capture of the bottom-left of a desktop, Dock included,
-# at least 9:16 wide. The Dock positions in picture/main.swift are measured from the original one.
+# The screenshot defaults to desktop.webp beside this script, which every posted video uses.
+# Another must be a 2x Retina capture of the bottom-left of a desktop, Dock included, at least
+# 9:16 wide, and needs the Dock positions in picture/main.swift measured again.
 # Writes kitty-tiktok.mp4 (the cat versus the cursor), kitty-tiktok-coats.mp4 (the four coats) and
 # kitty-tiktok-sphynx.mp4 (a guessing game that reveals the Sphynx) to out-dir, build/video by
 # default, each with a -no-music copy for adding a sound in the TikTok app.
 # The sound comes from make-sound.sh, which also writes each instrument on its own to out-dir/parts.
 set -euo pipefail
 
-if [[ $# -lt 1 ]]; then
-  sed -n '2,11p' "$0"
-  exit 2
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  sed -n '2,12p' "$0"
+  exit 0
 fi
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
-screenshot=$1
+screenshot=${1:-$root/tools/video/desktop.webp}
 out=${2:-$root/build/video}
 mkdir -p "$out"
 

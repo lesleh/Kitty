@@ -43,11 +43,7 @@ Mock-ups the user asks to "just see", such as a possible new coat, go in the ses
 
 ### The screenshot
 
-The desktop behind every video is `~/Desktop/Screenshot 2026-12-01 at 16.21.30.png`, a 1144 by 1684 Retina capture. It stays out of the repo because the wallpaper is Apple's. The Dock positions in `picture/main.swift` are measured from it. If it has gone, ask the user for it. A different screenshot means measuring the Dock again.
-
-```bash
-tools/video/make-video.sh ~/Desktop/"Screenshot 2026-12-01 at 16.21.30.png"
-```
+The desktop behind every video is `tools/video/desktop.webp`, and `make-video.sh` uses it when you give no path. The Dock positions in `picture/main.swift` are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
 
 ## Check the render
 

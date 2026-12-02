@@ -153,11 +153,13 @@ A new species needs its own art and behaviours:
 | `make-sound.sh` | Builds the sound, mixes it and sets its loudness |
 | `make-video.sh` | Runs `make-sound.sh`, draws each video's picture and puts each together with its sound |
 
-The screenshot is not in the repo. It must be a Retina capture of the bottom-left of a desktop with the Dock in view. The Dock positions in `tools/video/picture/main.swift` are measured from the original screenshot, so a different one needs them measured again.
+The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/main.swift` are measured from it, so a different screenshot needs them measured again.
 
 ```bash
-tools/video/make-video.sh path/to/screenshot.png
+tools/video/make-video.sh
 ```
+
+To use a different screenshot, pass its path as the first argument.
 
 This writes `kitty-tiktok.mp4` (the cursor video), `kitty-tiktok-coats.mp4` and `kitty-tiktok-sphynx.mp4` to `build/video`. Each has a copy ending in `-no-music` with only the sound effects, for adding a sound in the TikTok app.
 
@@ -174,3 +176,5 @@ It also writes an Audacity project, `build/video/audacity/kitty-music.aup`, with
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+The licence does not cover `tools/video/desktop.webp`. Its wallpaper and Dock icons belong to Apple.
