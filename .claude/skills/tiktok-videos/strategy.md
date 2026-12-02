@@ -1,0 +1,75 @@
+# What works on TikTok
+
+The goal is watch time and comments. Everything here comes from the user's own posts and their feedback, from 30 November to 2 December 2026.
+
+## Results so far
+
+The user reads these numbers from TikTok's analytics. Add new results to this table when the user shares them.
+
+| Video | Average watch | Still watching at 3 s | At 10 s | Watched to the end | Notes |
+|---|---|---|---|---|---|
+| The user's first video: a small cat on a plain blue background, no Dock, no captions, no sound | 8 s | 33% | 15% | 9.7% | Flopped |
+| `cursor`, first Dock version (Desktop file `kitty-tiktok.mp4`) | 11 s, then 10.1 s at 118 views | 42% | 25% | 23.1%, then 20.6% | "Most viewers stopped watching at 0:02". 82% of views from the For You feed, none from followers |
+| `cursor` v2 and v3, with faster openings | - | - | - | - | Not posted |
+| `coats` | - | - | - | - | No numbers shared yet |
+| `sphynx`, the guessing game | - | - | - | - | Posted 2 December 2026, no numbers yet |
+
+The account had 96 followers before these posts, and posts rarely.
+
+## Reading the stats
+
+- Use the numbers the user reads from TikTok. Ask for the retention slider's value at 3 seconds, at 10 seconds and at the end, plus the average watch time, the percentage who watched the full video and the "most viewers stopped watching" time.
+- Do not estimate numbers from a photo of a retention graph. That went wrong twice.
+- Confirm which video the user means before comparing. "The first video" once meant the plain-background one, not the first Dock video.
+- Under 100 views, a few people move every percentage a lot. Say so, and trust a change only when every measure moves the same way.
+- A posted video cannot be replaced. Do not suggest reposting a near-copy: it reaches people who saw the first one, so it tests nothing. Test a new idea on new content.
+
+## Openings
+
+Most viewers leave in the first 2 seconds. What the data and the user's feedback point to:
+
+- Action on frame 0: the paw already mid-swipe, with a hit sound and a camera shake. TikTok uses frame 0 as the default cover, so it must read as a still too.
+- Something on every half-beat for the first 2 seconds: a hit, a whoosh on each cut, a pop on each caption. The user's view: the Dock video did better because it was "more flashy, more sound effects that are timed to the music".
+- A reason to stay. A flash-forward of the best moments, a promise ("wait for the pounce"), or an open question that the drop answers ("which cat got chosen??").
+- One short hook caption, readable in half a second.
+- Show the Dock clearly early on, so viewers see it is a Mac app and not a drawing.
+
+## Loops
+
+Every video ends by leading into its own frame 0, in the picture and in the music. A viewer who lets it run into a second loop counts as a rewatch. The user likes the loops, so keep them in every new video.
+
+## Framing
+
+- The voice is a maker showing what they made: "I made a cat that lives on my Mac". It is never an advert. No GitHub link, no "download it".
+- The user will not appear on camera or speak in a video.
+- End on a question that invites a comment, such as "which cat should be next?" or "what should it learn next?".
+- When a viewer asks for something, make it and tag them in the caption. A video reply pins their comment over the video as a sticker, which spoils a reveal, so post the video normally.
+
+## Captions and tags
+
+The post caption goes out under the user's name, so load the `my-voice` skill before drafting it and show every draft.
+
+- Dry and self-aware works, for example "My Dock has more cats than apps now."
+- Do not claim the user composed the music. "Even the music's made in code" is true and fits #buildinpublic.
+- In a reveal video, keep the answer out of the caption and the tags.
+- Start from these tags: `#catsoftiktok #orangecat #macos #indiedev #buildinpublic`. Add `#desktoppet`, `#chiptune` or a breed tag when they fit.
+- Never use `#pixelart`. The user feels that tag belongs to artists, and art drawn by scripts can get a hostile reception there.
+- The user writes "colour". Meme spellings, such as "orange cat behavior", stay as the meme spells them.
+
+## Music on TikTok
+
+Every video uses the same theme, so post with the original audio. All the videos then link to one sound page, which the user can rename to something like "Critters theme".
+
+## Ideas not made yet
+
+- A new behaviour as a "my desktop cat learned something" series. The ball of yarn is the first, in [lesleh/Kitty#2](https://github.com/lesleh/Kitty/issues/2). Build the feature in the app first, then film it. Open on the swat and end with the ball bouncing back to the cat, so it loops.
+- A Siamese that develops like a photo. Siamese kittens are born white, and the points darken from the coldest parts first. It can end on a loud yowl, the first meow in any video.
+- "POV: you got a Siamese", or any breed: owners send these to friends.
+- "3 weird things about" a breed, acted out, with the best one last.
+- The art being drawn by the scripts, stage by stage, on the beat.
+- Fake patch notes for each new cat: "known issue: will not stop meowing. won't fix".
+- A tier list, such as "ranking my cats by chaos". People argue with rankings in the comments.
+- Left or right: 2 coats side by side, and the comments vote for the next one.
+- Real cat against pixel cat. The user's own cats are the models for the coats, but filming matching actions is hard. Make the pixel cat match whatever the real cat does on film.
+
+Do not make 2 guessing games in a row. Copying a format straight away is what made the first Sphynx video feel like a clone.

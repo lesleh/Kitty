@@ -1,0 +1,33 @@
+# The Critters theme
+
+Every video uses one 20-second chiptune theme, made sample by sample in `sound/main.swift`. The user likes it and wants it kept across the series. Change it only when asked, and keep the limits below.
+
+## Its shape
+
+- 120 bpm, a bar every 2 seconds, 10 bars in all.
+- F major. Bars 1 to 8 play F, C, Dm, Bb twice (I, V, vi, IV). Bars 9 and 10 are a Gm, C7 turnaround (ii, V7). The melody climbs A, Bb, B into the C that opens bar 1.
+- The breakdown at 13 seconds: the drums, bass and melody stop, and the chords switch from a thin square wave to a softer triangle wave. A noise riser and a snare roll build to the drop.
+- The drop at 14 seconds: a crash, and everything comes back. Each video puts its payoff here.
+- A short riser in the last half-second, so every replay starts on the crash at 0 seconds.
+
+## Limits for any change
+
+- Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".
+- Change the length only in whole 2-second bars, and keep it in step with `duration` in `shared.swift`.
+- Keep the bass above about 100 Hz. Phone speakers barely play anything lower, so a deeper bass disappears on TikTok.
+- The music is mixed at half volume (`volume=0.5` in `make-sound.sh`) under the sound effects. The user found it too loud before that.
+- Noise uses fixed seeds (`Seed`), so repeated bars come out identical. The Audacity project depends on that to share one sample file between repeats.
+
+## Sound bugs already fixed
+
+- Clicks. A sound that starts or stops away from zero makes the speaker jump, which is heard as a click. `Track.add` fades every sound out over its last 3 milliseconds. A sound whose wave starts away from zero, such as a triangle, needs its own fade-in too, as the bass has (`min(1, u * 333)`). To check for clicks, measure the biggest jump between samples at note changes against the jumps inside a note. The bass clicks were 35 times bigger before the fix.
+- Peaks over full scale after AAC encoding. Loudness is set in 2 passes to -14 LUFS with a true peak limit of -2 dB, which leaves room for the encoder.
+- Clipping when downmixing. Converting the stereo mix to mono raised it by 3 to 4 dB and clipped it. Lower the level before any downmix.
+
+## Audacity
+
+The user has Audacity 4.0.2. It ignores clip names in the Audacity 2 project format, so each instrument gets a label track that names its clips. Music clips are cut at each bar and at `Music.breakdown`, and silence is trimmed off both ends of every clip.
+
+## Explaining the music
+
+The user is learning how the music works, so explain changes in plain terms: note numbers, wave shapes and fades. An HTML explainer of the theme was built by hand in one session, with playable piano keys. It is not in the repo, and its audio clips in the full theme, drums and chords. The user said to leave that for now.

@@ -1,0 +1,70 @@
+---
+name: tiktok-videos
+description: TikTok videos of the Critters cats made by tools/video. Use when planning a new video, changing a video or its music or sound effects, writing a post caption and tags, or reading the TikTok stats for a posted video.
+---
+
+# TikTok videos
+
+The videos are 20-second vertical clips of the cats on a macOS Dock, rendered by `tools/video`. The README section 'Making the TikTok videos' lists the videos, the files and the commands. This skill holds what the code does not: what has worked on TikTok, the user's preferences, and the checks a render must pass.
+
+The app is called Critters in every video. The repo and the app are still called Kitty.
+
+Read these when the work needs them:
+
+- [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a caption or reading stats.
+- [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or `make-sound.sh`.
+
+## Plan a new video
+
+1. Read [strategy.md](strategy.md).
+2. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
+3. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
+4. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
+
+The plan is done when every second from 0 to 20 has a beat in the table, frame 0 has action, the drop at 14 seconds has the payoff, and the last beat leads into frame 0.
+
+## Build it
+
+A new video touches 5 files. Follow how the `sphynx` video does it:
+
+- `shared.swift`: a case in `Video`, and a cue enum with every moment the picture and sound share
+- `picture/main.swift`: the scene and the captions
+- `sound/main.swift`: a case in `effects(_:)`
+- `make-sound.sh`: the video's suffix in the loop
+- `make-video.sh`: the video's name in the render loop
+
+Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar every 2 seconds. Use `Music.breakdown` (13 seconds) for the hush before the payoff and `Music.drop` (14 seconds) for the payoff itself.
+
+Captions use 2 marks. `*word*` draws the word in the highlight colour. A line that starts with `~` is drawn smaller, under the main line.
+
+Sprites only a video needs come from a Python script that writes them into the build folder, as `stages/main.py` does. Keep them out of `Kitty/Assets.xcassets`, so the app does not change.
+
+Mock-ups the user asks to "just see", such as a possible new coat, go in the session scratchpad. Keep them out of the repo unless the user asks for them to be made real.
+
+### The screenshot
+
+The desktop behind every video is `~/Desktop/Screenshot 2026-12-01 at 16.21.30.png`, a 1144 by 1684 Retina capture. It stays out of the repo because the wallpaper is Apple's. The Dock positions in `picture/main.swift` are measured from it. If it has gone, ask the user for it. A different screenshot means measuring the Dock again.
+
+```bash
+tools/video/make-video.sh ~/Desktop/"Screenshot 2026-12-01 at 16.21.30.png"
+```
+
+## Check the render
+
+You cannot hear the audio or watch the video. Check by measuring and by looking at frames, then tell the user what only listening can confirm.
+
+1. Before you change anything, save the md5 of every existing video and mix: `md5 -q build/video/kitty-tiktok*.mp4 build/video/mix*-14.wav`. After the render, the videos you did not mean to change must match. A change to the shared music changes them all, so say so.
+2. Make a contact sheet of the new video, a frame every third of a second, with ffmpeg's `select` and `tile` filters. Look at every frame. No caption may cover the cat, a heart or an icon. In the opening the Dock must show above TikTok's username and caption, which the `opening` camera in `picture/main.swift` does.
+3. Make a sheet of the last 8 frames and the first 4 frames. The loop must flow straight through, with nothing jumping.
+4. Measure the loudness with `ffmpeg -i <video> -af ebur128=peak=true -f null -`. The integrated loudness must be about -14 LUFS, and the peak must stay under 0 dBFS.
+5. Lint the scripts: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift-format lint --strict --recursive tools/video`. `./scripts/check.sh` does not cover `tools/video`.
+6. If the change touched the app or `tools/art`, run `./scripts/check.sh` as well.
+
+The render is done when every step passes and you have looked at every frame of the sheets.
+
+## Deliver it
+
+- Copy the video and its `-no-music` copy to `~/Desktop`.
+- A video the user has posted must stay on the Desktop as it is. Give the new one a new name, such as `kitty-tiktok-v3.mp4`, or rename the old one to `-v1` first.
+- When the sound changed, refresh `~/Desktop/kitty-tiktok-parts` from `build/video/parts` and `~/Desktop/kitty-music-audacity` from `build/video/audacity`.
+- Commit the change and tell the user which files on the Desktop are new.
