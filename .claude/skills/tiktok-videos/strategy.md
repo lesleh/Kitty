@@ -35,7 +35,7 @@ Most viewers leave in the first 2 seconds. What the data and the user's feedback
 - One short hook caption, readable in half a second.
 - Write hooks for cat people, not developers. The user turned down "my desktop cat learned *yarn*" as a nerdy pun on the Yarn package manager, and then 3 plain hooks as boring. They chose the silly pun "my Mac cat is *having a ball*". Offer puns and silly lines first.
 - Show the Dock clearly early on, so viewers see it is a Mac app and not a drawing.
-- Both Dock videos lost most viewers at 0:02, and the viewers who stayed past it mostly stayed on, so the opening is where the views are lost. The Sphynx video opened on a black silhouette and a question about a vote that viewers from the For You feed never saw. A likely cause, not yet tested: frame 0 must read at a glance as a cat doing something on a Mac, with no context needed.
+- Both Dock videos lost most viewers at 0:02, and the viewers who stayed past it mostly stayed on, so the opening is where the views are lost. The `cursor` video already opened on a plain cat swatting the cursor on the Dock, with no context needed, and lost them at 0:02 too. So a clearer "cat on a Mac" opening alone does not fix it. Untested ideas: open on the user's real cat, for the cat people the For You feed shows it to, and bring in the pixel cat after; or accept the 0:02 drop as normal and compare the share still watching at 3 seconds instead.
 
 ## Loops
 
