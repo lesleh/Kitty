@@ -12,7 +12,7 @@ The app is called Critters in every video. The repo and the app are still called
 Read these when the work needs them:
 
 - [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a caption or reading stats.
-- [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or `make-sound.sh`.
+- [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
 
 ## Plan a new video
 
@@ -25,13 +25,14 @@ The plan is done when every second from 0 to 20 has a beat in the table, frame 0
 
 ## Build it
 
-A new video touches 5 files. Follow how the `sphynx` video does it:
+A new video touches 4 files and adds 1. Follow how the `sphynx` video does it:
 
 - `shared.swift`: a case in `Video`, and a cue enum with every moment the picture and sound share
 - `picture/main.swift`: the scene and the captions
 - `sound/main.swift`: a case in `effects(_:)`
-- `make-sound.sh`: the video's suffix in the loop
-- `make-video.sh`: the video's name in the render loop
+- `<date>-<video>.sh`: a new script that makes only this video, named for the day it is made as `YYYY-MM-DD`, such as `2026-12-02-yarn.sh`. Copy another video's script: it sources `lib.sh` and calls `make_video <video>`. A video that needs sprites of its own defines `draw_sprites`, as `2026-12-02-sphynx.sh` does
+
+Steps every video shares go in `lib.sh`, not in a video's script. Render only the video you are working on.
 
 Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar every 2 seconds. Use `Music.breakdown` (13 seconds) for the hush before the payoff and `Music.drop` (14 seconds) for the payoff itself.
 
@@ -43,13 +44,13 @@ Mock-ups the user asks to "just see", such as a possible new coat, go in the ses
 
 ### The screenshot
 
-The desktop behind every video is `tools/video/desktop.webp`, and `make-video.sh` uses it when you give no path. The Dock positions in `picture/main.swift` are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
+The desktop behind every video is `tools/video/desktop.webp`, and every video's script uses it when you give no path. The Dock positions in `picture/main.swift` are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
 
 ## Check the render
 
 You cannot hear the audio or watch the video. Check by measuring and by looking at frames, then tell the user what only listening can confirm.
 
-1. Before you change anything, save the md5 of every existing video and mix: `md5 -r build/video/kitty-tiktok*.mp4 build/video/mix*-14.wav`. After the render, the videos you did not mean to change must match. A change to the shared music changes them all, so say so. The AAC encoder sometimes gives different bytes for the same picture and sound, so if only an `.mp4` differs while its mix and picture match, render again before you blame your change.
+1. Before you change anything, render each video whose files you will touch with its own script, and save the md5 of its video and mix: `md5 -r build/video/kitty-tiktok*.mp4 build/video/mix*-14.wav`. After your change, render them again: the videos you did not mean to change must match. A change to shared code, such as the music or `shared.swift`, can change them all, so render and check every video then, and say so. The AAC encoder sometimes gives different bytes for the same picture and sound, so if only an `.mp4` differs while its mix and picture match, render again before you blame your change.
 2. Make a contact sheet of the new video, a frame every third of a second, with ffmpeg's `select` and `tile` filters. Look at every frame. No caption may cover the cat, a heart or an icon. In the opening the Dock must show above TikTok's username and caption, which the `opening` camera in `picture/main.swift` does.
 3. Make a sheet of the last 8 frames and the first 4 frames. The loop must flow straight through, with nothing jumping.
 4. Measure the loudness with `ffmpeg -i <video> -af ebur128=peak=true -f null -`. The integrated loudness must be about -14 LUFS, and the peak must stay under 0 dBFS.

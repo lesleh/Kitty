@@ -1,8 +1,10 @@
 // Makes the music and sound effects for the TikTok videos, as 48 kHz stereo WAV files.
-// Run it through tools/video/make-sound.sh, which builds it with shared.swift, then mixes and sets the loudness.
+// Run it through a video's script, such as tools/video/2026-12-01-cursor.sh, which builds it with shared.swift,
+// then mixes and sets the loudness.
 //
-//   sound <out-dir>   writes music.wav, sfx.wav for the cursor video, sfx-coats.wav and sfx-sphynx.wav for
-//                     the others, stems/<instrument>.wav for each instrument, and an Audacity project in audacity/
+//   sound <out-dir> <video>   writes music.wav, the video's sound effects (sfx.wav for the cursor video,
+//                             sfx-<video>.wav for the others), stems/<instrument>.wav for each instrument,
+//                             and an Audacity project of the music and the video's sound effects in audacity/
 
 import Foundation
 
@@ -585,16 +587,16 @@ func writeMonoWAV(_ samples: [Float], to url: URL) {
 
 // MARK: - Main
 
-guard CommandLine.arguments.count == 2 else {
-    FileHandle.standardError.write("usage: sound <out-dir>\n".data(using: .utf8)!)
+guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.arguments[2]) else {
+    let videos = Video.allCases.map(\.rawValue).joined(separator: "|")
+    FileHandle.standardError.write("usage: sound <out-dir> <\(videos)>\n".data(using: .utf8)!)
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
 writeWAV(music(), to: out.appendingPathComponent("music.wav"))
-for video in Video.allCases {
-    let suffix = video == .cursor ? "" : "-\(video.rawValue)"
-    writeWAV(effects(video), to: out.appendingPathComponent("sfx\(suffix).wav"))
-}
+let suffix = video == .cursor ? "" : "-\(video.rawValue)"
+let videoEffects = effects(video)
+writeWAV(videoEffects, to: out.appendingPathComponent("sfx\(suffix).wav"))
 let stems = out.appendingPathComponent("stems")
 try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: true)
 for part in Part.allCases {
@@ -612,5 +614,5 @@ for part in [Part.drums, .bass, .chords, .melody] {
     project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, cuts: cuts)
 }
 project.addTrack("Transitions", gain: 0.5 * level, samples: music([.transitions]).samples)
-project.addTrack("Effects", gain: level, samples: effects(.cursor).samples)
+project.addTrack("Effects", gain: level, samples: videoEffects.samples)
 try project.write()
