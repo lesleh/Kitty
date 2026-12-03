@@ -433,6 +433,11 @@ let yarnCaptions: [(Double, String)] = [
     (YarnCue.outro, "what should it\nlearn *next*?"),
 ]
 
+/// The captions in the pixel look, knocked by every swat. AIR SWAT lands with an impact frame.
+let yarnPixelCaptions = PixelCaptions(
+    yarnCaptions, hits: (YarnCue.rally + YarnCue.bats).map { ($0, false) } + [(YarnCue.airSwat, true)],
+    impacts: [YarnCue.airSwat])
+
 #endif
 
 // MARK: - Sound

@@ -573,6 +573,13 @@ let captions =
     case .install: installCaptions
     }
 let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
+/// Videos whose captions use the pixel look in captions.swift. The others keep the white boxes.
+let pixelCaptions: PixelCaptions? =
+    switch video {
+    case .yarn: yarnPixelCaptions
+    case .install: installPixelCaptions
+    default: nil
+    }
 
 /// A caption in the style of TikTok's own text: each line on a white rounded box, popping in.
 func drawCaption(_ lines: [CaptionLine], age: Double, ctx: CGContext) {
@@ -689,7 +696,9 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
         ctx.setFillColor(CGColor(gray: 1, alpha: shot.flash))
         ctx.fill(full)
     }
-    if let caption = laidCaptions.last(where: { $0.0 <= t }) {
+    if let pixelCaptions {
+        pixelCaptions.draw(t, ctx: ctx)
+    } else if let caption = laidCaptions.last(where: { $0.0 <= t }) {
         // The first caption is there from frame 0, which TikTok uses as the cover by default.
         drawCaption(caption.1, age: caption.0 == 0 ? 1 : t - caption.0, ctx: ctx)
     }

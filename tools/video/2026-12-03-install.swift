@@ -93,12 +93,15 @@ func installGap(_ t: Double) -> Double {
 
 func installDocked(_ t: Double) -> Bool { t >= InstallCue.drop && t < InstallCue.grab }
 
+/// Where the drag starts on the first frame, and where the loop brings the icon back to, under the caption.
+let installDragStart = CGPoint(x: 308, y: 592)
+
 /// Where the cursor holds the dragged icon: the tip sits a little right of and below its middle.
 let installGrip = CGPoint(x: 8, y: 4)
 
 /// The dragged icon's size and tilt: big and swinging at the top of the drag, Dock-sized at the bottom.
 func installDragged(_ cursor: CGPoint, _ t: Double) -> (centre: CGPoint, size: Double, tilt: Double) {
-    let u = clamp01((cursor.y - 568) / (InstallDock.iconCentre.y + installGrip.y - 568))
+    let u = clamp01((cursor.y - installDragStart.y) / (InstallDock.iconCentre.y + installGrip.y - installDragStart.y))
     let size = lerp(100, InstallDock.iconSize, easeOut(u))
     let scale = size / InstallDock.iconSize
     let centre = CGPoint(x: cursor.x - installGrip.x * scale, y: cursor.y - installGrip.y * scale)
@@ -446,7 +449,7 @@ func installArrival(_ t: Double) -> Shot {
     let docked = CGPoint(x: InstallDock.iconCentre.x + installGrip.x, y: InstallDock.iconCentre.y + installGrip.y)
     let cursor = path(
         [
-            Key(0, 308, 568), Key(1.2, 250, 742), Key(1.75, docked.x, docked.y, easeOut),
+            Key(0, installDragStart.x, installDragStart.y), Key(1.2, 250, 742), Key(1.75, docked.x, docked.y, easeOut),
             Key(InstallCue.drop, docked.x, docked.y),
             Key(2.35, docked.x + 2, docked.y - 4, easeOut),
         ], t)
@@ -614,7 +617,7 @@ func installOutro(_ t: Double) -> Shot {
     let cursor = path(
         [
             Key(InstallCue.dive, 330, 620), Key(InstallCue.grab, docked.x, docked.y, easeOut),
-            Key(duration, 308, 568, easeOut),
+            Key(duration, installDragStart.x, installDragStart.y, easeOut),
         ], t)
     shot.cursor = cursor
     shot.pose = Pose(eyes: eyes(lookingAt: cursor, catX: installCatX), lift: hop(t - InstallCue.dive, height: 6))
@@ -662,6 +665,15 @@ let installCaptions: [(Double, String)] = [
     (InstallCue.wake, ""),
     (InstallCue.question, "which one would\nyou *pick*?"),
 ]
+
+/// The captions in the pixel look, knocked by the drop, the bounces, the swats and the Settings window.
+/// "it moves in" lands with an impact frame as the cat bursts out.
+let installPixelCaptions = PixelCaptions(
+    installCaptions,
+    hits: ([InstallCue.drop] + InstallCue.bounces + InstallCue.swats).map { ($0, false) } + [
+        (InstallCue.burst, true), (InstallCue.settings, true),
+    ],
+    impacts: [InstallCue.burst])
 
 #endif
 
