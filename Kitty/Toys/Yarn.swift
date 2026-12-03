@@ -5,7 +5,7 @@ import Foundation
 struct YarnTuning {
     /// Points a second, every second.
     var gravity: CGFloat = 1600
-    /// The highest the bottom of the ball can go: about one cat height, as high as a cat could knock it.
+    /// The highest a bat can send the bottom of the ball: about one cat height, as high as a cat could knock it.
     var ceiling: CGFloat = 112
     /// Half the ball's width, so it bounces off the side of the screen at its edge.
     var radius: CGFloat = 20
@@ -15,12 +15,14 @@ struct YarnTuning {
     var slowestBounce: CGFloat = 90
     /// The share of its speed across that a ball keeps on each bounce off the ground.
     var grip: CGFloat = 0.8
-    /// The share of its speed a ball keeps when it bounces off the side of the screen.
+    /// The share of its speed a ball keeps when it bounces off the side or the top of the screen.
     var wallBounce: CGFloat = 0.6
     /// How quickly a rolling ball slows, in points a second, every second.
     var rollingFriction: CGFloat = 220
-    /// The fastest a flick can send the ball across, in points a second.
-    var fastest: CGFloat = 1200
+    /// The fastest a throw can send the ball, in points a second.
+    var fastestThrow: CGFloat = 4000
+    /// How far back a throw looks at the cursor's movement to find how hard it was.
+    var throwSample: TimeInterval = 0.08
     /// A ball nobody touches for this long fades away, over `fadeFor`.
     var fadeAfter: TimeInterval = 120
     var fadeFor: TimeInterval = 2
@@ -31,6 +33,13 @@ struct YarnTuning {
     /// How far from the pet a ball that turns up on its own starts rolling, and how far short of it it stops.
     var visitFrom: CGFloat = 320
     var visitStopsShort: CGFloat = 90
+}
+
+/// The space a ball of yarn moves in: the screen's left and right edges, and how high above the ground the
+/// bottom of the ball can go before the ball hits the top of the screen.
+struct Room: Equatable {
+    var walls: ClosedRange<CGFloat>
+    var roof: CGFloat
 }
 
 /// A ball of yarn on the ground the pet sits on. Screen points, y pointing up.
@@ -65,16 +74,23 @@ struct Yarn: Equatable {
         now.timeIntervalSince(touchedAt) >= tuning.fadeAfter + tuning.fadeFor
     }
 
-    /// A velocity cut down so the ball rises no higher than the ceiling and goes across no faster than a flick.
-    static func capped(_ velocity: CGVector, from height: CGFloat, tuning: YarnTuning) -> CGVector {
+    /// A bat's velocity, cut down so the ball rises no higher than the ceiling.
+    static func batted(_ velocity: CGVector, from height: CGFloat, tuning: YarnTuning) -> CGVector {
         let highestRise = (2 * tuning.gravity * max(0, tuning.ceiling - height)).squareRoot()
-        return CGVector(
-            dx: velocity.dx.clamped(to: -tuning.fastest...tuning.fastest), dy: min(velocity.dy, highestRise))
+        return CGVector(dx: velocity.dx, dy: min(velocity.dy, highestRise))
     }
 
-    /// Moves the ball on by `elapsed` seconds: falling, bouncing off the ground and the sides, and rolling to a stop.
-    /// `walls` is the screen's width.
-    mutating func move(by elapsed: TimeInterval, walls: ClosedRange<CGFloat>, tuning: YarnTuning) {
+    /// A throw's velocity, slowed to the fastest throw if it is faster, in the same direction.
+    static func thrown(_ velocity: CGVector, tuning: YarnTuning) -> CGVector {
+        let speed = (velocity.dx * velocity.dx + velocity.dy * velocity.dy).squareRoot()
+        guard speed > tuning.fastestThrow else { return velocity }
+        let scale = tuning.fastestThrow / speed
+        return CGVector(dx: velocity.dx * scale, dy: velocity.dy * scale)
+    }
+
+    /// Moves the ball on by `elapsed` seconds: falling, bouncing off the ground, the sides and the top of the
+    /// screen, and rolling to a stop.
+    mutating func move(by elapsed: TimeInterval, in room: Room, tuning: YarnTuning) {
         guard !isHeld else { return }
         let time = CGFloat(elapsed)
         if height > 0 || velocity.dy > 0 {
@@ -86,7 +102,11 @@ struct Yarn: Equatable {
                 velocity.dy = landing * tuning.bounce >= tuning.slowestBounce ? landing * tuning.bounce : 0
                 velocity.dx *= tuning.grip
             }
-            height = min(height, tuning.ceiling)
+            if height >= room.roof, velocity.dy > 0 {
+                height = room.roof
+                velocity.dy = -velocity.dy * tuning.wallBounce
+            }
+            height = min(height, room.roof)
         } else {
             let slowing = tuning.rollingFriction * time
             velocity.dx = abs(velocity.dx) <= slowing ? 0 : velocity.dx - (velocity.dx > 0 ? slowing : -slowing)
@@ -94,8 +114,8 @@ struct Yarn: Equatable {
 
         x += velocity.dx * time
         rolled += velocity.dx * time
-        let lowest = walls.lowerBound + tuning.radius
-        let highest = max(lowest, walls.upperBound - tuning.radius)
+        let lowest = room.walls.lowerBound + tuning.radius
+        let highest = max(lowest, room.walls.upperBound - tuning.radius)
         if x < lowest {
             x = lowest
             velocity.dx = abs(velocity.dx) * tuning.wallBounce
