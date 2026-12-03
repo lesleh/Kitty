@@ -63,10 +63,11 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `cat/effects.py` | The heart, the purr and the sleep Zs |
 | `toys/yarn.py` | The ball of yarn, with a frame for each pixel it rolls |
 | `toys/export.py` | The toys' colours and everything the build needs from them |
+| `icon.py` | The app icon: the cat with the arrow in its mouth, as an Icon Composer document |
 | `cat/export.py` | Everything the build needs from the cat: its coats, animations, face and effects |
 | `shapes.py` | Turns shapes into outlined, shaded pixels |
 | `pixels.py` | Grid helpers and PNG output |
-| `build.py` | Writes the images and the Swift file for every species |
+| `build.py` | Writes the images and the Swift file for every species, and the app icon |
 
 The poses draw ginger fur. Every other coat is the same poses recoloured: for example, the calico is white with an orange patch on one ear, a black patch on the other, a black saddle and a black tail. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
 
@@ -84,7 +85,9 @@ After changing a script, rebuild the art. This writes a PNG image for every fram
 python3 tools/art/build.py
 ```
 
-Do not edit the images or `Kitty/Pets/Cat/CatArt.swift` by hand, because the next build overwrites them. To check that they match the scripts, run the build with `--check`. It exits with status 1 if any file is out of date, or if the asset catalog has an image the build no longer makes.
+The build also writes the app icon, `Kitty/AppIcon.icon`. This is an Icon Composer document: a background colour for the light and dark appearances, and 3 layers drawn as SVG images (the cat, the arrow, and the corners of the mouth that close over it). Each layer is its own Liquid Glass group, which macOS 26 and later draw with highlights and shadows. For older versions of macOS, Xcode flattens it into images when it builds the app. To try changes to the glass, open a copy in Icon Composer, then copy the settings you want into `tools/art/icon.py`.
+
+Do not edit the images, the app icon or `Kitty/Pets/Cat/CatArt.swift` by hand, because the next build overwrites them. To check that they match the scripts, run the build with `--check`. It exits with status 1 if any file is out of date, or if the asset catalog or the app icon has a file the build no longer makes.
 
 ## Checking a change
 
