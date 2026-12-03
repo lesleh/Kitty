@@ -564,7 +564,6 @@ func installNaps(_ t: Double) -> Shot {
         }
     }
     if t < InstallCue.back + 0.2 { shot.inFront = { ctx in drawFullScreenVideo(t, ctx: ctx) } }
-    shot.night = ramp(t, 12.5, InstallCue.wake, 0, 0.42)
     shot.camera = installClose
     shot.camera.x = ramp(t, InstallCue.wake, InstallCue.rightClick, installClose.x, 260)
     shot.camera.zoom =
