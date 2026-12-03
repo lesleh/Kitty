@@ -113,7 +113,7 @@ struct CatTuning {
     /// that, one cat height, is too high to chase.
     var yarn = PlayWithYarn.Tuning(
         runSpeed: 220, walkSpeed: 40, reach: 44, pawReach: 16, jumpReach: 56, chaseHeldBelow: 112,
-        batAcross: 150...300, batUp: 200...560, boredAfter: 20...30)
+        batAcross: 150...300, batUp: 200...560, hookWithin: 40, boredAfter: 20...30)
 
     var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)
     /// A slow crouch, a fast raise and swipe, then a held follow-through and a settle.

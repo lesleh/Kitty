@@ -2,7 +2,8 @@ import CoreGraphics
 import Foundation
 
 /// Chasing a ball of yarn along the ground and batting it away. A ball low enough gets a swat, one a little
-/// higher gets a hop and a swat, and one higher still gets waited for underneath. After playing for a while the
+/// higher gets a hop and a swat, and one higher still gets waited for underneath. A ball pinned against the side
+/// of the screen gets hooked back out over the cat's head. After playing for a while the
 /// cat gets bored, walks home and leaves that ball alone until it is given or picked up again.
 ///
 /// The cat chases a ball in the cursor's hold too, and swats at it, though a held ball does not move. Held
@@ -23,6 +24,9 @@ final class PlayWithYarn: Action {
         /// How hard a bat hits the ball, in points a second: away from the cat, and up.
         var batAcross: ClosedRange<CGFloat>
         var batUp: ClosedRange<CGFloat>
+        /// A ball closer than this to the edge of where the cat can walk is cornered against the side of the
+        /// screen, so the cat hooks it back the other way instead of batting it into the side.
+        var hookWithin: CGFloat
         /// How long the cat plays with one ball before it gets bored, not counting time the ball is held.
         var boredAfter: ClosedRange<TimeInterval>
     }
@@ -163,8 +167,13 @@ final class PlayWithYarn: Action {
             let reachesUp = yarn.height <= (jump > 0 ? tuning.jumpReach + 20 : tuning.pawReach + 12)
             if reachesAcross, reachesUp, !yarn.isHeld {
                 let across = random.value(in: tuning.batAcross)
-                let up = random.value(in: tuning.batUp) * (jump > 0 ? 0.5 : 1)
-                step.bat = CGVector(dx: isLeft ? -across : across, dy: up)
+                let up = random.value(in: tuning.batUp)
+                if isCornered(yarn, moment, isLeft: isLeft) {
+                    // Up and back over the cat's head, out towards the open screen.
+                    step.bat = CGVector(dx: isLeft ? across : -across, dy: up)
+                } else {
+                    step.bat = CGVector(dx: isLeft ? -across : across, dy: up * (jump > 0 ? 0.5 : 1))
+                }
             }
         }
         return step
@@ -172,6 +181,13 @@ final class PlayWithYarn: Action {
 
     private func swatPose(isLeft: Bool, frame: Int, lift: Int) -> Pose {
         Pose(animation: isLeft ? Cat.Animation.swatLeft : Cat.Animation.swatRight, frame: frame, lift: lift)
+    }
+
+    /// Whether the ball is close to the side of the screen it would be batted towards.
+    private func isCornered(_ yarn: Yarn, _ moment: Moment, isLeft: Bool) -> Bool {
+        let walkable = moment.world.onScreenX
+        let room = isLeft ? yarn.x - walkable.lowerBound : walkable.upperBound - yarn.x
+        return room < tuning.hookWithin
     }
 
     /// Played long enough with this ball, and nobody is holding it.

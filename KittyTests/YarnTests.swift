@@ -188,6 +188,20 @@ struct YarnTests {
         #expect(abs(sim.x - (home + 400)) <= play.reach + 4, "Brought down low, the ball gets chased again")
     }
 
+    @Test func aBallAgainstTheSideOfTheScreenGetsHookedBackOut() {
+        for seed: UInt64 in 1...6 {
+            let sim = PetSim(x: 300, seed: seed)
+            sim.run(1, cursor: .farAway)
+            sim.giveYarn()
+            // Drop the ball against the left side of the screen, on the far side of the cat from the open screen.
+            sim.hold(atX: 30, height: 0, for: 1)
+            sim.letGo()
+            var furthest: CGFloat = 0
+            sim.run(15, cursor: .farAway) { sim in furthest = max(furthest, sim.yarn?.x ?? 0) }
+            #expect(furthest > 300, "Seed \(seed): the ball got no further than \(furthest)")
+        }
+    }
+
     @Test func theCursorCarriesTheBallAnywhereOnScreen() {
         let carried = Playroom()
         carried.give(near: 500, room: wideRoom, now: start)
