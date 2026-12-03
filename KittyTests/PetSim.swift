@@ -135,6 +135,26 @@ final class PetSim {
         playroom.release(now: now)
     }
 
+    /// Grabs the ball and holds it at `x`, with its bottom `height` above the ground, for `seconds`. The cursor
+    /// sits on the ball, which is `eyeHeight` below the cat's eyes when on the ground.
+    func hold(atX ballX: CGFloat, height: CGFloat, for seconds: Double, each: (PetSim) -> Void = { _ in }) {
+        if playroom.yarn?.isHeld != true { playroom.grab(now: now) }
+        playroom.drag(toX: ballX, height: height, room: Self.room, now: now)
+        let cursor = CGVector(dx: ballX - anchor.x, dy: height - Self.eyeHeight)
+        run(seconds, cursor: .moving(cursor)) { sim in
+            sim.playroom.drag(toX: ballX, height: height, room: Self.room, now: sim.now)
+            each(sim)
+        }
+    }
+
+    /// Lets go of a held ball without throwing it.
+    func letGo() {
+        playroom.release(now: now)
+    }
+
+    /// Roughly how high the cat's eyes are above its ground, for pointing the cursor at a held ball.
+    static let eyeHeight: CGFloat = 40
+
     var allowedX: ClosedRange<CGFloat> {
         Wander.walkableX(home: brain.homeX, onScreenX: Self.screen, radius: CatTuning().wanderRadius)
     }

@@ -109,10 +109,11 @@ struct CatTuning {
     var shortestZoom: CGFloat = 120
 
     /// Playing with yarn: run after the ball, bat it when it is low enough, and go home after a few bats.
-    /// The ball can rise 112 points, so it is out of reach for a while after each bat.
+    /// The ball can rise 112 points, so it is out of reach for a while after each bat. A ball held higher than
+    /// that, one cat height, is too high to chase.
     var yarn = PlayWithYarn.Tuning(
-        runSpeed: 220, walkSpeed: 40, reach: 44, pawReach: 16, jumpReach: 56, batAcross: 150...300,
-        batUp: 200...560, batsBeforeBored: 3...5)
+        runSpeed: 220, walkSpeed: 40, reach: 44, pawReach: 16, jumpReach: 56, chaseHeldBelow: 112,
+        batAcross: 150...300, batUp: 200...560, batsBeforeBored: 3...5)
 
     var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)
     /// A slow crouch, a fast raise and swipe, then a held follow-through and a settle.

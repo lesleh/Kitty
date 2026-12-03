@@ -17,7 +17,8 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Every so often it grooms itself, or gets the zoomies and sprints across its patch.
 - Right-click it and select **Give yarn** for a ball of yarn. The cat bats the ball along the bottom of the screen and runs after it, as far as the ball goes. It swats a ball on the ground, hops to swat one a little higher, and waits underneath one that is out of reach. After 3 to 5 bats it gets bored and walks home. A bat never sends the ball higher than one cat height.
 - Now and then a ball of yarn rolls in on its own, every 10 to 30 minutes while the cat is awake.
-- Grab the ball with the cursor to carry it anywhere on the screen, or throw it. The harder you throw, the higher and further it goes, bouncing off the sides and top of the screen. Stop moving the cursor before you let go and the ball just drops. A throw starts a new game, even with a bored cat. A ball nobody touches for 2 minutes fades away.
+- Grab the ball with the cursor to carry it anywhere on the screen, or throw it. The harder you throw, the higher and further it goes, bouncing off the sides and top of the screen. Stop moving the cursor before you let go and the ball just drops. Picking the ball up starts a new game, even with a bored cat.
+- While you hold the ball, the cat chases it and swats at it. Lift it higher than one cat height and the cat sits where it is and watches it. A ball nobody touches for 2 minutes fades away.
 - Drag it to move it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.

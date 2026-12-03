@@ -9,6 +9,8 @@ struct YarnTests {
     private let ceiling = YarnTuning().ceiling
     private let play = CatTuning().yarn
     private let start = Date(timeIntervalSinceReferenceDate: 0)
+    /// Long enough for the cat to get bored of a ball and walk home.
+    private let boredAndHome: Double = 45
     /// A screen wide enough that no throw here reaches its sides.
     private let wideRoom = Room(walls: 0...100_000, roof: 800)
 
@@ -78,8 +80,8 @@ struct YarnTests {
         let sim = game()
         sim.run(1.5, cursor: .farAway)
         // Hold the ball still at the ceiling beside the cat, then let go so it drops.
-        let besideCat = (x: sim.x - 44, height: ceiling)
-        sim.flick(through: Array(repeating: besideCat, count: 10))
+        sim.hold(atX: sim.x - 44, height: ceiling, for: 1)
+        sim.letGo()
         let batsBefore = sim.bats.count
         var waitedLookingUp = false
         sim.run(1, cursor: .farAway) { sim in
@@ -95,7 +97,7 @@ struct YarnTests {
             let sim = game(seed: seed)
             // How many bats there had been each time the cat was at home.
             var batsWhenHome: Set<Int> = []
-            sim.run(45, cursor: .farAway) { sim in
+            sim.run(boredAndHome, cursor: .farAway) { sim in
                 // Within one tick of walking: the next walk can start in the tick this one ends.
                 if abs(sim.x - 900) < 3 { batsWhenHome.insert(sim.bats.count) }
             }
@@ -107,7 +109,7 @@ struct YarnTests {
 
     @Test func throwingTheBallAgainStartsANewGame() {
         let sim = game()
-        sim.run(45, cursor: .farAway)
+        sim.run(boredAndHome, cursor: .farAway)
         let bored = sim.bats.count
         sim.run(5, cursor: .farAway)
         #expect(sim.bats.count == bored, "A bored cat leaves the ball alone")
@@ -116,6 +118,49 @@ struct YarnTests {
         sim.flick(through: [(ball, 0), (ball + 10, 0), (ball + 20, 0)])
         sim.run(10, cursor: .farAway)
         #expect(sim.bats.count > bored)
+    }
+
+    @Test func aBoredCatComesBackToChaseTheBallWhenItIsPickedUp() {
+        let sim = game()
+        sim.run(boredAndHome, cursor: .farAway)
+        let bored = sim.bats.count
+        sim.run(5, cursor: .farAway)
+        #expect(sim.bats.count == bored, "Bored of this ball")
+
+        sim.hold(atX: 500, height: 0, for: 3)
+        #expect(abs(sim.x - 500) <= play.reach + 4, "Ran over to the held ball")
+        sim.hold(atX: 1300, height: 40, for: 5)
+        #expect(abs(sim.x - 1300) <= play.reach + 4, "Followed it across")
+        #expect(sim.bats.count == bored, "Swats at a held ball are not bats")
+    }
+
+    @Test func theCatSwatsAtAHeldBallWithoutMovingIt() {
+        let sim = game()
+        sim.run(boredAndHome, cursor: .farAway)
+        var swatted = false
+        sim.hold(atX: 700, height: 0, for: 4) { sim in
+            if sim.swat != nil { swatted = true }
+        }
+        #expect(swatted)
+        #expect(sim.yarn?.x == 700)
+        #expect(sim.yarn?.height == 0)
+    }
+
+    @Test func theCatSitsAndWatchesABallHeldTooHigh() {
+        let sim = game()
+        sim.run(boredAndHome, cursor: .farAway)
+        let home = sim.x
+        var watched = true
+        sim.hold(atX: home - 400, height: 400, for: 3) { sim in
+            if sim.x != home || sim.eyes != .open(x: -1, y: -1) { watched = false }
+        }
+        #expect(watched, "Sat where it was, looking up at the ball")
+
+        sim.hold(atX: home + 400, height: 400, for: 1)
+        #expect(sim.eyes == .open(x: 1, y: -1), "Its eyes follow the ball across")
+
+        sim.hold(atX: home + 400, height: 0, for: 3)
+        #expect(abs(sim.x - (home + 400)) <= play.reach + 4, "Brought down low, the ball gets chased again")
     }
 
     @Test func theCursorCarriesTheBallAnywhereOnScreen() {
@@ -186,7 +231,7 @@ struct YarnTests {
 
     @Test func aBallLeftAloneFadesAwayAfterACoupleOfMinutes() {
         let sim = game()
-        sim.run(45, cursor: .farAway)
+        sim.run(boredAndHome, cursor: .farAway)
         #expect(sim.yarn != nil)
         sim.run(90, cursor: .farAway)
         #expect(sim.yarn == nil)

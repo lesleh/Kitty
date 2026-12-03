@@ -56,12 +56,14 @@ final class Playroom {
         }
     }
 
-    /// The cursor picks the ball up.
+    /// The cursor picks the ball up. This counts as a new game, so even a bored pet comes back to play.
     func grab(now: Date) {
         guard var ball = yarn else { return }
         ball.isHeld = true
         ball.velocity = .zero
         ball.touchedAt = now
+        games += 1
+        ball.game = games
         yarn = ball
         drags = [(now, ball.x, ball.height)]
     }
@@ -81,7 +83,7 @@ final class Playroom {
     }
 
     /// The cursor lets go, throwing the ball as fast as the cursor moved it just before. A ball held still is
-    /// dropped. A throw counts as a new game.
+    /// dropped.
     func release(now: Date) {
         guard var ball = yarn, ball.isHeld else { return }
         ball.isHeld = false
@@ -93,8 +95,6 @@ final class Playroom {
             let speed = CGVector(dx: (last.x - first.x) / time, dy: (last.height - first.height) / time)
             ball.velocity = Yarn.thrown(speed, tuning: tuning)
         }
-        games += 1
-        ball.game = games
         ball.touchedAt = now
         yarn = ball
         drags = []
