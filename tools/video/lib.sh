@@ -4,6 +4,9 @@
 #   tools/video/<date>-<video>.sh [screenshot] [out-dir]   the video, and a copy with only the sound effects
 #   tools/video/<date>-<video>.sh --sound [out-dir]        only the sound, which takes a few seconds
 #
+# A script whose video has no sound effects sets effects=false before calling make_video, and gets no
+# -no-music copy.
+#
 # The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
 # positions in picture/main.swift measured again. out-dir is build/video by default.
@@ -44,11 +47,15 @@ make_sound() {
   ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
     -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
   normalise "$out/mix$suffix.wav" "$out/mix$suffix-14.wav"
-  normalise "$out/sfx$suffix.wav" "$out/sfx$suffix-14.wav"
   for part in drums bass chords melody transitions; do
     normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
   done
-  cp "$out/sfx$suffix-14.wav" "$out/parts/effects.wav"
+  # Silence has no loudness to set, so a video with no effects gets no effects files.
+  rm -f "$out/parts/effects.wav"
+  if ${effects:-true}; then
+    normalise "$out/sfx$suffix.wav" "$out/sfx$suffix-14.wav"
+    cp "$out/sfx$suffix-14.wav" "$out/parts/effects.wav"
+  fi
 }
 
 # Draws one video's picture and puts it together with its sound, as kitty-tiktok<suffix>.mp4 and
@@ -64,7 +71,7 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
@@ -94,7 +101,11 @@ make_video() {
   "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
-  for version in "kitty-tiktok$suffix:mix$suffix-14" "kitty-tiktok$suffix-no-music:sfx$suffix-14"; do
+  local versions=("kitty-tiktok$suffix:mix$suffix-14")
+  if ${effects:-true}; then
+    versions+=("kitty-tiktok$suffix-no-music:sfx$suffix-14")
+  fi
+  for version in "${versions[@]}"; do
     local name=${version%%:*} audio=${version##*:}
     ffmpeg -v error -y -i "$out/picture$suffix.mp4" -i "$out/$audio.wav" -map 0:v -map 1:a \
       -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$out/$name.mp4"

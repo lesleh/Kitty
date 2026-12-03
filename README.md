@@ -147,7 +147,7 @@ A new species needs its own art and behaviours:
 
 ## Making the TikTok videos
 
-`tools/video` makes 20-second vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music.
+`tools/video` makes vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music, a 20-second theme, and most are 20 seconds long.
 
 Each video has its own script and its own Swift file, named for the day it was made, such as `2026-12-02-yarn.sh` and `2026-12-02-yarn.swift`. The script makes only that video.
 
@@ -158,6 +158,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-02-sphynx.sh` | A guessing game: a mystery cat changes shape one clue at a time, then turns out to be the Sphynx on the music's drop |
 | `2026-12-02-yarn.sh` | The cat plays squash with a ball of yarn against the edge of the screen, then swats it in mid-air on the music's drop |
 | `2026-12-03-install.sh` | The app icon is dragged into the Dock and launched, the cat bursts out and moves in, and the Settings window shows every coat on the music's drop |
+| `2026-12-03-music.sh` | How the theme is built: the tempo, chords, arpeggio, drums, bass and tune, each alone under a piano roll, then all together through the drop. 46 seconds, with no sound effects |
 
 | File | What it does |
 |---|---|
@@ -165,7 +166,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `picture/main.swift` | Draws every frame of a video from its scenes: the desktop, the cats, the cursor, the captions and the camera moves |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
-| `shared.swift` | What the picture and sound of every video share: the list of videos, their length and the shape of the music |
+| `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
@@ -178,7 +179,7 @@ tools/video/2026-12-02-yarn.sh
 
 To use a different screenshot, pass its path as the first argument.
 
-This writes the video to `build/video`: `kitty-tiktok.mp4` for the cursor video, and `kitty-tiktok-<video>.mp4` for the others, such as `kitty-tiktok-yarn.mp4`. It has a copy ending in `-no-music` with only the sound effects, for adding a sound in the TikTok app.
+This writes the video to `build/video`: `kitty-tiktok.mp4` for the cursor video, and `kitty-tiktok-<video>.mp4` for the others, such as `kitty-tiktok-yarn.mp4`. It has a copy ending in `-no-music` with only the sound effects, for adding a sound in the TikTok app. The music video has no sound effects, so it has no such copy.
 
 To work on the music without drawing the picture, make only the sound. It needs no screenshot and takes a few seconds:
 

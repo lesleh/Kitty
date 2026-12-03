@@ -88,18 +88,9 @@ enum Seed {
 
 func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     let track = Track(seconds: duration)
-    let beat = 0.5
+    let beat = Score.beat
     let breakdown = Music.breakdown..<Music.drop
-    // F, C, Dm and Bb, then the turnaround: Gm and C7.
-    let chords = [[65, 69, 72], [60, 64, 67], [62, 65, 69], [58, 62, 65], [62, 67, 70], [60, 64, 70]]
-    let roots = [53, 48, 50, 46, 43, 48]
-    let melody: [[Int?]] = [
-        [72, nil, 69, nil, 72, 74, 72, nil], [67, nil, 64, nil, 67, 69, 67, nil],
-        [69, nil, 65, nil, 69, 72, 74, nil], [72, nil, 70, nil, 69, nil, 65, nil],
-        [70, nil, 67, nil, 70, 72, 70, nil], [67, nil, 64, nil, 67, 69, 70, 71],
-    ]
-    // Which chord each bar plays.
-    let form = [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]
+    let (chords, roots, melody, form) = (Score.chords, Score.roots, Score.melody, Score.form)
     for b in 0..<Int(duration / beat) where parts.contains(.drums) {
         let t = Double(b) * beat
         guard !breakdown.contains(t) else { continue }
@@ -142,7 +133,7 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
             for half in 0..<2 where parts.contains(.chords) {
                 let s = step * 2 + half
                 let tones = chord + chord.map { $0 + 12 }
-                let f = midi(tones[[0, 1, 2, 3, 4, 5, 4, 3][s % 8]] + 12)
+                let f = midi(tones[Score.arpeggio[s % 8]] + 12)
                 track.add(at: t + Double(half) * 0.125, length: 0.12, gain: quiet ? 0.08 : 0.05) { u in
                     (quiet ? triangle(u * f) : square(u * f, duty: 0.25)) * exp(-u * 18)
                 }
@@ -193,7 +184,8 @@ func >>> (sound: @escaping (Double) -> Double, shape: @escaping (Double, Double)
 /// The sounds the videos' effects are made of, added to one track in time with a video's pictures. Each
 /// video's file adds its own effects to it, such as `cursor()` in 2026-12-01-cursor.swift.
 final class Effects {
-    let track = Track(seconds: duration)
+    let track: Track
+    init(seconds: Double) { track = Track(seconds: seconds) }
     // Each kind of sound gets the same noise every time, so repeats of it match.
     let seed: UInt64 = 0x9e37_79b9_7f4a_7c15
 
@@ -264,13 +256,15 @@ final class Effects {
 
 /// Sound effects in time with a video's pictures.
 func effects(_ video: Video) -> Track {
-    let effects = Effects()
+    let effects = Effects(seconds: video.length)
     switch video {
     case .cursor: effects.cursor()
     case .coats: effects.coats()
     case .sphynx: effects.sphynx()
     case .yarn: effects.yarn()
     case .install: effects.install()
+    // Every sound in the music video is music.
+    case .music: break
     }
     return effects.track
 }
@@ -456,7 +450,7 @@ guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-writeWAV(music(), to: out.appendingPathComponent("music.wav"))
+writeWAV(video == .music ? musicVideoSoundtrack() : music(), to: out.appendingPathComponent("music.wav"))
 let suffix = video == .cursor ? "" : "-\(video.rawValue)"
 let videoEffects = effects(video)
 writeWAV(videoEffects, to: out.appendingPathComponent("sfx\(suffix).wav"))

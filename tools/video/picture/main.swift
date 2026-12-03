@@ -1,9 +1,9 @@
-// Draws the picture of a TikTok video: 20 seconds, vertical, with the cats drawn from the app's own
-// sprites, sitting on the Dock of a real desktop screenshot.
+// Draws the picture of a TikTok video: 20 seconds (46 for the music video), vertical, with the cats drawn
+// from the app's own sprites, sitting on the Dock of a real desktop screenshot.
 // Each video's own scene and captions are in its file, such as tools/video/2026-12-01-cursor.swift. Run it
 // through the video's script, such as 2026-12-01-cursor.sh, which builds it and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install] [stages-dir]
+//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music] [stages-dir]
 //       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites, and
 //       the install video needs the app icon, both drawn into stages-dir by the video's script.
 
@@ -40,7 +40,8 @@ let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
 else {
     FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install] [stages-dir]\n".data(using: .utf8)!)
+        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music] [stages-dir]\n".data(using: .utf8)!
+    )
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -276,6 +277,8 @@ struct Shot {
     var behind: ((CGContext) -> Void)? = nil
     /// A video's own drawing in front of the cats and their effects, under the cursor.
     var inFront: ((CGContext) -> Void)? = nil
+    /// A video's own drawing over the whole frame, in video pixels, under the flash and the caption.
+    var overlay: ((CGContext) -> Void)? = nil
 }
 
 struct Pop {
@@ -561,6 +564,7 @@ func scene(_ t: Double) -> Shot {
     case .sphynx: sphynxScene(t)
     case .yarn: yarnScene(t)
     case .install: installScene(t)
+    case .music: musicScene(t)
     }
 }
 
@@ -571,6 +575,7 @@ let captions =
     case .sphynx: sphynxCaptions
     case .yarn: yarnCaptions
     case .install: installCaptions
+    case .music: musicCaptions
     }
 let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
 
@@ -685,6 +690,7 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     ctx.drawRadialGradient(
         vignette, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: 1150,
         options: [.drawsAfterEndLocation])
+    shot.overlay?(ctx)
     if shot.flash > 0 {
         ctx.setFillColor(CGColor(gray: 1, alpha: shot.flash))
         ctx.fill(full)
@@ -711,7 +717,7 @@ let ctx = CGContext(
     space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 
 let only = ProcessInfo.processInfo.environment["FRAME"].flatMap(Int.init)
-for n in only.map({ [$0] }) ?? Array(0..<Int(duration * fps)) {
+for n in only.map({ [$0] }) ?? Array(0..<Int(video.length * fps)) {
     render(Double(n) / fps, desktop: desktop, screen: screen, ctx: ctx)
     fwrite(ctx.data!, 1, videoWidth * videoHeight * 4, stdout)
 }
