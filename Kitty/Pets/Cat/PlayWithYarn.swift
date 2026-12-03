@@ -27,6 +27,8 @@ final class PlayWithYarn: Action {
         /// A ball closer than this to the edge of where the cat can walk is cornered against the side of the
         /// screen, so the cat hooks it back the other way instead of batting it into the side.
         var hookWithin: CGFloat
+        /// The share of swats at a ball in reach that miss it, from 0 to 1.
+        var missChance: CGFloat
         /// How long the cat plays with one ball before it gets bored, not counting time the ball is held.
         var boredAfter: ClosedRange<TimeInterval>
     }
@@ -168,10 +170,11 @@ final class PlayWithYarn: Action {
             if reachesAcross, reachesUp, !yarn.isHeld {
                 let across = random.value(in: tuning.batAcross)
                 let up = random.value(in: tuning.batUp)
-                if isCornered(yarn, moment, isLeft: isLeft) {
+                let hits = random.value(in: 0...1) >= tuning.missChance
+                if hits, isCornered(yarn, moment, isLeft: isLeft) {
                     // Up and back over the cat's head, out towards the open screen.
                     step.bat = CGVector(dx: isLeft ? across : -across, dy: up)
-                } else {
+                } else if hits {
                     step.bat = CGVector(dx: isLeft ? -across : across, dy: up * (jump > 0 ? 0.5 : 1))
                 }
             }

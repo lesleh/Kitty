@@ -202,6 +202,32 @@ struct YarnTests {
         }
     }
 
+    @Test func theCatSometimesMissesABallInReach() {
+        var hits = 0
+        var misses = 0
+        for seed: UInt64 in 1...8 {
+            let sim = game(seed: seed)
+            // The bat count when a swat started at a still ball in reach, until that swat ends.
+            var swing: Int?
+            var lastFrame: Int?
+            sim.run(20, cursor: .farAway) { sim in
+                let frame = sim.swat?.frame
+                // A missed ball is still in reach, so the next swat can start in the tick the last one ends.
+                let started = frame == 0 && lastFrame != 0
+                if let before = swing, frame == nil || started {
+                    if sim.bats.count > before { hits += 1 } else { misses += 1 }
+                    swing = nil
+                }
+                if started, let yarn = sim.yarn, yarn.isResting, abs(yarn.x - sim.x) <= play.reach + 4 {
+                    swing = sim.bats.count
+                }
+                lastFrame = frame
+            }
+        }
+        #expect(misses > 0, "\(hits) hits, \(misses) misses")
+        #expect(hits > misses * 3)
+    }
+
     @Test func theCursorCarriesTheBallAnywhereOnScreen() {
         let carried = Playroom()
         carried.give(near: 500, room: wideRoom, now: start)

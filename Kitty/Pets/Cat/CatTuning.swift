@@ -110,10 +110,10 @@ struct CatTuning {
 
     /// Playing with yarn: run after the ball, bat it when it is low enough, and go home bored after a while.
     /// The ball can rise 112 points, so it is out of reach for a while after each bat. A ball held higher than
-    /// that, one cat height, is too high to chase.
+    /// that, one cat height, is too high to chase. About one swat in 7 misses.
     var yarn = PlayWithYarn.Tuning(
         runSpeed: 220, walkSpeed: 40, reach: 44, pawReach: 16, jumpReach: 56, chaseHeldBelow: 112,
-        batAcross: 150...300, batUp: 200...560, hookWithin: 40, boredAfter: 20...30)
+        batAcross: 150...300, batUp: 200...560, hookWithin: 40, missChance: 0.15, boredAfter: 20...30)
 
     var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)
     /// A slow crouch, a fast raise and swipe, then a held follow-through and a settle.
