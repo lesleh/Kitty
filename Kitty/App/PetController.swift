@@ -40,9 +40,12 @@ final class PetController {
         }
         panel.orderFrontRegardless()
 
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
+        // Common modes, so the pet and the yarn keep moving while a mouse button is held down.
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 
     private func hideDuringFullScreen() {
