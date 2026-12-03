@@ -2,11 +2,12 @@ import CoreGraphics
 import Foundation
 
 /// Chasing a ball of yarn along the ground and batting it away. A ball low enough gets a swat, one a little
-/// higher gets a hop and a swat, and one higher still gets waited for underneath. After a few bats the cat
-/// gets bored, walks home and leaves that ball alone until it is given or picked up again.
+/// higher gets a hop and a swat, and one higher still gets waited for underneath. After playing for a while the
+/// cat gets bored, walks home and leaves that ball alone until it is given or picked up again.
 ///
-/// The cat chases a ball in the cursor's hold too, and swats at it, though a held ball does not move or count
-/// as a bat. Held higher than it can chase, the cat sits where it is and watches the ball.
+/// The cat chases a ball in the cursor's hold too, and swats at it, though a held ball does not move. Held
+/// higher than it can chase, the cat sits where it is and watches the ball. Time the ball is held does not
+/// count towards getting bored.
 final class PlayWithYarn: Action {
     struct Tuning {
         /// Points a second, running after the ball and walking home.
@@ -22,7 +23,8 @@ final class PlayWithYarn: Action {
         /// How hard a bat hits the ball, in points a second: away from the cat, and up.
         var batAcross: ClosedRange<CGFloat>
         var batUp: ClosedRange<CGFloat>
-        var batsBeforeBored: ClosedRange<Int>
+        /// How long the cat plays with one ball before it gets bored, not counting time the ball is held.
+        var boredAfter: ClosedRange<TimeInterval>
     }
 
     /// What the cat's art draws while it plays.
@@ -50,10 +52,10 @@ final class PlayWithYarn: Action {
     private let random: Randomness
 
     private var phase = Phase.chasing
-    /// The game being played, the bats in it so far, and how many it takes to get bored.
+    /// The game being played, how long the cat has played it, and how long it takes to get bored.
     private var game: Int?
-    private var bats = 0
-    private var boredAfter = 0
+    private var played: TimeInterval = 0
+    private var boredAfter: TimeInterval = 0
     private var boredOf: Int?
     private var steps: Playback?
 
@@ -76,8 +78,8 @@ final class PlayWithYarn: Action {
         steps = Playback(clip: looks.run, startedAt: moment.now)
         if let yarn = moment.world.yarn, yarn.game != game {
             game = yarn.game
-            bats = 0
-            boredAfter = random.count(in: tuning.batsBeforeBored)
+            played = 0
+            boredAfter = random.interval(tuning.boredAfter)
         }
     }
 
@@ -89,9 +91,11 @@ final class PlayWithYarn: Action {
         }
         if phase.isGoingHome { return walkHome(moment) }
         moment.memory.lastActiveAt = moment.now
+        if !yarn.isHeld { played += moment.elapsed }
         if case .batting(let startedAt, let isLeft, let jump, let hasHit) = phase {
             return bat(yarn, moment, startedAt: startedAt, isLeft: isLeft, jump: jump, hasHit: hasHit)
         }
+        if isBored(yarn) { return goHome(moment) }
         return chase(yarn, moment)
     }
 
@@ -144,10 +148,10 @@ final class PlayWithYarn: Action {
     ) -> ActionStep {
         let playback = Playback(clip: looks.swat, startedAt: startedAt)
         guard let frame = playback.frame(at: moment.now) else {
-            phase = bats >= boredAfter ? .goingHome : .chasing
-            steps = Playback(clip: phase.isGoingHome ? looks.walk : looks.run, startedAt: moment.now)
-            if phase.isGoingHome { boredOf = game }
-            return phase.isGoingHome ? walkHome(moment) : chase(yarn, moment)
+            if isBored(yarn) { return goHome(moment) }
+            phase = .chasing
+            steps = Playback(clip: looks.run, startedAt: moment.now)
+            return chase(yarn, moment)
         }
         let progress = moment.now.timeIntervalSince(startedAt) / looks.swat.duration
         let lift = Int((sin(.pi * progress) * Double(jump)).rounded())
@@ -161,7 +165,6 @@ final class PlayWithYarn: Action {
                 let across = random.value(in: tuning.batAcross)
                 let up = random.value(in: tuning.batUp) * (jump > 0 ? 0.5 : 1)
                 step.bat = CGVector(dx: isLeft ? -across : across, dy: up)
-                bats += 1
             }
         }
         return step
@@ -169,6 +172,18 @@ final class PlayWithYarn: Action {
 
     private func swatPose(isLeft: Bool, frame: Int, lift: Int) -> Pose {
         Pose(animation: isLeft ? Cat.Animation.swatLeft : Cat.Animation.swatRight, frame: frame, lift: lift)
+    }
+
+    /// Played long enough with this ball, and nobody is holding it.
+    private func isBored(_ yarn: Yarn) -> Bool {
+        !yarn.isHeld && played >= boredAfter
+    }
+
+    private func goHome(_ moment: Moment) -> ActionStep {
+        phase = .goingHome
+        boredOf = game
+        steps = Playback(clip: looks.walk, startedAt: moment.now)
+        return walkHome(moment)
     }
 
     /// Bored: walks back home and finishes there.

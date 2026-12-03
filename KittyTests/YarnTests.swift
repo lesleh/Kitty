@@ -9,8 +9,8 @@ struct YarnTests {
     private let ceiling = YarnTuning().ceiling
     private let play = CatTuning().yarn
     private let start = Date(timeIntervalSinceReferenceDate: 0)
-    /// Long enough for the cat to get bored of a ball and walk home.
-    private let boredAndHome: Double = 45
+    /// Long enough for the cat to get bored of a ball and walk home from anywhere it chased it.
+    private let boredAndHome: Double = 75
     /// A screen wide enough that no throw here reaches its sides.
     private let wideRoom = Room(walls: 0...100_000, roof: 800)
 
@@ -92,19 +92,44 @@ struct YarnTests {
         #expect(hop.map { $0.lift > 0 } == true)
     }
 
-    @Test func afterAFewBatsTheCatGetsBoredAndWalksHome() {
+    @Test func afterTwentyToThirtySecondsOfPlayTheCatGetsBoredAndWalksHome() {
+        // A swat in progress finishes before the cat walks off.
+        let latest = play.boredAfter.upperBound + 1
         for seed: UInt64 in 1...4 {
             let sim = game(seed: seed)
-            // How many bats there had been each time the cat was at home.
-            var batsWhenHome: Set<Int> = []
+            var played: TimeInterval = 0
+            var walkedOffAfter: TimeInterval?
+            var batsWhenWalkedOff = 0
+            var gotHome = false
             sim.run(boredAndHome, cursor: .farAway) { sim in
-                // Within one tick of walking: the next walk can start in the tick this one ends.
-                if abs(sim.x - 900) < 3 { batsWhenHome.insert(sim.bats.count) }
+                played += PetSim.tick
+                if walkedOffAfter == nil, sim.isWalking {
+                    walkedOffAfter = played
+                    batsWhenWalkedOff = sim.bats.count
+                }
+                // Home, though it may wander off again later.
+                if walkedOffAfter != nil, abs(sim.x - 900) < 3 { gotHome = true }
             }
-            #expect(play.batsBeforeBored.contains(sim.bats.count))
-            #expect(batsWhenHome.contains(sim.bats.count), "Back home after the last bat")
+            let walked = walkedOffAfter ?? 0
+            #expect(walked >= play.boredAfter.lowerBound && walked <= latest, "Walked off after \(walked) seconds")
+            #expect(sim.bats.count == batsWhenWalkedOff, "No bats on the way home")
+            #expect(gotHome)
             #expect(sim.yarn != nil, "The ball stays where it stopped")
         }
+    }
+
+    @Test func timeTheBallIsHeldDoesNotCountTowardsBoredom() {
+        let sim = game()
+        sim.run(1, cursor: .farAway)
+        var walkedOff = false
+        sim.hold(atX: 600, height: 300, for: 40) { sim in
+            if sim.isWalking { walkedOff = true }
+        }
+        sim.letGo()
+        sim.run(play.boredAfter.lowerBound - 1, cursor: .farAway) { sim in
+            if sim.isWalking { walkedOff = true }
+        }
+        #expect(!walkedOff)
     }
 
     @Test func throwingTheBallAgainStartsANewGame() {
@@ -233,7 +258,7 @@ struct YarnTests {
         let sim = game()
         sim.run(boredAndHome, cursor: .farAway)
         #expect(sim.yarn != nil)
-        sim.run(90, cursor: .farAway)
+        sim.run(125, cursor: .farAway)
         #expect(sim.yarn == nil)
     }
 
