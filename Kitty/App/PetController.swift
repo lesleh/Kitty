@@ -92,7 +92,8 @@ final class PetController {
         let petCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
 
         // The pet walks along its current height, without leaving the screen it is on.
-        let walls = self.walls
+        let screen = self.screen
+        let walls = screen.minX...max(screen.minX, screen.maxX)
         let lowest = walls.lowerBound + frame.width / 2
         let onScreenX = lowest...max(lowest, walls.upperBound - frame.width / 2)
 
@@ -105,20 +106,28 @@ final class PetController {
         if step.dx != 0 {
             panel.setFrameOrigin(CGPoint(x: frame.minX + step.dx, y: frame.minY))
         }
+        let room = self.room
         playroom.update(
-            now: now, petX: frame.midX + step.dx, petIsAwake: !brain.isAsleep, bat: step.bat, walls: walls)
-        yarnWindow.show(ground: frame.minY, walls: walls, now: now)
+            now: now, petX: frame.midX + step.dx, petIsAwake: !brain.isAsleep, bat: step.bat, room: room)
+        yarnWindow.show(ground: frame.minY, room: room, now: now)
     }
 
-    /// The left and right edges of the screen the pet is on.
-    private var walls: ClosedRange<CGFloat> {
-        let screen = (panel.screen ?? NSScreen.main)?.visibleFrame ?? panel.frame
-        return screen.minX...max(screen.minX, screen.maxX)
+    /// The visible part of the screen the pet is on.
+    private var screen: CGRect {
+        (panel.screen ?? NSScreen.main)?.visibleFrame ?? panel.frame
+    }
+
+    /// The screen the pet is on, as the ball of yarn sees it from the pet's ground.
+    private var room: Room {
+        let screen = self.screen
+        return Room(
+            walls: screen.minX...max(screen.minX, screen.maxX),
+            roof: YarnController.roof(ground: panel.frame.minY, screenTop: screen.maxY))
     }
 
     /// Tosses a ball of yarn in beside the pet.
     func giveYarn() {
-        playroom.give(near: panel.frame.midX, walls: walls, now: .now)
+        playroom.give(near: panel.frame.midX, room: room, now: .now)
     }
 
     // SwiftUI reports drag distance relative to the window, which moves with the drag.

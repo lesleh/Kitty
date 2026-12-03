@@ -17,7 +17,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Every so often it grooms itself, or gets the zoomies and sprints across its patch.
 - Right-click it and select **Give yarn** for a ball of yarn. The cat bats the ball along the bottom of the screen and runs after it, as far as the ball goes. It swats a ball on the ground, hops to swat one a little higher, and waits underneath one that is out of reach. After 3 to 5 bats it gets bored and walks home. A bat never sends the ball higher than one cat height.
 - Now and then a ball of yarn rolls in on its own, every 10 to 30 minutes while the cat is awake.
-- Grab the ball with the cursor to carry it or flick it. It goes no higher than one cat height. A flick starts a new game, even with a bored cat. A ball nobody touches for 2 minutes fades away.
+- Grab the ball with the cursor to carry it anywhere on the screen, or throw it. The harder you throw, the higher and further it goes, bouncing off the sides and top of the screen. Stop moving the cursor before you let go and the ball just drops. A throw starts a new game, even with a bored cat. A ball nobody touches for 2 minutes fades away.
 - Drag it to move it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
@@ -103,7 +103,7 @@ The tests are in `KittyTests`. Behaviour tests drive the pet through `PetSim`, w
 
 Thirty times a second, `PetController` gathers what the pet senses into a `World`: the time, the cursor, the pet's position, the screen bounds, and any clicks or drags since the last tick, and the ball of yarn if one is out. It hands the `World` to the pet's `Brain`, moves the window by however far the pet walked, and the view draws the brain's current `Pose`.
 
-The ball of yarn has a small window of its own. `Playroom` owns the ball: it brings one out, passes on the pet's bats and the cursor's flicks, and moves it with `Yarn`, which makes it fall, bounce and roll to a stop. The brain reports a bat in a `BrainStep`, along with how far the pet moved.
+The ball of yarn has a small window of its own. `Playroom` owns the ball: it brings one out, passes on the pet's bats and the cursor's throws, and moves it with `Yarn`, which makes it fall, bounce and roll to a stop. The brain reports a bat in a `BrainStep`, along with how far the pet moved.
 
 The brain runs 2 kinds of behaviour:
 

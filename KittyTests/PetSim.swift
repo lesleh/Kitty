@@ -43,8 +43,8 @@ final class PetSim {
     static let tick: TimeInterval = 1.0 / 30
     /// A 1728pt-wide screen with a 128pt-wide cat: its centre can be from 72 to 1656.
     static let screen: ClosedRange<CGFloat> = 72...1656
-    /// The screen's edges, which the ball of yarn bounces off.
-    static let walls: ClosedRange<CGFloat> = 0...1728
+    /// The screen's edges and top, which the ball of yarn bounces off.
+    static let room = Room(walls: 0...1728, roof: 800)
 
     /// Midnight UTC on a day in 2026; runs start at `hour` past it.
     private static let midnight = Date(timeIntervalSinceReferenceDate: 799_977_600)
@@ -95,7 +95,7 @@ final class PetSim {
             World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, yarn: playroom.yarn))
         x += step.dx
         if step.bat != nil, let yarn = playroom.yarn { bats.append((yarn.height, pose.lift)) }
-        playroom.update(now: now, petX: x, petIsAwake: !brain.isAsleep, bat: step.bat, walls: Self.walls)
+        playroom.update(now: now, petX: x, petIsAwake: !brain.isAsleep, bat: step.bat, room: Self.room)
     }
 
     /// Hands events over straight away, with no time passing and the cursor where it was.
@@ -122,7 +122,7 @@ final class PetSim {
 
     /// Picks Give yarn from the menu.
     func giveYarn() {
-        playroom.give(near: x, walls: Self.walls, now: now)
+        playroom.give(near: x, room: Self.room, now: now)
     }
 
     /// Grabs the ball with the cursor, drags it through `points` one tick apart, and lets go.
@@ -130,7 +130,7 @@ final class PetSim {
         playroom.grab(now: now)
         for point in points {
             step(cursor: .farAway, by: Self.tick)
-            playroom.drag(toX: point.x, height: point.height, walls: Self.walls, now: now)
+            playroom.drag(toX: point.x, height: point.height, room: Self.room, now: now)
         }
         playroom.release(now: now)
     }

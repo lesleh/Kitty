@@ -8,6 +8,9 @@ import Testing
 struct YarnTests {
     private let ceiling = YarnTuning().ceiling
     private let play = CatTuning().yarn
+    private let start = Date(timeIntervalSinceReferenceDate: 0)
+    /// A screen wide enough that no throw here reaches its sides.
+    private let wideRoom = Room(walls: 0...100_000, roof: 800)
 
     /// A cat at x 900 that has just been given a ball of yarn.
     private func game(seed: UInt64 = 1) -> PetSim {
@@ -15,6 +18,29 @@ struct YarnTests {
         sim.run(1, cursor: .farAway)
         sim.giveYarn()
         return sim
+    }
+
+    /// Throws a ball, with no cat, by dragging it `step` points a tick from 500 across and 100 up, and reports how
+    /// high it went and where it came to rest.
+    private func throwBall(by step: CGVector) -> (highest: CGFloat, restedAt: CGFloat) {
+        let room = Playroom()
+        var now = start
+        room.give(near: 500, room: wideRoom, now: now)
+        room.grab(now: now)
+        for tick in 0...4 {
+            now += PetSim.tick
+            room.drag(
+                toX: 500 + CGFloat(tick) * step.dx, height: 100 + CGFloat(tick) * step.dy, room: wideRoom, now: now)
+        }
+        room.release(now: now)
+        var highest: CGFloat = 0
+        for _ in 0..<(30 * 20) {
+            now += PetSim.tick
+            room.update(now: now, petX: 500, petIsAwake: false, bat: nil, room: wideRoom)
+            highest = max(highest, room.yarn?.height ?? 0)
+        }
+        #expect(room.yarn?.isResting == true)
+        return (highest, room.yarn?.x ?? 0)
     }
 
     @Test func givingYarnTossesInABallThatTheCatRunsAfterAndBats() {
@@ -92,15 +118,56 @@ struct YarnTests {
         #expect(sim.bats.count > bored)
     }
 
-    @Test func aFlickIsCappedAtOneCatHeight() {
-        let sim = game()
-        sim.run(1, cursor: .farAway)
-        let x = sim.yarn?.x ?? 0
-        sim.flick(through: [(x, 0), (x, 60), (x, 500)])
-        #expect(sim.yarn?.height == ceiling, "A held ball stays below the ceiling")
-        var highest: CGFloat = 0
-        sim.run(2, cursor: .farAway) { sim in highest = max(highest, sim.yarn?.height ?? 0) }
-        #expect(highest <= ceiling)
+    @Test func theCursorCarriesTheBallAnywhereOnScreen() {
+        let carried = Playroom()
+        carried.give(near: 500, room: wideRoom, now: start)
+        carried.grab(now: start)
+        carried.drag(toX: 500, height: 600, room: wideRoom, now: start + 0.1)
+        #expect(carried.yarn?.height == 600, "Well above one cat height")
+        carried.drag(toX: 500, height: 5000, room: wideRoom, now: start + 0.2)
+        #expect(carried.yarn?.height == wideRoom.roof, "No higher than the top of the screen")
+    }
+
+    @Test func aHarderThrowGoesHigherAndFurther() {
+        let gentle = throwBall(by: CGVector(dx: 8, dy: 8))
+        let hard = throwBall(by: CGVector(dx: 40, dy: 40))
+        #expect(hard.highest > gentle.highest)
+        #expect(hard.restedAt > gentle.restedAt)
+        #expect(hard.highest > ceiling, "A throw is not held to one cat height")
+    }
+
+    @Test func aThrownBallBouncesOffTheTopOfTheScreen() {
+        let thrown = throwBall(by: CGVector(dx: 0, dy: 150))
+        #expect(thrown.highest == wideRoom.roof)
+        #expect(thrown.restedAt == 500, "Straight up comes straight down")
+    }
+
+    @Test func aBallLetGoAfterTheCursorStopsJustDrops() {
+        let room = Playroom()
+        room.give(near: 500, room: wideRoom, now: start)
+        room.grab(now: start)
+        var now = start
+        for step in 1...5 {
+            now += PetSim.tick
+            room.drag(toX: 500 + CGFloat(step) * 40, height: 200, room: wideRoom, now: now)
+        }
+        // Held still for a moment, with no drags, before letting go.
+        now += 0.3
+        room.release(now: now)
+        #expect(room.yarn?.velocity == .zero)
+    }
+
+    @Test func noThrowIsFasterThanTheFastestThrow() {
+        let room = Playroom()
+        room.give(near: 500, room: wideRoom, now: start)
+        room.grab(now: start)
+        room.drag(toX: 500, height: 100, room: wideRoom, now: start + 0.01)
+        room.drag(toX: 5000, height: 400, room: wideRoom, now: start + 0.02)
+        room.release(now: start + 0.02)
+        let velocity = room.yarn?.velocity ?? .zero
+        let speed = (velocity.dx * velocity.dx + velocity.dy * velocity.dy).squareRoot()
+        #expect(abs(speed - YarnTuning().fastestThrow) < 0.001)
+        #expect(velocity.dx > velocity.dy, "Slowed down, but still in the direction it was thrown")
     }
 
     @Test func theBallBouncesOffTheSidesOfTheScreenAndSlowsToAStop() {
@@ -109,7 +176,7 @@ struct YarnTests {
             x: 100, height: 50, velocity: CGVector(dx: -1000, dy: 300), game: 1, appearedAt: .now, touchedAt: .now)
         var bouncedOffWall = false
         for _ in 0..<300 {
-            yarn.move(by: 1.0 / 30, walls: 0...1000, tuning: tuning)
+            yarn.move(by: 1.0 / 30, in: Room(walls: 0...1000, roof: 800), tuning: tuning)
             #expect((tuning.radius...(1000 - tuning.radius)).contains(yarn.x))
             if yarn.velocity.dx > 0 { bouncedOffWall = true }
         }
