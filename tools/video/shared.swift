@@ -28,5 +28,24 @@ enum Music {
     static let drop = 14.0
 }
 
+/// The theme's notes, as MIDI note numbers, in bars of 2 seconds. The sound plays them and the music
+/// video draws them.
+enum Score {
+    static let beat = 0.5
+    /// F, C, Dm and Bb, then the turnaround: Gm and C7.
+    static let chords = [[65, 69, 72], [60, 64, 67], [62, 65, 69], [58, 62, 65], [62, 67, 70], [60, 64, 70]]
+    static let roots = [53, 48, 50, 46, 43, 48]
+    /// The tune for each chord: a note or a rest on each of a bar's 8 half-beats.
+    static let melody: [[Int?]] = [
+        [72, nil, 69, nil, 72, 74, 72, nil], [67, nil, 64, nil, 67, 69, 67, nil],
+        [69, nil, 65, nil, 69, 72, 74, nil], [72, nil, 70, nil, 69, nil, 65, nil],
+        [70, nil, 67, nil, 70, 72, 70, nil], [67, nil, 64, nil, 67, 69, 70, 71],
+    ]
+    /// Which chord each bar plays.
+    static let form = [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]
+    /// The arpeggio's path through a chord's 3 notes and the same 3 an octave up, a note every quarter-beat.
+    static let arpeggio = [0, 1, 2, 3, 4, 5, 4, 3]
+}
+
 func clamp01(_ x: Double) -> Double { min(1, max(0, x)) }
 func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
