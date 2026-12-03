@@ -1,6 +1,6 @@
 # The Critters theme
 
-Every video uses one 20-second chiptune theme, made sample by sample in `sound/main.swift`. The user likes it and wants it kept across the series. Change it only when asked, and keep the limits below.
+Every video uses one 20-second chiptune theme, made sample by sample in `sound/main.swift` from the notes in `Score` in `shared.swift`. The music video plays its parts alone, from slices of the same theme. The user likes it and wants it kept across the series. Change it only when asked, and keep the limits below.
 
 ## Its shape
 

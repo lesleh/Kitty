@@ -184,7 +184,8 @@ func >>> (sound: @escaping (Double) -> Double, shape: @escaping (Double, Double)
 /// The sounds the videos' effects are made of, added to one track in time with a video's pictures. Each
 /// video's file adds its own effects to it, such as `cursor()` in 2026-12-01-cursor.swift.
 final class Effects {
-    let track = Track(seconds: duration)
+    let track: Track
+    init(seconds: Double) { track = Track(seconds: seconds) }
     // Each kind of sound gets the same noise every time, so repeats of it match.
     let seed: UInt64 = 0x9e37_79b9_7f4a_7c15
 
@@ -255,13 +256,15 @@ final class Effects {
 
 /// Sound effects in time with a video's pictures.
 func effects(_ video: Video) -> Track {
-    let effects = Effects()
+    let effects = Effects(seconds: video.length)
     switch video {
     case .cursor: effects.cursor()
     case .coats: effects.coats()
     case .sphynx: effects.sphynx()
     case .yarn: effects.yarn()
     case .install: effects.install()
+    // Every sound in the music video is music.
+    case .music: break
     }
     return effects.track
 }
@@ -447,7 +450,7 @@ guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-writeWAV(music(), to: out.appendingPathComponent("music.wav"))
+writeWAV(video == .music ? musicVideoSoundtrack() : music(), to: out.appendingPathComponent("music.wav"))
 let suffix = video == .cursor ? "" : "-\(video.rawValue)"
 let videoEffects = effects(video)
 writeWAV(videoEffects, to: out.appendingPathComponent("sfx\(suffix).wav"))

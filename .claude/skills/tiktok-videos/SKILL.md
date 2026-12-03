@@ -5,7 +5,7 @@ description: TikTok videos of the Critters cats made by tools/video. Use when pl
 
 # TikTok videos
 
-The videos are 20-second vertical clips of the cats on a macOS Dock, rendered by `tools/video`. The README section 'Making the TikTok videos' lists the videos, the files and the commands. This skill holds what the code does not: what has worked on TikTok, the user's preferences, and the checks a render must pass.
+The videos are vertical clips, 20 seconds long except the 46-second music video, of the cats on a macOS Dock, rendered by `tools/video`. The README section 'Making the TikTok videos' lists the videos, the files and the commands. This skill holds what the code does not: what has worked on TikTok, the user's preferences, and the checks a render must pass.
 
 The app is called Critters in every video. The repo and the app are still called Kitty.
 
