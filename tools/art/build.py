@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the pets' art: PNG images in the asset catalog, a Swift file per species that says which
-image is which, the same for the toys, and the README image docs/kitty.png.
+image is which, the same for the toys, the app icon, and the README image docs/kitty.png.
 
 The scripts in this folder are the source of the art. Change them, then run:
 
@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import icon  # noqa: E402
 from cat import export as cat  # noqa: E402
 from toys import export as toys  # noqa: E402
 from pixels import ROOT, png_bytes, sheet, to_rgba  # noqa: E402
@@ -22,6 +23,7 @@ from pixels import ROOT, png_bytes, sheet, to_rgba  # noqa: E402
 SPECIES = [cat]
 ASSETS = ROOT / "Kitty" / "Assets.xcassets"
 IMAGE = ROOT / "docs" / "kitty.png"
+ICON_DOCUMENT = ROOT / "Kitty" / "AppIcon.icon"
 GAZE_NAMES = {-1: "left", 0: "middle", 1: "right"}, {-1: "up", 0: "middle", 1: "down"}
 
 
@@ -48,6 +50,8 @@ class Output:
     def __init__(self):
         self.files = {}
         self.image_folders = {}
+        # Folders the build writes in full, so any other file in them is out of date.
+        self.owned_folders = []
 
     def image(self, species, name, g):
         folder = ASSETS / species.NAME.capitalize()
@@ -62,6 +66,8 @@ class Output:
         changed = [p for p, data in self.files.items() if not p.exists() or p.read_bytes() != data]
         unused = [folder / entry.name for folder, names in self.image_folders.items() if folder.exists()
                   for entry in folder.iterdir() if entry.suffix == ".imageset" and entry.name not in names]
+        unused += [path for folder in self.owned_folders if folder.exists() for path in sorted(folder.rglob("*"))
+                   if path.is_file() and path not in self.files and path.name != ".DS_Store"]
         return changed, unused
 
 
@@ -219,7 +225,15 @@ def build():
     # The ground shadow stays in, so the README image shows it.
     showcase = [to_rgba(g, s.COLOURS, transparent=".") for s in SPECIES for g in s.showcase()]
     out.files[IMAGE] = png_bytes(sheet(showcase))
+    app_icon(out)
     return out
+
+
+def app_icon(out):
+    """The app icon's Icon Composer document."""
+    out.owned_folders.append(ICON_DOCUMENT)
+    for name, data in icon.icon_document().items():
+        out.files[ICON_DOCUMENT / name] = data
 
 
 def main():
@@ -233,7 +247,10 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(out.files[path])
     for path in unused:
-        shutil.rmtree(path)
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
     print(f"Wrote {len(changed)} files and removed {len(unused)} unused images.")
 
 
