@@ -224,7 +224,6 @@ func outro(_ t: Double) -> Shot {
     return shot
 }
 
-
 func cursorScene(_ t: Double) -> Shot {
     switch t {
     case ..<3: hook(t)

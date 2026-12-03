@@ -270,6 +270,7 @@ func effects(_ video: Video) -> Track {
     case .coats: effects.coats()
     case .sphynx: effects.sphynx()
     case .yarn: effects.yarn()
+    case .install: effects.install()
     }
     return effects.track
 }

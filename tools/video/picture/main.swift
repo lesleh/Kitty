@@ -3,8 +3,9 @@
 // Each video's own scene and captions are in its file, such as tools/video/2026-12-01-cursor.swift. Run it
 // through the video's script, such as 2026-12-01-cursor.sh, which builds it and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn] [stages-dir]
-//       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites.
+//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install] [stages-dir]
+//       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites, and
+//       the install video needs the app icon, both drawn into stages-dir by the video's script.
 
 import AppKit
 import CoreGraphics
@@ -39,7 +40,7 @@ let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
 else {
     FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn] [stages-dir]\n".data(using: .utf8)!)
+        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install] [stages-dir]\n".data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -269,6 +270,12 @@ struct Shot {
     var yarn: YarnBall? = nil
     /// Arcade-style text popping off a hit, such as a combo count.
     var pops: [Pop] = []
+    /// Whether the main cat is out of sight, such as before it arrives.
+    var catHidden = false
+    /// A video's own drawing on the desktop, in screen points: behind the cats, over the screenshot.
+    var behind: ((CGContext) -> Void)? = nil
+    /// A video's own drawing in front of the cats and their effects, under the cursor.
+    var inFront: ((CGContext) -> Void)? = nil
 }
 
 struct Pop {
@@ -553,6 +560,7 @@ func scene(_ t: Double) -> Shot {
     case .coats: coatsScene(t)
     case .sphynx: sphynxScene(t)
     case .yarn: yarnScene(t)
+    case .install: installScene(t)
     }
 }
 
@@ -562,6 +570,7 @@ let captions =
     case .coats: coatsCaptions
     case .sphynx: sphynxCaptions
     case .yarn: yarnCaptions
+    case .install: installCaptions
     }
 let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
 
@@ -649,16 +658,20 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
         width: Double(desktop.width) / pixelsPerPoint, height: Double(desktop.height) / pixelsPerPoint)
     if shot.camera.below > 0 { drawWaterBelow(desktop, screen: screen, depth: shot.camera.below, ctx: ctx) }
     drawImage(desktop, in: CGRect(origin: .zero, size: desktopSize), ctx: ctx)
+    shot.behind?(ctx)
     if shot.speedLines { drawSpeedLines(catX: shot.catX, t: t, ctx: ctx) }
     for burst in shot.dust { drawDust(burst, ctx: ctx) }
     for cat in shot.others { drawCat(coat: cat.coat, catX: cat.x, pose: cat.pose, t: t, ctx: ctx) }
-    drawCat(
-        coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery,
-        questionMark: shot.questionMark, t: t, ctx: ctx)
+    if !shot.catHidden {
+        drawCat(
+            coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery,
+            questionMark: shot.questionMark, t: t, ctx: ctx)
+    }
     if let yarn = shot.yarn { drawYarn(yarn, ctx: ctx) }
     if let frost = shot.frost { drawFrost(catX: shot.catX, age: frost, ctx: ctx) }
     for burst in shot.confetti { drawConfetti(burst, ctx: ctx) }
     for pop in shot.pops { drawPop(pop, ctx: ctx) }
+    shot.inFront?(ctx)
     for (point, age) in shot.ripples { drawRipple(at: point, age: age, ctx: ctx) }
     if let cursor = shot.cursor { drawCursor(at: cursor, press: shot.cursorPress, ctx: ctx) }
     ctx.restoreGState()

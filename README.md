@@ -157,6 +157,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-02-coats.sh` | The four coats one at a time, ending on a mystery cat and "which colour next?" |
 | `2026-12-02-sphynx.sh` | A guessing game: a mystery cat changes shape one clue at a time, then turns out to be the Sphynx on the music's drop |
 | `2026-12-02-yarn.sh` | The cat plays squash with a ball of yarn against the edge of the screen, then swats it in mid-air on the music's drop |
+| `2026-12-03-install.sh` | The app icon is dragged into the Dock and launched, the cat bursts out and moves in, and the Settings window shows every coat on the music's drop |
 
 | File | What it does |
 |---|---|
@@ -167,7 +168,9 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their length and the shape of the music |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 
-The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/main.swift` are measured from it, so a different screenshot needs them measured again.
+The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
+
+The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/main.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot needs them measured again.
 
 ```bash
 tools/video/2026-12-02-yarn.sh

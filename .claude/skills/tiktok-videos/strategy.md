@@ -14,6 +14,7 @@ The user reads these numbers from TikTok's analytics. Add new results to this ta
 | `coats` | - | - | - | - | No numbers shared yet |
 | `sphynx`, the guessing game | 12.0 s at 137 views | - | - | 15.53% | Posted 2 December 2026. Numbers from about 4 hours in: 32 min total play time, 0 new followers. "Most viewers stopped watching at 0:02". 85.2% of views from the For You feed, 9.3% from the profile, 4.3% from direct messages. The best average watch so far, but fewer watched to the end than `cursor` |
 | `yarn`, squash and an air swat (Desktop file `kitty-tiktok-yarn.mp4`) | - | - | - | - | Made 2 December 2026, not posted yet |
+| `install`, the icon dragged into the Dock and the cat moving in (Desktop file `kitty-tiktok-install.mp4`) | - | - | - | - | Made 3 December 2026, not posted yet |
 
 The account had 96 followers before these posts, and posts rarely.
 
