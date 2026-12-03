@@ -38,14 +38,18 @@ final class YarnController {
             hide()
             return
         }
-        let origin = CGPoint(x: (yarn.x - panel.frame.width / 2).rounded(), y: (ground + yarn.height).rounded())
-        if panel.frame.origin != origin { panel.setFrameOrigin(origin) }
+        moveWindow(to: yarn)
         panel.alphaValue = yarn.opacity(at: now, tuning: playroom.tuning)
         if !panel.isVisible { panel.orderFrontRegardless() }
     }
 
     func hide() {
         if panel.isVisible { panel.orderOut(nil) }
+    }
+
+    private func moveWindow(to yarn: Yarn) {
+        let origin = CGPoint(x: (yarn.x - panel.frame.width / 2).rounded(), y: (ground + yarn.height).rounded())
+        if panel.frame.origin != origin { panel.setFrameOrigin(origin) }
     }
 
     /// How far above the ground the middle of a resting ball is: its shadow row, then half the ball.
@@ -64,6 +68,8 @@ final class YarnController {
         playroom.drag(
             toX: mouse.x - grabOffset.dx, height: mouse.y - grabOffset.dy - ground - Self.middleAboveGround,
             room: room, now: .now)
+        // Follow the cursor straight away rather than on the next tick, as the pet's window does.
+        if let yarn = playroom.yarn { moveWindow(to: yarn) }
     }
 
     /// Takes the ball to where the cursor let go, then lets go of it.
