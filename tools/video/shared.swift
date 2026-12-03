@@ -12,6 +12,9 @@ enum Video: String, CaseIterable {
     case sphynx
     /// The cat plays squash with a ball of yarn against the edge of the screen, and swats it in mid-air on the drop.
     case yarn
+    /// The Critters icon is dragged into the Dock and launched, the cat moves in, and the Settings window
+    /// shows every coat on the drop.
+    case install
 }
 
 /// The video's length in seconds.

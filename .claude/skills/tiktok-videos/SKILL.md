@@ -45,7 +45,7 @@ Mock-ups the user asks to "just see", such as a possible new coat, go in the ses
 
 ### The screenshot
 
-The desktop behind every video is `tools/video/desktop.webp`, and every video's script uses it when you give no path. The Dock positions in `picture/main.swift` are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
+The desktop behind every video is `tools/video/desktop.webp`, and every video's script uses it when you give no path. The Dock positions in `picture/main.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
 
 ## Check the render
 
