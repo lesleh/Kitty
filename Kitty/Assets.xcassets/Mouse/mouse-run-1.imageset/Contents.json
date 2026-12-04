@@ -1,0 +1,15 @@
+{
+  "images" : [
+    {
+      "filename" : "mouse-run-1.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "compression-type" : "lossless"
+  }
+}

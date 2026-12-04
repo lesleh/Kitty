@@ -64,6 +64,9 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `cat/effects.py` | The heart, the purr and the sleep Zs |
 | `toys/yarn.py` | The ball of yarn, with a frame for each pixel it rolls |
 | `toys/export.py` | The toys' colours and everything the build needs from them |
+| `mouse/mouse.py` | The brown mouse: its 2-frame scurry, sitting up, and its head and eyes for peeking out of the hole |
+| `mouse/hole.py` | The mouse hole, an arch on the ground, opening in 4 frames |
+| `mouse/export.py` | The mouse scene's colours and everything the build needs from it |
 | `icon.py` | The app icon: the cat with the arrow in its mouth, as an Icon Composer document |
 | `cat/export.py` | Everything the build needs from the cat: its coats, animations, face and effects |
 | `shapes.py` | Turns shapes into outlined, shaded pixels |
@@ -80,7 +83,7 @@ Each coat has its own eye colour: green for the ginger, amber for the calico, ye
 
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
-After changing a script, rebuild the art. This writes a PNG image for every frame, eye, mouth and effect into `Kitty/Assets.xcassets/Cat`, writes `Kitty/Pets/Cat/CatArt.swift` to say which image is which, does the same for the toys in `Kitty/Assets.xcassets/Toys` and `Kitty/Toys/ToyArt.swift`, and redraws the image at the top of this README:
+After changing a script, rebuild the art. This writes a PNG image for every frame, eye, mouth and effect into `Kitty/Assets.xcassets/Cat`, writes `Kitty/Pets/Cat/CatArt.swift` to say which image is which, does the same for the toys in `Kitty/Assets.xcassets/Toys` and `Kitty/Toys/ToyArt.swift` and for the mouse scene in `Kitty/Assets.xcassets/Mouse` and `Kitty/Mouse/MouseArt.swift`, and redraws the image at the top of this README:
 
 ```bash
 python3 tools/art/build.py
@@ -125,6 +128,7 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 | `Kitty/Pets` | `Pet` (the choices in Settings), `Species`, `Hop` and `PetArt` |
 | `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` with the names of everything the art can draw |
 | `Kitty/Toys` | `Yarn`, how the ball moves, and `Playroom`, which looks after it. The generated `ToyArt.swift` names the ball's images |
+| `Kitty/Mouse` | The generated `MouseArt.swift`, which names the images of the mouse and its hole. Nothing draws them yet |
 | `Kitty/Rendering` | `PetView`, `YarnView`, `PoseRenderer`, and `Sprite`, which loads an image from the asset catalog and draws it with square pixels |
 
 ## Adding a pet
