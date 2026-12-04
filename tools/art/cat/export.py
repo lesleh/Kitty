@@ -82,8 +82,8 @@ def showcase():
     happy = framed(sitting.with_face(sitting.sitting(eyes=False), sitting.EYE_HAPPY, mouth_open=True))
     stamp(happy, effects.HEART, 13, 2)
     asleep = framed(sleeping.frames()[0])
-    stamp(asleep, effects.SMALL_Z, 15, 15)
-    stamp(asleep, effects.BIG_Z, 20, 7)
+    for z, (x, y) in EFFECTS["sleep"]:
+        stamp(asleep, z, x, y)
     walk = framed(walking.frames()[0])
     calico = framed(coats.eye_colours(sitting.sitting(1, 0, coat="calico"), "calico"))
     black = framed(coats.eye_colours(sitting.sitting(-1, 0, coat="black"), "black"))
