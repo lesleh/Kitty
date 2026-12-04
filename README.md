@@ -158,7 +158,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-02-coats.sh` | The four coats one at a time, ending on a mystery cat and "which colour next?" |
 | `2026-12-02-sphynx.sh` | A guessing game: a mystery cat changes shape one clue at a time, then turns out to be the Sphynx on the music's drop |
 | `2026-12-02-yarn.sh` | The cat plays squash with a ball of yarn against the edge of the screen, then swats it in mid-air on the music's drop |
-| `2026-12-03-install.sh` | The app icon is dragged into the Dock and launched, the cat bursts out and moves in, and the Settings window shows every coat on the music's drop |
+| `2026-12-03-install.sh` | The cat bursts out of the app icon in the Dock, is carried by the scruff, gets the zoomies and pounces on the cursor, then changes into every coat on the music's drop |
 | `2026-12-03-music.sh` | How the theme is built: the tempo, chords, arpeggio, drums, bass and tune, each alone under a piano roll, then all together through the drop. 46 seconds, with no sound effects |
 
 | File | What it does |
@@ -168,6 +168,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. The yarn and install videos use them, and the others keep plain white boxes |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
+| `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 
