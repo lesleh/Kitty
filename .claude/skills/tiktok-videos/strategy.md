@@ -42,6 +42,17 @@ Most viewers leave in the first 2 seconds. What the data and the user's feedback
 - Show the Dock clearly early on, so viewers see it is a Mac app and not a drawing.
 - Both Dock videos lost most viewers at 0:02, and the viewers who stayed past it mostly stayed on, so the opening is where the views are lost. The `cursor` video already opened on a plain cat swatting the cursor on the Dock, with no context needed, and lost them at 0:02 too. So a clearer "cat on a Mac" opening alone does not fix it. Untested ideas: open on the user's real cat, for the cat people the For You feed shows it to, and bring in the pixel cat after; or accept the 0:02 drop as normal and compare the share still watching at 3 seconds instead.
 
+## On-screen text
+
+Text that pops in and out fast is unreadable, and the user calls it inaccessible: "like a jump scare". A first cut of the `glowup` video had labels changing every half-beat and 3 labels in 1.5 seconds, on top of the caption, and the user asked to cut it hard.
+
+The problem was the text, not the pacing. The busy picture and sound under it, with a hit on most beats, were fine. Do not slow the whole video down to fix text.
+
+- One caption on screen at a time, a few words, held 2 seconds or more.
+- No small second line under a caption unless it is the joke.
+- No labels on the cat while a caption is up. Show it with pictures instead, such as an arrow or the art itself.
+- When in doubt, cut words rather than slow them down.
+
 ## Loops
 
 Every video ends by leading into its own frame 0, in the picture and in the music. A viewer who lets it run into a second loop counts as a rewatch. The user likes the loops, so keep them in every new video.
