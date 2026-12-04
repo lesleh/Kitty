@@ -3,7 +3,7 @@
 // Each video's own scene and captions are in its file, such as tools/video/2026-12-01-cursor.swift. Run it
 // through the video's script, such as 2026-12-01-cursor.sh, which builds it and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music] [stages-dir]
+//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse] [stages-dir]
 //       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites, and
 //       the install video needs the app icon, both drawn into stages-dir by the video's script.
 
@@ -40,8 +40,8 @@ let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
 else {
     FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music] [stages-dir]\n".data(using: .utf8)!
-    )
+        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse] [stages-dir]\n"
+            .data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -64,7 +64,7 @@ func sprite(_ name: String) -> CGImage {
         spriteCache[name] = loadImage(stage)
         return spriteCache[name]!
     }
-    let group = name.hasPrefix("toy-") ? "Toys" : "Cat"
+    let group = name.hasPrefix("toy-") ? "Toys" : name.hasPrefix("mouse-") ? "Mouse" : "Cat"
     let folder = repo.appendingPathComponent("Kitty/Assets.xcassets/\(group)/\(name).imageset")
     guard
         let file = try? FileManager.default.contentsOfDirectory(atPath: folder.path).first(where: {
@@ -565,6 +565,7 @@ func scene(_ t: Double) -> Shot {
     case .yarn: yarnScene(t)
     case .install: installScene(t)
     case .music: musicScene(t)
+    case .mouse: mouseScene(t)
     }
 }
 
@@ -576,6 +577,7 @@ let captions =
     case .yarn: yarnCaptions
     case .install: installCaptions
     case .music: musicCaptions
+    case .mouse: mouseCaptions
     }
 let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
 /// Videos whose captions use the pixel look in captions.swift. The others keep the white boxes.
@@ -583,6 +585,7 @@ let pixelCaptions: PixelCaptions? =
     switch video {
     case .yarn: yarnPixelCaptions
     case .install: installPixelCaptions
+    case .mouse: mousePixelCaptions
     default: nil
     }
 

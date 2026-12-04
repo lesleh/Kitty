@@ -17,6 +17,9 @@ enum Video: String, CaseIterable {
     case install
     /// How the theme is built: each part alone, then all of them together through the drop.
     case music
+    /// The cat spots a mouse, chases it up and down the Dock to music that keeps speeding up, and misses as it
+    /// dives into its hole on the drop.
+    case mouse
 
     /// The video's length in seconds. Only the music video runs longer than the theme.
     var length: Double { self == .music ? 46 : duration }
