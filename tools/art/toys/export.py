@@ -2,6 +2,12 @@
 from toys import yarn
 
 NAME = "toys"
+IMAGE_PREFIX = "toy"
+# The doc comment at the top of the Swift file.
+SUMMARY = [
+    "The toys' art. The images are in the asset catalog, under Toys; this file says which image is which.",
+    "Each toy is a list of frames.",
+]
 SWIFT_TYPE = "ToyArt"
 COLOURS = {
     "X": (59, 31, 43, 255),  # outline, the cat's own
