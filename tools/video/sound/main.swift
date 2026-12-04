@@ -264,6 +264,7 @@ func effects(_ video: Video) -> Track {
     case .yarn: effects.yarn()
     case .install: effects.install()
     case .mouse: effects.mouse()
+    case .panic: effects.panic()
     // Every sound in the music video is music.
     case .music: break
     }
@@ -451,12 +452,19 @@ guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-/// The music in the video's parts. The mouse video has its own chase music; the others play the theme's.
-func musicParts(_ parts: Set<Part>) -> Track { video == .mouse ? mouseSoundtrack(parts) : music(parts) }
+/// The music in the video's parts. The mouse and panic videos have their own; the others play the theme's.
+func musicParts(_ parts: Set<Part>) -> Track {
+    switch video {
+    case .mouse: mouseSoundtrack(parts)
+    case .panic: panicSoundtrack(parts)
+    default: music(parts)
+    }
+}
 let soundtrack =
     switch video {
     case .music: musicVideoSoundtrack()
     case .mouse: mouseSoundtrack()
+    case .panic: panicSoundtrack()
     default: music()
     }
 writeWAV(soundtrack, to: out.appendingPathComponent("music.wav"))
@@ -475,7 +483,12 @@ for part in Part.allCases {
 let level = 0.6
 let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
 // A clip for each bar, and the nap cut off on its own, because the music changes there mid-bar.
-let cuts = video == .mouse ? MouseCue.barLines : Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
+let cuts =
+    switch video {
+    case .mouse: MouseCue.barLines
+    case .panic: PanicCue.barLines
+    default: Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
+    }
 for part in [Part.drums, .bass, .chords, .melody] {
     project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: musicParts([part]).samples, cuts: cuts)
 }
