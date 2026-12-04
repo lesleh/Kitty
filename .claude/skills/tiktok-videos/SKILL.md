@@ -39,7 +39,7 @@ Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar e
 
 Captions use 2 marks. `*word*` draws the word in the highlight colour. A line that starts with `~` is drawn smaller, under the main line.
 
-The yarn and install videos use the pixel captions in `picture/captions.swift`, which the user chose over the white boxes for those 2 videos. Ask the user before giving another video them. To opt a video in, add its case to `pixelCaptions` in `picture/main.swift`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when a caption needs a new one. A caption that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
+New videos use the pixel captions in `picture/captions.swift` by default. The user made them the default on 4 December 2026, after the yarn, install, mouse and panic videos. Leave the older videos' white boxes as they are. To opt a video in, add its case to `pixelCaptions` in `picture/main.swift`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when a caption needs a new one. A caption that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
 
 Sprites only a video needs come from a Python script that writes them into the build folder, as `stages/main.py` does. Keep them out of `Kitty/Assets.xcassets`, so the app does not change.
 
