@@ -163,6 +163,8 @@ struct PixelCaptions {
     let hits: [(at: Double, big: Bool)]
     /// Captions starting at these times land with an impact frame instead of dropping in.
     let impacts: [Double]
+    /// From when the caption pulses on each kick: the drop, unless the video's music is silent then.
+    let pulseFrom: Double
 
     static let top = 290.0
     static let padX = 38.0
@@ -172,10 +174,14 @@ struct PixelCaptions {
     /// Each line's resting tilt in degrees, alternating like stickers slapped on.
     static let tilts = [-1.2, 1.0, -0.8]
 
-    init(_ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = []) {
+    init(
+        _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
+        pulseFrom: Double = Music.drop
+    ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
         self.hits = hits
         self.impacts = impacts
+        self.pulseFrom = pulseFrom
     }
 
     /// When a line's box arrives: an eighth note after the line above.
@@ -224,7 +230,7 @@ struct PixelCaptions {
             }
             // A small pulse on each kick after the drop.
             let kick = (t / 0.5).rounded(.down) * 0.5
-            if t >= Music.drop && kick >= quietUntil { bounce *= 1 + 0.025 * exp(-(t - kick) * 14) }
+            if t >= pulseFrom && kick >= quietUntil { bounce *= 1 + 0.025 * exp(-(t - kick) * 14) }
         }
 
         var y = Self.top

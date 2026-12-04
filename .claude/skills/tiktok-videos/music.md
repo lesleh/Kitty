@@ -10,6 +10,10 @@ Every video uses one 20-second chiptune theme, made sample by sample in `sound/m
 - The drop at 14 seconds: a crash, and everything comes back. Each video puts its payoff here.
 - A short riser in the last half-second, so every replay starts on the crash at 0 seconds.
 
+## The mouse video's chase music
+
+The mouse video keeps the theme's first bar and its turnaround, so it loops like every other video, and plays its own chase in between, from `mouseSoundtrack` in its file. The chase is in D minor, which shares the theme's notes, over 32 beats whose tempo rises from 120 to 200 bpm, so its cues sit on `MouseCue.beat` instead of the half-second grid. Every chase sound is cut short at 14 seconds, and the music is silent until the turnaround at 16. Its chord stabs sit on the off-beats, because the swats' swipes land on the beats.
+
 ## Limits for any change
 
 - Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".

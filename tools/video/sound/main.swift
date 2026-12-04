@@ -263,6 +263,7 @@ func effects(_ video: Video) -> Track {
     case .sphynx: effects.sphynx()
     case .yarn: effects.yarn()
     case .install: effects.install()
+    case .mouse: effects.mouse()
     // Every sound in the music video is music.
     case .music: break
     }
@@ -450,14 +451,22 @@ guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-writeWAV(video == .music ? musicVideoSoundtrack() : music(), to: out.appendingPathComponent("music.wav"))
+/// The music in the video's parts. The mouse video has its own chase music; the others play the theme's.
+func musicParts(_ parts: Set<Part>) -> Track { video == .mouse ? mouseSoundtrack(parts) : music(parts) }
+let soundtrack =
+    switch video {
+    case .music: musicVideoSoundtrack()
+    case .mouse: mouseSoundtrack()
+    default: music()
+    }
+writeWAV(soundtrack, to: out.appendingPathComponent("music.wav"))
 let suffix = video == .cursor ? "" : "-\(video.rawValue)"
 let videoEffects = effects(video)
 writeWAV(videoEffects, to: out.appendingPathComponent("sfx\(suffix).wav"))
 let stems = out.appendingPathComponent("stems")
 try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: true)
 for part in Part.allCases {
-    writeWAV(music([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
+    writeWAV(musicParts([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
 }
 
 // The Audacity project: the music cut into bars, and the other sounds cut where they stop. The music
@@ -466,10 +475,10 @@ for part in Part.allCases {
 let level = 0.6
 let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
 // A clip for each bar, and the nap cut off on its own, because the music changes there mid-bar.
-let cuts = Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
+let cuts = video == .mouse ? MouseCue.barLines : Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
 for part in [Part.drums, .bass, .chords, .melody] {
-    project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: music([part]).samples, cuts: cuts)
+    project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: musicParts([part]).samples, cuts: cuts)
 }
-project.addTrack("Transitions", gain: 0.5 * level, samples: music([.transitions]).samples)
+project.addTrack("Transitions", gain: 0.5 * level, samples: musicParts([.transitions]).samples)
 project.addTrack("Effects", gain: level, samples: videoEffects.samples)
 try project.write()
