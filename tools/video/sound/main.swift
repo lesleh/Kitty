@@ -265,6 +265,7 @@ func effects(_ video: Video) -> Track {
     case .install: effects.install()
     case .mouse: effects.mouse()
     case .panic: effects.panic()
+    case .glowup: effects.glowup()
     // Every sound in the music video is music.
     case .music: break
     }

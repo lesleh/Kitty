@@ -23,6 +23,9 @@ enum Video: String, CaseIterable {
     /// How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, and the
     /// cat reacts to each.
     case panic
+    /// A deadpan go at improving the sleeping cat: the old pose is picked apart, deleted and rebuilt one shape a
+    /// beat, and the verdict on the drop is "marginally".
+    case glowup
 
     /// The video's length in seconds. Only the music video runs longer than the theme.
     var length: Double { self == .music ? 46 : duration }
