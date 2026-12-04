@@ -152,7 +152,7 @@ A new species needs its own art and behaviours:
 
 ## Making the TikTok videos
 
-`tools/video` makes vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music, a 20-second theme, and most are 20 seconds long. The mouse video plays the theme's first and last bars around its own chase music.
+`tools/video` makes vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music, a 20-second theme, and most are 20 seconds long. The mouse and panic videos play the theme's first and last bars around music of their own.
 
 Each video has its own script and its own Swift file, named for the day it was made, such as `2026-12-02-yarn.sh` and `2026-12-02-yarn.swift`. The script makes only that video.
 
@@ -165,12 +165,13 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-03-install.sh` | The cat bursts out of the app icon in the Dock, is carried by the scruff, gets the zoomies and pounces on the cursor, then changes into every coat on the music's drop |
 | `2026-12-03-music.sh` | How the theme is built: the tempo, chords, arpeggio, drums, bass and tune, each alone under a piano roll, then all together through the drop. 46 seconds, with no sound effects |
 | `2026-12-04-mouse.sh` | The cat spots a mouse out of its hole and chases it up and down the Dock to music that keeps speeding up, then the mouse dives into its hole on the drop and the music stops dead |
+| `2026-12-04-panic.sh` | How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, with pixel keys lighting up for each note, and the cat reacts to each |
 
 | File | What it does |
 |---|---|
 | `<date>-<video>.swift` | One video: the moments its picture and sound share, its scenes and captions (built with `-D PICTURE`), and its sound effects (built with `-D SOUND`) |
 | `picture/main.swift` | Draws every frame of a video from its scenes: the desktop, the cats, the cursor, the captions and the camera moves |
-| `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. The yarn, install and mouse videos use them, and the others keep plain white boxes |
+| `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. The yarn, install, mouse and panic videos use them, and the others keep plain white boxes |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |

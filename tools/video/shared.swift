@@ -20,6 +20,9 @@ enum Video: String, CaseIterable {
     /// The cat spots a mouse, chases it up and down the Dock to music that keeps speeding up, and misses as it
     /// dives into its hole on the drop.
     case mouse
+    /// How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, and the
+    /// cat reacts to each.
+    case panic
 
     /// The video's length in seconds. Only the music video runs longer than the theme.
     var length: Double { self == .music ? 46 : duration }

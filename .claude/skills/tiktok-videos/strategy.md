@@ -17,6 +17,7 @@ The user reads these numbers from TikTok's analytics. Add new results to this ta
 | `install`, the cat bursting out of its Dock icon on frame 0 (Desktop file `kitty-tiktok-install-v6.mp4`) | - | - | - | - | Made 3 December 2026 and recut 4 December 2026, not posted yet. The first cut opened on a 4-second drag of the icon into the Dock, with no cat until 4 seconds in |
 | `music`, how the theme is built, part by part (Desktop file `kitty-tiktok-music.mp4`) | - | - | - | - | Made 3 December 2026, not posted yet. 46 seconds, the first video longer than 20 |
 | `mouse`, the chase that misses on the drop (Desktop file `kitty-tiktok-mouse.mp4`) | - | - | - | - | Made and posted 4 December 2026. The first video with its own music: a chase that speeds up from 120 to 200 bpm and stops dead on the miss, so it gets its own TikTok sound page |
+| `panic`, how to make music panic in 4 steps (Desktop file `kitty-tiktok-panic.mp4`) | - | - | - | - | Made 4 December 2026, not posted yet. Replaced a first try, `mood`, which put a bpm counter on the mouse video: the user rejected it as the same video with a counter. A music video needs pictures of its own |
 
 The account had 96 followers before these posts. By 4 December 2026 the user was posting 3 times a day, so posting more often is not the lever.
 
