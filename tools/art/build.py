@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the pets' art: PNG images in the asset catalog, a Swift file per species that says which
-image is which, the same for the toys, the app icon, and the README image docs/kitty.png.
+image is which, the same for the toys and the mouse scene, the app icon, and the README image
+docs/kitty.png.
 
 The scripts in this folder are the source of the art. Change them, then run:
 
@@ -17,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import icon  # noqa: E402
 from cat import export as cat  # noqa: E402
+from mouse import export as mouse  # noqa: E402
 from toys import export as toys  # noqa: E402
 from pixels import ROOT, png_bytes, sheet, to_rgba  # noqa: E402
 
@@ -221,6 +223,7 @@ def build():
         path = ROOT / "Kitty" / "Pets" / species.NAME.capitalize() / f"{species.SWIFT_TYPE}.swift"
         out.files[path] = species_source(species, out).encode()
     out.files[ROOT / "Kitty" / "Toys" / f"{toys.SWIFT_TYPE}.swift"] = sprites_source(toys, out).encode()
+    out.files[ROOT / "Kitty" / "Mouse" / f"{mouse.SWIFT_TYPE}.swift"] = sprites_source(mouse, out).encode()
     # The ground shadow stays in, so the README image shows it.
     showcase = [to_rgba(g, s.COLOURS, transparent=".") for s in SPECIES for g in s.showcase()]
     out.files[IMAGE] = png_bytes(sheet(showcase))
