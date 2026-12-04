@@ -14,7 +14,7 @@ The user reads these numbers from TikTok's analytics. Add new results to this ta
 | `coats` | - | - | - | - | No numbers shared yet |
 | `sphynx`, the guessing game | 12.0 s at 137 views | - | - | 15.53% | Posted 2 December 2026. Numbers from about 4 hours in: 32 min total play time, 0 new followers. "Most viewers stopped watching at 0:02". 85.2% of views from the For You feed, 9.3% from the profile, 4.3% from direct messages. The best average watch so far, but fewer watched to the end than `cursor` |
 | `yarn`, squash and an air swat (Desktop file `kitty-tiktok-yarn.mp4`) | - | - | - | - | Made 2 December 2026, not posted yet |
-| `install`, the icon dragged into the Dock and the cat moving in (Desktop file `kitty-tiktok-install.mp4`) | - | - | - | - | Made 3 December 2026, not posted yet |
+| `install`, the cat bursting out of its Dock icon on frame 0 (Desktop file `kitty-tiktok-install-v6.mp4`) | - | - | - | - | Made 3 December 2026 and recut 4 December 2026, not posted yet. The first cut opened on a 4-second drag of the icon into the Dock, with no cat until 4 seconds in |
 | `music`, how the theme is built, part by part (Desktop file `kitty-tiktok-music.mp4`) | - | - | - | - | Made 3 December 2026, not posted yet. 46 seconds, the first video longer than 20 |
 
 The account had 96 followers before these posts, and posts rarely.
@@ -35,7 +35,7 @@ Most viewers leave in the first 2 seconds. What the data and the user's feedback
 - Something on every half-beat for the first 2 seconds: a hit, a whoosh on each cut, a pop on each caption. The user's view: the Dock video did better because it was "more flashy, more sound effects that are timed to the music".
 - A reason to stay. A flash-forward of the best moments, a promise ("wait for the pounce"), or an open question that the drop answers ("which cat got chosen??").
 - One short hook caption, readable in half a second.
-- Write hooks for cat people, not developers. The user turned down "my desktop cat learned *yarn*" as a nerdy pun on the Yarn package manager, and then 3 plain hooks as boring. They chose the silly pun "my Mac cat is *having a ball*". Offer puns and silly lines first.
+- Write hooks for cat people, not developers. The user turned down "my desktop cat learned *yarn*" as a nerdy pun on the Yarn package manager, and then 3 plain hooks as boring. They chose the silly pun "my Mac cat is *having a ball*", and for the install video "my Mac cat has *zero chill*" over "I made a cat that lives on my Mac", which says what the video is but gives no reason to stay. Offer puns and silly lines first.
 - Show the Dock clearly early on, so viewers see it is a Mac app and not a drawing.
 - Both Dock videos lost most viewers at 0:02, and the viewers who stayed past it mostly stayed on, so the opening is where the views are lost. The `cursor` video already opened on a plain cat swatting the cursor on the Dock, with no context needed, and lost them at 0:02 too. So a clearer "cat on a Mac" opening alone does not fix it. Untested ideas: open on the user's real cat, for the cat people the For You feed shows it to, and bring in the pixel cat after; or accept the 0:02 drop as normal and compare the share still watching at 3 seconds instead.
 
