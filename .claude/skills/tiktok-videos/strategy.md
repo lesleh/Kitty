@@ -55,9 +55,10 @@ Every video ends by leading into its own frame 0, in the picture and in the musi
 The post caption goes out under the user's name, so load the `my-voice` skill before drafting it and show every draft.
 
 - Dry and self-aware works, for example "My Dock has more cats than apps now."
-- Do not claim the user composed the music, and do not credit anyone else either. The music video's captions say how the theme is built and leave out who made it. "Even the music's made in code" is true and fits #buildinpublic.
+- Do not claim the user composed the music, and do not credit anyone else either. The music video's captions say how the theme is built and leave out who made it. "Even the music's made in code" is true.
 - In a reveal video, keep the answer out of the caption and the tags.
-- Start from these tags: `#cattok #orangecat #macos #indiedev #buildinpublic`. Add `#desktoppet`, `#chiptune` or a breed tag when they fit.
+- Start from these tags: `#cattok #orangecat #macos #indiedev`. Add `#desktoppet`, `#chiptune` or a breed tag when they fit.
+- Never use `#buildinpublic`. The user says it is not a tag people use.
 - Use `#cattok` for cat videos. The user says `#catsoftiktok` is not the tag people use.
 - Never use `#pixelart`. The user feels that tag belongs to artists, and art drawn by scripts can get a hostile reception there.
 - The user writes "colour". Meme spellings, such as "orange cat behavior", stay as the meme spells them.
