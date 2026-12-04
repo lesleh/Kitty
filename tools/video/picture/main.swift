@@ -193,14 +193,14 @@ struct Pose {
 /// The columns of each animation's bottom row that get a ground shadow, from CatArt.swift.
 let shadows: [String: Range<Int>] = [
     "sit": 6..<30, "swat-left": 6..<30, "swat-right": 6..<30, "groom": 6..<30, "knead": 6..<30,
-    "crouch": 6..<30, "sleep": 5..<30, "walk": 3..<27, "stretch": 3..<29, "leap": 3..<29,
+    "crouch": 6..<30, "sleep": 2..<31, "walk": 3..<27, "stretch": 3..<29, "leap": 3..<29,
 ]
 
 /// Effects by name, placed on the app's window grid: 10 rows above the 32-pixel frame.
 let effectPlaces: [String: [(String, Int, Int)]] = [
     "heart": [("cat-effect-heart-0", 13, 2)],
     "purr": [("cat-effect-purr-0", 22, 5)],
-    "sleep": [("cat-effect-sleep-0", 15, 15), ("cat-effect-sleep-1", 20, 7)],
+    "sleep": [("cat-effect-sleep-0", 15, 13), ("cat-effect-sleep-1", 20, 5)],
 ]
 
 /// Where the cat looks, as the app decides it: wide pupils when the cursor is close, else towards it.
