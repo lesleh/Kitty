@@ -27,7 +27,7 @@ SAME_FRAMES = {"run": "walk"}
 EFFECTS = {
     "heart": [(effects.HEART, (13, 2))],
     "purr": [(effects.PURR, (22, 5))],
-    "sleep": [(effects.SMALL_Z, (15, 15)), (effects.BIG_Z, (20, 7))],
+    "sleep": [(effects.SMALL_Z, (15, 13)), (effects.BIG_Z, (20, 5))],
 }
 # Rows above the cat in its window, for the effects. The app gets it from the art.
 EFFECTS_ROWS = 10

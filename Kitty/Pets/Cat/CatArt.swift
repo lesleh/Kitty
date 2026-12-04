@@ -27,8 +27,8 @@ enum CatArt {
                 Sprite("cat-ginger-swat-right-4", shadow: 6..<30),
             ],
             "sleep": [
-                Sprite("cat-ginger-sleep-0", shadow: 5..<30),
-                Sprite("cat-ginger-sleep-1", shadow: 5..<30),
+                Sprite("cat-ginger-sleep-0", shadow: 2..<31),
+                Sprite("cat-ginger-sleep-1", shadow: 2..<31),
             ],
             "walk": [
                 Sprite("cat-ginger-walk-0", shadow: 3..<27),
@@ -88,8 +88,8 @@ enum CatArt {
                 Sprite("cat-calico-swat-right-4", shadow: 6..<30),
             ],
             "sleep": [
-                Sprite("cat-calico-sleep-0", shadow: 5..<30),
-                Sprite("cat-calico-sleep-1", shadow: 5..<30),
+                Sprite("cat-calico-sleep-0", shadow: 2..<31),
+                Sprite("cat-calico-sleep-1", shadow: 2..<31),
             ],
             "walk": [
                 Sprite("cat-calico-walk-0", shadow: 3..<27),
@@ -149,8 +149,8 @@ enum CatArt {
                 Sprite("cat-black-swat-right-4", shadow: 6..<30),
             ],
             "sleep": [
-                Sprite("cat-black-sleep-0", shadow: 5..<30),
-                Sprite("cat-black-sleep-1", shadow: 5..<30),
+                Sprite("cat-black-sleep-0", shadow: 2..<31),
+                Sprite("cat-black-sleep-1", shadow: 2..<31),
             ],
             "walk": [
                 Sprite("cat-black-walk-0", shadow: 3..<27),
@@ -210,8 +210,8 @@ enum CatArt {
                 Sprite("cat-brown-tabby-swat-right-4", shadow: 6..<30),
             ],
             "sleep": [
-                Sprite("cat-brown-tabby-sleep-0", shadow: 5..<30),
-                Sprite("cat-brown-tabby-sleep-1", shadow: 5..<30),
+                Sprite("cat-brown-tabby-sleep-0", shadow: 2..<31),
+                Sprite("cat-brown-tabby-sleep-1", shadow: 2..<31),
             ],
             "walk": [
                 Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
@@ -271,8 +271,8 @@ enum CatArt {
                 Sprite("cat-sphynx-swat-right-4", shadow: 6..<30),
             ],
             "sleep": [
-                Sprite("cat-sphynx-sleep-0", shadow: 5..<30),
-                Sprite("cat-sphynx-sleep-1", shadow: 5..<30),
+                Sprite("cat-sphynx-sleep-0", shadow: 2..<31),
+                Sprite("cat-sphynx-sleep-1", shadow: 2..<31),
             ],
             "walk": [
                 Sprite("cat-sphynx-walk-0", shadow: 3..<27),
@@ -448,8 +448,8 @@ enum CatArt {
         "heart": [PetArt.Placed(Sprite("cat-effect-heart-0"), at: PetArt.Point(x: 13, y: 2))],
         "purr": [PetArt.Placed(Sprite("cat-effect-purr-0"), at: PetArt.Point(x: 22, y: 5))],
         "sleep": [
-            PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 15, y: 15)),
-            PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 20, y: 7)),
+            PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 15, y: 13)),
+            PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 20, y: 5)),
         ],
     ]
 }

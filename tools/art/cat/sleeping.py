@@ -1,62 +1,61 @@
-"""The cat curled up asleep, facing left, in two breathing frames."""
+"""The cat curled up asleep in a ring, facing left with its chin on its tail, in two breathing frames."""
 from cat import coat as coats
 from cat.sitting import inner_ears
 from pixels import ground_shadow
 from shapes import Canvas
 
-EARS_INNER = [((4, 19), "P"), ((4, 20), "p"), ((5, 20), "P"), ((12, 19), "P"), ((13, 19), "p"), ((12, 20), "p")]
-FACE = {
-    # closed eyes
-    (5, 24): "X", (6, 25): "X", (7, 25): "X", (8, 24): "X",
-    (11, 24): "X", (12, 25): "X", (13, 25): "X", (14, 24): "X",
-    # nose and muzzle
-    (9, 26): "P", (10, 26): "P", (9, 27): "p",
-    (8, 27): "C", (10, 27): "C", (7, 27): "C", (11, 27): "C", (8, 28): "C", (9, 28): "c", (10, 28): "C",
-    (7, 28): "c", (11, 28): "c",
+CLOSED_EYES = [(6, 22), (9, 22), (7, 23), (8, 23), (13, 22), (16, 22), (14, 23), (15, 23)]
+MUZZLE = {
+    (10, 24): "P", (11, 24): "P",
+    (8, 25): "C", (9, 25): "C", (10, 25): "p", (11, 25): "p", (12, 25): "C", (13, 25): "C",
+    (9, 26): "C", (10, 26): "c", (11, 26): "c", (12, 26): "C",
 }
-BACK_STRIPES = [(18, 21), (18, 22), (21, 20), (21, 21), (24, 20), (24, 21), (27, 22), (27, 23)]
-TAIL_RINGS = [16, 17, 21, 22, 26, 27]
+# Stripes across the back and the haunch, drawn one row higher on the out-breath.
+BACK_STRIPES = [(19, 18), (20, 18), (23, 17), (24, 17), (27, 19), (27, 20)]
+TAIL_RINGS = [9, 10, 16, 17, 23, 24]
+EARS = [[(4.2, 21.2), (4.0, 13.8), (9.6, 17.6)], [(12.6, 17.0), (17.6, 13.6), (18.6, 20.2)]]
+TAIL = [(29.6, 24.0), (29.0, 28.4), (21, 29.6), (12, 29.6), (5.0, 28.8), (2.6, 26.2)]
+TAIL_RADII = [1.7, 1.9, 2.0, 2.0, 1.8, 1.5]
 
-
-# Ginger and white: a white muzzle and chin, and a white belly showing along the bottom of the curl.
+# Ginger and white: a white muzzle and chin, and a white tip to the tail by the nose.
 GINGER_PATCHES = [
-    coats.patch("head", 9.5, 28.2, 3.8, 2.2, coats.WHITE),
-    coats.patch("body", 19.5, 30.4, 9.0, 1.8, coats.WHITE),
+    coats.patch("head", 11, 26.2, 4.2, 2.4, coats.WHITE),
+    coats.patch("tail", 3.5, 26.5, 2.2, 2.2, coats.WHITE),
 ]
 
 CALICO_PATCHES = [
-    coats.patch("head", 7, 20.5, 4.0, 3.2, coats.ORANGE),
-    coats.patch("head", 13, 20, 2.8, 3.0, coats.BLACK),
-    coats.patch("body", 22, 21.5, 5.5, 3.0, coats.BLACK),
-    coats.patch("body", 28, 25.5, 3.0, 3.2, coats.ORANGE),
+    coats.patch("head", 6.5, 17, 4.5, 4.5, coats.ORANGE),
+    coats.patch("head", 16, 17, 4.0, 4.0, coats.BLACK),
+    coats.patch("body", 21, 19, 6.0, 3.5, coats.BLACK),
+    coats.whole("haunch", coats.ORANGE),
     coats.whole("tail", coats.BLACK),
 ]
 
 
 def sleeping(breath, coat="ginger"):
-    """breath is 0 (in) or 1 (out): the back rises a little on the out-breath."""
+    """breath is 0 (in) or 1 (out): the back and haunch rise a pixel on the out-breath."""
     c = Canvas(32, 32)
-    b = breath * 0.6
-    c.ellipse("body", 19.5, 26 - b / 2, 9, 4.5 + b / 2)
-    c.ellipse("body", 21.5, 25 - b / 2, 6.5, 5 + b / 2)
-    c.ellipse("paw", 9.5, 29, 3, 1.6, ramp="cream")
-    c.capsule("tail", [(31, 27.5), (27.5, 29.4), (18, 29.6), (12, 29.2)], coats.tail([1.5, 1.8, 1.8, 1.5], coat))
-    c.ellipse("head", 9.5, 24.6, 6.6, 5.2)
-    ears = [coats.ear([(3.4, 22.2), (3.9, 16.7), (8.7, 20.2)], coat),
-            coats.ear([(9.7, 19.7), (13.5, 16.2), (14.8, 21.6)], coat)]
+    c.ellipse("body", 19, 23.6 - breath / 2, 10.8, 6.6 + breath / 2)
+    c.ellipse("body", 22, 25.5, 8.5, 4.6)
+    c.ellipse("haunch", 24.2, 24.6 - breath / 2, 5.6, 5.0 + breath / 2)
+    c.ellipse("paw", 16.4, 28.2, 2.6, 1.6, ramp="cream")
+    c.ellipse("head", 11.2, 22.8, 8.2, 6.4)
+    ears = [coats.ear(triangle, coat) for triangle in EARS]
     for ear in ears:
         c.poly("head", ear)
+    c.capsule("tail", TAIL, coats.tail(TAIL_RADII, coat))
     g = c.render()
-    if coats.big_ears(coat):
-        inner_ears(c, g, ears)
-    for (x, y), ch in (list(FACE.items()) if coats.big_ears(coat) else EARS_INNER + list(FACE.items())):
+    inner_ears(c, g, ears)
+    for (x, y), ch in MUZZLE.items():
         g[y][x] = ch
+    for x, y in CLOSED_EYES:
+        g[y][x] = coats.CLOSED_EYES.get(coat, "X")
     for x, y in BACK_STRIPES:
         if g[y - breath][x] in "HOM":
             g[y - breath][x] = coats.STRIPE
     for x in TAIL_RINGS:
-        for y in (28, 29):
-            if g[y][x] in "HOM":
+        for y in (28, 29, 30):
+            if c.part[y][x] == "tail" and g[y][x] in "HOM":
                 g[y][x] = coats.STRIPE
     if coat == "calico":
         coats.recolour(g, c.part, CALICO_PATCHES)
@@ -64,7 +63,7 @@ def sleeping(breath, coat="ginger"):
         coats.recolour(g, c.part, GINGER_PATCHES, base=coats.LIGHT_GINGER)
     elif coat in coats.REPAINTS:
         coats.repaint(g, c.part, coat)
-    ground_shadow(g, 5, 30)
+    ground_shadow(g, 2, 31)
     return g
 
 

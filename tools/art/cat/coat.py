@@ -31,6 +31,8 @@ EYES = {
     "brown-tabby": {"G": "e", "g": "f"},  # hazel
     "sphynx": {"G": "t", "g": "y"},  # aqua
 }
+# Closed eyes drawn in a coat's own colour, where the outline colour would vanish into the fur.
+CLOSED_EYES = {"black": "J"}
 # Coats with a cat of a different shape: how much bigger the ears are, and how thick the tail is.
 SHAPES = {"sphynx": {"ears": 1.25, "tail": 0.65}}
 
@@ -76,7 +78,7 @@ def whole(part, colours):
 
 def tabby_stripes(part, x, y, front):
     """Bold tabby stripes: bars down the body (across the flanks from the front), and rings round the tail and legs."""
-    if part == "body":
+    if part in ("body", "haunch"):
         return y % 3 == 0 if front else (x + y // 3) % 4 == 0
     if part == "tail":
         return (x + y) % 3 == 0
