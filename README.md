@@ -19,7 +19,7 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Now and then a ball of yarn rolls in on its own, every 10 to 30 minutes while the cat is awake.
 - Grab the ball with the cursor to carry it anywhere on the screen, or throw it. The harder you throw, the higher and further it goes, bouncing off the sides and top of the screen. Stop moving the cursor before you let go and the ball just drops. Picking the ball up starts a new game, even with a bored cat.
 - While you hold the ball, the cat chases it and swats at it. Lift it higher than one cat height and the cat sits where it is and watches it. Time you hold the ball does not count towards the cat getting bored. A ball nobody touches for 2 minutes fades away.
-- Drag it to move it. It hangs by the scruff from the cursor, looking fed up. Swing it from side to side and its body swings under its head, while its legs and tail swing a moment behind and keep going after its body settles. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
+- Drag it to move it. It hangs by the scruff from the cursor, looking fed up. Swing it from side to side and its body swings under its head, while its legs and tail swing a moment behind and keep going after its body settles. Put it down and it sulks, still fed up, for a few seconds, and swats the cursor straight away if it moves within reach. A pat makes up for it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
@@ -113,7 +113,7 @@ The ball of yarn has a small window of its own. `Playroom` owns the ball: it bri
 The brain runs 2 kinds of behaviour:
 
 - **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Purr, Swat, Groom, Knead, Pounce and PlayWithYarn. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
-- **Details** add small touches to a sitting pose: LookAtCursor, Blink and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
+- **Details** add small touches to a sitting pose: LookAtCursor, Blink, Sulk and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
 
 While you hold the pet, `Held` swings it with `Dangle`: two weights on rods hanging from the cursor, one for the body and one for the legs and tail. The angle of each picks the dangling frame to draw.
 
