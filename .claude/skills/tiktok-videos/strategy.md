@@ -70,6 +70,7 @@ Every video ends by leading into its own frame 0, in the picture and in the musi
 The post caption goes out under the user's name, so load the `my-voice` skill before drafting it and show every draft.
 
 - Dry and self-aware works, for example "My Dock has more cats than apps now."
+- Deadpan beats a joke with a setup. For the dangle video the user turned down 3 rounds of self-deprecating one-liners as lame, then chose "35 frames and a double pendulum. For a desktop pet.": a plain fact about the work, then a flat line on how much it is for what it is.
 - Do not claim the user composed the music, and do not credit anyone else either. The music video's captions say how the theme is built and leave out who made it. "Even the music's made in code" is true.
 - In a reveal video, keep the answer out of the caption and the tags.
 - Start from these tags: `#cattok #orangecat #macos #indiedev`. Add `#desktoppet`, `#chiptune` or a breed tag when they fit.
