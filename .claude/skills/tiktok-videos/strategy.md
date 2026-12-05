@@ -19,6 +19,7 @@ The user reads these numbers from TikTok's analytics. Add new results to this ta
 | `mouse`, the chase that misses on the drop (Desktop file `kitty-tiktok-mouse.mp4`) | - | - | - | - | Made and posted 4 December 2026. The first video with its own music: a chase that speeds up from 120 to 200 bpm and stops dead on the miss, so it gets its own TikTok sound page |
 | `panic`, how to make music panic in 4 steps (Desktop file `kitty-tiktok-panic.mp4`) | - | - | - | - | Made 4 December 2026, not posted yet. Replaced a first try, `mood`, which put a bpm counter on the mouse video: the user rejected it as the same video with a counter. A music video needs pictures of its own |
 | `glowup`, a deadpan go at improving the sleeping cat (Desktop file `kitty-tiktok-glowup.mp4`) | - | - | - | - | Made 4 December 2026, not posted yet. The user asked for a self-deprecating "is it better? marginally" tone, with every joke at the maker's expense, and for "pixel cat" rather than "artwork" in the hook |
+| `dangle`, the cat hanging by the scruff with swing physics (Desktop file `kitty-tiktok-dangle.mp4`) | - | - | - | - | Made 5 December 2026, not posted yet. The user asked for the hook to lead with the new dangle, then go back to the old stiff carry and the fix, then loop round. It stars the calico, who is a girl ("she"). The ginger cat is a boy ("he"). The user cut every whoosh as annoying, and kept the physics rods because they show how it works, not just how it looks. The payoff is revenge: put down, she swats the cursor, which the app was changed to do first |
 
 The account had 96 followers before these posts. By 4 December 2026 the user was posting 3 times a day, so posting more often is not the lever.
 
@@ -69,6 +70,7 @@ Every video ends by leading into its own frame 0, in the picture and in the musi
 The post caption goes out under the user's name, so load the `my-voice` skill before drafting it and show every draft.
 
 - Dry and self-aware works, for example "My Dock has more cats than apps now."
+- Deadpan beats a joke with a setup. For the dangle video the user turned down 3 rounds of self-deprecating one-liners as lame, then chose "35 frames and a double pendulum. For a desktop pet.": a plain fact about the work, then a flat line on how much it is for what it is.
 - Do not claim the user composed the music, and do not credit anyone else either. The music video's captions say how the theme is built and leave out who made it. "Even the music's made in code" is true.
 - In a reveal video, keep the answer out of the caption and the tags.
 - Start from these tags: `#cattok #orangecat #macos #indiedev`. Add `#desktoppet`, `#chiptune` or a breed tag when they fit.

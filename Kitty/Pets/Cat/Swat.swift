@@ -29,7 +29,12 @@ final class Swat: Action {
     var priority: Int { 50 }
 
     func notice(_ moment: Moment) {
-        if moment.wasDisturbed { nextSwatAt = moment.now + cooldown }
+        // Just put down, it holds a grudge: the next swat comes straight away.
+        if moment.droppedAt != nil {
+            nextSwatAt = nil
+        } else if moment.wasDisturbed {
+            nextSwatAt = moment.now + cooldown
+        }
     }
 
     func wants(_ moment: Moment) -> Bool {

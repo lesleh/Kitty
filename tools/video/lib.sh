@@ -97,7 +97,9 @@ make_video() {
   if declare -F draw_sprites >/dev/null; then
     draw_sprites "$out/stages"
   fi
-  swiftc -O -D PICTURE "$here/shared.swift" "$here"/20*.swift "$here"/picture/*.swift -o "$out/picture"
+  # The app's own swing physics, for the dangle video.
+  swiftc -O -D PICTURE "$here/shared.swift" "$here"/20*.swift "$here"/picture/*.swift \
+    "$root/Kitty/Engine/Dangle.swift" "$root/Kitty/Engine/Clamped.swift" -o "$out/picture"
   "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"

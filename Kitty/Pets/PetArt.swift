@@ -40,6 +40,9 @@ struct PetArt {
     let effects: [EffectName: [Placed]]
     /// Rows of sprite pixels above the pet, so its effects fit in the window.
     let effectsRows: Int
+    /// Where the cursor holds the pet when it is picked up, from the top-left of a frame. Nil holds it wherever
+    /// it was grabbed.
+    var holdAt: Point? = nil
 
     /// The frames for an animation. Every pet must have `sit`, which stands in for anything missing.
     func frames(_ name: AnimationName) -> [Sprite] {

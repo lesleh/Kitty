@@ -1,0 +1,15 @@
+{
+  "images" : [
+    {
+      "filename" : "cat-brown-tabby-dangle-21.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "compression-type" : "lossless"
+  }
+}

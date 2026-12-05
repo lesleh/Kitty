@@ -33,6 +33,11 @@ struct CatTuning {
     /// On waking: a yawn, then a stretch.
     var yawnFor: TimeInterval = 1.3
     var stretchFor: TimeInterval = 1.6
+    /// Hanging from the cursor when picked up: the body swings about once a second, and the looser legs and
+    /// tail twice as fast, still swinging after the body settles.
+    var dangle = Dangle.Tuning()
+    /// How long the cat sulks, fed up, after being put down.
+    var sulkFor: TimeInterval = 4
     /// A small hop when patted.
     var hop = Hop(height: 4, riseFor: 0.12, settleFor: 0.4)
     /// How long the happy face lasts after a pat.

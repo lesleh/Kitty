@@ -103,12 +103,14 @@ def species_source(species, out):
                 lines.append(f'            "{animation}": [\n'
                              + "".join(f"                {s},\n" for s in sprites) + "            ],\n")
         face = f"{identifier(coat)}Face" if coat in species.OWN_FACE else "face"
+        hold = getattr(species, "HOLD_AT", None)
+        hold_at = f",\n        holdAt: PetArt.Point(x: {hold[0]}, y: {hold[1]})" if hold else ""
         pets.append(f"    /// {species.COAT_DOCS[coat]}\n"
                     f"    static let {identifier(coat)} = PetArt(\n"
                     "        animations: [\n" + "".join(lines) + "        ],\n"
                     f"        face: {face},\n"
                     "        effects: effects,\n"
-                    f"        effectsRows: {species.EFFECTS_ROWS}\n"
+                    f"        effectsRows: {species.EFFECTS_ROWS}" + hold_at + "\n"
                     "    )\n")
 
     faces = [("face", None, f"The {prefix}'s green eyes and cream-muzzled mouths, for coats without their own.")]
