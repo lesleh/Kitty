@@ -26,6 +26,9 @@ enum Video: String, CaseIterable {
     /// A deadpan go at improving the sleeping cat: the old pose is picked apart, deleted and rebuilt one shape a
     /// beat, and the verdict on the drop is "marginally".
     case glowup
+    /// The cat hangs from the cursor by the scruff and swings, then a rewind shows how stiff it used to be, and
+    /// the drop swings it across the Dock.
+    case dangle
 
     /// The video's length in seconds. Only the music video runs longer than the theme.
     var length: Double { self == .music ? 46 : duration }

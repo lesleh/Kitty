@@ -170,6 +170,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-04-mouse.sh` | The cat spots a mouse out of its hole and chases it up and down the Dock to music that keeps speeding up, then the mouse dives into its hole on the drop and the music stops dead |
 | `2026-12-04-panic.sh` | How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, with pixel keys lighting up for each note, and the cat reacts to each |
 | `2026-12-04-glowup.sh` | A deadpan go at improving the sleeping cat: the old pose is circled, deleted pixel by pixel and rebuilt one shape a beat, and the verdict on the drop is "marginally" |
+| `2026-12-05-dangle.sh` | The cat hangs from the cursor by the scruff and swings, a rewind shows how stiff picking it up used to be, then its physics rods and its 35 dangling frames. On the drop she is swung across the Dock, put down, and swats the cursor |
 
 | File | What it does |
 |---|---|
@@ -182,6 +183,8 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
+
+The dangle video swings the cat with the app's own physics: its script compiles `Kitty/Engine/Dangle.swift` into the picture.
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
 
