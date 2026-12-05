@@ -171,6 +171,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-04-panic.sh` | How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, with pixel keys lighting up for each note, and the cat reacts to each |
 | `2026-12-04-glowup.sh` | A deadpan go at improving the sleeping cat: the old pose is circled, deleted pixel by pixel and rebuilt one shape a beat, and the verdict on the drop is "marginally" |
 | `2026-12-05-dangle.sh` | The cat hangs from the cursor by the scruff and swings, a rewind shows how stiff picking it up used to be, then its physics rods and its 35 dangling frames. On the drop she is swung across the Dock, put down, and swats the cursor |
+| `2026-12-05-morph.sh` | Phone footage of the real app on a real Mac flattens into the rendered video of the same take, which matches it frame for frame, then tilts back into the footage before the loop. Needs the footage and a screenshot of the filming Mac's screen |
 
 | File | What it does |
 |---|---|
@@ -181,12 +182,20 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
+| `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |
+| `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 
 The dangle video swings the cat with the app's own physics: its script compiles `Kitty/Engine/Dangle.swift` into the picture.
 
 To film the real app with a phone, run `scripts/film.sh`. It builds a debug Kitty and sits the cat on the Dock above the Trash, at a spot measured from the filming Mac's Dock. The cat stays still through a countdown, so you can line the phone up, then plays a scripted take: the script moves the cursor, the cat's random choices are fixed, and it does not walk off, so every take plays the same. Each take leaves a log of every pose in `build/film`, so a video can draw the take exactly as it was filmed. The film mode is in `Kitty/App/FilmTake.swift` and is left out of release builds.
+
+The morph video is made from one such take. Its script takes the phone's footage and a screenshot of the filming Mac's whole screen with the Dock hidden, so the render draws the same wallpaper. Neither file is in the repo:
+
+```bash
+tools/video/2026-12-05-morph.sh ~/Desktop/IMG_1056.mov ~/Desktop/screenshot.png
+```
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
 

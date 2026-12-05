@@ -29,6 +29,9 @@ enum Video: String, CaseIterable {
     /// The cat hangs from the cursor by the scruff and swings, then a rewind shows how stiff it used to be, and
     /// the drop swings it across the Dock.
     case dangle
+    /// Phone footage of the real app flattens into the rendered video of the same take, frame for frame, and tilts
+    /// back into the footage before the loop.
+    case morph
 
     /// The video's length in seconds. Only the music video runs longer than the theme.
     var length: Double { self == .music ? 46 : duration }

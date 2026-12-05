@@ -189,13 +189,14 @@ final class Effects {
     // Each kind of sound gets the same noise every time, so repeats of it match.
     let seed: UInt64 = 0x9e37_79b9_7f4a_7c15
 
-    func swipe(_ at: Double) {
+    func swipe(_ at: Double, gain: Double = 1) {
         var noise = Noise(state: seed)
         var filter = LowPass()
-        track.add(at: at - 0.03, length: 0.16, gain: 0.7) { u in
+        track.add(at: at - 0.03, length: 0.16, gain: 0.7 * gain) { u in
             filter(noise.next(), cutoff: 9000 * exp(-u * 18) + 500) * min(1, u * 120) * exp(-u * 20)
         }
-        track.add(at: at, length: 0.12, gain: 0.35, glide(from: 1400, to: 250, over: 0.1) >>> { $0 * exp(-$1 * 25) })
+        track.add(
+            at: at, length: 0.12, gain: 0.35 * gain, glide(from: 1400, to: 250, over: 0.1) >>> { $0 * exp(-$1 * 25) })
     }
     func click(_ at: Double) {
         track.add(at: at, length: 0.03, gain: 0.35) { u in sin(2 * .pi * 3200 * u) * exp(-u * 220) }
@@ -267,6 +268,7 @@ func effects(_ video: Video) -> Track {
     case .panic: effects.panic()
     case .glowup: effects.glowup()
     case .dangle: effects.dangle()
+    case .morph: effects.morph()
     // Every sound in the music video is music.
     case .music: break
     }
