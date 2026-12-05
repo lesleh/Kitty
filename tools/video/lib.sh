@@ -93,7 +93,8 @@ make_video() {
   fi
 
   # A script whose video needs sprites the app does not have defines draw_sprites, which writes them to
-  # the folder it is given.
+  # the folder it is given. It runs inside this function, so this function's locals, such as screenshot and
+  # out, hide the script's variables of the same names.
   if declare -F draw_sprites >/dev/null; then
     draw_sprites "$out/stages"
   fi

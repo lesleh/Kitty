@@ -26,24 +26,26 @@ final class PetController {
     private var holdAt: CGVector = .zero
     /// How long the pet takes to slide from where it was grabbed to hanging from its hold point.
     private static let snapFor: TimeInterval = 0.12
+    #if DEBUG
+        /// A scripted take for filming, when launched with `-film YES`.
+        private var film: FilmTake?
+    #endif
 
     init() {
         let pet = Pet.current
         brain = pet.species.makeBrain(now: .now, random: Randomness())
+        #if DEBUG
+            if FilmTake.isRequested, let cat = pet.species as? Cat {
+                brain = FilmTake.makeBrain(cat, now: .now)
+                film = FilmTake(now: .now)
+            }
+        #endif
         species = ObjectIdentifier(type(of: pet.species))
         panel = PetPanel(size: PetView.windowSize(for: pet.art))
         yarnWindow = YarnController(playroom: playroom)
         showBrain()
 
-        if let saved = SavedPlacement.load(size: panel.frame.size) {
-            panel.setFrameOrigin(saved)
-        } else if let screen = NSScreen.main?.visibleFrame {
-            panel.setFrameOrigin(
-                CGPoint(
-                    x: screen.maxX - panel.frame.width - 40,
-                    y: screen.minY + 40
-                ))
-        }
+        if let origin = startingOrigin() { panel.setFrameOrigin(origin) }
         panel.orderFrontRegardless()
 
         let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
@@ -52,6 +54,16 @@ final class PetController {
         // Common modes, so the pet and the yarn keep moving while a mouse button is held down.
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
+    }
+
+    /// Where the window starts: where it was left, or near the bottom-right corner of the screen.
+    private func startingOrigin() -> CGPoint? {
+        #if DEBUG
+            if film != nil, let screen = NSScreen.screens.first?.visibleFrame { return FilmTake.origin(on: screen) }
+        #endif
+        if let saved = SavedPlacement.load(size: panel.frame.size) { return saved }
+        guard let screen = NSScreen.main?.visibleFrame else { return nil }
+        return CGPoint(x: screen.maxX - panel.frame.width - 40, y: screen.minY + 40)
     }
 
     private func hideDuringFullScreen() {
@@ -100,6 +112,18 @@ final class PetController {
         }
         let frame = panel.frame
         let petCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
+        #if DEBUG
+            if let film {
+                // Still until the take starts, then with a fresh brain, so the wait does not change the take.
+                guard film.time(.now) >= 0 else { return }
+                if !film.hasStarted, let cat = pet.species as? Cat {
+                    brain = FilmTake.makeBrain(cat, now: .now)
+                    showBrain()
+                }
+                if film.isOver { return endFilm(film) }
+                film.moveCursor(now: .now, catEyes: petCentre)
+            }
+        #endif
 
         // The pet walks along its current height, without leaving the screen it is on.
         let screen = self.screen
@@ -116,11 +140,28 @@ final class PetController {
         if step.dx != 0 {
             panel.setFrameOrigin(CGPoint(x: frame.minX + step.dx, y: frame.minY))
         }
+        #if DEBUG
+            film?.record(now: now, pose: brain.pose, window: panel.frame, cursor: world.cursor, pet: pet)
+        #endif
         let room = self.room
         playroom.update(
             now: now, petX: frame.midX + step.dx, petIsAwake: !brain.isAsleep, bat: step.bat, room: room)
         yarnWindow.show(ground: frame.minY, room: room, now: now)
     }
+
+    #if DEBUG
+        /// Saves the take's log and quits, so the next take starts afresh.
+        private func endFilm(_ film: FilmTake) {
+            self.film = nil
+            do {
+                try film.save()
+                print("Film log: \(film.url.path)")
+            } catch {
+                print("Could not save the film log: \(error)")
+            }
+            NSApp.terminate(nil)
+        }
+    #endif
 
     /// The visible part of the screen the pet is on.
     private var screen: CGRect {
