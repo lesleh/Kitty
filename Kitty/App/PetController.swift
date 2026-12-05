@@ -18,8 +18,14 @@ final class PetController {
     private var isHiddenForFullScreen = false
     private var lastScreen: NSScreen?
     private var ticks = 0
-    private var dragStartMouse: CGPoint = .zero
-    private var dragStartOrigin: CGPoint = .zero
+    private var isDragging = false
+    private var dragStartedAt = Date.distantPast
+    /// Where the cursor grabbed the window, from its origin, and where it ends up holding it: the pet's
+    /// hold point, if its art has one.
+    private var grabbedAt: CGVector = .zero
+    private var holdAt: CGVector = .zero
+    /// How long the pet takes to slide from where it was grabbed to hanging from its hold point.
+    private static let snapFor: TimeInterval = 0.12
 
     init() {
         let pet = Pet.current
@@ -85,6 +91,7 @@ final class PetController {
         if ticks % 15 == 0 { hideDuringFullScreen() }
         if isHiddenForFullScreen { return }
 
+        if isDragging { followCursor() }
         let pet = Pet.current
         if ObjectIdentifier(type(of: pet.species)) != species {
             brain = pet.species.makeBrain(now: .now, random: Randomness())
@@ -137,21 +144,31 @@ final class PetController {
     // Screen coordinates stay still, so we track the drag in those instead.
     private func beginDrag(translation: CGSize) {
         let mouse = NSEvent.mouseLocation
-        dragStartMouse = CGPoint(x: mouse.x - translation.width, y: mouse.y + translation.height)
-        dragStartOrigin = panel.frame.origin
+        let origin = panel.frame.origin
+        grabbedAt = CGVector(dx: mouse.x - translation.width - origin.x, dy: mouse.y + translation.height - origin.y)
+        holdAt = PetView.holdPoint(for: Pet.current.art).map { CGVector(dx: $0.x, dy: $0.y) } ?? grabbedAt
+        dragStartedAt = .now
+        isDragging = true
         events.append(.pickedUp)
     }
 
     private func continueDrag() {
+        followCursor()
+    }
+
+    /// Keeps the pet under the cursor, sliding it over the first moments of the drag to hang from its hold point.
+    private func followCursor() {
         let mouse = NSEvent.mouseLocation
-        panel.setFrameOrigin(
-            CGPoint(
-                x: (dragStartOrigin.x + mouse.x - dragStartMouse.x).rounded(),
-                y: (dragStartOrigin.y + mouse.y - dragStartMouse.y).rounded()
-            ))
+        let t = min(1, Date.now.timeIntervalSince(dragStartedAt) / Self.snapFor)
+        let eased = 1 - pow(1 - t, 3)
+        let offset = CGVector(
+            dx: grabbedAt.dx + (holdAt.dx - grabbedAt.dx) * eased, dy: grabbedAt.dy + (holdAt.dy - grabbedAt.dy) * eased
+        )
+        panel.setFrameOrigin(CGPoint(x: (mouse.x - offset.dx).rounded(), y: (mouse.y - offset.dy).rounded()))
     }
 
     private func endDrag() {
+        isDragging = false
         events.append(.dropped(x: panel.frame.midX))
         SavedPlacement.save(panel.frame.origin)
     }

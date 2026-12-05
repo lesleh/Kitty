@@ -6,11 +6,18 @@ struct Cat: Species {
 
     var hop: Hop { tuning.hop }
 
+    /// The dangling frames, as tools/art/cat/dangling.py draws them: 2 leans and 3 swings each way. Each step
+    /// stands for 12 degrees of the body's swing and 20 of the legs', wider than the art draws, so a lively
+    /// swing still fits in the frames.
+    static let dangling = Held.Looks(
+        animation: Animation.dangle, leans: 2, swings: 3, leanStep: 12 * .pi / 180, swingStep: 20 * .pi / 180,
+        eyes: Eyes.fedUp)
+
     func makeBrain(now: Date = .now, random: Randomness = Randomness()) -> Brain {
         Brain(
             actions: [
                 Idle(),
-                Held(),
+                Held(looks: Self.dangling, tuning: tuning.dangle),
                 React(
                     duration: tuning.happyFor,
                     looks: React.Looks(happyEyes: Eyes.happy, openMouth: Mouth.open, heart: Effect.heart)),

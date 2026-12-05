@@ -1,7 +1,7 @@
 """Everything the build needs from the cat: every frame of every coat, the face parts and the effects."""
 from cat import coat as coats
 from cat import effects
-from cat import sitting, sleeping, walking
+from cat import dangling, sitting, sleeping, walking
 from cat.palette import COLOURS
 from pixels import blank, stamp
 
@@ -31,6 +31,8 @@ EFFECTS = {
 }
 # Rows above the cat in its window, for the effects. The app gets it from the art.
 EFFECTS_ROWS = 10
+# Where the cursor holds the cat when it is picked up, in frame pixels: the scruff the dangling frames hang from.
+HOLD_AT = dangling.SCRUFF
 
 
 def animations(coat):
@@ -47,6 +49,7 @@ def animations(coat):
         "crouch": [sitting.crouch(i, coat) for i in range(2)],
         "stretch": [walking.side(walking.STRETCH, coat)],
         "leap": [walking.side(walking.LEAP, coat)],
+        "dangle": dangling.frames(coat),
     }
     return {name: [coats.eye_colours(g, coat) for g in grids] for name, grids in frames.items()}
 
@@ -65,7 +68,8 @@ def face(coat=None):
     return {
         "eyes-open": {(gx, gy): eyes(sitting.eye(gx, gy)) for gx in (-1, 0, 1) for gy in (-1, 0, 1)},
         "eyes": {name: eyes(sprite) for name, sprite in (
-            ("hunting", sitting.EYE_HUNTING), ("happy", sitting.EYE_HAPPY), ("closed", sitting.EYE_CLOSED))},
+            ("hunting", sitting.EYE_HUNTING), ("happy", sitting.EYE_HAPPY), ("closed", sitting.EYE_CLOSED),
+            ("fed-up", sitting.EYE_FED_UP))},
         "mouths": {"open": own(sitting.MOUTH_OPEN), "yawn": own(sitting.MOUTH_YAWN), "tongue": sitting.TONGUE},
         "eyes-at": sitting.EYES,
         "mouth-at": sitting.MOUTH_AT,

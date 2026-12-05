@@ -33,6 +33,7 @@ enum SeenEyes: Equatable {
     case closed
     case happy
     case hunting
+    case fedUp
     /// Eyes in the art that the tests do not name.
     case other(String)
 }
@@ -90,6 +91,11 @@ final class PetSim {
         case .still(let offset):
             mouse = CGPoint(x: anchor.x + offset.dx, y: anchor.y + offset.dy)
         }
+        update(mouse: mouse)
+    }
+
+    /// One tick, with time already moved on, and the cursor at `mouse`.
+    private func update(mouse: CGPoint) {
         lastMouse = mouse
         let step = brain.update(
             World(now: now, cursor: mouse, position: CGPoint(x: x, y: y), onScreenX: Self.screen, yarn: playroom.yarn))
@@ -118,6 +124,32 @@ final class PetSim {
         x = newX
         anchor = CGPoint(x: x, y: y)
         deliver([.dropped(x: newX)])
+    }
+
+    /// Grabs the cat by the scruff, with the cursor on its head.
+    func pickUp() {
+        lastMouse = CGPoint(x: x, y: y + 20)
+        deliver([.pickedUp])
+    }
+
+    /// Carries a held cat by `offset` at an even speed over `seconds`, a tick at a time. A zero offset holds it still.
+    func carry(by offset: CGVector = .zero, over seconds: Double, each: (PetSim) -> Void = { _ in }) {
+        let ticks = Int((seconds / Self.tick).rounded())
+        let start = lastMouse
+        for tick in 1...ticks {
+            now += Self.tick
+            tickCount += 1
+            let t = CGFloat(tick) / CGFloat(ticks)
+            update(mouse: CGPoint(x: start.x + offset.dx * t, y: start.y + offset.dy * t))
+            each(self)
+        }
+    }
+
+    /// Lets go of a held cat where it is.
+    func putDown() {
+        x = lastMouse.x
+        anchor = CGPoint(x: x, y: y)
+        deliver([.dropped(x: x)])
     }
 
     /// Picks Give yarn from the menu.
@@ -183,9 +215,17 @@ final class PetSim {
         case .named(Cat.Eyes.closed): .closed
         case .named(Cat.Eyes.happy): .happy
         case .named(Cat.Eyes.hunting): .hunting
+        case .named(Cat.Eyes.fedUp): .fedUp
         case .named(let other): .other(other.rawValue)
         case nil: nil
         }
+    }
+
+    /// While held: how far the body leans and the legs and tail swing, in frame steps, positive to the right.
+    var dangle: (lean: Int, swing: Int)? {
+        guard pose.animation == Cat.Animation.dangle else { return nil }
+        let swings = 2 * Cat.dangling.swings + 1
+        return (pose.frame / swings - Cat.dangling.leans, pose.frame % swings - Cat.dangling.swings)
     }
 
     var isMouthOpen: Bool { pose.mouth == Cat.Mouth.open }

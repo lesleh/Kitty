@@ -52,6 +52,43 @@ enum CatArt {
             ],
             "stretch": [Sprite("cat-ginger-stretch-0", shadow: 3..<29)],
             "leap": [Sprite("cat-ginger-leap-0", shadow: 3..<29)],
+            "dangle": [
+                Sprite("cat-ginger-dangle-0"),
+                Sprite("cat-ginger-dangle-1"),
+                Sprite("cat-ginger-dangle-2"),
+                Sprite("cat-ginger-dangle-3"),
+                Sprite("cat-ginger-dangle-4"),
+                Sprite("cat-ginger-dangle-5"),
+                Sprite("cat-ginger-dangle-6"),
+                Sprite("cat-ginger-dangle-7"),
+                Sprite("cat-ginger-dangle-8"),
+                Sprite("cat-ginger-dangle-9"),
+                Sprite("cat-ginger-dangle-10"),
+                Sprite("cat-ginger-dangle-11"),
+                Sprite("cat-ginger-dangle-12"),
+                Sprite("cat-ginger-dangle-13"),
+                Sprite("cat-ginger-dangle-14"),
+                Sprite("cat-ginger-dangle-15"),
+                Sprite("cat-ginger-dangle-16"),
+                Sprite("cat-ginger-dangle-17"),
+                Sprite("cat-ginger-dangle-18"),
+                Sprite("cat-ginger-dangle-19"),
+                Sprite("cat-ginger-dangle-20"),
+                Sprite("cat-ginger-dangle-21"),
+                Sprite("cat-ginger-dangle-22"),
+                Sprite("cat-ginger-dangle-23"),
+                Sprite("cat-ginger-dangle-24"),
+                Sprite("cat-ginger-dangle-25"),
+                Sprite("cat-ginger-dangle-26"),
+                Sprite("cat-ginger-dangle-27"),
+                Sprite("cat-ginger-dangle-28"),
+                Sprite("cat-ginger-dangle-29"),
+                Sprite("cat-ginger-dangle-30"),
+                Sprite("cat-ginger-dangle-31"),
+                Sprite("cat-ginger-dangle-32"),
+                Sprite("cat-ginger-dangle-33"),
+                Sprite("cat-ginger-dangle-34"),
+            ],
             "run": [
                 Sprite("cat-ginger-walk-0", shadow: 3..<27),
                 Sprite("cat-ginger-walk-1", shadow: 3..<27),
@@ -61,7 +98,8 @@ enum CatArt {
         ],
         face: face,
         effects: effects,
-        effectsRows: 10
+        effectsRows: 10,
+        holdAt: PetArt.Point(x: 16, y: 6)
     )
 
     /// The calico: white, with orange and black patches.
@@ -113,6 +151,43 @@ enum CatArt {
             ],
             "stretch": [Sprite("cat-calico-stretch-0", shadow: 3..<29)],
             "leap": [Sprite("cat-calico-leap-0", shadow: 3..<29)],
+            "dangle": [
+                Sprite("cat-calico-dangle-0"),
+                Sprite("cat-calico-dangle-1"),
+                Sprite("cat-calico-dangle-2"),
+                Sprite("cat-calico-dangle-3"),
+                Sprite("cat-calico-dangle-4"),
+                Sprite("cat-calico-dangle-5"),
+                Sprite("cat-calico-dangle-6"),
+                Sprite("cat-calico-dangle-7"),
+                Sprite("cat-calico-dangle-8"),
+                Sprite("cat-calico-dangle-9"),
+                Sprite("cat-calico-dangle-10"),
+                Sprite("cat-calico-dangle-11"),
+                Sprite("cat-calico-dangle-12"),
+                Sprite("cat-calico-dangle-13"),
+                Sprite("cat-calico-dangle-14"),
+                Sprite("cat-calico-dangle-15"),
+                Sprite("cat-calico-dangle-16"),
+                Sprite("cat-calico-dangle-17"),
+                Sprite("cat-calico-dangle-18"),
+                Sprite("cat-calico-dangle-19"),
+                Sprite("cat-calico-dangle-20"),
+                Sprite("cat-calico-dangle-21"),
+                Sprite("cat-calico-dangle-22"),
+                Sprite("cat-calico-dangle-23"),
+                Sprite("cat-calico-dangle-24"),
+                Sprite("cat-calico-dangle-25"),
+                Sprite("cat-calico-dangle-26"),
+                Sprite("cat-calico-dangle-27"),
+                Sprite("cat-calico-dangle-28"),
+                Sprite("cat-calico-dangle-29"),
+                Sprite("cat-calico-dangle-30"),
+                Sprite("cat-calico-dangle-31"),
+                Sprite("cat-calico-dangle-32"),
+                Sprite("cat-calico-dangle-33"),
+                Sprite("cat-calico-dangle-34"),
+            ],
             "run": [
                 Sprite("cat-calico-walk-0", shadow: 3..<27),
                 Sprite("cat-calico-walk-1", shadow: 3..<27),
@@ -122,7 +197,8 @@ enum CatArt {
         ],
         face: calicoFace,
         effects: effects,
-        effectsRows: 10
+        effectsRows: 10,
+        holdAt: PetArt.Point(x: 16, y: 6)
     )
 
     /// The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.
@@ -174,6 +250,43 @@ enum CatArt {
             ],
             "stretch": [Sprite("cat-black-stretch-0", shadow: 3..<29)],
             "leap": [Sprite("cat-black-leap-0", shadow: 3..<29)],
+            "dangle": [
+                Sprite("cat-black-dangle-0"),
+                Sprite("cat-black-dangle-1"),
+                Sprite("cat-black-dangle-2"),
+                Sprite("cat-black-dangle-3"),
+                Sprite("cat-black-dangle-4"),
+                Sprite("cat-black-dangle-5"),
+                Sprite("cat-black-dangle-6"),
+                Sprite("cat-black-dangle-7"),
+                Sprite("cat-black-dangle-8"),
+                Sprite("cat-black-dangle-9"),
+                Sprite("cat-black-dangle-10"),
+                Sprite("cat-black-dangle-11"),
+                Sprite("cat-black-dangle-12"),
+                Sprite("cat-black-dangle-13"),
+                Sprite("cat-black-dangle-14"),
+                Sprite("cat-black-dangle-15"),
+                Sprite("cat-black-dangle-16"),
+                Sprite("cat-black-dangle-17"),
+                Sprite("cat-black-dangle-18"),
+                Sprite("cat-black-dangle-19"),
+                Sprite("cat-black-dangle-20"),
+                Sprite("cat-black-dangle-21"),
+                Sprite("cat-black-dangle-22"),
+                Sprite("cat-black-dangle-23"),
+                Sprite("cat-black-dangle-24"),
+                Sprite("cat-black-dangle-25"),
+                Sprite("cat-black-dangle-26"),
+                Sprite("cat-black-dangle-27"),
+                Sprite("cat-black-dangle-28"),
+                Sprite("cat-black-dangle-29"),
+                Sprite("cat-black-dangle-30"),
+                Sprite("cat-black-dangle-31"),
+                Sprite("cat-black-dangle-32"),
+                Sprite("cat-black-dangle-33"),
+                Sprite("cat-black-dangle-34"),
+            ],
             "run": [
                 Sprite("cat-black-walk-0", shadow: 3..<27),
                 Sprite("cat-black-walk-1", shadow: 3..<27),
@@ -183,7 +296,8 @@ enum CatArt {
         ],
         face: blackFace,
         effects: effects,
-        effectsRows: 10
+        effectsRows: 10,
+        holdAt: PetArt.Point(x: 16, y: 6)
     )
 
     /// The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.
@@ -235,6 +349,43 @@ enum CatArt {
             ],
             "stretch": [Sprite("cat-brown-tabby-stretch-0", shadow: 3..<29)],
             "leap": [Sprite("cat-brown-tabby-leap-0", shadow: 3..<29)],
+            "dangle": [
+                Sprite("cat-brown-tabby-dangle-0"),
+                Sprite("cat-brown-tabby-dangle-1"),
+                Sprite("cat-brown-tabby-dangle-2"),
+                Sprite("cat-brown-tabby-dangle-3"),
+                Sprite("cat-brown-tabby-dangle-4"),
+                Sprite("cat-brown-tabby-dangle-5"),
+                Sprite("cat-brown-tabby-dangle-6"),
+                Sprite("cat-brown-tabby-dangle-7"),
+                Sprite("cat-brown-tabby-dangle-8"),
+                Sprite("cat-brown-tabby-dangle-9"),
+                Sprite("cat-brown-tabby-dangle-10"),
+                Sprite("cat-brown-tabby-dangle-11"),
+                Sprite("cat-brown-tabby-dangle-12"),
+                Sprite("cat-brown-tabby-dangle-13"),
+                Sprite("cat-brown-tabby-dangle-14"),
+                Sprite("cat-brown-tabby-dangle-15"),
+                Sprite("cat-brown-tabby-dangle-16"),
+                Sprite("cat-brown-tabby-dangle-17"),
+                Sprite("cat-brown-tabby-dangle-18"),
+                Sprite("cat-brown-tabby-dangle-19"),
+                Sprite("cat-brown-tabby-dangle-20"),
+                Sprite("cat-brown-tabby-dangle-21"),
+                Sprite("cat-brown-tabby-dangle-22"),
+                Sprite("cat-brown-tabby-dangle-23"),
+                Sprite("cat-brown-tabby-dangle-24"),
+                Sprite("cat-brown-tabby-dangle-25"),
+                Sprite("cat-brown-tabby-dangle-26"),
+                Sprite("cat-brown-tabby-dangle-27"),
+                Sprite("cat-brown-tabby-dangle-28"),
+                Sprite("cat-brown-tabby-dangle-29"),
+                Sprite("cat-brown-tabby-dangle-30"),
+                Sprite("cat-brown-tabby-dangle-31"),
+                Sprite("cat-brown-tabby-dangle-32"),
+                Sprite("cat-brown-tabby-dangle-33"),
+                Sprite("cat-brown-tabby-dangle-34"),
+            ],
             "run": [
                 Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
                 Sprite("cat-brown-tabby-walk-1", shadow: 3..<27),
@@ -244,7 +395,8 @@ enum CatArt {
         ],
         face: brownTabbyFace,
         effects: effects,
-        effectsRows: 10
+        effectsRows: 10,
+        holdAt: PetArt.Point(x: 16, y: 6)
     )
 
     /// The Sphynx: hairless pink skin with wrinkles, big ears and a thin tail.
@@ -296,6 +448,43 @@ enum CatArt {
             ],
             "stretch": [Sprite("cat-sphynx-stretch-0", shadow: 3..<29)],
             "leap": [Sprite("cat-sphynx-leap-0", shadow: 3..<29)],
+            "dangle": [
+                Sprite("cat-sphynx-dangle-0"),
+                Sprite("cat-sphynx-dangle-1"),
+                Sprite("cat-sphynx-dangle-2"),
+                Sprite("cat-sphynx-dangle-3"),
+                Sprite("cat-sphynx-dangle-4"),
+                Sprite("cat-sphynx-dangle-5"),
+                Sprite("cat-sphynx-dangle-6"),
+                Sprite("cat-sphynx-dangle-7"),
+                Sprite("cat-sphynx-dangle-8"),
+                Sprite("cat-sphynx-dangle-9"),
+                Sprite("cat-sphynx-dangle-10"),
+                Sprite("cat-sphynx-dangle-11"),
+                Sprite("cat-sphynx-dangle-12"),
+                Sprite("cat-sphynx-dangle-13"),
+                Sprite("cat-sphynx-dangle-14"),
+                Sprite("cat-sphynx-dangle-15"),
+                Sprite("cat-sphynx-dangle-16"),
+                Sprite("cat-sphynx-dangle-17"),
+                Sprite("cat-sphynx-dangle-18"),
+                Sprite("cat-sphynx-dangle-19"),
+                Sprite("cat-sphynx-dangle-20"),
+                Sprite("cat-sphynx-dangle-21"),
+                Sprite("cat-sphynx-dangle-22"),
+                Sprite("cat-sphynx-dangle-23"),
+                Sprite("cat-sphynx-dangle-24"),
+                Sprite("cat-sphynx-dangle-25"),
+                Sprite("cat-sphynx-dangle-26"),
+                Sprite("cat-sphynx-dangle-27"),
+                Sprite("cat-sphynx-dangle-28"),
+                Sprite("cat-sphynx-dangle-29"),
+                Sprite("cat-sphynx-dangle-30"),
+                Sprite("cat-sphynx-dangle-31"),
+                Sprite("cat-sphynx-dangle-32"),
+                Sprite("cat-sphynx-dangle-33"),
+                Sprite("cat-sphynx-dangle-34"),
+            ],
             "run": [
                 Sprite("cat-sphynx-walk-0", shadow: 3..<27),
                 Sprite("cat-sphynx-walk-1", shadow: 3..<27),
@@ -305,7 +494,8 @@ enum CatArt {
         ],
         face: sphynxFace,
         effects: effects,
-        effectsRows: 10
+        effectsRows: 10,
+        holdAt: PetArt.Point(x: 16, y: 6)
     )
 
     /// The cat's green eyes and cream-muzzled mouths, for coats without their own.
@@ -325,6 +515,7 @@ enum CatArt {
             "hunting": Sprite("cat-eyes-hunting"),
             "happy": Sprite("cat-eyes-happy"),
             "closed": Sprite("cat-eyes-closed"),
+            "fed-up": Sprite("cat-eyes-fed-up"),
         ],
         mouths: [
             "open": Sprite("cat-mouth-open"),
@@ -352,6 +543,7 @@ enum CatArt {
             "hunting": Sprite("cat-calico-eyes-hunting"),
             "happy": Sprite("cat-eyes-happy"),
             "closed": Sprite("cat-eyes-closed"),
+            "fed-up": Sprite("cat-calico-eyes-fed-up"),
         ],
         mouths: [
             "open": Sprite("cat-mouth-open"),
@@ -379,6 +571,7 @@ enum CatArt {
             "hunting": Sprite("cat-black-eyes-hunting"),
             "happy": Sprite("cat-eyes-happy"),
             "closed": Sprite("cat-eyes-closed"),
+            "fed-up": Sprite("cat-black-eyes-fed-up"),
         ],
         mouths: [
             "open": Sprite("cat-black-mouth-open"),
@@ -406,6 +599,7 @@ enum CatArt {
             "hunting": Sprite("cat-brown-tabby-eyes-hunting"),
             "happy": Sprite("cat-eyes-happy"),
             "closed": Sprite("cat-eyes-closed"),
+            "fed-up": Sprite("cat-brown-tabby-eyes-fed-up"),
         ],
         mouths: [
             "open": Sprite("cat-brown-tabby-mouth-open"),
@@ -433,6 +627,7 @@ enum CatArt {
             "hunting": Sprite("cat-sphynx-eyes-hunting"),
             "happy": Sprite("cat-eyes-happy"),
             "closed": Sprite("cat-eyes-closed"),
+            "fed-up": Sprite("cat-sphynx-eyes-fed-up"),
         ],
         mouths: [
             "open": Sprite("cat-sphynx-mouth-open"),
@@ -468,6 +663,7 @@ extension Cat {
         static let crouch: AnimationName = "crouch"
         static let stretch: AnimationName = "stretch"
         static let leap: AnimationName = "leap"
+        static let dangle: AnimationName = "dangle"
         static let run: AnimationName = "run"
     }
 
@@ -476,6 +672,7 @@ extension Cat {
         static let hunting: FaceName = "hunting"
         static let happy: FaceName = "happy"
         static let closed: FaceName = "closed"
+        static let fedUp: FaceName = "fed-up"
     }
 
     /// Mouths drawn over a frame's closed mouth.

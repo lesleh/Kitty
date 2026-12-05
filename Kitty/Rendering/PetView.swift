@@ -19,6 +19,14 @@ struct PetView: View {
         return CGFloat(frame.height - eyeMiddle) * pixel
     }
 
+    /// Where the cursor holds the pet, in points from the bottom-left of the window. Nil when the art has no
+    /// hold point.
+    static func holdPoint(for art: PetArt) -> CGPoint? {
+        guard let at = art.holdAt else { return nil }
+        return CGPoint(
+            x: (CGFloat(at.x) + 0.5) * pixel, y: (CGFloat(art.frameSize.height - at.y) - 0.5) * pixel)
+    }
+
     let brain: Brain
     let onPet: () -> Void
     let onDragBegan: (CGSize) -> Void

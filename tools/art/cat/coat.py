@@ -86,8 +86,8 @@ def tabby_stripes(part, x, y, front):
     return part in LEGS and (y + (part in RIGHT_LEGS)) % 3 == 0
 
 
-LEGS = {"legL", "legR", "swatleg", "nearfront", "nearback", "farfront", "farback"}
-RIGHT_LEGS = {"legR", "nearback", "farback"}
+LEGS = {"legL", "legR", "legBL", "legBR", "swatleg", "nearfront", "nearback", "farfront", "farback"}
+RIGHT_LEGS = {"legR", "legBR", "nearback", "farback"}
 # Coats with more stripes than the poses draw, as a test of body part and position.
 STRIPES = {"brown-tabby": tabby_stripes}
 
