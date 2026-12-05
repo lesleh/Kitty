@@ -186,6 +186,8 @@ Each video has its own script and its own Swift file, named for the day it was m
 
 The dangle video swings the cat with the app's own physics: its script compiles `Kitty/Engine/Dangle.swift` into the picture.
 
+To film the real app with a phone, run `scripts/film.sh`. It builds a debug Kitty and sits the cat on the Dock above the Trash, at a spot measured from the filming Mac's Dock. The cat stays still through a countdown, so you can line the phone up, then plays a scripted take: the script moves the cursor, the cat's random choices are fixed, and it does not walk off, so every take plays the same. Each take leaves a log of every pose in `build/film`, so a video can draw the take exactly as it was filmed. The film mode is in `Kitty/App/FilmTake.swift` and is left out of release builds.
+
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
 
 The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/main.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot needs them measured again.
