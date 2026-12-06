@@ -96,24 +96,24 @@ EAR_FLICK_RIGHT = [(24.8, 10.5), (27.6, 3.6), (19.0, 6.9)]
 SHOULDER = (13.2, 21.5)
 
 # One swat with the paw on the left of the screen; the right-hand swat mirrors it.
-# lean: pixels the head moves towards the cursor (the body follows half as far).
+# lean: pixels the head moves sideways, negative towards the cursor (the body follows half as far).
 # drop: pixels the head and body dip. paw: the swatting leg from the shoulder, or None.
 SWAT_FRAMES = [
-    # crouch: dip, lean in, ears back
-    dict(lean=-1, drop=1, ears_back=True),
-    # paw raised high beside the head
-    dict(lean=-1, drop=0, ears_back=True, paw=[SHOULDER, (9.5, 17.5), (6.0, 11.8)]),
-    # the swipe: down and out, claws showing, with a motion blur arc and the tail flicking up
-    dict(lean=-2, drop=0, ears_back=True, paw=[SHOULDER, (8.5, 19.5), (3.8, 19.0)],
+    # anticipation: dip and rock away from the cursor, ears back
+    dict(lean=1, drop=1, ears_back=True),
+    # wind-up: the paw raised high and clear of the head, the body still leaning away
+    dict(lean=1, drop=0, ears_back=True, paw=[SHOULDER, (8.0, 15.5), (4.2, 8.8)]),
+    # the strike: lunging in, the paw flung wide with claws out, a motion blur arc and the tail flicking up
+    dict(lean=-2, drop=0, ears_back=True, paw=[SHOULDER, (7.4, 19.4), (2.6, 19.8)],
          claws=True, smear=True, mouth=True, tail="up"),
-    # follow-through: the paw slams down low
-    dict(lean=-2, drop=1, ears_back=True, paw=[SHOULDER, (9.5, 24.5), (6.5, 27.8)], tail="up"),
+    # follow-through: the paw pins the ground out to the side, clear of the body
+    dict(lean=-2, drop=1, ears_back=True, paw=[SHOULDER, (8.2, 24.2), (4.4, 27.6)], tail="up"),
     # settle back
     dict(lean=-1, drop=0, ears_back=False),
 ]
 PAW_RADII = [2.0, 1.9, 1.8]
 # Where the paw starts the swipe, for the motion blur arc.
-RAISED_PAW = (6.0, 11.8)
+RAISED_PAW = (4.2, 8.8)
 
 
 def eye(gx=0, gy=0):
@@ -241,7 +241,8 @@ def body(tail="rest", pose=None, coat="ginger"):
                 if 0 <= x + out < 32 and g[y][x + out] == ".":
                     g[y][x + out] = "X"
         if pose.get("smear"):
-            # motion blur: an arc around the shoulder from where the paw was raised to where it is now
+            # motion blur: the path the paw tip swept around the shoulder since it was raised, as a crescent
+            # that is thin where the swipe started and thickest just behind the paw
             sx, sy = paw[0]
             rx, ry = RAISED_PAW if side == "left" else mirrored([RAISED_PAW])[0]
             start, stop = math.atan2(ry - sy, rx - sx), math.atan2(ey - sy, ex - sx)
@@ -249,12 +250,20 @@ def body(tail="rest", pose=None, coat="ginger"):
                 stop -= 2 * math.pi
             if side == "right" and stop < start:
                 stop += 2 * math.pi
-            reach = math.hypot(ex - sx, ey - sy) + 2.2
-            for step in range(60):
-                angle = start + (stop - start) * step / 59
-                for radius in (reach - 0.5, reach + 0.5):
-                    x, y = int(sx + radius * math.cos(angle)), int(sy + radius * math.sin(angle))
-                    if 0 <= x < 32 and 0 <= y < 32 and g[y][x] == ".":
+            near, far = math.hypot(rx - sx, ry - sy), math.hypot(ex - sx, ey - sy)
+            for y in range(32):
+                for x in range(32):
+                    if g[y][x] != ".":
+                        continue
+                    dx, dy = x + .5 - sx, y + .5 - sy
+                    angle = math.atan2(dy, dx)
+                    if side == "left" and angle > start:
+                        angle -= 2 * math.pi
+                    if side == "right" and angle < start:
+                        angle += 2 * math.pi
+                    t = (angle - start) / (stop - start)
+                    track = near + (far - near) * t + 1.4
+                    if 0.15 <= t <= 1 and track - 0.4 - 2.0 * t <= math.hypot(dx, dy) <= track + 0.6:
                         g[y][x] = "w"
 
     tail_rings(c, g, TAIL_PATHS[tail][0])

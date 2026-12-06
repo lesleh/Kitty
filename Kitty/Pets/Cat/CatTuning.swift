@@ -121,8 +121,9 @@ struct CatTuning {
         batAcross: 150...300, batUp: 200...560, hookWithin: 40, missChance: 0.15, boredAfter: 20...30)
 
     var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)
-    /// A slow crouch, a fast raise and swipe, then a held follow-through and a settle.
-    var swatClip = Clip(frames: [0, 1, 2, 3, 4], frameTimes: [0.14, 0.07, 0.07, 0.16, 0.12])
+    /// A quick rock back, a held wind-up, a fast swipe, then a held follow-through and a settle. The paw
+    /// hits 0.21 seconds in, at the start of the swipe frame.
+    var swatClip = Clip(frames: [0, 1, 2, 3, 4], frameTimes: [0.08, 0.13, 0.08, 0.15, 0.12])
     /// Rest between the end of one swat and the start of the next.
     var swatCooldown: TimeInterval = 0.8
 }
