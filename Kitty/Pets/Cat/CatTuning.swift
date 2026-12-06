@@ -120,7 +120,9 @@ struct CatTuning {
         runSpeed: 220, walkSpeed: 40, reach: 44, pawReach: 16, jumpReach: 56, chaseHeldBelow: 112,
         batAcross: 150...300, batUp: 200...560, hookWithin: 40, missChance: 0.15, boredAfter: 20...30)
 
-    var swatZone = Swat.Zone(minX: 24, maxX: 120, minY: -70, maxY: 50)
+    /// Where the paw can reach: its tip gets 64 points out from the eyes, from 24 points above them to 58
+    /// below. A cursor further out is watched, not swatted at.
+    var swatZone = Swat.Zone(minX: 24, maxX: 72, minY: -60, maxY: 30)
     /// A quick rock back, a held wind-up, a fast swipe, then a held follow-through and a settle. The paw
     /// hits 0.21 seconds in, at the start of the swipe frame.
     var swatClip = Clip(frames: [0, 1, 2, 3, 4], frameTimes: [0.08, 0.13, 0.08, 0.15, 0.12])

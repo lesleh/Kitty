@@ -47,7 +47,7 @@ struct SwatTests {
     }
 
     @Test func swatsAMovingCursorOnTheRightWithTheRightPaw() {
-        let watched = watch(.moving(CGVector(dx: 80, dy: 0)))
+        let watched = watch(.moving(CGVector(dx: 60, dy: 0)))
         #expect(watched.starts.count == 4)
         #expect(watched.starts.allSatisfy { !$0.isLeft })
     }
@@ -69,6 +69,12 @@ struct SwatTests {
     @Test func leavesACursorOverItsFaceAlone() {
         let watched = watch(.moving(CGVector(dx: 10, dy: 0)))
         #expect(watched.starts.isEmpty)
+    }
+
+    @Test func watchesACursorOutOfReachWithoutSwatting() {
+        let watched = watch(.moving(CGVector(dx: -100, dy: 0)))
+        #expect(watched.starts.isEmpty)
+        #expect(watched.everHunting)
     }
 
     @Test func ignoresAFarCursorAndDoesNotHunt() {
