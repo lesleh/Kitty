@@ -126,6 +126,8 @@ struct CatTuning {
     /// A quick sink, a held wind-up reared up tall, a fast swipe, then a held follow-through and a settle. The paw
     /// hits 0.21 seconds in, at the start of the swipe frame.
     var swatClip = Clip(frames: [0, 1, 2, 3, 4], frameTimes: [0.08, 0.13, 0.08, 0.15, 0.12])
+    /// Back a sprite pixel for the wind-up, 2 forward for the strike and follow-through, then home to settle.
+    var swatLunge: [CGFloat] = [-4, -4, 8, 8, 0]
     /// Rest between the end of one swat and the start of the next.
     var swatCooldown: TimeInterval = 0.8
 }

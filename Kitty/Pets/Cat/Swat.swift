@@ -15,14 +15,19 @@ final class Swat: Action {
 
     let zone: Zone
     let clip: Clip
+    /// How far the cat has moved towards the cursor during each art frame, in points. It jumps between
+    /// them, a sprite pixel at a time, as the frames change.
+    let lunge: [CGFloat]
     let cooldown: TimeInterval
     private var nextSwatAt: Date?
     private var isLeft = false
     private var playback: Playback?
+    private var lungedBy: CGFloat = 0
 
-    init(zone: Zone, clip: Clip, cooldown: TimeInterval) {
+    init(zone: Zone, clip: Clip, lunge: [CGFloat], cooldown: TimeInterval) {
         self.zone = zone
         self.clip = clip
+        self.lunge = lunge
         self.cooldown = cooldown
     }
 
@@ -46,12 +51,16 @@ final class Swat: Action {
     func start(_ moment: Moment) {
         isLeft = moment.cursorOffset.dx < 0
         playback = Playback(clip: clip, startedAt: moment.now)
+        lungedBy = 0
     }
 
     func update(_ moment: Moment) -> ActionStep? {
         guard let frame = playback?.frame(at: moment.now) else { return nil }
+        let target = lunge.indices.contains(frame) ? lunge[frame] : 0
+        let dx = (target - lungedBy) * (isLeft ? -1 : 1)
+        lungedBy = target
         return ActionStep(
-            pose: Pose(animation: isLeft ? Cat.Animation.swatLeft : Cat.Animation.swatRight, frame: frame))
+            pose: Pose(animation: isLeft ? Cat.Animation.swatLeft : Cat.Animation.swatRight, frame: frame), dx: dx)
     }
 
     func stop(_ moment: Moment) {
