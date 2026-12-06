@@ -99,21 +99,21 @@ SHOULDER = (13.2, 21.5)
 # lean: pixels the head moves sideways, negative towards the cursor (the body follows half as far).
 # drop: pixels the head and body dip. paw: the swatting leg from the shoulder, or None.
 SWAT_FRAMES = [
-    # anticipation: dip and rock away from the cursor, ears back
-    dict(lean=1, drop=1, ears_back=True),
-    # wind-up: the paw raised high and clear of the head, the body still leaning away
-    dict(lean=1, drop=0, ears_back=True, paw=[SHOULDER, (8.0, 15.5), (4.2, 8.8)]),
-    # the strike: lunging in, the paw flung wide with claws out, a motion blur arc and the tail flicking up
-    dict(lean=-2, drop=0, ears_back=True, paw=[SHOULDER, (7.4, 19.4), (2.6, 19.8)],
+    # anticipation: sink low and rock away from the cursor, ears back
+    dict(lean=1, drop=2, ears_back=True),
+    # wind-up: rear up tall, the paw raised high and clear of the head with its pads showing
+    dict(lean=1, drop=-3, ears_back=True, paw=[SHOULDER, (8.4, 13.0), (4.6, 6.4)], pads=True),
+    # the strike: lunging in and down, the paw flung wide with claws out, a motion blur arc and the tail up
+    dict(lean=-2, drop=0, ears_back=True, paw=[SHOULDER, (7.2, 18.6), (2.6, 18.6)],
          claws=True, smear=True, mouth=True, tail="up"),
-    # follow-through: the paw pins the ground out to the side, clear of the body
-    dict(lean=-2, drop=1, ears_back=True, paw=[SHOULDER, (8.2, 24.2), (4.4, 27.6)], tail="up"),
+    # follow-through: crouched low, the paw held out low and wide
+    dict(lean=-2, drop=2, ears_back=True, paw=[SHOULDER, (8.0, 23.0), (3.4, 26.6)], tail="up"),
     # settle back
     dict(lean=-1, drop=0, ears_back=False),
 ]
 PAW_RADII = [2.0, 1.9, 1.8]
 # Where the paw starts the swipe, for the motion blur arc.
-RAISED_PAW = (4.2, 8.8)
+RAISED_PAW = (4.6, 6.4)
 
 
 def eye(gx=0, gy=0):
@@ -230,6 +230,12 @@ def body(tail="rest", pose=None, coat="ginger"):
                 for x in range(32):
                     if c.part[y][x] == "swatleg" and g[y][x] != "X" and (x + .5 - ex) ** 2 + (y + .5 - ey) ** 2 <= 2.0:
                         g[y][x] = "C"
+        if pose.get("pads"):
+            # pink pads on a paw turned towards you
+            for y in range(32):
+                for x in range(32):
+                    if c.part[y][x] == "swatleg" and g[y][x] not in "XS" and (x + .5 - ex) ** 2 + (y + .5 - ey) ** 2 <= 0.8:
+                        g[y][x] = "P"
         out = -1 if side == "left" else 1
         if pose.get("claws"):
             # claws: the outline pixels at the tip of the paw turn white, ringed by a new outline
