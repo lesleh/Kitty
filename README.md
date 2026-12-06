@@ -172,6 +172,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-04-glowup.sh` | A deadpan go at improving the sleeping cat: the old pose is circled, deleted pixel by pixel and rebuilt one shape a beat, and the verdict on the drop is "marginally" |
 | `2026-12-05-dangle.sh` | The cat hangs from the cursor by the scruff and swings, a rewind shows how stiff picking it up used to be, then its physics rods and its 35 dangling frames. On the drop she is swung across the Dock, put down, and swats the cursor |
 | `2026-12-05-morph.sh` | Phone footage of the real app on a real Mac flattens into the rendered video of the same take, which matches it frame for frame, then tilts back into the footage before the loop. Needs the footage and a screenshot of the filming Mac's screen |
+| `2026-12-06-replay.sh` | A sports-style instant replay of the swat: the old cat misses a cursor out of reach, then the new swat in slow motion from two angles, with telestrator lines, until the paw meets the cursor on the drop |
 
 | File | What it does |
 |---|---|
@@ -182,6 +183,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
+| `stages/replay.py` | Draws the old swat, from the art script as it was before the swat was redrawn, for the replay video. Reads the old script from git. Only for the video, like `stages/main.py` |
 | `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |

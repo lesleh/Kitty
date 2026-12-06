@@ -269,6 +269,7 @@ func effects(_ video: Video) -> Track {
     case .glowup: effects.glowup()
     case .dangle: effects.dangle()
     case .morph: effects.morph()
+    case .replay: effects.replay()
     // Every sound in the music video is music.
     case .music: break
     }

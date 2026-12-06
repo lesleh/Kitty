@@ -32,6 +32,9 @@ enum Video: String, CaseIterable {
     /// Phone footage of the real app flattens into the rendered video of the same take, frame for frame, and tilts
     /// back into the footage before the loop.
     case morph
+    /// A sports-style instant replay of the swat: the old cat misses by a mile, then the new swat in
+    /// slow motion, from two angles, until the paw meets the cursor on the drop.
+    case replay
 
     /// The video's length in seconds. Only the music video runs longer than the theme.
     var length: Double { self == .music ? 46 : duration }
