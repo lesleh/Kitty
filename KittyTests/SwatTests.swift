@@ -47,7 +47,7 @@ struct SwatTests {
     }
 
     @Test func swatsAMovingCursorOnTheRightWithTheRightPaw() {
-        let watched = watch(.moving(CGVector(dx: 80, dy: 0)))
+        let watched = watch(.moving(CGVector(dx: 60, dy: 0)))
         #expect(watched.starts.count == 4)
         #expect(watched.starts.allSatisfy { !$0.isLeft })
     }
@@ -61,6 +61,18 @@ struct SwatTests {
         #expect(abs(perSwat - 0.56) < 0.05)
     }
 
+    @Test func lungesAtTheCursorThenComesBack() {
+        let sim = PetSim()
+        let home = sim.x
+        var xs: [CGFloat] = []
+        sim.run(0.7, cursor: .moving(CGVector(dx: -60, dy: 0))) { sim in
+            if sim.swat != nil { xs.append(sim.x - home) }
+        }
+        #expect(xs.max() == 4)
+        #expect(xs.min() == -8)
+        #expect(sim.x == home)
+    }
+
     @Test func aStillCursorGetsOneSwatWhenItArrivesThenNone() {
         let watched = watch(.still(CGVector(dx: -60, dy: 0)))
         #expect(watched.starts.count == 1)
@@ -69,6 +81,12 @@ struct SwatTests {
     @Test func leavesACursorOverItsFaceAlone() {
         let watched = watch(.moving(CGVector(dx: 10, dy: 0)))
         #expect(watched.starts.isEmpty)
+    }
+
+    @Test func watchesACursorOutOfReachWithoutSwatting() {
+        let watched = watch(.moving(CGVector(dx: -100, dy: 0)))
+        #expect(watched.starts.isEmpty)
+        #expect(watched.everHunting)
     }
 
     @Test func ignoresAFarCursorAndDoesNotHunt() {

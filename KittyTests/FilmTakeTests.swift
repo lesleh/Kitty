@@ -122,7 +122,8 @@ struct FilmTakeTests {
         let xcode: CGFloat = 1055
         let eyes = FilmTake.startX + PetView.windowSize(for: Pet.calicoCat.art).width / 2
         let changes = try Self.simulate(.take, until: FilmScript.frameZero + 16)
-        #expect(changes.map(\.dx).min() == FilmScript.landsAt)
+        // Where she sits: a swat's lunge takes her a few points either side of it and back.
+        #expect(changes.filter { $0.animation == "sit" }.map(\.dx).min() == FilmScript.landsAt)
         #expect(FilmTake.startX + FilmScript.landsAt >= xcode + 20)
         let cursor = stride(from: 0, through: FilmScript.take.duration, by: 1.0 / 30).map {
             eyes + FilmScript.take.offset(at: $0).dx

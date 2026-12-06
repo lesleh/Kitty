@@ -290,7 +290,7 @@ struct Pop {
     var colour = accent
 }
 
-let swatClip = ([0, 1, 2, 3, 4], [0.14, 0.07, 0.07, 0.16, 0.12])
+let swatClip = ([0, 1, 2, 3, 4], [0.08, 0.13, 0.08, 0.15, 0.12])
 /// The paw hits at the start of the swipe frame, this long into the swat.
 let swatHitsAfter = 0.21
 let swish = [1, 0, 2, 0]

@@ -58,15 +58,15 @@
                     k(t + 0.03, l - 30, 10), k(t + 0.18, l - 30, 14),
                     k(t + 0.79, l - 30, 14), k(t + 1.09, l - 70, 5),
                     k(t + 2.29, l - 70, 5), k(t + 2.69, l - 80, 0),
-                    k(t + 3.79, l - 80, 0), k(t + 4.09, l + 70, 0),
-                    k(t + 5.29, l + 70, 0), k(t + 5.59, l + 30, 0),
+                    k(t + 3.79, l - 80, 0), k(t + 4.09, l + 60, 0),
+                    k(t + 5.29, l + 60, 0), k(t + 5.59, l + 30, 0),
                     // Onto her face, where she kneads, still inside the last swat's rest so it does not start another.
                     k(t + 6, l + 30, 0), k(t + 6.3, l, 15), k(t + 9.5, l, 15),
                     // Up over her ears, across above the swat zone, and down into the pounce zone on the right.
                     k(t + 10, l, 140), k(t + 11.3, 30, 120), k(t + 12.08, 30, 10),
                     // Another nudge mid-leap, then a swat hitting at 15 seconds, then held.
                     k(t + 13.9, 30, 10), k(t + 14.05, 30, 14),
-                    k(t + 14.79, 30, 14), k(t + 15.09, 90, 0), k(t + 17, 90, 0),
+                    k(t + 14.79, 30, 14), k(t + 15.09, 60, 0), k(t + 17, 60, 0),
                 ],
                 // A tink to start recording, and a pop to stop. The pop is on the recording, so it lines the footage
                 // up with the log.
