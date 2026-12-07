@@ -18,6 +18,7 @@ struct Cat: Species {
             actions: [
                 Idle(),
                 Held(looks: Self.dangling, tuning: tuning.dangle),
+                Fall(animation: Animation.fall, flail: tuning.flail, eyes: .open(Gaze(x: 0, y: 1))),
                 Land(animation: Animation.crouch, for: tuning.landFor),
                 StayOnDock(speed: tuning.walkSpeed, steps: tuning.steps, animation: Animation.walk),
                 React(

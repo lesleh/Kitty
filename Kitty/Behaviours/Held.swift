@@ -1,8 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Being dragged, then falling back to the Dock. Nothing else starts until the pet is down; the brain makes
-/// where it lands its new home.
+/// Being dragged. Nothing else starts until the pet is let go; the brain makes where it lands its new home.
 /// A pet with dangling art hangs from the cursor and swings as it moves. Any other pet sits.
 final class Held: Action {
     /// The dangling frames in the pet's art: a grid of body leans, each with every swing of the legs and tail.
@@ -38,7 +37,7 @@ final class Held: Action {
     }
 
     func update(_ moment: Moment) -> ActionStep? {
-        if moment.droppedAt != nil { return nil }
+        if moment.droppedAt != nil || moment.happened(.letGo) { return nil }
         guard let looks, var dangle else {
             return ActionStep(pose: Pose(animation: .sit, eyes: .open(Gaze())))
         }

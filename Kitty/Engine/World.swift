@@ -9,6 +9,8 @@ enum PetEvent: Equatable {
     case pickedUp
     /// Back on the ground after a drag, with its centre at `x`.
     case dropped(x: CGFloat)
+    /// Let go in the air: it starts to fall.
+    case letGo
     /// Came down onto the ground after falling, in the same tick as `dropped`.
     case landed
 }
@@ -24,7 +26,7 @@ struct World {
     var events: [PetEvent] = []
     /// The ball of yarn, while there is one out. It sits on the same ground as the pet.
     var yarn: Yarn?
-    /// Where the pet hangs from while it is carried or falls. It stops at the ends of the Dock, where the cursor
-    /// can carry on. Nil uses the cursor.
+    /// Where the pet hangs from while it is carried. It stops at the ends of the Dock, where the cursor can
+    /// carry on. Nil uses the cursor.
     var hand: CGPoint?
 }

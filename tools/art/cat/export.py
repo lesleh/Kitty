@@ -50,6 +50,7 @@ def animations(coat):
         "stretch": [walking.side(walking.STRETCH, coat)],
         "leap": [walking.side(walking.LEAP, coat)],
         "dangle": dangling.frames(coat),
+        "fall": dangling.fall_frames(coat),
     }
     return {name: [coats.eye_colours(g, coat) for g in grids] for name, grids in frames.items()}
 

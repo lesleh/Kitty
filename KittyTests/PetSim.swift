@@ -158,10 +158,15 @@ final class PetSim {
         deliver([.dropped(x: x)])
     }
 
-    /// A held cat lands on the Dock after falling from where it was let go.
-    func land() {
+    /// Lets go of a held cat above the Dock, so it starts to fall.
+    func letGoInTheAir() {
         hand = nil
         x = lastMouse.x
+        deliver([.letGo])
+    }
+
+    /// A falling cat lands on the Dock, straight below where it was let go.
+    func land() {
         anchor = CGPoint(x: x, y: y)
         deliver([.dropped(x: x), .landed])
     }
@@ -212,6 +217,7 @@ final class PetSim {
     var isWalking: Bool { pose.animation == Cat.Animation.walk }
     var isRunning: Bool { pose.animation == Cat.Animation.run }
     var isCrouching: Bool { pose.animation == Cat.Animation.crouch }
+    var isFalling: Bool { pose.animation == Cat.Animation.fall }
     var isFacingLeft: Bool { pose.isFlipped }
 
     /// The swat being drawn: which paw and which frame.

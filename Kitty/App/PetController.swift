@@ -170,11 +170,10 @@ final class PetController {
             }
         #endif
 
-        let isHeld = isDragging || fallSpeed != nil
         let world = World(
             now: now, cursor: NSEvent.mouseLocation, position: petCentre, onScreenX: shelf.centres(width: frame.width),
             events: events, yarn: playroom.yarn,
-            hand: isHeld ? CGPoint(x: frame.minX + holding.dx, y: frame.minY + holding.dy) : nil)
+            hand: isDragging ? CGPoint(x: frame.minX + holding.dx, y: frame.minY + holding.dy) : nil)
         events = []
         let step = brain.update(world)
         if step.dx != 0 {
@@ -227,10 +226,9 @@ final class PetController {
         holdAt = PetView.holdPoint(for: Pet.current.art).map { CGVector(dx: $0.x, dy: $0.y) } ?? grabbedAt
         holding = grabbedAt
         dragStartedAt = .now
-        // Caught mid-fall, it is still held, so it does not get picked up again.
-        if fallSpeed == nil { events.append(.pickedUp) }
         fallSpeed = nil
         isDragging = true
+        events.append(.pickedUp)
     }
 
     private func continueDrag() {
@@ -257,8 +255,8 @@ final class PetController {
     private func endDrag() {
         isDragging = false
         if panel.frame.minY > shelf.ground {
-            holding = holdAt
             fallSpeed = 0
+            events.append(.letGo)
         } else {
             putDown(fell: false)
         }
