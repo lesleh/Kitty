@@ -1,6 +1,6 @@
 // The blowup video, made 2026-12-07: the cat pats a heart bar stuck at 5 likes in 200 views while the captions
-// promise to keep posting until he blows up. On the drop the bar fills and he does, into his own pixels, then
-// he puts himself back together and starts again.
+// promise to keep posting until he blows up. He pumps the views up by hand, one at a time, until they take off. On
+// the drop the bar fills and he blows up, into his own pixels, then he puts himself back together and starts again.
 //
 // The cues and the heart bar's fill are for the picture and the sound. The rest is built into one of them: the
 // picture with -D PICTURE and the sound with -D SOUND. 2026-12-07-blowup.sh builds them. The pixel helpers come
@@ -19,13 +19,15 @@ enum BlowupCue {
     /// The paw hits the heart bar on the first frame, then on every half-beat.
     static let pats = [0.0, 0.5, 1.0, 1.5]
     static let sitBack = 2.0
-    /// A loading blip on every beat, as if the bar were filling.
-    static let blips = Array(stride(from: 4.0, to: 12.0, by: 0.5))
-    /// He looks at the camera, then washes a paw.
-    static let deadpan = 6.0
-    static let groom = 8.0
-    static let blink = 11.0
-    /// The bar starts to climb, the view counter pops in, and Messages gets its first notification.
+    /// A loading blip on every beat, as if the bar were filling, until the pump arrives.
+    static let blips = Array(stride(from: 4.0, to: 6.0, by: 0.5))
+    /// A bike pump drops in front of him.
+    static let pumpDrop = 5.5
+    static let pumpLands = 5.75
+    /// He pumps the views up, a push on every beat, then frantically on every half-beat.
+    static let frantic = 11.0
+    static let pumps = Array(stride(from: 6.0, to: frantic, by: 0.5)) + [11.0, 11.25, 11.5, 11.75]
+    /// The views take off, he shoves the pump aside, and Messages gets its first notification.
     static let climb = 12.0
     /// A double take: he looks at the camera, then snaps back to the counter.
     static let doubleTake = 12.5
@@ -39,11 +41,14 @@ enum BlowupCue {
     static let boom = Music.drop
     /// The Messages icon bounces for each batch of notifications, as macOS does.
     static let bounces = [12.5, 13.0, 13.25, 13.5, 13.75]
-    /// The view counter and the Messages badge, and when each changes.
-    static let views: [(at: Double, text: String)] = [
-        (12.0, "200"), (12.5, "340"), (13.0, "1.1k"), (13.125, "3.8k"), (13.25, "12k"), (13.375, "41k"),
+    /// The view counter and the Messages badge, and when each changes: a view per push, then the climb.
+    static let pumpViews: [(at: Double, text: String)] =
+        [(pumpLands, "200")] + pumps.enumerated().map { ($1, "\(201 + $0)") }
+    static let climbViews: [(at: Double, text: String)] = [
+        (12.0, "340"), (12.5, "700"), (13.0, "1.1k"), (13.125, "3.8k"), (13.25, "12k"), (13.375, "41k"),
         (13.5, "160k"), (13.75, "610k"), (13.9, "1.2M"),
     ]
+    static let views = pumpViews + climbViews
     static let badges: [(at: Double, text: String)] = [
         (12.0, "1"), (12.5, "3"), (13.0, "8"), (13.125, "17"), (13.25, "36"), (13.375, "64"), (13.5, "99+"),
     ]
@@ -55,6 +60,11 @@ enum BlowupCue {
     static let rows = 6...31
     /// He is whole again.
     static let whole = 19.0
+
+    /// Whether the pump handle is down, from a push until the handle comes back up halfway to the next.
+    static func pushed(_ t: Double) -> Bool {
+        pumps.contains { at in t >= at && t < at + (at >= frantic ? 0.125 : 0.25) }
+    }
 
     /// When a row of the cat's pixels starts back to its place.
     static func rowStart(_ row: Int) -> Double {
@@ -228,9 +238,9 @@ func drawMessages(bounce: Double, badge: (at: Double, text: String)?, t: Double,
     ctx.restoreGState()
 }
 
-/// The view counter over his head, popping each time it jumps, from the climb to the drop.
+/// The view counter over his head, popping each time it changes, from the pump landing to the drop.
 func withCounter(_ shot: inout Shot, _ t: Double, headTop: Double) {
-    guard t >= BlowupCue.climb, t < BlowupCue.boom, let views = BlowupCue.views.last(where: { $0.at <= t })
+    guard t < BlowupCue.boom, let views = BlowupCue.views.last(where: { $0.at <= t })
     else { return }
     let behind = shot.inFront
     let centre = CGPoint(x: home + 16 * spritePixel, y: min(628, headTop - 18))
@@ -248,9 +258,9 @@ func barWobble(_ t: Double) -> Double {
     }
 }
 
-/// The heart bar, drawn behind the cat.
+/// The heart bar, drawn behind the cat. Each push of the pump puts a pixel of air in it, which leaks out again.
 func withBar(_ shot: inout Shot, _ t: Double) {
-    let fill = blowupFill(t)
+    let fill = blowupFill(t) + (t < BlowupCue.climb && BlowupCue.pushed(t) ? 1 : 0)
     let wobble = barWobble(t)
     let flashing = t >= BlowupCue.boom && t < BlowupCue.drain
     let bounce = messagesBounce(t)
@@ -290,18 +300,68 @@ func patting(_ t: Double) -> Shot {
     return shot
 }
 
-/// 4 to 12 s. The loading blips play and nothing fills. He looks at the bar, at the camera, washes a paw, blinks.
+/// Where the pump stands, by its top left corner: dropping in front of him, shoved aside when the views take off,
+/// then flung away by the boom.
+func pumpSpot(_ t: Double) -> CGPoint {
+    let standing = CGPoint(x: home + 10 * spritePixel, y: ground - 13 * spritePixel)
+    if t < BlowupCue.pumpLands {
+        let u = clamp01((t - BlowupCue.pumpDrop) / (BlowupCue.pumpLands - BlowupCue.pumpDrop))
+        return CGPoint(x: standing.x, y: standing.y - 260 * (1 - u * u))
+    }
+    let shoved = ((14 * easeOut(clamp01((t - BlowupCue.climb) / 0.1))).rounded()) * spritePixel
+    let aside = CGPoint(x: standing.x + shoved, y: standing.y)
+    guard t >= BlowupCue.boom else { return aside }
+    let since = t - BlowupCue.boom
+    return CGPoint(x: aside.x + 300 * since, y: aside.y - 380 * since + 650 * since * since)
+}
+
+/// The pump's hose, along the Dock from the heart bar to the pump's foot at `foot`.
+func drawHose(to foot: Double, ctx: CGContext) {
+    ctx.setFillColor(pixelPlum)
+    ctx.fill(CGRect(x: blowupBarRight, y: ground - 2 * spritePixel, width: foot - blowupBarRight, height: spritePixel))
+}
+
+/// The pump, and its hose until the boom snaps it.
+func drawPump(_ t: Double, ctx: CGContext) {
+    guard t >= BlowupCue.pumpDrop else { return }
+    let spot = pumpSpot(t)
+    if t >= BlowupCue.pumpLands && t < BlowupCue.boom { drawHose(to: spot.x + 2 * spritePixel, ctx: ctx) }
+    drawSprite("blowup-pump", x: spot.x, y: spot.y, ctx: ctx)
+}
+
+/// 4 to 6 s. The loading blips play and nothing fills. He looks up as a pump drops in front of him.
 func waiting(_ t: Double) -> Shot {
     var shot = Shot()
     withBar(&shot, t)
     shot.camera = blowupCamera
     shot.camera.zoom = blowupZoom(t)
-    shot.pose.eyes = t < BlowupCue.deadpan ? .gaze(-1, 0) : .named("fed-up")
-    if let frame = clipFrame([0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2], every: 0.18, t - BlowupCue.groom) {
-        shot.pose = Pose(animation: "groom", frame: frame)
-    } else if t >= BlowupCue.groom {
-        shot.pose.eyes = t >= BlowupCue.blink && t < BlowupCue.blink + 0.15 ? .named("closed") : .gaze(0, 0)
+    shot.shake = shake(t, BlowupCue.pumpLands, 8)
+    shot.pose.eyes =
+        switch t {
+        case ..<(BlowupCue.pumpDrop - 0.25): .gaze(-1, 0)
+        case ..<BlowupCue.pumpLands: .gaze(0, -1)
+        default: .named("fed-up")
+        }
+    shot.inFront = { ctx in drawPump(t, ctx: ctx) }
+    withCounter(&shot, t, headTop: sittingHeadTop)
+    return shot
+}
+
+/// 6 to 12 s. He pumps the views up by hand, one per push, fed up, then frantic.
+func pumping(_ t: Double) -> Shot {
+    var shot = Shot()
+    withBar(&shot, t)
+    shot.camera = blowupCamera
+    shot.camera.zoom = blowupZoom(t)
+    for at in BlowupCue.pumps {
+        shot.camera.zoom += punch(t, at, at >= BlowupCue.frantic ? 0.04 : 0.02)
+        if at >= BlowupCue.frantic { shot.shake += shake(t, at, 4) }
     }
+    let eyes = t < BlowupCue.frantic ? "fed-up" : "hunting"
+    shot.pose = Pose(sprite: "cat-pump-\(eyes)-\(BlowupCue.pushed(t) ? 1 : 0)")
+    // The pump is in his sprite, so only the hose is drawn here.
+    shot.inFront = { ctx in drawHose(to: home + 12 * spritePixel, ctx: ctx) }
+    withCounter(&shot, t, headTop: sittingHeadTop)
     return shot
 }
 
@@ -319,6 +379,7 @@ func climbing(_ t: Double) -> Shot {
     if t >= BlowupCue.snapBack {
         shot.pose = Pose(eyes: .named("hunting"), lift: hop(t - BlowupCue.snapBack, height: 3))
     }
+    shot.inFront = { ctx in drawPump(t, ctx: ctx) }
     withCounter(&shot, t, headTop: sittingHeadTop)
     return shot
 }
@@ -334,6 +395,7 @@ func refreshing(_ t: Double) -> Shot {
     let tapping = BlowupCue.taps.contains { t - $0 >= 0 && t - $0 < 0.06 }
     for at in BlowupCue.taps { shot.camera.zoom += punch(t, at, 0.04) }
     shot.inFront = { ctx in
+        drawPump(t, ctx: ctx)
         drawSprite("cat-phone-\(tapping ? 1 : 0)", x: home, y: ground - 32 * spritePixel, ctx: ctx)
     }
     withCounter(&shot, t, headTop: sittingHeadTop)
@@ -369,6 +431,7 @@ func inflating(_ t: Double) -> Shot {
     let jitter = (sin(t * 90) * (0.4 + 1.4 * u)).rounded() * spritePixel
     let phone = phoneSpot(t)
     shot.inFront = { ctx in
+        drawPump(t, ctx: ctx)
         drawSprite("blowup-phone", x: phone.x, y: phone.y, ctx: ctx)
         // The shadow shrinks as he floats up.
         let shadow = 24 * spritePixel * scale.x * (1 - lift / 40)
@@ -428,6 +491,7 @@ func scattered(_ t: Double) -> Shot {
     shot.night = 0.3 * (1 - clamp01(since / 0.15))
     let phone = phoneSpot(t)
     shot.inFront = { ctx in
+        drawPump(t, ctx: ctx)
         drawSprite("blowup-phone", x: phone.x, y: phone.y, ctx: ctx)
         drawScattered(t, ctx: ctx)
     }
@@ -453,7 +517,8 @@ func again(_ t: Double) -> Shot {
 func blowupScene(_ t: Double) -> Shot {
     switch t {
     case ..<BlowupCue.blips[0]: patting(t)
-    case ..<BlowupCue.climb: waiting(t)
+    case ..<BlowupCue.pumps[0]: waiting(t)
+    case ..<BlowupCue.climb: pumping(t)
     case ..<BlowupCue.phoneOut: climbing(t)
     case ..<BlowupCue.inflate: refreshing(t)
     case ..<BlowupCue.boom: inflating(t)
@@ -497,8 +562,15 @@ extension Effects {
         }
         // The loading blips, high and low like a progress beep, for a bar that does not move.
         for (i, at) in BlowupCue.blips.enumerated() { blip(at, i % 2 == 0 ? 84 : 79, gain: 0.07) }
+        // The pump lands with a knock, then puffs on every push, with a tiny blip for each view it buys.
+        bonk(BlowupCue.pumpLands)
+        tick(BlowupCue.pumpLands, gain: 0.3)
+        for (i, at) in BlowupCue.pumps.enumerated() {
+            whoosh(at, length: at >= BlowupCue.frantic ? 0.09 : 0.14, gain: 0.3)
+            blip(at + 0.05, i % 2 == 0 ? 84 : 79, gain: 0.05)
+        }
         // A blip climbing the scale each time the views jump, and a pop for each new notification.
-        for (i, views) in BlowupCue.views.enumerated() {
+        for (i, views) in BlowupCue.climbViews.enumerated() {
             blip(views.at, 72 + 2 * i, gain: 0.08 + 0.012 * Double(i))
         }
         for badge in BlowupCue.badges { pop(badge.at, 1.3) }
