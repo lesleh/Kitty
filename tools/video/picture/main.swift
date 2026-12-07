@@ -323,7 +323,11 @@ func drawSprite(_ name: String, x: Double, y: Double, flipped: Bool = false, sca
     let h = Double(image.height) * spritePixel
     // Scale about the sprite's middle, for the pop-in of effects.
     let rect = CGRect(x: x + w * (1 - scale) / 2, y: y + h * (1 - scale) / 2, width: w * scale, height: h * scale)
+    // Sprites are pixel art, so never smooth them, whatever the caller last set.
+    ctx.saveGState()
+    ctx.interpolationQuality = .none
     drawImage(image, in: rect, flipped: flipped, ctx: ctx)
+    ctx.restoreGState()
 }
 
 /// A question mark in sprite pixels, for the mystery cat.
