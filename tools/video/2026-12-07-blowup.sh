@@ -4,4 +4,9 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
+# The heart-shaped eyes, which only this video draws.
+draw_sprites() {
+  python3 "$here/stages/blowup.py" "$1"
+}
+
 make_video blowup "$@"

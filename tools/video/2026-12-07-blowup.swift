@@ -3,13 +3,15 @@
 // he puts himself back together and starts again.
 //
 // The cues and the heart bar's fill are for the picture and the sound. The rest is built into one of them: the
-// picture with -D PICTURE and the sound with -D SOUND. 2026-12-07-blowup.sh builds them. The pixel helper comes
+// picture with -D PICTURE and the sound with -D SOUND. 2026-12-07-blowup.sh builds them. The pixel helpers come
 // from 2026-12-04-glowup.swift and the thud from 2026-12-04-mouse.swift.
 
 import Foundation
 
 #if PICTURE
+import AppKit
 import CoreGraphics
+import CoreText
 #endif
 
 /// When things happen in the blowup video.
@@ -23,11 +25,28 @@ enum BlowupCue {
     static let deadpan = 6.0
     static let groom = 8.0
     static let blink = 11.0
-    /// The bar starts to climb.
+    /// The bar starts to climb, the view counter pops in, and Messages gets its first notification.
     static let climb = 12.0
-    /// The bar races to full and he swells.
-    static let swell = Music.breakdown
+    /// A double take: he looks at the camera, then snaps back to the counter.
+    static let doubleTake = 12.5
+    static let snapBack = 12.75
+    /// The hush: he gets out a phone and refreshes it, a tap every quarter-beat.
+    static let phoneOut = Music.breakdown
+    static let taps = [13.0, 13.125, 13.25, 13.375]
+    /// He drops the phone and blows up like a balloon, then floats off the Dock.
+    static let inflate = 13.5
+    static let float = 13.75
     static let boom = Music.drop
+    /// The Messages icon bounces for each batch of notifications, as macOS does.
+    static let bounces = [12.5, 13.0, 13.25, 13.5, 13.75]
+    /// The view counter and the Messages badge, and when each changes.
+    static let views: [(at: Double, text: String)] = [
+        (12.0, "200"), (12.5, "340"), (13.0, "1.1k"), (13.125, "3.8k"), (13.25, "12k"), (13.375, "41k"),
+        (13.5, "160k"), (13.75, "610k"), (13.9, "1.2M"),
+    ]
+    static let badges: [(at: Double, text: String)] = [
+        (12.0, "1"), (12.5, "3"), (13.0, "8"), (13.125, "17"), (13.25, "36"), (13.375, "64"), (13.5, "99+"),
+    ]
     /// The bar drains back down.
     static let drain = 15.0
     /// His pixels go back, a row at a time from the bottom.
@@ -52,8 +71,9 @@ func blowupFill(_ t: Double) -> Int {
     let fill: Double =
         switch t {
         case ..<BlowupCue.climb: 1
-        case ..<BlowupCue.swell: lerp(1, 8, (t - BlowupCue.climb) / (BlowupCue.swell - BlowupCue.climb))
-        case ..<BlowupCue.boom: lerp(8, full, pow((t - BlowupCue.swell) / (BlowupCue.boom - BlowupCue.swell), 2))
+        case ..<BlowupCue.phoneOut: lerp(1, 8, (t - BlowupCue.climb) / (BlowupCue.phoneOut - BlowupCue.climb))
+        case ..<BlowupCue.boom:
+            lerp(8, full, pow((t - BlowupCue.phoneOut) / (BlowupCue.boom - BlowupCue.phoneOut), 2))
         case ..<BlowupCue.drain: full
         case ..<BlowupCue.rebuild:
             lerp(full, 1, 1 - pow(1 - (t - BlowupCue.drain) / (BlowupCue.rebuild - BlowupCue.drain), 2))
@@ -73,45 +93,61 @@ let blowupBarRight = home + spritePixel
 let blowupBarWidth = 6.0
 let heartPink = CGColor(srgbRed: 0.95, green: 0.36, blue: 0.5, alpha: 1)
 
-/// The cat's sitting pixels with wide eyes, as he looks just before he goes, by sprite-pixel position.
+/// The cat's sitting pixels with heart eyes and his tongue out, as he looks just before he goes, by sprite-pixel
+/// position. The heart eyes come from stages/blowup.py.
 let blowupPixels: [(x: Int, y: Int, colour: CGColor)] = {
     var pixels: [String: (x: Int, y: Int, colour: CGColor)] = [:]
-    for pixel in opaquePixels("cat-ginger-sit-0") { pixels["\(pixel.x),\(pixel.y)"] = pixel }
-    for eyeX in [9, 18] {
-        for pixel in opaquePixels(Coat.ginger.face("eyes-hunting")) {
-            pixels["\(eyeX + pixel.x),\(10 + pixel.y)"] = (eyeX + pixel.x, 10 + pixel.y, pixel.colour)
+    func add(_ name: String, at x: Int, _ y: Int) {
+        for pixel in opaquePixels(name) {
+            pixels["\(x + pixel.x),\(y + pixel.y)"] = (x + pixel.x, y + pixel.y, pixel.colour)
         }
     }
+    add("cat-ginger-sit-0", at: 0, 0)
+    for eyeX in [9, 18] { add(Coat.ginger.face("eyes-hearts"), at: eyeX, 10) }
+    add(Coat.ginger.face("mouth-tongue"), at: 13, 15)
     return Array(pixels.values).sorted { ($0.y, $0.x) < ($1.y, $1.x) }
 }()
 
-/// How big he has swollen: a pixel at a time through the hush, half as big again by the drop.
-func blowupSwell(_ t: Double) -> Double {
-    1 + (8 * clamp01((t - BlowupCue.swell) / (BlowupCue.boom - BlowupCue.swell))).rounded(.down) / 16
+/// How far he has blown up, wider than tall like a balloon, a step at a time from when he drops the phone.
+func blowupScale(_ t: Double) -> (x: Double, y: Double) {
+    let step = (8 * clamp01((t - BlowupCue.inflate) / (BlowupCue.boom - BlowupCue.inflate))).rounded(.down) / 8
+    return (1 + 0.6 * step, 1 + 0.35 * step)
 }
 
-/// Where a pixel of the cat sits at a given swell, in screen points, from the bottom middle of his frame.
-func blowupSpot(_ pixel: (x: Int, y: Int, colour: CGColor), swell: Double) -> CGPoint {
-    let p = spritePixel * swell
-    return CGPoint(x: home + 16 * spritePixel + (Double(pixel.x) - 16) * p, y: ground - (32 - Double(pixel.y)) * p)
+/// How far he has floated off the Dock, in points, bobbing as he rises.
+func blowupLift(_ t: Double) -> Double {
+    guard t >= BlowupCue.float else { return 0 }
+    let u = clamp01((t - BlowupCue.float) / (BlowupCue.boom - BlowupCue.float))
+    return (14 * easeOut(u) + 2 * sin((t - BlowupCue.float) * 30)).rounded()
+}
+
+/// Where a pixel of the cat sits, blown up and lifted, in screen points, from the bottom middle of his frame.
+func blowupSpot(
+    _ pixel: (x: Int, y: Int, colour: CGColor), scale: (x: Double, y: Double) = (1, 1), lift: Double = 0
+) -> CGPoint {
+    CGPoint(
+        x: home + 16 * spritePixel + (Double(pixel.x) - 16) * spritePixel * scale.x,
+        y: ground - lift - (32 - Double(pixel.y)) * spritePixel * scale.y)
 }
 
 /// Where a pixel lands after the burst, and how long it takes, from its own fling out and down again.
 func blowupLanding(_ i: Int) -> (start: CGPoint, velocity: CGPoint, landsAfter: Double, at: CGPoint) {
     let pixel = blowupPixels[i]
-    let start = blowupSpot(pixel, swell: 1.5)
-    let centre = CGPoint(x: home + 16 * spritePixel, y: ground - 21 * spritePixel)
+    let start = blowupSpot(pixel, scale: blowupScale(BlowupCue.boom), lift: blowupLift(BlowupCue.boom))
+    let centre = CGPoint(x: home + 16 * spritePixel, y: ground - blowupLift(BlowupCue.boom) - 26 * spritePixel)
     let (dx, dy) = (start.x - centre.x, start.y - centre.y)
     let length = max(1, hypot(dx, dy))
     let speed = 140 + 200 * hash(i + 3100)
-    let velocity = CGPoint(
-        x: dx / length * speed + (hash(i + 3200) - 0.5) * 80, y: dy / length * speed - 160 - 120 * hash(i + 3300))
+    let up = dy / length * speed - 160 - 120 * hash(i + 3300)
     // A few pixels land on others, so the heap is lumpy.
     let landY = ground - spritePixel * (hash(i + 3400) < 0.3 ? 2 : 1)
     let gravity = 1300.0
-    let landsAfter = (-velocity.y + sqrt(velocity.y * velocity.y + 2 * gravity * (landY - start.y))) / gravity
-    let landX = min(max(start.x + velocity.x * landsAfter, 132), 318)
-    return (start, velocity, landsAfter, CGPoint(x: (landX / spritePixel).rounded() * spritePixel, y: landY))
+    let landsAfter = (-up + sqrt(up * up + 2 * gravity * (landY - start.y))) / gravity
+    // Pixels flung out of the shot land out of sight, and fly back in for the rebuild.
+    let flung = start.x + (dx / length * speed + (hash(i + 3200) - 0.5) * 80) * landsAfter
+    let landX = (flung / spritePixel).rounded() * spritePixel
+    let velocity = CGPoint(x: (landX - start.x) / landsAfter, y: up)
+    return (start, velocity, landsAfter, CGPoint(x: landX, y: landY))
 }
 
 let blowupLandings = blowupPixels.indices.map(blowupLanding)
@@ -137,6 +173,73 @@ func drawHeartBar(fill: Int, wobble: Double, flashing: Bool, t: Double, ctx: CGC
     drawSprite("cat-effect-heart-0", x: outer.midX - 3.5 * p, y: top - 7 * p, ctx: ctx)
 }
 
+/// The Messages icon in the Dock, under the heart bar, in screen points, and a plain piece of Dock to cover its
+/// spot while it bounces.
+let messagesFrame = CGRect(x: 141, y: 768, width: 56, height: 56)
+let messagesIcon = desktop.cropping(
+    to: CGRect(
+        x: messagesFrame.minX * pixelsPerPoint, y: messagesFrame.minY * pixelsPerPoint,
+        width: messagesFrame.width * pixelsPerPoint, height: messagesFrame.height * pixelsPerPoint))
+let plainDock = desktop.cropping(
+    to: CGRect(
+        x: 200 * pixelsPerPoint, y: messagesFrame.minY * pixelsPerPoint, width: 4 * pixelsPerPoint,
+        height: messagesFrame.height * pixelsPerPoint))
+let badgeRed = CGColor(srgbRed: 1, green: 0.23, blue: 0.19, alpha: 1)
+
+/// How high the Messages icon has bounced, in points: up and down in a quarter-second, as macOS bounces it.
+func messagesBounce(_ t: Double) -> Double {
+    BlowupCue.bounces.reduce(0) { most, at in
+        let since = t - at
+        return max(most, since >= 0 && since < 0.25 ? 16 * sin(.pi * since / 0.25) : 0)
+    }
+}
+
+/// The Messages icon, lifted by its bounce, with a red badge counting notifications.
+func drawMessages(bounce: Double, badge: (at: Double, text: String)?, t: Double, ctx: CGContext) {
+    if bounce > 0, let messagesIcon, let plainDock {
+        drawImage(plainDock, in: messagesFrame, ctx: ctx)
+        drawImage(messagesIcon, in: messagesFrame.offsetBy(dx: 0, dy: -bounce), ctx: ctx)
+    }
+    guard let badge else { return }
+    let font = NSFont.systemFont(ofSize: 10, weight: .bold)
+    let line = CTLineCreateWithAttributedString(
+        NSAttributedString(
+            string: badge.text,
+            attributes: [
+                .font: font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 1, alpha: 1),
+            ]))
+    let textWidth = CTLineGetTypographicBounds(line, nil, nil, nil)
+    let width = max(16, textWidth + 9)
+    let age = t - badge.at
+    let pop = age < 0.15 ? lerp(0.4, 1, easeOutBack(age / 0.15)) : 1
+    ctx.saveGState()
+    ctx.translateBy(x: messagesFrame.maxX - 6, y: messagesFrame.minY + 6 - bounce)
+    ctx.scaleBy(x: pop, y: pop)
+    ctx.setFillColor(badgeRed)
+    ctx.addPath(
+        CGPath(
+            roundedRect: CGRect(x: -width / 2, y: -8, width: width, height: 16), cornerWidth: 8, cornerHeight: 8,
+            transform: nil))
+    ctx.fillPath()
+    ctx.scaleBy(x: 1, y: -1)
+    ctx.textPosition = CGPoint(x: -textWidth / 2, y: -3.5)
+    CTLineDraw(line, ctx)
+    ctx.restoreGState()
+}
+
+/// The view counter over his head, popping each time it jumps, from the climb to the drop.
+func withCounter(_ shot: inout Shot, _ t: Double, headTop: Double) {
+    guard t >= BlowupCue.climb, t < BlowupCue.boom, let views = BlowupCue.views.last(where: { $0.at <= t })
+    else { return }
+    let behind = shot.inFront
+    let centre = CGPoint(x: home + 16 * spritePixel, y: min(628, headTop - 18))
+    shot.inFront = { ctx in
+        behind?(ctx)
+        drawTag("\(views.text) views", centre: centre, px: 1.6, age: t - views.at, ctx: ctx)
+    }
+}
+
 /// The bar's knock from each pat: a sideways wobble that dies away.
 func barWobble(_ t: Double) -> Double {
     BlowupCue.pats.reduce(0) { sum, at in
@@ -150,7 +253,12 @@ func withBar(_ shot: inout Shot, _ t: Double) {
     let fill = blowupFill(t)
     let wobble = barWobble(t)
     let flashing = t >= BlowupCue.boom && t < BlowupCue.drain
-    shot.behind = { ctx in drawHeartBar(fill: fill, wobble: wobble, flashing: flashing, t: t, ctx: ctx) }
+    let bounce = messagesBounce(t)
+    let badge = t < BlowupCue.boom ? BlowupCue.badges.last(where: { $0.at <= t }) : nil
+    shot.behind = { ctx in
+        drawHeartBar(fill: fill, wobble: wobble, flashing: flashing, t: t, ctx: ctx)
+        drawMessages(bounce: bounce, badge: badge, t: t, ctx: ctx)
+    }
 }
 
 /// A swat at the bar whose paw hits at `at`, or nil when no swat is playing. The nudge puts the strike itself, not
@@ -197,41 +305,88 @@ func waiting(_ t: Double) -> Shot {
     return shot
 }
 
-/// 12 to 13 s. The bar starts to climb. He sits up and stares at it.
+/// The top of his head when he sits, in points.
+let sittingHeadTop = ground - 26 * spritePixel
+
+/// 12 to 13 s. The counter pops in over his head. He looks up at it, does a double take at the camera, and snaps
+/// back, wide-eyed.
 func climbing(_ t: Double) -> Shot {
     var shot = Shot()
     withBar(&shot, t)
     shot.camera = blowupCamera
-    shot.camera.zoom = blowupZoom(t) + ramp(t, BlowupCue.climb, BlowupCue.swell, 0, 0.1)
-    shot.pose = Pose(eyes: .named("hunting"), lift: hop(t - BlowupCue.climb, height: 3))
+    shot.camera.zoom = blowupZoom(t) + punch(t, BlowupCue.snapBack, 0.15)
+    shot.pose.eyes = t < BlowupCue.doubleTake ? .gaze(0, -1) : .gaze(0, 0)
+    if t >= BlowupCue.snapBack {
+        shot.pose = Pose(eyes: .named("hunting"), lift: hop(t - BlowupCue.snapBack, height: 3))
+    }
+    withCounter(&shot, t, headTop: sittingHeadTop)
     return shot
 }
 
-/// 13 to 14 s. The hush: the bar races to full and he swells a pixel at a time, shaking.
-func swelling(_ t: Double) -> Shot {
+/// 13 to 13.5 s. The hush: he gets out his phone and refreshes it on every quarter-beat, and the numbers jump.
+func refreshing(_ t: Double) -> Shot {
+    var shot = Shot()
+    withBar(&shot, t)
+    shot.camera = blowupCamera
+    shot.camera.zoom = blowupZoom(t)
+    shot.night = 0.3 * clamp01((t - BlowupCue.phoneOut) / 0.2)
+    shot.pose.eyes = .gaze(0, 1)
+    let tapping = BlowupCue.taps.contains { t - $0 >= 0 && t - $0 < 0.06 }
+    for at in BlowupCue.taps { shot.camera.zoom += punch(t, at, 0.04) }
+    shot.inFront = { ctx in
+        drawSprite("cat-phone-\(tapping ? 1 : 0)", x: home, y: ground - 32 * spritePixel, ctx: ctx)
+    }
+    withCounter(&shot, t, headTop: sittingHeadTop)
+    return shot
+}
+
+/// Where the dropped phone is: falling from his paws onto the Dock, then flung away by the boom.
+func phoneSpot(_ t: Double) -> CGPoint {
+    let held = CGPoint(x: home + 12 * spritePixel, y: ground - 15 * spritePixel)
+    let onDock = ground - 10 * spritePixel
+    if t < BlowupCue.boom {
+        let since = max(0, t - BlowupCue.inflate)
+        return CGPoint(x: held.x, y: min(held.y + 650 * since * since, onDock))
+    }
+    let since = t - BlowupCue.boom
+    return CGPoint(x: held.x + 420 * since, y: onDock - 300 * since + 650 * since * since)
+}
+
+/// 13.5 to 14 s. He drops the phone and blows up like a balloon, a step at a time, then floats off the Dock,
+/// shaking.
+func inflating(_ t: Double) -> Shot {
     var shot = Shot()
     withBar(&shot, t)
     shot.catHidden = true
     shot.camera = blowupCamera
-    shot.camera.zoom = blowupZoom(t) + 0.1 + ramp(t, BlowupCue.swell, BlowupCue.boom, 0, 0.2, easeIn)
-    shot.shake = ramp(t, BlowupCue.swell, BlowupCue.boom, 0, 6, easeIn)
-    shot.night = 0.3 * clamp01((t - BlowupCue.swell) / 0.2)
-    let swell = blowupSwell(t)
-    let u = clamp01((t - BlowupCue.swell) / (BlowupCue.boom - BlowupCue.swell))
+    shot.camera.zoom = blowupZoom(t) + ramp(t, BlowupCue.inflate, BlowupCue.boom, 0, 0.12, easeIn)
+    shot.shake = ramp(t, BlowupCue.inflate, BlowupCue.boom, 0, 6, easeIn)
+    shot.night = 0.3
+    let scale = blowupScale(t)
+    let lift = blowupLift(t)
+    let u = clamp01((t - BlowupCue.inflate) / (BlowupCue.boom - BlowupCue.inflate))
     // The shake goes from a shiver to a rattle, in whole sprite pixels.
     let jitter = (sin(t * 90) * (0.4 + 1.4 * u)).rounded() * spritePixel
+    let phone = phoneSpot(t)
     shot.inFront = { ctx in
-        let p = spritePixel * swell
+        drawSprite("blowup-phone", x: phone.x, y: phone.y, ctx: ctx)
+        // The shadow shrinks as he floats up.
+        let shadow = 24 * spritePixel * scale.x * (1 - lift / 40)
         ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
-        let shadowLeft = home + 16 * spritePixel - 12 * p + jitter
-        ctx.fill(CGRect(x: shadowLeft, y: ground - spritePixel, width: 24 * p, height: spritePixel))
+        ctx.fill(
+            CGRect(x: home + 16 * spritePixel - shadow / 2, y: ground - spritePixel, width: shadow, height: spritePixel)
+        )
         for pixel in blowupPixels {
-            let spot = blowupSpot(pixel, swell: swell)
+            let spot = blowupSpot(pixel, scale: scale, lift: lift)
             ctx.setFillColor(pixel.colour)
             // A hair oversized, so no seams show between pixels at an in-between size.
-            ctx.fill(CGRect(x: spot.x + jitter, y: spot.y, width: p + 0.3, height: p + 0.3))
+            ctx.fill(
+                CGRect(
+                    x: spot.x + jitter, y: spot.y, width: spritePixel * scale.x + 0.3,
+                    height: spritePixel * scale.y + 0.3))
         }
     }
+    withCounter(&shot, t, headTop: ground - lift - 26 * spritePixel * scale.y)
     return shot
 }
 
@@ -246,12 +401,11 @@ func drawScattered(_ t: Double, ctx: CGContext) {
                 x: landing.start.x + landing.velocity.x * flying,
                 y: landing.start.y + landing.velocity.y * flying + 650 * flying * flying)
             : landing.at
-        spot.x = min(max(spot.x, 132), 318)
-        var size = spritePixel * lerp(1.5, 1, clamp01((t - BlowupCue.boom) / 0.2))
+        var size = spritePixel * lerp(1.6, 1, clamp01((t - BlowupCue.boom) / 0.2))
         let start = BlowupCue.rowStart(pixel.y)
         if t >= start {
             let u = easeInOut(clamp01((t - start) / 0.35))
-            let target = blowupSpot(pixel, swell: 1)
+            let target = blowupSpot(pixel)
             spot = CGPoint(x: lerp(landing.at.x, target.x, u), y: lerp(landing.at.y, target.y, u) - 30 * sin(.pi * u))
             size = spritePixel
         }
@@ -272,7 +426,11 @@ func scattered(_ t: Double) -> Shot {
     shot.shake = shake(t, BlowupCue.boom, 26)
     shot.flash = 0.7 * exp(-since * 8)
     shot.night = 0.3 * (1 - clamp01(since / 0.15))
-    shot.inFront = { ctx in drawScattered(t, ctx: ctx) }
+    let phone = phoneSpot(t)
+    shot.inFront = { ctx in
+        drawSprite("blowup-phone", x: phone.x, y: phone.y, ctx: ctx)
+        drawScattered(t, ctx: ctx)
+    }
     return shot
 }
 
@@ -281,7 +439,13 @@ func again(_ t: Double) -> Shot {
     var shot = Shot()
     withBar(&shot, t)
     shot.camera = blowupCamera
-    shot.pose.eyes = t < BlowupCue.whole + 0.25 ? .named("hunting") : .gaze(-1, 0)
+    // Still starry-eyed as he comes back together, then back to business.
+    if t < BlowupCue.whole + 0.5 {
+        shot.pose.eyes = .named("hearts")
+        shot.pose.mouth = "tongue"
+    } else {
+        shot.pose.eyes = .gaze(-1, 0)
+    }
     if let swat = barSwat(t, at: duration) { shot.pose = swat }
     return shot
 }
@@ -290,8 +454,9 @@ func blowupScene(_ t: Double) -> Shot {
     switch t {
     case ..<BlowupCue.blips[0]: patting(t)
     case ..<BlowupCue.climb: waiting(t)
-    case ..<BlowupCue.swell: climbing(t)
-    case ..<BlowupCue.boom: swelling(t)
+    case ..<BlowupCue.phoneOut: climbing(t)
+    case ..<BlowupCue.inflate: refreshing(t)
+    case ..<BlowupCue.boom: inflating(t)
     case ..<BlowupCue.whole: scattered(t)
     default: again(t)
     }
@@ -332,20 +497,20 @@ extension Effects {
         }
         // The loading blips, high and low like a progress beep, for a bar that does not move.
         for (i, at) in BlowupCue.blips.enumerated() { blip(at, i % 2 == 0 ? 84 : 79, gain: 0.07) }
-        // A tick for each pixel the bar climbs, rising in pitch.
-        var last = blowupFill(BlowupCue.climb)
-        var at = BlowupCue.climb
-        while at < BlowupCue.boom {
-            let fill = blowupFill(at)
-            if fill > last { blip(at, 60 + fill, gain: 0.06 + 0.1 * Double(fill) / Double(blowupBarHeight)) }
-            last = fill
-            at += 1 / 120
+        // A blip climbing the scale each time the views jump, and a pop for each new notification.
+        for (i, views) in BlowupCue.views.enumerated() {
+            blip(views.at, 72 + 2 * i, gain: 0.08 + 0.012 * Double(i))
         }
-        pop(BlowupCue.climb, 0.8)
-        // The swell: a whine rising through the hush, wobbling faster as it goes.
+        for badge in BlowupCue.badges { pop(badge.at, 1.3) }
+        // The double take's snap back, and the phone: a tap for each refresh, then a clatter as it lands.
+        pop(BlowupCue.snapBack, 0.7)
+        for at in BlowupCue.taps { click(at) }
+        tick(BlowupCue.inflate + 0.18, gain: 0.3)
+        tick(BlowupCue.inflate + 0.24, gain: 0.15)
+        // The inflating: a whine rising to the drop, wobbling faster as it goes.
         var phase = 0.0
-        let swell = BlowupCue.boom - BlowupCue.swell
-        track.add(at: BlowupCue.swell, length: swell, gain: 0.1) { u in
+        let swell = BlowupCue.boom - BlowupCue.inflate
+        track.add(at: BlowupCue.inflate, length: swell, gain: 0.1) { u in
             let k = u / swell
             phase += (220 + 900 * k * k) * (1 + 0.04 * sin(2 * .pi * (6 + 20 * k) * u)) / sampleRate
             return square(phase, duty: 0.25) * min(1, u * 20) * k
