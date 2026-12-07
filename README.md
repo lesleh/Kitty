@@ -173,6 +173,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-05-dangle.sh` | The cat hangs from the cursor by the scruff and swings, a rewind shows how stiff picking it up used to be, then its physics rods and its 35 dangling frames. On the drop she is swung across the Dock, put down, and swats the cursor |
 | `2026-12-05-morph.sh` | Phone footage of the real app on a real Mac flattens into the rendered video of the same take, which matches it frame for frame, then tilts back into the footage before the loop. Needs the footage and a screenshot of the filming Mac's screen |
 | `2026-12-07-grounded.sh` | The cat cannot float in mid-air any more: a rewind shows him floating where he was put, then he is dragged against the end of the Dock, shuffles over when an app quits and the Dock shrinks, and falls from the top of the screen onto the Dock on the music's drop |
+| `2026-12-07-blowup.sh` | The cat pats a heart bar stuck at 5 likes in 200 views. On the music's drop the bar fills and he blows up into his own pixels, then puts himself back together and starts again |
 
 | File | What it does |
 |---|---|
