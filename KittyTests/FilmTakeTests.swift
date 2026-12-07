@@ -57,9 +57,13 @@ struct FilmTakeTests {
         #expect(!line.contains("\n"))
     }
 
-    @Test func theCatStartsOnTopOfTheDock() {
-        let visible = CGRect(x: 0, y: 88, width: 1728, height: 1000)
-        #expect(FilmTake.origin(on: visible) == CGPoint(x: FilmTake.startX, y: 88))
+    @Test func theCatStartsOnTopOfTheDockByTheTrash() {
+        let shelf = Shelf(ground: 88, span: 315...1413)
+        let origin = FilmTake.origin(on: shelf)
+        #expect(origin == CGPoint(x: 1285, y: 88))
+        // As far right as it can sit, so it does not walk at the start of the take.
+        let width = PetView.windowSize(for: Pet.calicoCat.art).width
+        #expect(origin.x + width / 2 == shelf.centres(width: width).upperBound)
     }
 
     @Test func theTakeWaitsForItsLeadIn() {
@@ -118,13 +122,16 @@ struct FilmTakeTests {
     }
 
     @Test func theTakeStaysRightOfTheXcodeIcon() throws {
-        // The Xcode icon's left edge on the filming Mac's Dock, and where the cat's eyes start.
-        let xcode: CGFloat = 1055
-        let eyes = FilmTake.startX + PetView.windowSize(for: Pet.calicoCat.art).width / 2
+        // The filming Mac's Dock: its right end, 43 points right of the Trash's centre, and the Xcode icon's left
+        // edge. Then where the cat's window and eyes start.
+        let dockEnd: CGFloat = 1351
+        let xcode = dockEnd - 296
+        let startX = FilmTake.origin(on: Shelf(ground: 88, span: 0...dockEnd)).x
+        let eyes = startX + PetView.windowSize(for: Pet.calicoCat.art).width / 2
         let changes = try Self.simulate(.take, until: FilmScript.frameZero + 16)
         // Where she sits: a swat's lunge takes her a few points either side of it and back.
         #expect(changes.filter { $0.animation == "sit" }.map(\.dx).min() == FilmScript.landsAt)
-        #expect(FilmTake.startX + FilmScript.landsAt >= xcode + 20)
+        #expect(startX + FilmScript.landsAt >= xcode + 20)
         let cursor = stride(from: 0, through: FilmScript.take.duration, by: 1.0 / 30).map {
             eyes + FilmScript.take.offset(at: $0).dx
         }

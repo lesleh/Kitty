@@ -6,7 +6,7 @@ A pixel-art cat that lives on your Mac desktop. It watches your cursor, swats at
 
 ## Behaviour
 
-The cat sits in the bottom-right corner of the screen, above your other windows, on every desktop. It gets out of the way of full-screen apps, videos and games, and comes back when you leave them.
+The cat lives on top of the Dock, above your other windows, on every desktop. It stays between the Dock's ends, and when the Dock grows or shrinks as apps open and quit, the cat moves with it. With the Dock hidden it sits on the bottom of the screen, and with the Dock at the side it has the whole width of the screen. It stays on the screen with the Dock. It gets out of the way of full-screen apps, videos and games, and comes back when you leave them.
 
 - Its eyes follow the cursor. When the cursor comes within 150 points, its pupils go wide.
 - Move the cursor beside it and it crouches, flattens its ears and swats with the paw on that side, then pauses before the next swat. A cursor that stays still is safe.
@@ -15,12 +15,12 @@ The cat sits in the bottom-right corner of the screen, above your other windows,
 - Rest the cursor on its face and it kneads, treading with its front paws and purring.
 - Leave the cursor still a little way off and it crouches, wiggles, and pounces.
 - Every so often it grooms itself, or gets the zoomies and sprints across its patch.
-- Right-click it and select **Give yarn** for a ball of yarn. The cat bats the ball along the bottom of the screen and runs after it, as far as the ball goes. It swats a ball on the ground, hops to swat one a little higher, and waits underneath one that is out of reach. It misses about one swat in 7. A ball pinned against the side of the screen gets hooked back out over the cat's head. After 20 to 30 seconds of play it gets bored and walks home. A bat never sends the ball higher than one cat height.
+- Right-click it and select **Give yarn** for a ball of yarn. The cat bats the ball along the top of the Dock and runs after it, as far as the ball goes. It swats a ball on the ground, hops to swat one a little higher, and waits underneath one that is out of reach. It misses about one swat in 7. A ball pinned against the end of the Dock gets hooked back out over the cat's head. After 20 to 30 seconds of play it gets bored and walks home. A bat never sends the ball higher than one cat height.
 - Now and then a ball of yarn rolls in on its own, every 10 to 30 minutes while the cat is awake.
-- Grab the ball with the cursor to carry it anywhere on the screen, or throw it. The harder you throw, the higher and further it goes, bouncing off the sides and top of the screen. Stop moving the cursor before you let go and the ball just drops. Picking the ball up starts a new game, even with a bored cat.
+- Grab the ball with the cursor to carry it anywhere above the Dock, or throw it. The harder you throw, the higher and further it goes, bouncing off the ends of the Dock and the top of the screen. Stop moving the cursor before you let go and the ball just drops. Picking the ball up starts a new game, even with a bored cat.
 - While you hold the ball, the cat chases it and swats at it. Lift it higher than one cat height and the cat sits where it is and watches it. Time you hold the ball does not count towards the cat getting bored. A ball nobody touches for 2 minutes fades away.
-- Drag it to move it. It hangs by the scruff from the cursor, looking fed up. Swing it from side to side and its body swings under its head, while its legs and tail swing a moment behind and keep going after its body settles. Put it down and it sulks, still fed up, for a few seconds, and swats the cursor straight away if it moves within reach. A pat makes up for it. Wherever you drop it becomes its new home, and it starts there next time you open Kitty.
-- Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the screen.
+- Drag it to move it. It hangs by the scruff from the cursor, looking fed up. Swing it from side to side and its body swings under its head, while its legs and tail swing a moment behind and keep going after its body settles. Let go in the air and it falls back onto the Dock, legs splayed and reaching for it, and lands crouched. Then it sulks, still fed up, for a few seconds, and swats the cursor straight away if it moves within reach. A pat makes up for it. Wherever it lands becomes its new home, and it starts there next time you open Kitty.
+- Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the Dock.
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
@@ -106,7 +106,7 @@ The tests are in `KittyTests`. Behaviour tests drive the pet through `PetSim`, w
 
 ## How it works
 
-Thirty times a second, `PetController` gathers what the pet senses into a `World`: the time, the cursor, the pet's position, the screen bounds, and any clicks or drags since the last tick, and the ball of yarn if one is out. It hands the `World` to the pet's `Brain`, moves the window by however far the pet walked, and the view draws the brain's current `Pose`.
+Thirty times a second, `PetController` gathers what the pet senses into a `World`: the time, the cursor, the pet's position, the ends of the Dock, and any clicks or drags since the last tick, and the ball of yarn if one is out. It hands the `World` to the pet's `Brain`, moves the window by however far the pet walked, and the view draws the brain's current `Pose`.
 
 The ball of yarn has a small window of its own. `Playroom` owns the ball: it brings one out, passes on the pet's bats and the cursor's throws, and moves it with `Yarn`, which makes it fall, bounce and roll to a stop. The brain reports a bat in a `BrainStep`, along with how far the pet moved.
 
@@ -172,6 +172,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-04-glowup.sh` | A deadpan go at improving the sleeping cat: the old pose is circled, deleted pixel by pixel and rebuilt one shape a beat, and the verdict on the drop is "marginally" |
 | `2026-12-05-dangle.sh` | The cat hangs from the cursor by the scruff and swings, a rewind shows how stiff picking it up used to be, then its physics rods and its 35 dangling frames. On the drop she is swung across the Dock, put down, and swats the cursor |
 | `2026-12-05-morph.sh` | Phone footage of the real app on a real Mac flattens into the rendered video of the same take, which matches it frame for frame, then tilts back into the footage before the loop. Needs the footage and a screenshot of the filming Mac's screen |
+| `2026-12-07-grounded.sh` | The cat cannot float in mid-air any more: a rewind shows him floating where he was put, then he is dragged against the end of the Dock, shuffles over when an app quits and the Dock shrinks, and falls from the top of the screen onto the Dock on the music's drop |
 
 | File | What it does |
 |---|---|
@@ -189,7 +190,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 
 The dangle video swings the cat with the app's own physics: its script compiles `Kitty/Engine/Dangle.swift` into the picture.
 
-To film the real app with a phone, run `scripts/film.sh`. It builds a debug Kitty and sits the cat on the Dock above the Trash, at a spot measured from the filming Mac's Dock. The cat stays still through a countdown, so you can line the phone up, then plays a scripted take: the script moves the cursor, the cat's random choices are fixed, and it does not walk off, so every take plays the same. Each take leaves a log of every pose in `build/film`, so a video can draw the take exactly as it was filmed. The film mode is in `Kitty/App/FilmTake.swift` and is left out of release builds.
+To film the real app with a phone, run `scripts/film.sh`. It builds a debug Kitty and sits the cat at the right end of the Dock, by the Trash. The cat stays still through a countdown, so you can line the phone up, then plays a scripted take: the script moves the cursor, the cat's random choices are fixed, and it does not walk off, so every take plays the same. Each take leaves a log of every pose in `build/film`, so a video can draw the take exactly as it was filmed. The film mode is in `Kitty/App/FilmTake.swift` and is left out of release builds.
 
 The morph video is made from one such take. Its script takes the phone's footage and a screenshot of the filming Mac's whole screen with the Dock hidden, so the render draws the same wallpaper. Neither file is in the repo:
 
