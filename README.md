@@ -172,6 +172,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-04-glowup.sh` | A deadpan go at improving the sleeping cat: the old pose is circled, deleted pixel by pixel and rebuilt one shape a beat, and the verdict on the drop is "marginally" |
 | `2026-12-05-dangle.sh` | The cat hangs from the cursor by the scruff and swings, a rewind shows how stiff picking it up used to be, then its physics rods and its 35 dangling frames. On the drop she is swung across the Dock, put down, and swats the cursor |
 | `2026-12-05-morph.sh` | Phone footage of the real app on a real Mac flattens into the rendered video of the same take, which matches it frame for frame, then tilts back into the footage before the loop. Needs the footage and a screenshot of the filming Mac's screen |
+| `2026-12-07-grounded.sh` | The cat cannot float in mid-air any more: a rewind shows him floating where he was put, then he is dragged against the end of the Dock, shuffles over when an app quits and the Dock shrinks, and falls from the top of the screen onto the Dock on the music's drop |
 
 | File | What it does |
 |---|---|

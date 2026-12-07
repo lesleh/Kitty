@@ -3,7 +3,7 @@
 // Each video's own scene and captions are in its file, such as tools/video/2026-12-01-cursor.swift. Run it
 // through the video's script, such as 2026-12-01-cursor.sh, which builds it and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph] [stages-dir]
+//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|grounded] [stages-dir]
 //       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites, and
 //       the install video needs the app icon, both drawn into stages-dir by the video's script. The morph video
 //       needs its footage, which its script puts there.
@@ -41,7 +41,7 @@ let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
 else {
     FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph] [stages-dir]\n"
+        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|grounded] [stages-dir]\n"
             .data(using: .utf8)!)
     exit(2)
 }
@@ -571,6 +571,7 @@ func scene(_ t: Double) -> Shot {
     case .glowup: glowupScene(t)
     case .dangle: dangleScene(t)
     case .morph: morphScene(t)
+    case .grounded: groundedScene(t)
     }
 }
 
@@ -587,6 +588,7 @@ let captions =
     case .glowup: glowupCaptions
     case .dangle: dangleCaptions
     case .morph: morphCaptions
+    case .grounded: groundedCaptions
     }
 let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
 /// Videos whose captions use the pixel look in captions.swift. The others keep the white boxes.
@@ -599,6 +601,7 @@ let pixelCaptions: PixelCaptions? =
     case .glowup: glowupPixelCaptions
     case .dangle: danglePixelCaptions
     case .morph: morphPixelCaptions
+    case .grounded: groundedPixelCaptions
     default: nil
     }
 
