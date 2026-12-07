@@ -9,8 +9,8 @@
 # desktop and line the phone up on it. Start recording at the tink and stop at the pop, about 4.5 seconds later.
 # The pop lines the footage up with the log. Keep off the mouse until the chime, when the take is over.
 #
-# The cat's start is measured from the Dock as it is now, so leave the Dock as it is. Each take leaves its log in
-# build/film, for the video tools.
+# The cat starts at the Dock's right end, by the Trash, so it starts in the same place however many apps are
+# open. Each take leaves its log in build/film, for the video tools.
 set -e
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"

@@ -86,6 +86,9 @@ struct CatTuning {
     var blepFor: TimeInterval = 2.5
     var timeBetweenBleps: ClosedRange<TimeInterval> = 40...120
 
+    /// How long the cat stays crouched after landing from a drop.
+    var landFor: TimeInterval = 0.3
+
     /// Points a second.
     var walkSpeed: CGFloat = 40
     var steps = Clip(frameCount: 4, every: 0.15, loops: true)
