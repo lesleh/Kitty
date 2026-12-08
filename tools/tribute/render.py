@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """Renders the tribute video: 1080x1920, 30 fps, exactly 20 seconds.
 
-    python tools/tribute/render.py <work-dir> [--stills 0.0,6.0,9.0] [--text-dir <dir>]
+    python tools/tribute/render.py <work-dir> [--reveal brush|tiles] [--name <name>] [--stills 0.0,6.0,9.0]
+        [--text-dir <dir>]
 
 Reads canvas.png and photo.png from work-dir, written by prepare.py and align.py, and music.wav from
-work-dir/out. Writes out/hazel-tribute-no-text.mp4 and, when --text-dir holds the text overlays from
-text.swift, out/hazel-tribute.mp4. With --stills it writes only PNG stills at the given times.
+work-dir/out. Writes out/<name>-no-text.mp4 and, when --text-dir holds the text overlays from text.swift,
+out/<name>.mp4. The name is hazel-tribute unless given. With --stills it writes only PNG stills at the given times.
 
 The timeline, on the music's bars of 2.5 seconds:
 
     0.0 to 5.0   close-up pan across the brushwork, easing out to the full painting
     5.0 to 7.5   soft dissolve to the aligned photo, then a hold
-    7.5 to 12.5  the painting comes back over the photo in brush strokes, 2 on every 16th note,
-                 finishing on the music's resolution
+    7.5 to 12.5  the painting comes back over the photo, finishing on the music's resolution. With
+                 --reveal brush, in brush strokes, 2 on every 16th note. With --reveal tiles, the photo
+                 pixelates down to the painting's own block grid on the 8th notes, then every block
+                 flips over to the painted one, a ring at a time out from the nose on the 16th notes
     12.5 to 17.5 the full painting, with a gentle push in
     17.5 to 20.0 the camera moves back into the opening close-up, so the last frame flows into frame 0
 
-The painting is only ever scaled for the camera. The strokes are masks over it, never paint on it.
+The painting is only ever scaled for the camera. The strokes are masks over it, never paint on it, and a
+flipping tile only squashes her block while it turns: every block lands as her own pixels.
 """
 import argparse
 import subprocess
@@ -30,8 +34,13 @@ FPS = 30
 SECONDS = 20
 FRAMES = SECONDS * FPS
 REVEAL = (7.5, 12.5)
+# The painting's block grid, in canvas pixels: where the first line falls, and the spacing. Fitted from the
+# edges between her painted blocks.
+GRID_X = (12.5, 100.65)
+GRID_Y = (53.0, 99.25)
 RETURN = 17.5
 SIXTEENTH = 60 / 96 / 4
+EIGHTH = 2 * SIXTEENTH
 
 # Camera keys, in canvas pixels. The opening starts on the left ear's pink blocks and pans down towards
 # the left eye while it eases out.
@@ -97,14 +106,15 @@ def hermite(p0, v0, p1, v1, u, span):
     )
 
 
-def camera(t, size):
+def camera(t, size, push_from=5.0):
     """Centre (canvas px) and zoom at t seconds. Zoom 1 shows the whole canvas."""
     middle = np.array(size, float) / 2
     if t < 5:
         centre, zoom = opening(t, middle)
     elif t < RETURN:
-        # A gentle push in on the middle of the painting, from rest to rest.
-        centre, zoom = middle, 1 + (HOLD_ZOOM - 1) * smoothstep(5, RETURN, t)
+        # A gentle push in on the middle of the painting, from rest to rest. The tile reveal needs the
+        # camera still, so it starts later there.
+        centre, zoom = middle, 1 + (HOLD_ZOOM - 1) * smoothstep(push_from, RETURN, t)
     else:
         # Back into the opening close-up, arriving at frame 0's framing at frame 0's speed, so the loop has
         # no seam. Zoom moves in log steps, so it feels even.
@@ -255,8 +265,101 @@ def with_text(frame, t, layers):
     return out
 
 
-def frame_at(t, painting, photo, made, size):
-    centre, zoom = camera(t, size)
+class Brushes:
+    def __init__(self):
+        self.made = strokes()
+        self.push_from = 5.0
+
+    def frame(self, t, real, paint):
+        m = reveal(t, self.made)[..., None]
+        return real * (1 - m) + paint * m
+
+
+class Tiles:
+    """The photo pixelates to the painting's block grid, then each block flips over to the painted one.
+    Works in screen space, with the camera still at zoom 1 for the whole reveal."""
+
+    FLIP = 0.22
+    STEPS = (8, 4, 2, 1)  # sub-blocks per block side at each 8th note of the pixelation
+
+    def __init__(self, canvas_width, mask):
+        self.push_from = REVEAL[1]
+        self.scale = W / canvas_width
+        ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+        self.u = ((xs + 0.5) / self.scale - GRID_X[0]) / GRID_X[1] + 1  # block coordinates, 1 block per unit
+        self.v = ((ys + 0.5) / self.scale - GRID_Y[0]) / GRID_Y[1] + 1
+        self.tx, self.ty = self.u.astype(np.int32), self.v.astype(np.int32)
+        self.cols, self.rows = self.tx.max() + 1, self.ty.max() + 1
+        fu, fv = self.u - self.tx, self.v - self.ty
+        # A hairline of grout between the pixelated blocks, so they read as tiles.
+        edge = np.minimum(np.minimum(fu, 1 - fu) * GRID_X[1], np.minimum(fv, 1 - fv) * GRID_Y[1]) * self.scale
+        # Only blocks on the painting flip; the rest of the frame dissolves evenly to the wall.
+        screen = cv2.resize(mask, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        count = np.bincount((self.ty * self.cols + self.tx).ravel(), minlength=self.rows * self.cols)
+        cover = np.bincount((self.ty * self.cols + self.tx).ravel(), screen.ravel(), self.rows * self.cols)
+        self.flips = (cover / np.maximum(count, 1)).reshape(self.rows, self.cols) > 0.5
+        grouted = self.flips[self.ty, self.tx]
+        self.grout = np.where(grouted, 1 - 0.14 * np.clip(1.2 - edge, 0, 1), 1)[..., None]
+        self.boxes = {}
+        for ty in range(self.rows):
+            for tx in range(self.cols):
+                x0 = int(np.ceil(((tx - 1) * GRID_X[1] + GRID_X[0]) * self.scale - 0.5))
+                x1 = int(np.ceil((tx * GRID_X[1] + GRID_X[0]) * self.scale - 0.5))
+                y0 = int(np.ceil(((ty - 1) * GRID_Y[1] + GRID_Y[0]) * self.scale - 0.5))
+                y1 = int(np.ceil((ty * GRID_Y[1] + GRID_Y[0]) * self.scale - 0.5))
+                x0, x1, y0, y1 = max(x0, 0), min(x1, W), max(y0, 0), min(y1, H)
+                if x1 > x0 and y1 > y0:
+                    self.boxes[(ty, tx)] = (y0, y1, x0, x1)
+        # Flip order: rings out from the nose, a ring on each 16th note, with a little scatter.
+        rng = np.random.default_rng(5)
+        nose = np.array([1717 / GRID_X[1], 3492 / GRID_Y[1]]) + 1
+        ty, tx = np.mgrid[0 : self.rows, 0 : self.cols].astype(np.float32)
+        distance = np.hypot(tx + 0.5 - nose[0], (ty + 0.5 - nose[1]) * 0.9) + rng.uniform(0, 1.6, tx.shape)
+        rank = distance.ravel().argsort().argsort().reshape(distance.shape) / distance.size
+        self.first = first = REVEAL[0] + 4 * EIGHTH
+        beats = int((REVEAL[1] - 0.3 - first) / SIXTEENTH)
+        self.flip_at = first + np.floor(rank * beats) * SIXTEENTH + rng.uniform(0, 0.05, tx.shape)
+        self.mosaics = None
+
+    def pixelate(self, real, k):
+        su = (self.u * k).astype(np.int32)
+        sv = (self.v * k).astype(np.int32)
+        index = (sv * (self.cols * k + 1) + su).ravel()
+        count = np.bincount(index)
+        means = np.stack([np.bincount(index, real[..., c].ravel()) for c in range(3)], -1) / np.maximum(count, 1)[:, None]
+        out = means[index].reshape(H, W, 3).astype(np.float32)
+        return out * self.grout if k == 1 else out
+
+    def frame(self, t, real, paint):
+        if self.mosaics is None:
+            self.mosaics = [self.pixelate(real, k) for k in self.STEPS]
+        step = int((t - REVEAL[0]) / EIGHTH)
+        if step < len(self.STEPS) - 1:
+            return self.mosaics[step]
+        mosaic = self.mosaics[-1]
+        progress = np.clip((t - self.flip_at) / self.FLIP, 0, 1)
+        wall = smoothstep(self.first, REVEAL[1] - 0.1, t)
+        fade = np.where(self.flips, progress >= 1, wall)[self.ty, self.tx][..., None]
+        out = mosaic + (paint - mosaic) * fade
+        for (ty, tx), (y0, y1, x0, x1) in self.boxes.items():
+            p = progress[ty, tx]
+            if not (self.flips[ty, tx] and 0 < p < 1):
+                continue
+            # Turning on its horizontal axis: the old face folds away, the painted face unfolds, with the
+            # gap behind it in soft shadow.
+            face = (mosaic if p < 0.5 else paint)[y0:y1, x0:x1]
+            open_ = abs(np.cos(np.pi * p))
+            height = max(1, int(round((y1 - y0) * open_)))
+            behind = (mosaic[y0:y1, x0:x1].mean((0, 1)) + paint[y0:y1, x0:x1].mean((0, 1))) / 2
+            out[y0:y1, x0:x1] = behind * 0.6
+            top = y0 + ((y1 - y0) - height) // 2
+            squashed = cv2.resize(face, (x1 - x0, height), interpolation=cv2.INTER_AREA)
+            out[top : top + height, x0:x1] = squashed * (0.55 + 0.45 * open_)
+        return out
+
+
+def frame_at(t, painting, photo, reveal_, size):
+    centre, zoom = camera(t, size, reveal_.push_from)
     paint = painting.view(centre, zoom)
     if t < 5:
         return paint
@@ -265,8 +368,7 @@ def frame_at(t, painting, photo, made, size):
         a = smoothstep(5.0, 6.25, t)
         return paint * (1 - a) + real * a
     if t < REVEAL[1]:
-        m = reveal(t, made)[..., None]
-        return real * (1 - m) + paint * m
+        return reveal_.frame(t, real, paint)
     return paint
 
 
@@ -288,6 +390,8 @@ def main():
     parser.add_argument("work")
     parser.add_argument("--stills")
     parser.add_argument("--text-dir")
+    parser.add_argument("--reveal", choices=("brush", "tiles"), default="brush")
+    parser.add_argument("--name", default="hazel-tribute")
     args = parser.parse_args()
     work = Path(args.work)
     out = work / "out"
@@ -297,12 +401,15 @@ def main():
     size = (canvas.shape[1], canvas.shape[0])
     painting = Picture(canvas)
     photo = Picture(cv2.imread(str(work / "photo.png")))
-    made = strokes()
+    if args.reveal == "tiles":
+        reveal_ = Tiles(canvas.shape[1], cv2.imread(str(work / "mask.png"), cv2.IMREAD_GRAYSCALE))
+    else:
+        reveal_ = Brushes()
     layers = load_text(args.text_dir) if args.text_dir else []
 
     if args.stills:
         for t in (float(v) for v in args.stills.split(",")):
-            frame = frame_at(t, painting, photo, made, size)
+            frame = frame_at(t, painting, photo, reveal_, size)
             cv2.imwrite(str(out / f"still-{t:05.2f}.png"), np.clip(frame, 0, 255).round().astype(np.uint8))
             if layers:
                 frame = with_text(frame, t, layers)
@@ -310,11 +417,11 @@ def main():
         return
 
     audio = out / "music.wav"
-    plain = encoder(out / "hazel-tribute-no-text.mp4", audio)
-    texted = encoder(out / "hazel-tribute.mp4", audio) if layers else None
+    plain = encoder(out / f"{args.name}-no-text.mp4", audio)
+    texted = encoder(out / f"{args.name}.mp4", audio) if layers else None
     for i in range(FRAMES):
         t = i / FPS
-        frame = frame_at(t, painting, photo, made, size)
+        frame = frame_at(t, painting, photo, reveal_, size)
         plain.stdin.write(np.clip(frame, 0, 255).round().astype(np.uint8).tobytes())
         if texted:
             texted.stdin.write(np.clip(with_text(frame, t, layers), 0, 255).round().astype(np.uint8).tobytes())

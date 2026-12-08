@@ -23,3 +23,4 @@ python="$work/.venv/bin/python"
 "$python" "$here/music.py" "$work/out/music.wav"
 swift "$here/text.swift" "$work/text"
 "$python" "$here/render.py" "$work" --text-dir "$work/text"
+"$python" "$here/render.py" "$work" --text-dir "$work/text" --reveal tiles --name hazel-tribute-v2
