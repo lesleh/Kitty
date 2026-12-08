@@ -272,6 +272,7 @@ func effects(_ video: Video) -> Track {
     case .grounded: effects.grounded()
     case .blowup: effects.blowup()
     case .vfx: effects.vfx()
+    case .playfight: effects.playfight()
     // Every sound in the music video is music.
     case .music: break
     }

@@ -41,6 +41,9 @@ enum Video: String, CaseIterable {
     /// A breakdown of the blowup video's explosion: the burst replayed with one more effect each time, and debug
     /// overlays showing how each works, then all of them at once on the second drop.
     case vfx
+    /// A photo of the real calico and ginger asleep carries the hook, then the pixel pair play fight on the Dock:
+    /// slapping paws, a shuffle and a chase on the drop. It loops back to the photo.
+    case playfight
 
     /// The video's length in seconds. The music video and the vfx video run longer than the theme.
     var length: Double {

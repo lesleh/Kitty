@@ -180,6 +180,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-07-grounded.sh` | The cat cannot float in mid-air any more: a rewind shows him floating where he was put, then he is dragged against the end of the Dock, shuffles over when an app quits and the Dock shrinks, and falls from the top of the screen onto the Dock on the music's drop |
 | `2026-12-07-blowup.sh` | The cat pats a heart bar stuck at 5 likes in 200 views, then works a bike pump to add views one at a time. Before the drop his views and notifications race up while he refreshes his phone and swells like a balloon. On the drop he blows up into his own pixels, then puts himself back together and starts again |
 | `2026-12-08-vfx.sh` | A breakdown of how the blowup video's cat explodes: the burst replayed with one more effect each time, and overlays showing how each works, from the cut-out into squares to the arcs, the landings and the rebuild. On the second drop every effect plays at once. 40 seconds, the theme twice |
+| `2026-12-08-playfight.sh` | Opens on a photo of the real calico and ginger asleep together, then cuts to the two pixel cats on the Dock slapping paws while code types itself in an editor. He sits on her, they square up, and on the music's drop he bolts and she chases him. They doze off a beat apart, then it cuts back to the photo. Needs the photo |
 
 | File | What it does |
 |---|---|
@@ -204,6 +205,12 @@ The morph video is made from one such take. Its script takes the phone's footage
 
 ```bash
 tools/video/2026-12-05-morph.sh ~/Desktop/IMG_1056.mov ~/Desktop/screenshot.png
+```
+
+The play fight video opens on a photo of the real cats, which is not in the repo either. Its script takes the photo's path:
+
+```bash
+tools/video/2026-12-08-playfight.sh ~/Desktop/kitty-photos/ginger-and-calico.webp
 ```
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
