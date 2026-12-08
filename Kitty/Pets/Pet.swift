@@ -8,10 +8,14 @@ enum Pet: String, CaseIterable, Identifiable {
     case brownTabbyCat
     case sphynxCat
 
-    /// The user defaults key for the chosen pet.
-    static let storageKey = "pet"
+    /// The user defaults key for the chosen pets: their raw values, in the order chosen, joined by commas.
+    static let storageKey = "pets"
+    /// The key for the one pet Kitty showed before you could choose more, read until pets are chosen again.
+    static let singleStorageKey = "pet"
     /// The pet until one is chosen in Settings.
     static let `default` = Pet.gingerCat
+    /// How many pets can be on the desktop at once.
+    static let most = 2
 
     var id: Self { self }
 
@@ -25,9 +29,34 @@ enum Pet: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The pet chosen in Settings.
-    static var current: Pet {
-        UserDefaults.standard.string(forKey: storageKey).flatMap(Pet.init(rawValue:)) ?? .default
+    /// The pets chosen in Settings, in the order chosen.
+    static var chosen: [Pet] {
+        let defaults = UserDefaults.standard
+        return chosen(stored: defaults.string(forKey: storageKey), single: defaults.string(forKey: singleStorageKey))
+    }
+
+    /// The pets in `stored`, or the one in `single` when nothing is stored. Never empty, never more than `most`,
+    /// and never the same pet twice.
+    static func chosen(stored: String?, single: String?) -> [Pet] {
+        let names = stored.map { $0.split(separator: ",").map(String.init) } ?? [single].compactMap { $0 }
+        var pets: [Pet] = []
+        for pet in names.compactMap(Pet.init(rawValue:)) where !pets.contains(pet) {
+            pets.append(pet)
+        }
+        return pets.isEmpty ? [.default] : Array(pets.suffix(most))
+    }
+
+    /// Pets as they are stored.
+    static func stored(_ pets: [Pet]) -> String {
+        pets.map(\.rawValue).joined(separator: ",")
+    }
+
+    /// Turns `pet` on or off. Turning on one too many turns off the pet chosen first. The last pet stays on.
+    static func toggling(_ pet: Pet, in chosen: [Pet]) -> [Pet] {
+        if chosen.contains(pet) {
+            return chosen.count > 1 ? chosen.filter { $0 != pet } : chosen
+        }
+        return Array((chosen + [pet]).suffix(most))
     }
 
     var species: any Species {

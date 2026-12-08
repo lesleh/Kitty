@@ -27,6 +27,7 @@ struct PetView: View {
             x: (CGFloat(at.x) + 0.5) * pixel, y: (CGFloat(art.frameSize.height - at.y) - 0.5) * pixel)
     }
 
+    let pet: Pet
     let brain: Brain
     let onPet: () -> Void
     let onDragBegan: (CGSize) -> Void
@@ -35,8 +36,6 @@ struct PetView: View {
     let onGiveYarn: () -> Void
 
     @State private var isDragging = false
-    /// The pet chosen in Settings. Changing it there redraws the pet straight away.
-    @AppStorage(Pet.storageKey) private var pet: Pet = .default
 
     var body: some View {
         // Read these here, outside the Canvas, so SwiftUI redraws when they change.

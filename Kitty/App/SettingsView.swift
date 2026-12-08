@@ -1,21 +1,31 @@
 import SwiftUI
 
-/// The Settings window: choose which pet sits on the desktop.
+/// The Settings window: choose which pets sit on the desktop.
 struct SettingsView: View {
-    @AppStorage(Pet.storageKey) private var pet: Pet = .default
+    @AppStorage(Pet.storageKey) private var stored: String?
+    @AppStorage(Pet.singleStorageKey) private var single: String?
 
     /// Two pets to a row, so more pets add rows rather than widening the window.
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
 
     var body: some View {
         Form {
-            Section("Pet") {
+            Section {
+                let chosen = Pet.chosen(stored: stored, single: single)
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(Pet.allCases) { choice in
-                        PetChoice(pet: choice, isSelected: choice == pet) { pet = choice }
+                        PetChoice(pet: choice, isSelected: chosen.contains(choice)) {
+                            stored = Pet.stored(Pet.toggling(choice, in: chosen))
+                        }
                     }
                 }
                 .padding(.vertical, 4)
+            } header: {
+                Text("Pets")
+            } footer: {
+                Text("Choose up to \(Pet.most). Choosing another swaps out the one you chose first.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

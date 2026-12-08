@@ -1,24 +1,18 @@
 import AppKit
 import SwiftUI
 
-/// Owns the floating window, moves it when dragged and feeds what the pet senses to its brain.
-/// The pet lives on top of the Dock, between its ends, and falls back onto it when dropped.
-/// Also looks after the ball of yarn, which plays out along the top of the Dock.
+/// One pet on the desktop: owns its floating window, moves it when dragged and feeds what the pet senses to its
+/// brain. The pet lives on top of the Dock, between its ends, and falls back onto it when dropped.
+/// `Household` runs it, along with anything the pets share.
 final class PetController {
+    private(set) var pet: Pet
     private var brain: Brain
-    private let playroom = Playroom()
-    private let yarnWindow: YarnController
-    /// The species the brain was made for. Choosing a pet of another species in Settings makes a new brain.
-    private var species: ObjectIdentifier
     private let panel: PetPanel
-    private var timer: Timer?
+    /// Tosses a ball of yarn in beside a spot on the Dock.
+    private let onGiveYarn: (CGFloat) -> Void
 
     /// Events since the last tick, handed to the brain on the next one.
     private var events: [PetEvent] = []
-    /// True while another app fills the pet's screen and the pet is out of the way.
-    private var isHiddenForFullScreen = false
-    private var lastScreen: NSScreen?
-    private var ticks = 0
     private var isDragging = false
     private var dragStartedAt = Date.distantPast
     /// Where the cursor grabbed the window, from its origin, and where it ends up holding it: the pet's
@@ -33,114 +27,71 @@ final class PetController {
     private var fallSpeed: CGFloat?
     /// Points a second, every second: a little stronger than the yarn's, so a drop looks quick.
     private static let gravity: CGFloat = 2000
-    private var lastTickAt: Date?
-    /// The top of the Dock, worked out every tick from the Dock's layout.
-    private var shelf = Shelf(ground: 0, span: 0...0)
-    /// The Dock's layout, read every 2 seconds and whenever an app starts or quits.
-    private var dock: DockLayout?
-    private var dockReadAt = Date.distantPast
-    private var appObservers: [NSObjectProtocol] = []
-    #if DEBUG
-        /// A scripted take for filming, when launched with `-film YES`.
-        private var film: FilmTake?
-    #endif
+    /// The top of the Dock and the top of its screen, as of the last tick.
+    private var shelf: Shelf
+    private var screenTop: CGFloat
 
-    init() {
-        let pet = Pet.current
+    /// Puts the pet on the Dock with its centre at `centre`.
+    init(pet: Pet, centre: CGFloat, shelf: Shelf, screenTop: CGFloat, onGiveYarn: @escaping (CGFloat) -> Void) {
+        self.pet = pet
+        self.shelf = shelf
+        self.screenTop = screenTop
+        self.onGiveYarn = onGiveYarn
         brain = pet.species.makeBrain(now: .now, random: Randomness())
-        #if DEBUG
-            if FilmTake.isRequested, let cat = pet.species as? Cat {
-                brain = FilmTake.makeBrain(cat, now: .now)
-                film = FilmTake(now: .now)
-            }
-        #endif
-        species = ObjectIdentifier(type(of: pet.species))
-        panel = PetPanel(size: PetView.windowSize(for: pet.art))
-        yarnWindow = YarnController(playroom: playroom)
+        let size = PetView.windowSize(for: pet.art)
+        panel = PetPanel(size: size)
         showBrain()
-
-        readShelf(now: .now)
-        panel.setFrameOrigin(startingOrigin())
+        panel.setFrameOrigin(CGPoint(x: (centre - size.width / 2).rounded(), y: shelf.ground))
         panel.orderFrontRegardless()
-
-        // A Dock icon comes and goes with an app, so read the Dock again straight away.
-        let center = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
-            appObservers.append(
-                center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.dockReadAt = .distantPast }
-                })
-        }
-
-        let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
-        }
-        // Common modes, so the pet and the yarn keep moving while a mouse button is held down.
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
     }
 
-    /// Where the window starts: on the Dock where it was left, or at the Dock's right end, by the Trash.
-    private func startingOrigin() -> CGPoint {
-        #if DEBUG
-            if film != nil { return FilmTake.origin(on: shelf) }
-        #endif
-        let centres = shelf.centres(width: panel.frame.width)
-        let centre = (SavedPlacement.load(on: shelf) ?? centres.upperBound).clamped(to: centres)
-        return CGPoint(x: (centre - panel.frame.width / 2).rounded(), y: shelf.ground)
+    var centreX: CGFloat { panel.frame.midX }
+    var isAsleep: Bool { brain.isAsleep }
+    var screen: NSScreen? { panel.screen }
+
+    /// The middle of the pet's eyes, on screen.
+    var eyes: CGPoint {
+        CGPoint(x: panel.frame.midX, y: panel.frame.minY + PetView.eyeHeight(for: pet.art))
     }
 
-    /// Works out the top of the Dock, reading the Dock's layout again if it is due.
-    private func readShelf(now: Date) {
-        if now.timeIntervalSince(dockReadAt) >= 2 {
-            dock = Dock.layout()
-            dockReadAt = now
+    /// Turns this pet into another where it sits. A pet of another species gets a new brain.
+    func become(_ newPet: Pet) {
+        if type(of: newPet.species) != type(of: pet.species) {
+            brain = newPet.species.makeBrain(now: .now, random: Randomness())
         }
-        guard let screen = Dock.screen() else { return }
-        shelf = Shelf.on(screen: screen.frame, visible: screen.visibleFrame, dock: dock)
+        pet = newPet
+        showBrain()
     }
 
-    private func hideDuringFullScreen() {
-        // A hidden window has no screen, so remember the last one it was on.
-        if let current = panel.screen { lastScreen = current }
-        guard let screen = lastScreen ?? Dock.screen(), let mainScreenHeight = NSScreen.screens.first?.frame.height
-        else { return }
-        let covered = FullScreen.isCovered(
-            screen.frame, by: FullScreen.windowsOnScreen(), mainScreenHeight: mainScreenHeight,
-            ownProcessID: ProcessInfo.processInfo.processIdentifier, dockProcessID: FullScreen.dockProcessID())
-        guard covered != isHiddenForFullScreen else { return }
-        isHiddenForFullScreen = covered
-        if covered {
-            panel.orderOut(nil)
-            yarnWindow.hide()
-        } else {
-            panel.orderFrontRegardless()
-        }
+    func show() {
+        panel.orderFrontRegardless()
+    }
+
+    func hide() {
+        panel.orderOut(nil)
     }
 
     /// Shows the current brain in the window.
     private func showBrain() {
         let view = PetView(
+            pet: pet,
             brain: brain,
             onPet: { [weak self] in self?.events.append(.petted) },
             onDragBegan: { [weak self] translation in self?.beginDrag(translation: translation) },
             onDragChanged: { [weak self] in self?.continueDrag() },
             onDragEnded: { [weak self] in self?.endDrag() },
-            onGiveYarn: { [weak self] in self?.giveYarn() }
+            onGiveYarn: { [weak self] in
+                guard let self else { return }
+                onGiveYarn(centreX)
+            }
         )
         panel.contentView = FirstClickHostingView(rootView: view)
     }
 
-    private func tick() {
-        ticks += 1
-        // Check twice a second whether a full-screen app has the pet's screen.
-        if ticks % 15 == 0 { hideDuringFullScreen() }
-        if isHiddenForFullScreen { return }
-
-        let now = Date.now
-        let elapsed = min(lastTickAt.map { now.timeIntervalSince($0) } ?? 0, 0.1)
-        lastTickAt = now
-        readShelf(now: now)
+    /// Moves the pet with the cursor, the fall or the Dock, before it thinks. Call on every tick.
+    func settle(by elapsed: TimeInterval, on shelf: Shelf, screenTop: CGFloat) {
+        self.shelf = shelf
+        self.screenTop = screenTop
         if isDragging {
             followCursor()
         } else if fallSpeed != nil {
@@ -149,73 +100,35 @@ final class PetController {
             // The Dock changed height, or moved to another screen.
             panel.setFrameOrigin(CGPoint(x: panel.frame.minX, y: shelf.ground))
         }
-        let pet = Pet.current
-        if ObjectIdentifier(type(of: pet.species)) != species {
-            brain = pet.species.makeBrain(now: .now, random: Randomness())
-            species = ObjectIdentifier(type(of: pet.species))
-            showBrain()
-        }
-        let frame = panel.frame
-        let petCentre = CGPoint(x: frame.midX, y: frame.minY + PetView.eyeHeight(for: pet.art))
-        #if DEBUG
-            if let film {
-                // Still until the take starts, then with a fresh brain, so the wait does not change the take.
-                guard film.time(.now) >= 0 else { return }
-                if !film.hasStarted, let cat = pet.species as? Cat {
-                    brain = FilmTake.makeBrain(cat, now: .now)
-                    showBrain()
-                }
-                if film.isOver { return endFilm(film) }
-                film.moveCursor(now: .now, catEyes: petCentre)
-            }
-        #endif
+    }
 
+    /// Hands the brain what the pet senses, and moves the pet as far as it walked. Call on every tick, after
+    /// `settle`. Returns what the pet did.
+    func think(now: Date, cursor: CGPoint, yarn: Yarn?) -> BrainStep {
+        let frame = panel.frame
         let world = World(
-            now: now, cursor: NSEvent.mouseLocation, position: petCentre, onScreenX: shelf.centres(width: frame.width),
-            events: events, yarn: playroom.yarn,
+            now: now, cursor: cursor, position: eyes, onScreenX: shelf.centres(width: frame.width),
+            events: events, yarn: yarn,
             hand: isDragging ? CGPoint(x: frame.minX + holding.dx, y: frame.minY + holding.dy) : nil)
         events = []
         let step = brain.update(world)
         if step.dx != 0 {
             panel.setFrameOrigin(CGPoint(x: frame.minX + step.dx, y: frame.minY))
         }
-        #if DEBUG
-            film?.record(now: now, pose: brain.pose, window: panel.frame, cursor: world.cursor, pet: pet)
-        #endif
-        let room = self.room
-        playroom.update(
-            now: now, petX: frame.midX + step.dx, petIsAwake: !brain.isAsleep, bat: step.bat, room: room)
-        yarnWindow.show(ground: shelf.ground, room: room, now: now)
+        return step
     }
 
     #if DEBUG
-        /// Saves the take's log and quits, so the next take starts afresh.
-        private func endFilm(_ film: FilmTake) {
-            self.film = nil
-            do {
-                try film.save()
-                print("Film log: \(film.url.path)")
-            } catch {
-                print("Could not save the film log: \(error)")
-            }
-            NSApp.terminate(nil)
+        var pose: Pose { brain.pose }
+        var frame: CGRect { panel.frame }
+
+        /// Swaps in a fresh brain for a filmed take, so every take starts the same way.
+        func startTake(now: Date) {
+            guard let cat = pet.species as? Cat else { return }
+            brain = FilmTake.makeBrain(cat, now: now)
+            showBrain()
         }
     #endif
-
-    /// The top of the screen the pet lives on.
-    private var screenTop: CGFloat {
-        Dock.screen()?.visibleFrame.maxY ?? panel.frame.maxY
-    }
-
-    /// The top of the Dock, as the ball of yarn sees it: the Dock's ends are its walls.
-    private var room: Room {
-        Room(walls: shelf.span, roof: YarnController.roof(ground: shelf.ground, screenTop: screenTop))
-    }
-
-    /// Tosses a ball of yarn in beside the pet.
-    func giveYarn() {
-        playroom.give(near: panel.frame.midX, room: room, now: .now)
-    }
 
     // SwiftUI reports drag distance relative to the window, which moves with the drag.
     // Screen coordinates stay still, so we track the drag in those instead.
@@ -223,7 +136,7 @@ final class PetController {
         let mouse = NSEvent.mouseLocation
         let origin = panel.frame.origin
         grabbedAt = CGVector(dx: mouse.x - translation.width - origin.x, dy: mouse.y + translation.height - origin.y)
-        holdAt = PetView.holdPoint(for: Pet.current.art).map { CGVector(dx: $0.x, dy: $0.y) } ?? grabbedAt
+        holdAt = PetView.holdPoint(for: pet.art).map { CGVector(dx: $0.x, dy: $0.y) } ?? grabbedAt
         holding = grabbedAt
         dragStartedAt = .now
         fallSpeed = nil
@@ -280,30 +193,34 @@ final class PetController {
         panel.setFrameOrigin(CGPoint(x: panel.frame.minX, y: shelf.ground))
         events.append(.dropped(x: panel.frame.midX))
         if fell { events.append(.landed) }
-        SavedPlacement.save(x: panel.frame.midX, on: shelf)
+        SavedPlacement.save(x: panel.frame.midX, for: pet, on: shelf)
     }
 }
 
-/// Remembers where on the Dock the pet was last put down, so it comes back to the same spot on the next launch.
+/// Remembers where on the Dock each pet was last put down, so it comes back to the same spot on the next launch.
 /// The spot is kept as a distance from the nearer end of the Dock, so the pet stays by the same icons when the
 /// Dock grows or shrinks.
 enum SavedPlacement {
-    private static let key = "catOnDock"
+    /// Where Kitty kept the spot when it showed one pet. A pet with no spot of its own starts there.
+    private static let sharedKey = "catOnDock"
 
-    static func save(x: CGFloat, on shelf: Shelf, to defaults: UserDefaults = .standard) {
+    private static func key(for pet: Pet) -> String { "\(sharedKey).\(pet.rawValue)" }
+
+    static func save(x: CGFloat, for pet: Pet, on shelf: Shelf, to defaults: UserDefaults = .standard) {
         let fromLeft = x - shelf.span.lowerBound
         let fromRight = shelf.span.upperBound - x
         let place: [String: Any] =
             fromLeft <= fromRight
             ? ["end": "left", "distance": Double(fromLeft)]
             : ["end": "right", "distance": Double(fromRight)]
-        defaults.set(place, forKey: key)
+        defaults.set(place, forKey: key(for: pet))
     }
 
     /// Where the pet's centre was, measured from the same end of the Dock now. Nil if nothing is saved.
-    static func load(on shelf: Shelf, from defaults: UserDefaults = .standard) -> CGFloat? {
-        guard let place = defaults.dictionary(forKey: key), let end = place["end"] as? String,
-            let distance = place["distance"] as? Double
+    static func load(for pet: Pet, on shelf: Shelf, from defaults: UserDefaults = .standard) -> CGFloat? {
+        guard
+            let place = defaults.dictionary(forKey: key(for: pet)) ?? defaults.dictionary(forKey: sharedKey),
+            let end = place["end"] as? String, let distance = place["distance"] as? Double
         else { return nil }
         switch end {
         case "left": return shelf.span.lowerBound + distance

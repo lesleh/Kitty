@@ -24,7 +24,9 @@ The cat lives on top of the Dock, above your other windows, on every desktop. It
 - After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
-There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
+There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To choose, right-click the cat and select **Settings…**, then select a cat to turn it on or off. You can have up to two cats on the desktop at once. Turning on a third swaps out the one you chose first, and the new cat takes its place. The cats change straight away.
+
+Each cat has its own spot on the Dock and goes its own way. Two cats share one ball of yarn, and both chase it.
 
 Kitty has no Dock icon. Right-click the cat for **Give yarn**, **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
