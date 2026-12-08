@@ -2,7 +2,9 @@
 // White, with a soft shadow, kept inside TikTok's safe area: in the top third, clear of the buttons on the
 // right and the caption at the bottom. AppKit draws the emoji in colour.
 //
-//     swift tools/tribute/text.swift <out-dir>
+//     swift tools/tribute/text.swift <out-dir> [<name> <line|line>]...
+//
+// With no name and lines, it draws the tribute's overlays.
 import AppKit
 
 let width = 1080
@@ -62,7 +64,11 @@ func draw(_ lines: [String], to path: String) {
     CGImageDestinationFinalize(destination)
 }
 
-let out = CommandLine.arguments[1]
-for (name, lines) in overlays {
+let arguments = CommandLine.arguments
+let out = arguments[1]
+let given = stride(from: 2, to: arguments.count - 1, by: 2).map {
+    (arguments[$0], arguments[$0 + 1].split(separator: "|").map(String.init))
+}
+for (name, lines) in given.isEmpty ? overlays : given {
     draw(lines, to: "\(out)/\(name)")
 }
