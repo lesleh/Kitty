@@ -141,6 +141,22 @@ def sparkle_note(note, seconds=0.5):
     return tone * envelope(len(tone), attack=0.002, decay=0.12)
 
 
+def box_notes():
+    """The music box: (beat, MIDI note) pairs. Bars 1 to 3 and 6 to 8, a gentle 8th-note pattern over each
+    half bar's chord."""
+    notes = []
+    for half, (_, chord) in enumerate(HALF_BARS):
+        if half in (6, 7, 8, 9):
+            continue
+        tones = [n + 12 for n in chord[:3]]
+        pattern = [tones[0], tones[1], tones[2], tones[1]]
+        if half in (10, 11):
+            # Bar 6: falling after the resolution, so it settles.
+            pattern = [tones[2] + 12, tones[2], tones[1], tones[0]]
+        notes += [(half * 2 + i / 2, note) for i, note in enumerate(pattern)]
+    return notes
+
+
 def main():
     out = sys.argv[1]
     sixteenth = BEAT / 4
@@ -156,17 +172,8 @@ def main():
         bass.add(beat * BEAT, tone * envelope(len(tone), 0.006, 1.2, 0.6, 0.06, held=seconds - 0.02), 0.5)
 
     box = Track()
-    # Bars 1 to 3 and 6 to 8: a gentle 8th-note music box. Up-down patterns over each half bar's chord.
-    for half, (_, chord) in enumerate(HALF_BARS):
-        if half in (6, 7, 8, 9):
-            continue
-        tones = [n + 12 for n in chord[:3]]
-        pattern = [tones[0], tones[1], tones[2], tones[1]]
-        if half in (10, 11):
-            # Bar 6: falling after the resolution, so it settles.
-            pattern = [tones[2] + 12, tones[2], tones[1], tones[0]]
-        for i, note in enumerate(pattern):
-            box.add(half * 2 * BEAT + i * BEAT / 2, box_note(note), 0.17, pan=-0.25 if i % 2 else 0.25)
+    for i, (beat, note) in enumerate(box_notes()):
+        box.add(beat * BEAT, box_note(note), 0.17, pan=-0.25 if i % 2 else 0.25)
 
     sparkle = Track()
     # Bars 4 and 5: 16th notes climbing through each chord, an octave higher every half bar, ending high on
@@ -271,4 +278,5 @@ def limit(stereo):
     return stereo
 
 
-main()
+if __name__ == "__main__":
+    main()

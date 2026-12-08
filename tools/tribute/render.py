@@ -435,4 +435,5 @@ def main():
                 raise SystemExit("ffmpeg failed")
 
 
-main()
+if __name__ == "__main__":
+    main()

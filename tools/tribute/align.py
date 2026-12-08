@@ -102,23 +102,35 @@ def thin_plate(src, dst):
     return apply
 
 
-def warp_map(width, height, step=8):
+def targets(pull=PULL, eyes=EYES):
+    """Where each landmark goes on the canvas: from the plain fit, pull of the way to the painted point.
+    Eye corners in eyes keep their offset from their eye's centre."""
+    paint = np.array([p for p, _ in LANDMARKS], float)
+    photo = np.array([q for _, q in LANDMARKS], float)
+    plain = similarity(photo, paint)(photo)
+    target = plain.copy()
+    for i, amount in enumerate(pull):
+        if amount is not None:
+            target[i] = plain[i] + (paint[i] - plain[i]) * amount
+    for corner, centre in eyes.items():
+        target[corner] = target[centre] + plain[corner] - plain[centre]
+    return target
+
+
+def to_photo(target, width, height):
+    """The spline taking canvas points (in 1000s of px) to photo points, with the landmarks at target."""
     paint = np.array([p for p, _ in LANDMARKS], float)
     photo = np.array([q for _, q in LANDMARKS], float)
     # Anchors round the canvas edge follow the plain similarity fit, so the background does not bend.
     sim = similarity(paint, photo)
-    plain = similarity(photo, paint)(photo)
-    target = plain.copy()
-    for i, pull in enumerate(PULL):
-        if pull is not None:
-            target[i] = plain[i] + (paint[i] - plain[i]) * pull
-    for corner, centre in EYES.items():
-        target[corner] = target[centre] + plain[corner] - plain[centre]
-    paint = target
     edge = [(x, y) for x in np.linspace(0, width, 6) for y in (0, height)]
     edge += [(x, y) for y in np.linspace(0, height, 9)[1:-1] for x in (0, width)]
     edge = np.array(edge, float)
-    spline = thin_plate(np.vstack([paint, edge]) / 1000, np.vstack([photo, sim(edge)]) / 1000)
+    return thin_plate(np.vstack([target, edge]) / 1000, np.vstack([photo, sim(edge)]) / 1000)
+
+
+def warp_map(width, height, step=8):
+    spline = to_photo(targets(), width, height)
     gy, gx = np.mgrid[0 : height + step : step, 0 : width + step : step].astype(float)
     mapped = spline(np.stack([gx.ravel(), gy.ravel()], 1) / 1000) * 1000
     mx = mapped[:, 0].reshape(gx.shape).astype(np.float32)
@@ -238,4 +250,5 @@ def main():
     cv2.imwrite(str(out / "points-photo.png"), raw)
 
 
-main()
+if __name__ == "__main__":
+    main()
