@@ -38,9 +38,18 @@ enum Video: String, CaseIterable {
     /// The cat pats a heart bar stuck at 5 likes in 200 views until the drop fills it, and he blows up into his
     /// own pixels, then puts himself back together.
     case blowup
+    /// A breakdown of the blowup video's explosion: the burst replayed with one more effect each time, and debug
+    /// overlays showing how each works, then all of them at once on the second drop.
+    case vfx
 
-    /// The video's length in seconds. Only the music video runs longer than the theme.
-    var length: Double { self == .music ? 46 : duration }
+    /// The video's length in seconds. The music video and the vfx video run longer than the theme.
+    var length: Double {
+        switch self {
+        case .music: 46
+        case .vfx: 2 * duration
+        default: duration
+        }
+    }
 }
 
 /// The theme's length in seconds, and every video's but the music video's.

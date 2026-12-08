@@ -271,6 +271,7 @@ func effects(_ video: Video) -> Track {
     case .morph: effects.morph()
     case .grounded: effects.grounded()
     case .blowup: effects.blowup()
+    case .vfx: effects.vfx()
     // Every sound in the music video is music.
     case .music: break
     }
@@ -458,11 +459,13 @@ guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-/// The music in the video's parts. The mouse and panic videos have their own; the others play the theme's.
+/// The music in the video's parts. The mouse and panic videos have their own, the vfx video plays the theme twice,
+/// and the others play the theme once.
 func musicParts(_ parts: Set<Part>) -> Track {
     switch video {
     case .mouse: mouseSoundtrack(parts)
     case .panic: panicSoundtrack(parts)
+    case .vfx: vfxSoundtrack(parts)
     default: music(parts)
     }
 }
@@ -471,6 +474,7 @@ let soundtrack =
     case .music: musicVideoSoundtrack()
     case .mouse: mouseSoundtrack()
     case .panic: panicSoundtrack()
+    case .vfx: vfxSoundtrack()
     default: music()
     }
 writeWAV(soundtrack, to: out.appendingPathComponent("music.wav"))
@@ -493,6 +497,7 @@ let cuts =
     switch video {
     case .mouse: MouseCue.barLines
     case .panic: PanicCue.barLines
+    case .vfx: Array(stride(from: 0, to: Video.vfx.length, by: 2)) + [Music.breakdown, Music.breakdown + duration]
     default: Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
     }
 for part in [Part.drums, .bass, .chords, .melody] {
