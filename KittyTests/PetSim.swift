@@ -64,14 +64,21 @@ final class PetSim {
     /// Every time the cat hit the ball: how high the ball was, and how high the cat had hopped.
     private(set) var bats: [(height: CGFloat, lift: Int)] = []
 
-    /// Starts at midday by default, when the cat is neither sleepy nor lively.
-    init(x: CGFloat = 1584, seed: UInt64 = 1, hour: Int = 12) {
+    /// Starts at midday by default, when the cat is neither sleepy nor lively. Without `lifelikeSleep`, the cat
+    /// never naps with the cursor busy, sleeps after exactly `sleepAfter` and wakes the moment the cursor moves,
+    /// so tests can name those times.
+    init(x: CGFloat = 1584, seed: UInt64 = 1, hour: Int = 12, lifelikeSleep: Bool = false) {
         self.x = x
         now = Self.midnight + TimeInterval(hour) * 3600
         anchor = CGPoint(x: x, y: y)
         lastMouse = CGPoint(x: x + 600, y: y + 300)
         var tuning = CatTuning()
         tuning.calendar.timeZone = TimeZone(identifier: "UTC")!
+        if !lifelikeSleep {
+            tuning.timeBetweenNaps = [:]
+            tuning.sleepSpread = 1...1
+            tuning.wakeDelay = 0...0
+        }
         brain = Cat(tuning: tuning).makeBrain(now: now, random: Randomness(SeededRandom(state: seed)))
         playroom = Playroom(random: Randomness(SeededRandom(state: seed &+ 1000)))
     }

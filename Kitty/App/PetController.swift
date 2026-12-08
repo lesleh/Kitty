@@ -46,7 +46,10 @@ final class PetController {
     }
 
     var centreX: CGFloat { panel.frame.midX }
+    var width: CGFloat { panel.frame.width }
     var isAsleep: Bool { brain.isAsleep }
+    var isIdle: Bool { brain.isIdle && !isDragging && fallSpeed == nil }
+    var isPlayingTogether: Bool { brain.isPlayingTogether }
     var screen: NSScreen? { panel.screen }
 
     /// The middle of the pet's eyes, on screen.
@@ -104,12 +107,13 @@ final class PetController {
 
     /// Hands the brain what the pet senses, and moves the pet as far as it walked. Call on every tick, after
     /// `settle`. Returns what the pet did.
-    func think(now: Date, cursor: CGPoint, yarn: Yarn?) -> BrainStep {
+    func think(now: Date, cursor: CGPoint, yarn: Yarn?, neighbours: [Neighbour], game: Game?) -> BrainStep {
         let frame = panel.frame
         let world = World(
             now: now, cursor: cursor, position: eyes, onScreenX: shelf.centres(width: frame.width),
             events: events, yarn: yarn,
-            hand: isDragging ? CGPoint(x: frame.minX + holding.dx, y: frame.minY + holding.dy) : nil)
+            hand: isDragging ? CGPoint(x: frame.minX + holding.dx, y: frame.minY + holding.dy) : nil,
+            neighbours: neighbours, game: game)
         events = []
         let step = brain.update(world)
         if step.dx != 0 {

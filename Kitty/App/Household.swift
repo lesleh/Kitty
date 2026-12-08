@@ -6,6 +6,8 @@ final class Household {
     /// The pets on the desktop, in the order chosen. Never empty once running.
     private var pets: [PetController] = []
     private let playroom = Playroom()
+    private let playtime = Playtime(
+        tuning: Playtime.Tuning(walkSpeed: CatTuning().walkSpeed, swatFor: CatTuning().swatClip.duration))
     private let yarnWindow: YarnController
     private var timer: Timer?
 
@@ -173,10 +175,16 @@ final class Household {
         #endif
 
         let cursor = NSEvent.mouseLocation
+        let neighbours = Self.neighbours(
+            of: pets.map {
+                Neighbour(x: $0.centreX, isOnLeft: false, isIdle: $0.isIdle, isPlayingTogether: $0.isPlayingTogether)
+            })
+        let games = startGames(now: now)
         // Two pets can hit the ball in the same tick. The first one to hit it wins.
         var bat: CGVector?
-        for pet in pets {
-            let step = pet.think(now: now, cursor: cursor, yarn: playroom.yarn)
+        for (index, pet) in pets.enumerated() {
+            let step = pet.think(
+                now: now, cursor: cursor, yarn: playroom.yarn, neighbours: neighbours[index], game: games?[index])
             bat = bat ?? step.bat
         }
         #if DEBUG
@@ -189,6 +197,26 @@ final class Household {
         let room = self.room
         playroom.update(now: now, petX: player.centreX, petIsAwake: !player.isAsleep, bat: bat, room: room)
         yarnWindow.show(ground: shelf.ground, room: room, now: now)
+    }
+
+    private func startGames(now: Date) -> [Game]? {
+        playtime.update(
+            now: now,
+            players: pets.map {
+                Playtime.Player(x: $0.centreX, isIdle: $0.isIdle, onScreenX: shelf.centres(width: $0.width))
+            })
+    }
+
+    /// What each pet sees of the others, from how every pet is now. `isOnLeft` is worked out here.
+    static func neighbours(of pets: [Neighbour]) -> [[Neighbour]] {
+        pets.indices.map { index in
+            pets.indices.filter { $0 != index }.map { other in
+                var neighbour = pets[other]
+                let x = pets[index].x
+                neighbour.isOnLeft = neighbour.x < x || (neighbour.x == x && other < index)
+                return neighbour
+            }
+        }
     }
 
     #if DEBUG

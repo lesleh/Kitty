@@ -21,12 +21,15 @@ The cat lives on top of the Dock, above your other windows, on every desktop. It
 - While you hold the ball, the cat chases it and swats at it. Lift it higher than one cat height and the cat sits where it is and watches it. Time you hold the ball does not count towards the cat getting bored. A ball nobody touches for 2 minutes fades away.
 - Drag it to move it. It hangs by the scruff from the cursor, looking fed up. Swing it from side to side and its body swings under its head, while its legs and tail swing a moment behind and keep going after its body settles. Let go in the air and it falls back onto the Dock, legs splayed and reaching for it, and lands crouched. Then it sulks, still fed up, for a few seconds, and swats the cursor straight away if it moves within reach. A pat makes up for it. Wherever it lands becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the Dock.
-- After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
+- After 20 to 40 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and up to a second and a half later it yawns and stretches.
+- Every 5 to 15 minutes in the day, more often at night and less in the evening, it takes a nap of 40 seconds to 2 minutes, even while you use the mouse. A pat wakes it early.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
 There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To choose, right-click the cat and select **Settings…**, then select a cat to turn it on or off. You can have up to two cats on the desktop at once. Turning on a third swaps out the one you chose first, and the new cat takes its place. The cats change straight away.
 
-Each cat has its own spot on the Dock and goes its own way. Two cats share one ball of yarn, and both chase it.
+Each cat has its own spot on the Dock and goes its own way, and each dozes off and wakes at its own times. Two cats never sit on top of each other: a cat that stops on top of the other shuffles aside. They share one ball of yarn, and both chase it.
+
+Every 1 to 3 minutes, if both cats are awake and sitting about, they play together. Either they meet in the middle and slap paws, taking turns, the cat on the left first, or one runs back and forth along the Dock while the other chases it.
 
 Kitty has no Dock icon. Right-click the cat for **Give yarn**, **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 

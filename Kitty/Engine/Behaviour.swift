@@ -40,6 +40,12 @@ struct Moment {
     /// Petted, picked up or dropped this tick.
     var wasDisturbed: Bool { !world.events.isEmpty }
 
+    /// Whether another pet still plays the game this pet started at `startedAt`. A partner gets half a second to
+    /// join in.
+    func partnerIsPlaying(since startedAt: Date) -> Bool {
+        now.timeIntervalSince(startedAt) < 0.5 || world.neighbours.contains { $0.isPlayingTogether }
+    }
+
     var droppedAt: CGFloat? {
         for case .dropped(let x) in world.events { return x }
         return nil
@@ -71,6 +77,8 @@ protocol Action: AnyObject {
     var showsSittingDetails: Bool { get }
     /// The pet is asleep while it runs.
     var isAsleep: Bool { get }
+    /// The pet is playing a game with another pet while it runs.
+    var isPlayingTogether: Bool { get }
 
     /// Called every tick while another action runs, for timers and cooldowns.
     func notice(_ moment: Moment)
@@ -88,6 +96,7 @@ extension Action {
     var givesWay: Bool { false }
     var showsSittingDetails: Bool { false }
     var isAsleep: Bool { false }
+    var isPlayingTogether: Bool { false }
     func notice(_ moment: Moment) {}
     func start(_ moment: Moment) {}
     func stop(_ moment: Moment) {}

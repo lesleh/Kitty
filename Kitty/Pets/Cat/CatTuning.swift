@@ -29,6 +29,15 @@ struct CatTuning {
         case .lively: 30
         }
     }
+    /// Each sleep waits `sleepAfter` times a random amount in this range, so two cats doze off apart.
+    var sleepSpread: ClosedRange<Double> = 1...2
+    /// A sleeping cat wakes a random time in this range after the cursor first moves, so two cats wake apart.
+    var wakeDelay: ClosedRange<TimeInterval> = 0...1.5
+    /// Time between naps the cat takes while sitting about, even with the cursor busy. No entry for no naps.
+    var timeBetweenNaps: [Energy: ClosedRange<TimeInterval>] = [
+        .sleepy: 120...360, .normal: 300...900, .lively: 600...1500,
+    ]
+    var napFor: ClosedRange<TimeInterval> = 40...120
     var breathing = Clip(frameCount: 2, every: 1.4, loops: true)
     /// On waking: a yawn, then a stretch.
     var yawnFor: TimeInterval = 1.3
@@ -102,6 +111,8 @@ struct CatTuning {
         }
     }
     var shortestWalk: CGFloat = 80
+    /// How far apart two cats' centres stay while sitting: a sitting cat is 25 sprite pixels wide.
+    var keepApart: CGFloat = 100
     /// How far either side of home the cat will walk.
     var wanderRadius: CGFloat = 150
 
@@ -117,6 +128,12 @@ struct CatTuning {
         }
     }
     var shortestZoom: CGFloat = 120
+
+    /// Chasing another cat: the runner, then the chaser, a little quicker so it catches up, keeping this far
+    /// behind.
+    var fleeSpeed: CGFloat = 140
+    var chaseSpeed: CGFloat = 160
+    var chaseGap: CGFloat = 110
 
     /// Playing with yarn: run after the ball, bat it when it is low enough, and go home bored after a while.
     /// The ball can rise 112 points, so it is out of reach for a while after each bat. A ball held higher than

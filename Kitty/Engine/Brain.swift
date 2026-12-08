@@ -43,6 +43,12 @@ final class Brain {
     /// Asleep, as opposed to sitting, playing or anything else.
     var isAsleep: Bool { current.isAsleep }
 
+    /// Sitting about with nothing to do.
+    var isIdle: Bool { current === idle }
+
+    /// Playing a game with another pet.
+    var isPlayingTogether: Bool { current.isPlayingTogether }
+
     /// Call on every tick. Returns what the pet did: how far it moved and whether it hit the ball.
     func update(_ world: World) -> BrainStep {
         let now = world.now
