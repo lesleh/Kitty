@@ -175,6 +175,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-07-grounded.sh` | The cat cannot float in mid-air any more: a rewind shows him floating where he was put, then he is dragged against the end of the Dock, shuffles over when an app quits and the Dock shrinks, and falls from the top of the screen onto the Dock on the music's drop |
 | `2026-12-07-blowup.sh` | The cat pats a heart bar stuck at 5 likes in 200 views, then works a bike pump to add views one at a time. Before the drop his views and notifications race up while he refreshes his phone and swells like a balloon. On the drop he blows up into his own pixels, then puts himself back together and starts again |
 | `2026-12-08-vfx.sh` | A breakdown of how the blowup video's cat explodes: the burst replayed with one more effect each time, and overlays showing how each works, from the cut-out into squares to the arcs, the landings and the rebuild. On the second drop every effect plays at once. 40 seconds, the theme twice |
+| `2026-12-09-made.sh` | How the videos are made. The cat slams a door on the code, then gives in, and the camera goes through the doorway: a timeline of cue times, a scene asked what is on screen at a time, a frame taken apart into layers and pasted back together a sprite at a time, a strip of frames that speeds up until it plays and runs into ffmpeg, and the melody on its own with the maths for one note. The code it shows is read from the source as it renders. On the second drop every cat slams the door. 40 seconds, the theme twice |
 
 | File | What it does |
 |---|---|
@@ -186,6 +187,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
 | `stages/blowup.py` | Draws the heart eyes, the bike pump and the phone for the blowup video. Only for the video, like `stages/main.py` |
+| `stages/door.py` | Draws the door for the made video, from shut to wide open, with a clear doorway for the code. Only for the video, like `stages/main.py` |
 | `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |

@@ -37,6 +37,7 @@ extension Video {
 let videos: [any Video] = [
     CursorVideo(), CoatsVideo(), SphynxVideo(), YarnVideo(), InstallVideo(), MusicVideo(), MouseVideo(),
     PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), GroundedVideo(), BlowupVideo(), VfxVideo(),
+    MadeVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
