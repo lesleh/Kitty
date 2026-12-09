@@ -25,13 +25,13 @@ The plan is done when every second from 0 to 20 has a beat in the table, frame 0
 
 ## Build it
 
-A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touches 3. Follow how the `sphynx` video does it:
+A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touches one more. Follow how the `mouse` video does it:
 
-- `<date>-<video>.swift`: the whole video. At the top, a cue enum with every moment the picture and sound share. Under `#if PICTURE`, its scenes, a `<video>Scene(_:)` that picks between them, and its captions. Under `#if SOUND`, an `Effects` extension with a `<video>()` method that adds its sound effects
-- `shared.swift`: a case in `Video`
-- `picture/main.swift`: the video's case in `scene(_:)` and `captions`
-- `sound/main.swift`: the video's case in `effects(_:)`
+- `<date>-<video>.swift`: the whole video. At the top, a type that conforms to `Video` and points at the rest, then a cue enum with every moment the picture and sound share. Under `#if PICTURE`, its scenes, a `<video>Scene(_:)` that picks between them, and its captions. Under `#if SOUND`, an `Effects` extension with a `<video>()` method that adds its sound effects
+- `shared.swift`: the video's type in `videos`
 - `<date>-<video>.sh`: a new script that makes only this video, named for the day it is made as `YYYY-MM-DD`, such as `2026-12-02-yarn.sh`. Copy another video's script: it sources `lib.sh` and calls `make_video <video>`. A video that needs sprites of its own defines `draw_sprites`, as `2026-12-02-sphynx.sh` does
+
+A scene returns a `Shot`: the main cat, the cursor and the camera, plus a list of layers. Add dust, confetti and other shared extras with `shot.add(_:)`, and the video's own drawing with `shot.draw(_:_:)` at a `Depth`. A video can define its own layer types in its file, as the yarn video does with `YarnBall`.
 
 Code every video shares goes in `shared.swift`, `picture/main.swift` or `sound/main.swift`, and steps every video shares go in `lib.sh`, not in a video's files. Change an older video's file only when the user asks for a change to that video. Render only the video you are working on.
 
@@ -39,7 +39,7 @@ Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar e
 
 Captions use 2 marks. `*word*` draws the word in the highlight colour. A line that starts with `~` is drawn smaller, under the main line.
 
-New videos use the pixel captions in `picture/captions.swift` by default. The user made them the default on 4 December 2026, after the yarn, install, mouse and panic videos. Leave the older videos' white boxes as they are. To opt a video in, add its case to `pixelCaptions` in `picture/main.swift`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when a caption needs a new one. A caption that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
+New videos use the pixel captions in `picture/captions.swift` by default. The user made them the default on 4 December 2026, after the yarn, install, mouse and panic videos. Leave the older videos' white boxes as they are. To opt a video in, give its `Video` type a `pixelCaptions`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when a caption needs a new one. A caption that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
 
 Sprites only a video needs come from a Python script that writes them into the build folder, as `stages/main.py` does. Keep them out of `Kitty/Assets.xcassets`, so the app does not change.
 
