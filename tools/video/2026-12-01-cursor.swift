@@ -8,6 +8,18 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat versus the cursor: swats, pats, a pounce, zoomies and a nap.
+struct CursorVideo: Video {
+    let name = "cursor"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { cursorScene(t) }
+    var captions: [(Double, String)] { cursorCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.cursor() }
+    #endif
+}
+
 /// When things happen, in seconds from the start. The picture and the sound both use these, so they stay in time.
 enum Cue {
     /// The moments the cat's paw hits the cursor. The first is on the first frame.

@@ -14,6 +14,20 @@ import CoreGraphics
 import CoreText
 #endif
 
+/// The cat pats a heart bar stuck at 5 likes in 200 views until the drop fills it, and he blows up into his
+/// own pixels, then puts himself back together.
+struct BlowupVideo: Video {
+    let name = "blowup"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { blowupScene(t) }
+    var captions: [(Double, String)] { blowupCaptions }
+    var pixelCaptions: PixelCaptions? { blowupPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.blowup() }
+    #endif
+}
+
 /// When things happen in the blowup video.
 enum BlowupCue {
     /// The paw hits the heart bar on the first frame, then on every half-beat.

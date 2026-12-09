@@ -12,6 +12,27 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A breakdown of the blowup video's explosion: the burst replayed with one more effect each time, and debug
+/// overlays showing how each works, then all of them at once on the second drop.
+struct VfxVideo: Video {
+    let name = "vfx"
+    /// The theme twice.
+    let length = 2 * duration
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { vfxScene(t) }
+    var captions: [(Double, String)] { vfxCaptions }
+    var pixelCaptions: PixelCaptions? { vfxPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.vfx() }
+    func musicParts(_ parts: Set<Part>) -> Track { vfxSoundtrack(parts) }
+    /// A clip for each bar of both times through the theme, and the nap cut off on its own each time.
+    var barLines: [Double] {
+        Array(stride(from: 0, to: length, by: 2)) + [Music.breakdown, Music.breakdown + duration]
+    }
+    #endif
+}
+
 /// When things happen in the vfx video. Blowup time is the time in the blowup video an effect is taken from.
 enum VfxCue {
     /// The opening burst plays from frame 0, a little after the boom so frame 0 is not all flash, then freezes
@@ -594,7 +615,7 @@ extension Effects {
 
 /// The theme twice, for the 40 seconds.
 func vfxSoundtrack(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
-    let track = Track(seconds: Video.vfx.length)
+    let track = Track(seconds: VfxVideo().length)
     let theme = music(parts)
     track.mix(theme, from: 0, length: duration, at: 0)
     track.mix(theme, from: 0, length: duration, at: duration)

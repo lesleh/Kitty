@@ -14,6 +14,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat hangs from the cursor by the scruff and swings, then a rewind shows how stiff it used to be, and
+/// the drop swings it across the Dock.
+struct DangleVideo: Video {
+    let name = "dangle"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { dangleScene(t) }
+    var captions: [(Double, String)] { dangleCaptions }
+    var pixelCaptions: PixelCaptions? { danglePixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.dangle() }
+    #endif
+}
+
 /// When things happen in the dangle video.
 enum DangleCue {
     /// The cursor swings the hanging cat left and right, turning on every beat, right up to the rewind.

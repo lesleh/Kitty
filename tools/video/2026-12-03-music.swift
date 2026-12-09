@@ -13,6 +13,21 @@ import CoreGraphics
 import CoreText
 #endif
 
+/// How the theme is built: each part alone, then all of them together through the drop.
+struct MusicVideo: Video {
+    let name = "music"
+    let length = 46.0
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { musicScene(t) }
+    var captions: [(Double, String)] { musicCaptions }
+    #endif
+    #if SOUND
+    /// Every sound in the music video is music.
+    func addEffects(to effects: Effects) {}
+    func soundtrack() -> Track { musicVideoSoundtrack() }
+    #endif
+}
+
 /// The parts of the music video, in the order they play.
 enum MusicPart: CaseIterable {
     /// The theme's first bar, everything playing, with the crash on frame 0.
@@ -352,7 +367,7 @@ func together(_ theme: Double, t: Double, shot: inout Shot) {
         shot.camera.zoom += punch(t, MusicCue.drop, 0.2)
         shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3)]
     }
-    if t >= Video.music.length + loopCrashLead { loopCrash(t - Video.music.length, shot: &shot) }
+    if t >= MusicVideo().length + loopCrashLead { loopCrash(t - MusicVideo().length, shot: &shot) }
 }
 
 /// How long before frame 0 the crash's hop, burst, shake and zoom start.
@@ -408,7 +423,7 @@ extension Track {
 /// The music video's soundtrack: each part of the theme alone, then the whole theme from its fifth bar.
 /// The parts alone are turned up to about 4 dB under the whole theme. The drums need no help.
 func musicVideoSoundtrack() -> Track {
-    let track = Track(seconds: Video.music.length)
+    let track = Track(seconds: MusicVideo().length)
     let theme = music()
     let at = MusicCue.starts
     track.mix(theme, from: 0, length: 2, at: at[.hook]!)

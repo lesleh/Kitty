@@ -10,6 +10,22 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat spots a mouse, chases it up and down the Dock to music that keeps speeding up, and misses as it
+/// dives into its hole on the drop.
+struct MouseVideo: Video {
+    let name = "mouse"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { mouseScene(t) }
+    var captions: [(Double, String)] { mouseCaptions }
+    var pixelCaptions: PixelCaptions? { mousePixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.mouse() }
+    func musicParts(_ parts: Set<Part>) -> Track { mouseSoundtrack(parts) }
+    var barLines: [Double] { MouseCue.barLines }
+    #endif
+}
+
 /// When things happen in the mouse video. The chase is 32 beats whose tempo rises steadily from 120 to
 /// 200 beats a minute, so its cues sit on those beats rather than on the theme's half-second grid.
 enum MouseCue {

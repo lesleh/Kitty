@@ -9,6 +9,18 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A guessing game: a mystery cat changes shape one clue at a time, and turns out to be the Sphynx.
+struct SphynxVideo: Video {
+    let name = "sphynx"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { sphynxScene(t) }
+    var captions: [(Double, String)] { sphynxCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.sphynx() }
+    #endif
+}
+
 /// When things happen in the Sphynx video.
 enum SphynxCue {
     /// The mystery cat swats the cursor on the first frame.

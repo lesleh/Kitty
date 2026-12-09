@@ -2,57 +2,44 @@
 
 import Foundation
 
-/// The videos the scripts make. They share the music, so they share its length and shape.
-enum Video: String, CaseIterable {
-    /// The cat versus the cursor: swats, pats, a pounce, zoomies and a nap.
-    case cursor
-    /// The four coats, one at a time, ending on a mystery cat and "which colour next?".
-    case coats
-    /// A guessing game: a mystery cat changes shape one clue at a time, and turns out to be the Sphynx.
-    case sphynx
-    /// The cat plays squash with a ball of yarn against the edge of the screen, and swats it in mid-air on the drop.
-    case yarn
-    /// The cat bursts out of the Critters icon in the Dock and shows what it does, and the Settings window
-    /// shows every coat on the drop.
-    case install
-    /// How the theme is built: each part alone, then all of them together through the drop.
-    case music
-    /// The cat spots a mouse, chases it up and down the Dock to music that keeps speeding up, and misses as it
-    /// dives into its hole on the drop.
-    case mouse
-    /// How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, and the
-    /// cat reacts to each.
-    case panic
-    /// A deadpan go at improving the sleeping cat: the old pose is picked apart, deleted and rebuilt one shape a
-    /// beat, and the verdict on the drop is "marginally".
-    case glowup
-    /// The cat hangs from the cursor by the scruff and swings, then a rewind shows how stiff it used to be, and
-    /// the drop swings it across the Dock.
-    case dangle
-    /// Phone footage of the real app flattens into the rendered video of the same take, frame for frame, and tilts
-    /// back into the footage before the loop.
-    case morph
-    /// The cat no longer floats in mid-air: let go, he falls back onto the Dock. He is dragged against the
-    /// Dock's end, shuffles over as it shrinks, and is dropped from the top of the screen on the drop.
-    case grounded
-    /// The cat pats a heart bar stuck at 5 likes in 200 views until the drop fills it, and he blows up into his
-    /// own pixels, then puts himself back together.
-    case blowup
-    /// A breakdown of the blowup video's explosion: the burst replayed with one more effect each time, and debug
-    /// overlays showing how each works, then all of them at once on the second drop.
-    case vfx
-
-    /// The video's length in seconds. The music video and the vfx video run longer than the theme.
-    var length: Double {
-        switch self {
-        case .music: 46
-        case .vfx: 2 * duration
-        default: duration
-        }
-    }
+/// A video the scripts make. Each video's file has one, and `videos` lists them all. The picture and the sound
+/// are built apart, so each has its own half of the requirements.
+protocol Video {
+    /// The name its script passes, which also ends its files' names.
+    var name: String { get }
+    /// The video's length in seconds. Every video shares the music, so most run as long as the theme.
+    var length: Double { get }
+    #if PICTURE
+    /// Everything drawn at `t` seconds in.
+    func scene(_ t: Double) -> Shot
+    /// Each caption and when it comes up. The first is there from frame 0.
+    var captions: [(Double, String)] { get }
+    /// The captions in the pixel look, for a video that uses it rather than the white boxes.
+    var pixelCaptions: PixelCaptions? { get }
+    #endif
+    #if SOUND
+    /// Adds the video's sound effects.
+    func addEffects(to effects: Effects)
+    /// The video's music, in the given parts.
+    func musicParts(_ parts: Set<Part>) -> Track
+    /// The video's music, all of it.
+    func soundtrack() -> Track
+    /// Where to cut the music into clips in the Audacity project.
+    var barLines: [Double] { get }
+    #endif
 }
 
-/// The theme's length in seconds, and every video's but the music video's.
+extension Video {
+    var length: Double { duration }
+}
+
+/// Every video, in the order they were made.
+let videos: [any Video] = [
+    CursorVideo(), CoatsVideo(), SphynxVideo(), YarnVideo(), InstallVideo(), MusicVideo(), MouseVideo(),
+    PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), GroundedVideo(), BlowupVideo(), VfxVideo(),
+]
+
+/// The theme's length in seconds, and every video's but the music video's and the vfx video's.
 let duration = 20.0
 
 /// The shape of the music, which every video is cut to.

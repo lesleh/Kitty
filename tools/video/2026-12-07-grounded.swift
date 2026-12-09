@@ -14,6 +14,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat no longer floats in mid-air: let go, he falls back onto the Dock. He is dragged against the
+/// Dock's end, shuffles over as it shrinks, and is dropped from the top of the screen on the drop.
+struct GroundedVideo: Video {
+    let name = "grounded"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { groundedScene(t) }
+    var captions: [(Double, String)] { groundedCaptions }
+    var pixelCaptions: PixelCaptions? { groundedPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.grounded() }
+    #endif
+}
+
 /// When things happen in the grounded video.
 enum GroundedCue {
     /// He lands from the fall that frame 0 is in the middle of.

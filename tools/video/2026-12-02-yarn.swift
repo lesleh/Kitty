@@ -9,6 +9,19 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat plays squash with a ball of yarn against the edge of the screen, and swats it in mid-air on the drop.
+struct YarnVideo: Video {
+    let name = "yarn"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { yarnScene(t) }
+    var captions: [(Double, String)] { yarnCaptions }
+    var pixelCaptions: PixelCaptions? { yarnPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.yarn() }
+    #endif
+}
+
 /// When things happen in the yarn video. A release from the cursor starts a new game in the app, so the
 /// cat gets bored after the second game's third bat.
 enum YarnCue {

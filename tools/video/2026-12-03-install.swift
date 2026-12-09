@@ -14,6 +14,20 @@ import CoreGraphics
 import CoreText
 #endif
 
+/// The cat bursts out of the Critters icon in the Dock and shows what it does, and the Settings window
+/// shows every coat on the drop.
+struct InstallVideo: Video {
+    let name = "install"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { installScene(t) }
+    var captions: [(Double, String)] { installCaptions }
+    var pixelCaptions: PixelCaptions? { installPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.install() }
+    #endif
+}
+
 /// When things happen in the install video.
 enum InstallCue {
     /// The cat is already bursting out of its icon on the first frame, this far into the burst: at the top

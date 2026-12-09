@@ -12,6 +12,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A deadpan go at improving the sleeping cat: the old pose is picked apart, deleted and rebuilt one shape a
+/// beat, and the verdict on the drop is "marginally".
+struct GlowupVideo: Video {
+    let name = "glowup"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { glowupScene(t) }
+    var captions: [(Double, String)] { glowupCaptions }
+    var pixelCaptions: PixelCaptions? { glowupPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.glowup() }
+    #endif
+}
+
 /// When things happen in the glowup video.
 enum GlowupCue {
     /// A red marker circle slams round the old pose on the first frame.

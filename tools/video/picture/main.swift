@@ -38,11 +38,11 @@ let ink = CGColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 1)
 // MARK: - Arguments and images
 
 let arguments = CommandLine.arguments
-guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
+guard (3...5).contains(arguments.count),
+    let video = videos.first(where: { $0.name == (arguments.count >= 4 ? arguments[3] : "cursor") })
 else {
-    FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|grounded|blowup|vfx] [stages-dir]\n"
-            .data(using: .utf8)!)
+    let names = videos.map(\.name).joined(separator: "|")
+    FileHandle.standardError.write("usage: picture <repo> <screenshot> [\(names)] [stages-dir]\n".data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -562,58 +562,13 @@ func layOut(_ text: String) -> [CaptionLine] {
     }
 }
 
-func scene(_ t: Double) -> Shot {
-    switch video {
-    case .cursor: cursorScene(t)
-    case .coats: coatsScene(t)
-    case .sphynx: sphynxScene(t)
-    case .yarn: yarnScene(t)
-    case .install: installScene(t)
-    case .music: musicScene(t)
-    case .mouse: mouseScene(t)
-    case .panic: panicScene(t)
-    case .glowup: glowupScene(t)
-    case .dangle: dangleScene(t)
-    case .morph: morphScene(t)
-    case .grounded: groundedScene(t)
-    case .blowup: blowupScene(t)
-    case .vfx: vfxScene(t)
-    }
+extension Video {
+    var pixelCaptions: PixelCaptions? { nil }
 }
 
-let captions =
-    switch video {
-    case .cursor: cursorCaptions
-    case .coats: coatsCaptions
-    case .sphynx: sphynxCaptions
-    case .yarn: yarnCaptions
-    case .install: installCaptions
-    case .music: musicCaptions
-    case .mouse: mouseCaptions
-    case .panic: panicCaptions
-    case .glowup: glowupCaptions
-    case .dangle: dangleCaptions
-    case .morph: morphCaptions
-    case .grounded: groundedCaptions
-    case .blowup: blowupCaptions
-    case .vfx: vfxCaptions
-    }
-let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
+let laidCaptions = video.captions.map { ($0.0, layOut($0.1)) }
 /// Videos whose captions use the pixel look in captions.swift. The others keep the white boxes.
-let pixelCaptions: PixelCaptions? =
-    switch video {
-    case .yarn: yarnPixelCaptions
-    case .install: installPixelCaptions
-    case .mouse: mousePixelCaptions
-    case .panic: panicPixelCaptions
-    case .glowup: glowupPixelCaptions
-    case .dangle: danglePixelCaptions
-    case .morph: morphPixelCaptions
-    case .grounded: groundedPixelCaptions
-    case .blowup: blowupPixelCaptions
-    case .vfx: vfxPixelCaptions
-    default: nil
-    }
+let pixelCaptions = video.pixelCaptions
 
 /// A caption in the style of TikTok's own text: each line on a white rounded box, popping in.
 func drawCaption(_ lines: [CaptionLine], age: Double, ctx: CGContext) {
@@ -674,7 +629,7 @@ func drawWaterBelow(_ desktop: CGImage, screen: CGSize, depth: Double, ctx: CGCo
 }
 
 func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
-    let shot = scene(t)
+    let shot = video.scene(t)
     ctx.saveGState()
     ctx.translateBy(x: 0, y: height)
     ctx.scaleBy(x: 1, y: -1)

@@ -13,6 +13,22 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, and the
+/// cat reacts to each.
+struct PanicVideo: Video {
+    let name = "panic"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { panicScene(t) }
+    var captions: [(Double, String)] { panicCaptions }
+    var pixelCaptions: PixelCaptions? { panicPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.panic() }
+    func musicParts(_ parts: Set<Part>) -> Track { panicSoundtrack(parts) }
+    var barLines: [Double] { PanicCue.barLines }
+    #endif
+}
+
 /// When things happen in the panic video. Steps 1 and 2 play at the theme's 120 bpm. Step 3 speeds up to
 /// 200 bpm over 16 beats, so the beats from there come closer together.
 enum PanicCue {

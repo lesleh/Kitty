@@ -9,6 +9,18 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The four coats, one at a time, ending on a mystery cat and "which colour next?".
+struct CoatsVideo: Video {
+    let name = "coats"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { coatsScene(t) }
+    var captions: [(Double, String)] { coatsCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.coats() }
+    #endif
+}
+
 /// When things happen in the coat showcase. Its shots reuse the cursor video's, moved in time.
 enum CoatCue {
     /// The row of cats bats the cursor along, one swat a beat. The first lands on the first frame.
