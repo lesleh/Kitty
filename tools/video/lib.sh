@@ -10,6 +10,8 @@
 # The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
 # positions in picture/main.swift measured again. out-dir is build/video by default.
+#
+# FPS sets the frame rate, 30 by default, such as FPS=60 tools/video/2026-12-07-blowup.sh.
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 here=$root/tools/video
@@ -71,7 +73,7 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
@@ -80,6 +82,7 @@ make_video() {
     shift || true
   fi
   local out=${1:-$root/build/video}
+  local fps=${FPS:-30}
   local suffix
   suffix=$(suffix_of "$video")
   mkdir -p "$out"
@@ -101,8 +104,8 @@ make_video() {
   # The app's own swing physics, for the dangle video.
   swiftc -O -D PICTURE "$here/shared.swift" "$here"/20*.swift "$here"/picture/*.swift \
     "$root/Kitty/Engine/Dangle.swift" "$root/Kitty/Engine/Clamped.swift" -o "$out/picture"
-  "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
-    ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i - \
+  FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
+    ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r "$fps" -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
   local versions=("kitty-tiktok$suffix:mix$suffix-14")
   if ${effects:-true}; then

@@ -223,8 +223,8 @@ enum GroundedHand {
 let groundedSwings: [DangleState?] = {
     var states: [DangleState?] = []
     var dangle: Dangle?
-    for n in 0..<Int(duration * dangleFPS) {
-        let t = Double(n) / dangleFPS
+    for n in 0..<Int(duration * fps) {
+        let t = Double(n) / fps
         guard let hand = GroundedHand.hand(t) else {
             dangle = nil
             states.append(nil)
@@ -232,7 +232,7 @@ let groundedSwings: [DangleState?] = {
         }
         let up = CGPoint(x: hand.x, y: -hand.y)
         if dangle == nil { dangle = Dangle(hand: up) }
-        dangle?.update(hand: up, elapsed: 1 / dangleFPS)
+        dangle?.update(hand: up, elapsed: 1 / fps)
         let body = Double(dangle!.bodyAngle)
         let limbs = Double(dangle!.limbAngle)
         func step(_ angle: Double, _ size: Double, _ most: Int) -> Int {
@@ -342,7 +342,7 @@ func groundedOnTheDock(_ t: Double, x: Double, landed: Double, cursor: CGPoint) 
 /// Now, as the app is: held, falling or on the Dock.
 func groundedNow(_ t: Double) -> Shot {
     let cursor = GroundedHand.cursor(t) ?? groundedFreeCursor(t)
-    if let hand = GroundedHand.hand(t), let state = groundedSwings[min(groundedSwings.count - 1, Int(t * dangleFPS))] {
+    if let hand = GroundedHand.hand(t), let state = groundedSwings[min(groundedSwings.count - 1, Int(t * fps))] {
         var shot = Shot(coat: groundedCoat)
         shot.catX = hand.x - scruffX
         let frameTop = hand.y - scruffDrop

@@ -148,25 +148,22 @@ struct DangleState {
     var frame: Int { DangleFrames.index(lean: lean, swing: swing) }
 }
 
-/// The video's frame rate, which the physics ticks at, as the app ticks at 30 a second.
-let dangleFPS = 30.0
-
-/// The app's physics, run once over the whole video a tick a frame, as the app runs it. Each pick-up starts it
+/// The app's physics, run once over the whole video a tick a frame. Each pick-up starts it
 /// afresh, as the app does. It starts early, on the last pick-up, so frame 0 is in the swing the end winds up.
 let dangleStates: [DangleState] = {
-    let pickUp = Int((DangleCue.pickUpAgain * dangleFPS).rounded())
-    let preRoll = Int(duration * dangleFPS) - pickUp
+    let pickUp = Int((DangleCue.pickUpAgain * fps).rounded())
+    let preRoll = Int(duration * fps) - pickUp
     func hand(_ n: Int) -> CGPoint {
-        let t = Double(n) / dangleFPS
+        let t = Double(n) / fps
         let p = DangleHand.at(t < 0 ? t + duration : t)
         // The app's physics has y pointing up.
         return CGPoint(x: p.x, y: -p.y)
     }
     var dangle = Dangle(hand: hand(-preRoll))
     var states: [DangleState] = []
-    for n in -preRoll..<Int(duration * dangleFPS) {
+    for n in -preRoll..<Int(duration * fps) {
         if n == pickUp { dangle = Dangle(hand: hand(n)) }
-        dangle.update(hand: hand(n), elapsed: 1 / dangleFPS)
+        dangle.update(hand: hand(n), elapsed: 1 / fps)
         let body = Double(dangle.bodyAngle)
         let limbs = Double(dangle.limbAngle)
         guard n >= 0 else { continue }
@@ -182,7 +179,7 @@ let dangleStates: [DangleState] = {
 }()
 
 func dangleState(_ t: Double) -> DangleState {
-    dangleStates[min(dangleStates.count - 1, max(0, Int((t * dangleFPS).rounded())))]
+    dangleStates[min(dangleStates.count - 1, max(0, Int((t * fps).rounded())))]
 }
 
 /// The camera on the swing: close, with the Dock in view. It follows the cursor halfway, so the swing shows.
@@ -287,12 +284,12 @@ func drawRods(_ t: Double, age: Double, fade: Double = 1, ctx: CGContext) {
     ctx.setAlpha(fade)
     ctx.setLineCap(.round)
     let trail = min(1, age)
-    let steps = Int(trail * dangleFPS)
+    let steps = Int(trail * fps)
     if steps > 1 {
         ctx.setLineWidth(3)
         for i in 1..<steps {
-            let a = rodWeights(t - Double(i) / dangleFPS).feet
-            let b = rodWeights(t - Double(i - 1) / dangleFPS).feet
+            let a = rodWeights(t - Double(i) / fps).feet
+            let b = rodWeights(t - Double(i - 1) / fps).feet
             ctx.setStrokeColor(rodColour.copy(alpha: 0.7 * (1 - Double(i) / Double(steps)))!)
             ctx.move(to: a)
             ctx.addLine(to: b)
