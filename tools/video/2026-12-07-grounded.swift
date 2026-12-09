@@ -342,7 +342,9 @@ func groundedOnTheDock(_ t: Double, x: Double, landed: Double, cursor: CGPoint) 
 /// Now, as the app is: held, falling or on the Dock.
 func groundedNow(_ t: Double) -> Shot {
     let cursor = GroundedHand.cursor(t) ?? groundedFreeCursor(t)
-    if let hand = GroundedHand.hand(t), let state = groundedSwings[min(groundedSwings.count - 1, Int(t * fps))] {
+    if let hand = GroundedHand.hand(t),
+        let state = groundedSwings[min(groundedSwings.count - 1, Int((t * fps).rounded()))]
+    {
         var shot = Shot(coat: groundedCoat)
         shot.catX = hand.x - scruffX
         let frameTop = hand.y - scruffDrop
