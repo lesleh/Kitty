@@ -147,9 +147,9 @@ func pounce(_ t: Double) -> Shot {
     }
     shot.shake = shake(t, Cue.landing, 26)
     shot.flash = t >= Cue.landing ? 0.35 * exp(-(t - Cue.landing) * 12) : 0
-    if t >= Cue.leap { shot.dust.append(Burst(at: CGPoint(x: home + 64, y: ground), age: t - Cue.leap, seed: 1)) }
+    if t >= Cue.leap { shot.add(Dust(at: CGPoint(x: home + 64, y: ground), age: t - Cue.leap, seed: 1)) }
     if t >= Cue.landing {
-        shot.dust.append(Burst(at: CGPoint(x: landedX + 64, y: ground), age: t - Cue.landing, seed: 2))
+        shot.add(Dust(at: CGPoint(x: landedX + 64, y: ground), age: t - Cue.landing, seed: 2))
     }
     return shot
 }
@@ -161,10 +161,10 @@ func zoomies(_ t: Double) -> Shot {
     shot.catX = -30 + 205 * u
     shot.pose = Pose(animation: "walk", frame: Int(u / 0.07) % 4)
     shot.camera = Camera(x: shot.catX + 64 + 25, zoom: 1.8)
-    shot.speedLines = true
+    shot.add(SpeedLines())
     for step in 0..<8 where u >= Double(step) * 0.28 {
         let start = Double(step) * 0.28
-        shot.dust.append(Burst(at: CGPoint(x: -30 + 205 * start + 40, y: ground), age: u - start, seed: 10 + step))
+        shot.add(Dust(at: CGPoint(x: -30 + 205 * start + 40, y: ground), age: u - start, seed: 10 + step))
     }
     return shot
 }

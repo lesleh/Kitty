@@ -347,8 +347,8 @@ func mouseScene(_ t: Double) -> Shot {
     shot.catX = cat.x
     shot.pose = cat.pose
     shot.camera = mouseCamera(t)
-    shot.behind = { ctx in drawHole(t, ctx: ctx) }
-    if let mouse = mouseFigure(t) { shot.inFront = { ctx in drawMouse(mouse, ctx: ctx) } }
+    shot.draw(.desktop) { ctx in drawHole(t, ctx: ctx) }
+    if let mouse = mouseFigure(t) { shot.draw(.front) { ctx in drawMouse(mouse, ctx: ctx) } }
 
     let cue = MouseCue.self
     // Every landing thuds: a punch in, a shake and a puff of dust. The last one, on the miss, hardest.
@@ -357,18 +357,18 @@ func mouseScene(_ t: Double) -> Shot {
         shot.camera.zoom += punch(t, landing, big ? 0.14 : 0.06)
         shot.shake += shake(t, landing, big ? 26 : 14)
         let x = big ? MouseSpot.lastLanding : MouseSpot.block
-        shot.dust.append(Burst(at: CGPoint(x: x + 64, y: ground), age: t - landing, seed: Int(landing * 10)))
+        shot.add(Dust(at: CGPoint(x: x + 64, y: ground), age: t - landing, seed: Int(landing * 10)))
     }
     // Every swat misses.
     for swat in cue.swats where t >= swat {
         let spot = CGPoint(x: MouseSpot.corner + 6, y: ground - 70)
-        shot.pops.append(Pop(text: "miss", at: spot, age: t - swat, size: 16, colour: CGColor(gray: 0.5, alpha: 1)))
+        shot.add(Pop(text: "miss", at: spot, age: t - swat, size: 16, colour: CGColor(gray: 0.5, alpha: 1)))
     }
     // The last leap in slow motion, with the lights down. They stay down through the sulk, and come back up
     // with the music.
     if t >= cue.slowMotion && t < cue.miss {
         shot.night = 0.3
-        shot.speedLines = true
+        shot.add(SpeedLines())
         shot.shake += ramp(t, cue.slowMotion, cue.miss, 0, 5, easeIn)
     } else if t >= cue.miss {
         shot.night = 0.35 * (1 - clamp01((t - cue.resume) / 0.3))

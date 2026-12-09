@@ -290,9 +290,9 @@ func panicScene(_ t: Double) -> Shot {
     shot.catX = cat.x
     shot.pose = cat.pose
     shot.camera = Camera(x: 158, zoom: 1.6, feet: 1350, below: 70)
-    shot.behind = { ctx in panicHole(t, ctx: ctx) }
-    if let mouse = panicMouse(t) { shot.inFront = { ctx in drawMouse(mouse, ctx: ctx) } }
-    shot.overlay = { ctx in
+    shot.draw(.desktop) { ctx in panicHole(t, ctx: ctx) }
+    if let mouse = panicMouse(t) { shot.draw(.front) { ctx in drawMouse(mouse, ctx: ctx) } }
+    shot.draw(.screen) { ctx in
         drawKeys(t, ctx: ctx)
         drawCounter(t, ctx: ctx)
     }
@@ -301,7 +301,7 @@ func panicScene(_ t: Double) -> Shot {
     if t >= cue.step4 {
         shot.camera.zoom += punch(t, cue.step4, 0.14)
         shot.shake += shake(t, cue.step4, 26)
-        shot.dust.append(Burst(at: CGPoint(x: panicLanding + 64, y: ground), age: t - cue.step4, seed: 140))
+        shot.add(Dust(at: CGPoint(x: panicLanding + 64, y: ground), age: t - cue.step4, seed: 140))
         shot.night = 0.35 * (1 - clamp01((t - cue.resume) / 0.3))
     }
     return shot

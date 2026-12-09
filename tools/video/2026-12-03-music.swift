@@ -340,7 +340,7 @@ func musicScene(_ t: Double) -> Shot {
         together(theme, t: t, shot: &shot)
     }
 
-    shot.overlay = { ctx in drawRoll(part, theme: theme, since: since, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawRoll(part, theme: theme, since: since, ctx: ctx) }
     return shot
 }
 
@@ -365,7 +365,7 @@ func together(_ theme: Double, t: Double, shot: inout Shot) {
         shot.flash = 0.6 * exp(-since * 8)
         shot.shake += shake(t, MusicCue.drop, 26)
         shot.camera.zoom += punch(t, MusicCue.drop, 0.2)
-        shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3)]
+        shot.add(Confetti(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3))
     }
     if t >= MusicVideo().length + loopCrashLead { loopCrash(t - MusicVideo().length, shot: &shot) }
 }
@@ -377,7 +377,7 @@ let loopCrashLead = -0.3
 /// start in the video's last moments, at negative `s`, and carry on over the loop without a jump.
 func loopCrash(_ s: Double, shot: inout Shot) {
     let burst = s - loopCrashLead
-    shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: burst, seed: 7)]
+    shot.add(Confetti(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: burst, seed: 7))
     shot.camera.zoom += punch(s + 0.05, 0, 0.12)
     shot.shake = shake(s + 0.05, 0, 22)
     guard s >= -0.12 else { return }

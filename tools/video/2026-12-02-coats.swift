@@ -60,7 +60,7 @@ func rowShot(_ pose: (Int, Double) -> Pose) -> Shot {
     shot.coat = cats[0].coat
     shot.catX = cats[0].x
     shot.pose = cats[0].pose
-    shot.others = Array(cats.dropFirst())
+    for cat in cats.dropFirst() { shot.add(cat) }
     shot.camera = rowCamera
     return shot
 }

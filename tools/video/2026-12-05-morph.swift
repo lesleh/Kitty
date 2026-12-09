@@ -453,13 +453,13 @@ func morphScene(_ t: Double) -> Shot {
     shot.pose = tick.pose
     shot.cursor = tick.cursor
     shot.camera = morphCamera
-    shot.behind = { ctx in
+    shot.draw(.desktop) { ctx in
         let screenBottom = morphScreenHeight - morphOrigin.y
         drawImage(morphDesktop, in: CGRect(x: 0, y: 0, width: 572, height: screenBottom), ctx: ctx)
         ctx.setFillColor(morphBezel)
         ctx.fill(CGRect(x: -100, y: screenBottom, width: 800, height: 100))
     }
-    shot.overlay = { ctx in drawMorphFootage(t, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawMorphFootage(t, ctx: ctx) }
     return shot
 }
 

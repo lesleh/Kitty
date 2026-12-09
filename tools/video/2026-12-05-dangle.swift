@@ -224,7 +224,7 @@ func dangleRewinding(_ t: Double) -> Shot {
     var shot = dangleHook(DangleCue.rewind - since * 8)
     shot.shake = 0
     shot.night = 0.25 * (0.5 + 0.5 * sin(since * 70))
-    shot.overlay = { ctx in drawRewind(age: since, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawRewind(age: since, ctx: ctx) }
     return shot
 }
 
@@ -253,7 +253,7 @@ func dangleFurniture(_ t: Double) -> Shot {
     shot.pose = Pose(
         animation: "drawn", eyes: .named("hunting"), lift: lift, sprite: "cat-\(dangleCoat.rawValue)-sit-0")
     let catX = shot.catX
-    shot.behind = { ctx in
+    shot.draw(.desktop) { ctx in
         ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
         ctx.fill(
             CGRect(
@@ -380,8 +380,8 @@ func danglePhysics(_ t: Double) -> Shot {
     shot.camera.below = 120
     let state = dangleState(t)
     // The rods stay on over the grid, so you can see their angles pick the frame that lights up.
-    shot.inFront = { ctx in drawRods(t, age: since - 0.25, ctx: ctx) }
-    shot.overlay = { ctx in drawFrameGrid(state: state, age: t - DangleCue.frames, ctx: ctx) }
+    shot.draw(.front) { ctx in drawRods(t, age: since - 0.25, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawFrameGrid(state: state, age: t - DangleCue.frames, ctx: ctx) }
     return shot
 }
 
@@ -389,7 +389,7 @@ func danglePhysics(_ t: Double) -> Shot {
 func dangleLifting(_ t: Double) -> Shot {
     var shot = hangingShot(t)
     let fade = 1 - clamp01((t - DangleCue.lift) / 0.3)
-    shot.inFront = { ctx in drawRods(t, age: t - DangleCue.physics - 0.25, fade: fade, ctx: ctx) }
+    shot.draw(.front) { ctx in drawRods(t, age: t - DangleCue.physics - 0.25, fade: fade, ctx: ctx) }
     let u = clamp01((t - DangleCue.lift) / 0.3)
     shot.camera.feet = lerp(gridFeet, 1350, easeInOut(u))
     shot.camera.below = 120

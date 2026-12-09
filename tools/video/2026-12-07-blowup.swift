@@ -256,10 +256,8 @@ func drawMessages(bounce: Double, badge: (at: Double, text: String)?, t: Double,
 func withCounter(_ shot: inout Shot, _ t: Double, headTop: Double) {
     guard t < BlowupCue.boom, let views = BlowupCue.views.last(where: { $0.at <= t })
     else { return }
-    let behind = shot.inFront
     let centre = CGPoint(x: home + 16 * spritePixel, y: min(628, headTop - 18))
-    shot.inFront = { ctx in
-        behind?(ctx)
+    shot.draw(.front) { ctx in
         drawTag("\(views.text) views", centre: centre, px: 1.6, age: t - views.at, ctx: ctx)
     }
 }
@@ -279,7 +277,7 @@ func withBar(_ shot: inout Shot, _ t: Double) {
     let flashing = t >= BlowupCue.boom && t < BlowupCue.drain
     let bounce = messagesBounce(t)
     let badge = t < BlowupCue.boom ? BlowupCue.badges.last(where: { $0.at <= t }) : nil
-    shot.behind = { ctx in
+    shot.draw(.desktop) { ctx in
         drawHeartBar(fill: fill, wobble: wobble, flashing: flashing, t: t, ctx: ctx)
         drawMessages(bounce: bounce, badge: badge, t: t, ctx: ctx)
     }
@@ -356,7 +354,7 @@ func waiting(_ t: Double) -> Shot {
         case ..<BlowupCue.pumpLands: .gaze(0, -1)
         default: .named("fed-up")
         }
-    shot.inFront = { ctx in drawPump(t, ctx: ctx) }
+    shot.draw(.front) { ctx in drawPump(t, ctx: ctx) }
     withCounter(&shot, t, headTop: sittingHeadTop)
     return shot
 }
@@ -374,7 +372,7 @@ func pumping(_ t: Double) -> Shot {
     let eyes = t < BlowupCue.frantic ? "fed-up" : "hunting"
     shot.pose = Pose(sprite: "cat-pump-\(eyes)-\(BlowupCue.pushed(t) ? 1 : 0)")
     // The pump is in his sprite, so only the hose is drawn here.
-    shot.inFront = { ctx in drawHose(to: home + 12 * spritePixel, ctx: ctx) }
+    shot.draw(.front) { ctx in drawHose(to: home + 12 * spritePixel, ctx: ctx) }
     withCounter(&shot, t, headTop: sittingHeadTop)
     return shot
 }
@@ -393,7 +391,7 @@ func climbing(_ t: Double) -> Shot {
     if t >= BlowupCue.snapBack {
         shot.pose = Pose(eyes: .named("hunting"), lift: hop(t - BlowupCue.snapBack, height: 3))
     }
-    shot.inFront = { ctx in drawPump(t, ctx: ctx) }
+    shot.draw(.front) { ctx in drawPump(t, ctx: ctx) }
     withCounter(&shot, t, headTop: sittingHeadTop)
     return shot
 }
@@ -408,7 +406,7 @@ func refreshing(_ t: Double) -> Shot {
     shot.pose.eyes = .gaze(0, 1)
     let tapping = BlowupCue.taps.contains { t - $0 >= 0 && t - $0 < 0.06 }
     for at in BlowupCue.taps { shot.camera.zoom += punch(t, at, 0.04) }
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawPump(t, ctx: ctx)
         drawSprite("cat-phone-\(tapping ? 1 : 0)", x: home, y: ground - 32 * spritePixel, ctx: ctx)
     }
@@ -444,7 +442,7 @@ func inflating(_ t: Double) -> Shot {
     // The shake goes from a shiver to a rattle, in whole sprite pixels.
     let jitter = (sin(t * 90) * (0.4 + 1.4 * u)).rounded() * spritePixel
     let phone = phoneSpot(t)
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawPump(t, ctx: ctx)
         drawSprite("blowup-phone", x: phone.x, y: phone.y, ctx: ctx)
         // The shadow shrinks as he floats up.
@@ -504,7 +502,7 @@ func scattered(_ t: Double) -> Shot {
     shot.flash = 0.7 * exp(-since * 8)
     shot.night = 0.3 * (1 - clamp01(since / 0.15))
     let phone = phoneSpot(t)
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawPump(t, ctx: ctx)
         drawSprite("blowup-phone", x: phone.x, y: phone.y, ctx: ctx)
         drawScattered(t, ctx: ctx)

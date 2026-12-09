@@ -306,8 +306,8 @@ func vfxOpening(_ t: Double) -> Shot {
     let age = min(t, VfxCue.freeze) + VfxCue.openingAge
     withJuice(&shot, t + VfxCue.openingAge, boom: 0)
     shot.night = 0.3 * (1 - clamp01(age / 0.15))
-    shot.inFront = { ctx in drawBurst(age: age, ctx: ctx) }
-    if t >= VfxCue.freeze { shot.overlay = { ctx in drawRewind(t, paused: true, ctx: ctx) } }
+    shot.draw(.front) { ctx in drawBurst(age: age, ctx: ctx) }
+    if t >= VfxCue.freeze { shot.draw(.screen) { ctx in drawRewind(t, paused: true, ctx: ctx) } }
     return shot
 }
 
@@ -317,12 +317,12 @@ func vfxRewinding(_ t: Double) -> Shot {
     let start = VfxCue.freeze + VfxCue.openingAge
     if t < VfxCue.deflate {
         let age = start * (1 - easeInOut(clamp01((t - VfxCue.rewind) / (VfxCue.deflate - VfxCue.rewind))))
-        shot.inFront = { ctx in drawBurst(age: age, ctx: ctx) }
+        shot.draw(.front) { ctx in drawBurst(age: age, ctx: ctx) }
     } else {
         let bt = BlowupCue.boom - (t - VfxCue.deflate) - 0.001
-        shot.inFront = { ctx in drawInflated(bt, ctx: ctx) }
+        shot.draw(.front) { ctx in drawInflated(bt, ctx: ctx) }
     }
-    shot.overlay = { ctx in drawRewind(t, paused: false, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawRewind(t, paused: false, ctx: ctx) }
     return shot
 }
 
@@ -348,7 +348,7 @@ func vfxCutOut(_ t: Double) -> Shot {
         default: 1 - easeInOut(clamp01((t - VfxCue.together) / 0.25))
         }
     let grid = (t - VfxCue.grid) < 0.08 ? 1.6 : 1
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawWhole(apart: apart, lit: { countGlow(t, row: $0) }, ctx: ctx)
         drawGrid(alpha: grid * (1 - apart), ctx: ctx)
     }
@@ -366,7 +366,7 @@ func vfxInflating(_ t: Double) -> Shot {
     let step = VfxCue.steps.filter { $0 <= t }.count
     if let last = VfxCue.steps.last(where: { $0 <= t }) { shot.camera.zoom += punch(t, last, 0.03) }
     let bt = stepTime(step)
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawWhole(alpha: 0.3, ctx: ctx)
         drawInflated(bt, ctx: ctx)
         drawFrames(bt, alpha: 1, ctx: ctx)
@@ -389,7 +389,7 @@ func vfxRattling(_ t: Double) -> Shot {
     shot.camera.zoom += ramp(t, VfxCue.rattleFast, Music.drop, 0, 0.12, easeIn)
     shot.shake = t >= VfxCue.rattleFast ? ramp(t, VfxCue.rattleFast, Music.drop, 0, 6, easeIn) : 0
     shot.night = 0.3 * clamp01((t - VfxCue.rattleFast) / 0.2)
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawInflated(BlowupCue.boom, liftAt: liftAt, jitter: jitter, ctx: ctx)
         drawRuler(jitter: jitter, alpha: 1, ctx: ctx)
     }
@@ -412,7 +412,7 @@ func vfxArcs(_ t: Double) -> Shot {
     }
     let marks = t >= VfxCue.landings ? t - VfxCue.landings : -1
     let blink = t >= VfxCue.lumpy && Int((t - VfxCue.lumpy) / 0.25) % 2 == 0
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawLandingMarks(since: marks, alpha: 1, blink: blink, ctx: ctx)
         drawArcs(age: age, alpha: 1, ctx: ctx)
         drawBurst(age: age, ctx: ctx)
@@ -432,9 +432,9 @@ func vfxJuice(_ t: Double) -> Shot {
         let bt = BlowupCue.boom + max(-0.5, age)
         let u = clamp01((bt - BlowupCue.inflate) / (BlowupCue.boom - BlowupCue.inflate))
         let jitter = (sin(t * 90) * (0.4 + 1.4 * u)).rounded()
-        shot.inFront = { ctx in drawInflated(bt, jitter: level >= 3 ? jitter : 0, ctx: ctx) }
+        shot.draw(.front) { ctx in drawInflated(bt, jitter: level >= 3 ? jitter : 0, ctx: ctx) }
     } else {
-        shot.inFront = { ctx in drawBurst(age: age, ctx: ctx) }
+        shot.draw(.front) { ctx in drawBurst(age: age, ctx: ctx) }
     }
     return shot
 }
@@ -444,7 +444,7 @@ func vfxRebuilding(_ t: Double) -> Shot {
     var shot = vfxShot()
     let rebuildAge = BlowupCue.rebuild - BlowupCue.boom
     let age = max(rebuildAge - 0.01, rebuildAge + (t - VfxCue.rebuildFrom) / VfxCue.rebuildSlowdown)
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawBurst(age: age, ctx: ctx)
         drawScanLine(age: age, alpha: 1, ctx: ctx)
     }
@@ -466,21 +466,21 @@ func vfxEverything(_ t: Double) -> Shot {
             * (1 - clamp01((t - VfxCue.boom) / 0.15))
     }
     if t < BlowupCue.inflate + VfxCue.shift {
-        shot.inFront = { ctx in
+        shot.draw(.front) { ctx in
             drawWhole(ctx: ctx)
             drawGrid(alpha: overlays, ctx: ctx)
         }
     } else if t < VfxCue.boom {
         let u = clamp01((bt - BlowupCue.inflate) / (BlowupCue.boom - BlowupCue.inflate))
         let jitter = (sin(t * 90) * (0.4 + 1.4 * u)).rounded()
-        shot.inFront = { ctx in
+        shot.draw(.front) { ctx in
             drawLandingMarks(since: 1, alpha: overlays, blink: false, ctx: ctx)
             drawInflated(bt, jitter: jitter, ctx: ctx)
             drawFrames(bt, alpha: overlays, ctx: ctx)
             drawRuler(jitter: jitter, alpha: overlays, ctx: ctx)
         }
     } else if t < VfxCue.whole {
-        shot.inFront = { ctx in
+        shot.draw(.front) { ctx in
             drawLandingMarks(since: 1, alpha: overlays, blink: false, ctx: ctx)
             drawArcs(age: age, alpha: overlays, ctx: ctx)
             drawBurst(age: age, ctx: ctx)
@@ -497,7 +497,7 @@ func vfxEverything(_ t: Double) -> Shot {
         let jitter = (sin(t * 90) * (0.4 + 1.4 * u)).rounded()
         withJuice(&shot, t, boom: VfxCue.length)
         shot.night = 0.3 * clamp01((t - VfxCue.reinflate) / 0.2)
-        shot.inFront = { ctx in drawInflated(bt, jitter: jitter, ctx: ctx) }
+        shot.draw(.front) { ctx in drawInflated(bt, jitter: jitter, ctx: ctx) }
     }
     return shot
 }

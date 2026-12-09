@@ -237,7 +237,7 @@ func roast(_ t: Double) -> Shot {
     // The head, the body and the tail, each from above.
     let arrows = [(spot(6, 6), spot(9, 15)), (spot(22, 7), spot(22, 17)), (spot(33, 12), spot(30, 22))]
     for at in GlowupCue.arrows { shot.camera.zoom += punch(t, at, 0.04) }
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawMarkerCircle(age: t - GlowupCue.circle, ctx: ctx)
         for ((from, to), at) in zip(arrows, GlowupCue.arrows) {
             drawMarkerArrow(from: from, to: to, age: t - at, ctx: ctx)
@@ -278,13 +278,13 @@ func deleting(_ t: Double) -> Shot {
         shot.pose = beforePose
         if t >= GlowupCue.dragFrom {
             let end = t < GlowupCue.dragTo ? shot.cursor! : far
-            shot.inFront = { ctx in drawSelection(from: corner, to: end, t: t, ctx: ctx) }
+            shot.draw(.front) { ctx in drawSelection(from: corner, to: end, t: t, ctx: ctx) }
         }
     } else {
         shot.catHidden = true
         shot.shake = shake(t, GlowupCue.delete, 18)
         shot.flash = 0.3 * exp(-(t - GlowupCue.delete) * 12)
-        shot.inFront = { ctx in drawCrumble(age: t - GlowupCue.delete, ctx: ctx) }
+        shot.draw(.front) { ctx in drawCrumble(age: t - GlowupCue.delete, ctx: ctx) }
     }
     return shot
 }
@@ -296,10 +296,10 @@ func rebuilding(_ t: Double) -> Shot {
     let landed = GlowupCue.shapes[stage]
     shot.pose = Pose(animation: "drawn", sprite: "cat-build-\(stage)")
     shot.camera.zoom = 2.4 + punch(t, landed, 0.07) + ramp(t, GlowupCue.shapes[0], GlowupCue.breathing, 0, 0.25)
-    shot.dust = [Burst(at: spot(buildSpots[stage].0, 31.5), age: t - landed, seed: stage)]
-    if t >= GlowupCue.face {
+    if t < GlowupCue.face {
+        shot.add(Dust(at: spot(buildSpots[stage].0, 31.5), age: t - landed, seed: stage))
+    } else {
         shot.pose.sprite = "cat-build-6"
-        shot.dust = []
         shot.flash = 0.25 * exp(-(t - GlowupCue.face) * 12)
         shot.camera.zoom += punch(t, GlowupCue.face, 0.1)
     }
@@ -343,34 +343,33 @@ func verdict(_ t: Double) -> Shot {
         shot.flash += 0.2 * exp(-(t - GlowupCue.coats[swap]) * 14)
         shot.camera.zoom += punch(t, GlowupCue.coats[swap], 0.06)
     }
-    shot.inFront = { ctx in drawLimpConfetti(age: since - 0.15, ctx: ctx) }
+    shot.draw(.front) { ctx in drawLimpConfetti(age: since - 0.15, ctx: ctx) }
     return shot
 }
 
 /// 18 to 20 s. Before and after side by side, then a rewind back to the old pose for the loop.
 func sideBySide(_ t: Double) -> Shot {
     var shot = Shot()
-    shot.pose = Pose(animation: "sleep", frame: breathFrame(t, since: GlowupCue.breathing))
-    shot.others = [RowCat(coat: .ginger, x: beforeX, pose: beforePose)]
-    shot.camera = sideCamera
-    shot.camera.zoom += punch(t, GlowupCue.sideBySide, 0.08)
-    let labelY = 662.0
-    shot.inFront = { ctx in
-        let at = GlowupCue.sideBySide
-        drawTag("before", centre: CGPoint(x: beforeX + 72, y: labelY), px: 1.6, age: t - at, ctx: ctx)
-        drawTag("after", centre: CGPoint(x: home + 64, y: labelY), px: 1.6, age: t - at - 0.25, ctx: ctx)
-    }
-    if t >= GlowupCue.rewind {
+    if t < GlowupCue.rewind {
+        shot.pose = Pose(animation: "sleep", frame: breathFrame(t, since: GlowupCue.breathing))
+        shot.add(RowCat(coat: .ginger, x: beforeX, pose: beforePose))
+        shot.camera = sideCamera
+        shot.camera.zoom += punch(t, GlowupCue.sideBySide, 0.08)
+        let labelY = 662.0
+        shot.draw(.front) { ctx in
+            let at = GlowupCue.sideBySide
+            drawTag("before", centre: CGPoint(x: beforeX + 72, y: labelY), px: 1.6, age: t - at, ctx: ctx)
+            drawTag("after", centre: CGPoint(x: home + 64, y: labelY), px: 1.6, age: t - at - 0.25, ctx: ctx)
+        }
+    } else {
         let since = t - GlowupCue.rewind
         let u = clamp01(since / (duration - GlowupCue.rewind))
-        shot.others = []
         shot.pose = beforePose
-        shot.inFront = nil
         shot.camera = Camera(
             x: lerp(sideCamera.x, opening.x, easeInOut(u)), zoom: lerp(sideCamera.zoom, opening.zoom, easeInOut(u)),
             feet: opening.feet, below: opening.below)
         shot.night = 0.25 * (0.5 + 0.5 * sin(since * 70))
-        shot.overlay = { ctx in drawRewind(age: since, ctx: ctx) }
+        shot.draw(.screen) { ctx in drawRewind(age: since, ctx: ctx) }
     }
     return shot
 }
