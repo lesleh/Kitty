@@ -9,6 +9,19 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat plays squash with a ball of yarn against the edge of the screen, and swats it in mid-air on the drop.
+struct YarnVideo: Video {
+    let name = "yarn"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { yarnScene(t) }
+    var captions: [(Double, String)] { yarnCaptions }
+    var pixelCaptions: PixelCaptions? { yarnPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.yarn() }
+    #endif
+}
+
 /// When things happen in the yarn video. A release from the cursor starts a new game in the app, so the
 /// cat gets bored after the second game's third bat.
 enum YarnCue {
@@ -209,6 +222,23 @@ func move(_ ball: inout YarnBall, by time: Double, at t: Double, events: inout [
 
 #if PICTURE
 
+/// The ball of yarn, drawn in front of the cat.
+extension YarnBall: Layer {
+    var depth: Depth { .front }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawYarn(self, ctx: ctx) }
+}
+
+/// The ball of yarn, its threads turned by how far it has rolled, with a ground shadow while it is down.
+func drawYarn(_ ball: YarnBall, ctx: CGContext) {
+    let p = spritePixel
+    if ball.height == 0 {
+        ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
+        ctx.fill(CGRect(x: ball.x - 20 + 2 * p, y: ground - p, width: 6 * p, height: p))
+    }
+    let turned = Int((ball.rolled / p).rounded(.down))
+    drawSprite("toy-yarn-\(((turned % 4) + 4) % 4)", x: ball.x - 20, y: ground - p - 40 - ball.height, ctx: ctx)
+}
+
 /// The ball's whole flight, from the app's own physics in shared.swift.
 let flight = flyYarn()
 
@@ -383,7 +413,7 @@ func yarnCamera(_ t: Double, catX: Double) -> Camera {
 func yarnScene(_ t: Double) -> Shot {
     var shot = Shot()
     let ball = flight.ball(at: t)
-    shot.yarn = ball
+    shot.add(ball)
     let cat = yarnCat(t, ball: ball)
     shot.catX = cat.x
     shot.pose = cat.pose
@@ -400,11 +430,11 @@ func yarnScene(_ t: Double) -> Shot {
         // Up and to the left of the ball, above the cat's head and inside the left edge of the screen.
         let ball = middle(of: flight.ball(at: at))
         let spot = CGPoint(x: max(ball.x - 30, big ? 34 : 22), y: ball.y - (big ? 40 : 60))
-        shot.pops.append(Pop(text: "x\(n + 1)", at: spot, age: t - at, size: big ? 34 : 20))
+        shot.add(Pop(text: "x\(n + 1)", at: spot, age: t - at, size: big ? 34 : 20))
     }
     if t >= YarnCue.whiff {
         let spot = CGPoint(x: standing(at: YarnCue.whiff) - 30, y: ground - 20)
-        shot.pops.append(
+        shot.add(
             Pop(text: "miss", at: spot, age: t - YarnCue.whiff, size: 16, colour: CGColor(gray: 0.5, alpha: 1)))
     }
     // The breakdown dims the lights and shakes harder towards the drop.
@@ -413,10 +443,10 @@ func yarnScene(_ t: Double) -> Shot {
         shot.shake += ramp(t, YarnCue.slowMotion, YarnCue.airSwat, 0, 6, easeIn)
     } else if t >= YarnCue.airSwat {
         shot.night = 0.4 * (1 - clamp01((t - YarnCue.airSwat) / 0.15))
-        shot.confetti = [Burst(at: middle(of: flight.ball(at: YarnCue.airSwat)), age: t - YarnCue.airSwat, seed: 7)]
+        shot.add(Confetti(at: middle(of: flight.ball(at: YarnCue.airSwat)), age: t - YarnCue.airSwat, seed: 7))
     }
     if t >= 14.35 {
-        shot.dust.append(Burst(at: CGPoint(x: standing(at: YarnCue.airSwat) + 64, y: ground), age: t - 14.35, seed: 8))
+        shot.add(Dust(at: CGPoint(x: standing(at: YarnCue.airSwat) + 64, y: ground), age: t - 14.35, seed: 8))
     }
     return shot
 }

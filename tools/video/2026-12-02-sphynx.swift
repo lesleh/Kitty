@@ -9,6 +9,18 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A guessing game: a mystery cat changes shape one clue at a time, and turns out to be the Sphynx.
+struct SphynxVideo: Video {
+    let name = "sphynx"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { sphynxScene(t) }
+    var captions: [(Double, String)] { sphynxCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.sphynx() }
+    #endif
+}
+
 /// When things happen in the Sphynx video.
 enum SphynxCue {
     /// The mystery cat swats the cursor on the first frame.
@@ -36,6 +48,25 @@ enum SphynxCue {
 // MARK: - Picture
 
 #if PICTURE
+
+/// Snow drifting down round the main cat, `age` seconds after it started.
+struct Frost: Layer {
+    let age: Double
+    var depth: Depth { .front }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawFrost(catX: shot.catX, age: age, ctx: ctx) }
+}
+
+/// Snow drifting down round the cat, in sprite-sized pixels, fading in.
+func drawFrost(catX: Double, age: Double, ctx: CGContext) {
+    let snap = { (v: Double) in (v / spritePixel).rounded() * spritePixel }
+    ctx.setFillColor(CGColor(gray: 1, alpha: 0.85 * clamp01(age / 0.3)))
+    for i in 0..<18 {
+        let fall = (age * (40 + 40 * hash(i + 300)) + 200 * hash(i + 400)).truncatingRemainder(dividingBy: 200)
+        let x = catX - 20 + 170 * hash(i + 500) + 6 * sin(age * 3 + Double(i))
+        let size = hash(i + 600) > 0.7 ? spritePixel * 2 : spritePixel
+        ctx.fill(CGRect(x: snap(x), y: snap(ground - 210 + fall), width: size, height: size))
+    }
+}
 
 /// The silhouette's sprite as the clues go by: the ginger's shape, then bigger ears, then a thinner tail,
 /// then the Sphynx's own. The stages have the sitting frames with the tail at rest, up and down.
@@ -88,7 +119,7 @@ func coldClue(_ t: Double) -> Shot {
     var shot = Shot()
     shot.mystery = true
     shot.pose = Pose(eyes: .gaze(0, -1), offsetX: Int(t * 24) % 2, sprite: "cat-sphynx-sit-0")
-    shot.frost = t - SphynxCue.clues[2]
+    shot.add(Frost(age: t - SphynxCue.clues[2]))
     shot.night = 0.18
     shot.camera.zoom = 2.6 + punch(t, SphynxCue.clues[2], 0.08)
     return shot
@@ -141,7 +172,7 @@ func reveal(_ t: Double) -> Shot {
     shot.night = 0.55 * (1 - clamp01(since / 0.15))
     shot.shake = shake(t, SphynxCue.reveal, 26)
     shot.camera.zoom = 2.5 + punch(t, SphynxCue.reveal, 0.2)
-    shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3)]
+    shot.add(Confetti(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3))
     return shot
 }
 

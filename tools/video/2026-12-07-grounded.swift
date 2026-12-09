@@ -14,6 +14,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat no longer floats in mid-air: let go, he falls back onto the Dock. He is dragged against the
+/// Dock's end, shuffles over as it shrinks, and is dropped from the top of the screen on the drop.
+struct GroundedVideo: Video {
+    let name = "grounded"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { groundedScene(t) }
+    var captions: [(Double, String)] { groundedCaptions }
+    var pixelCaptions: PixelCaptions? { groundedPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.grounded() }
+    #endif
+}
+
 /// When things happen in the grounded video.
 enum GroundedCue {
     /// He lands from the fall that frame 0 is in the middle of.
@@ -209,8 +223,8 @@ enum GroundedHand {
 let groundedSwings: [DangleState?] = {
     var states: [DangleState?] = []
     var dangle: Dangle?
-    for n in 0..<Int(duration * dangleFPS) {
-        let t = Double(n) / dangleFPS
+    for n in 0..<Int(duration * fps) {
+        let t = Double(n) / fps
         guard let hand = GroundedHand.hand(t) else {
             dangle = nil
             states.append(nil)
@@ -218,7 +232,7 @@ let groundedSwings: [DangleState?] = {
         }
         let up = CGPoint(x: hand.x, y: -hand.y)
         if dangle == nil { dangle = Dangle(hand: up) }
-        dangle?.update(hand: up, elapsed: 1 / dangleFPS)
+        dangle?.update(hand: up, elapsed: 1 / fps)
         let body = Double(dangle!.bodyAngle)
         let limbs = Double(dangle!.limbAngle)
         func step(_ angle: Double, _ size: Double, _ most: Int) -> Int {
@@ -314,12 +328,10 @@ func groundedOnTheDock(_ t: Double, x: Double, landed: Double, cursor: CGPoint) 
             shot.pose = Pose(animation: "swat-right", frame: frame)
         }
     }
-    shot.dust =
-        since < 0.5
-        ? [
-            Burst(at: CGPoint(x: x + 30, y: ground), age: since, seed: 3),
-            Burst(at: CGPoint(x: x + 98, y: ground), age: since, seed: 7),
-        ] : []
+    if since < 0.5 {
+        shot.add(Dust(at: CGPoint(x: x + 30, y: ground), age: since, seed: 3))
+        shot.add(Dust(at: CGPoint(x: x + 98, y: ground), age: since, seed: 7))
+    }
     shot.shake = shake(t, landed, landed == GroundedCue.drop ? 30 : 16) + shake(t, GroundedCue.grudge, 22)
     shot.camera = groundedCamera(catX: shot.catX, height: 0)
     shot.camera.zoom += punch(t, landed, landed == GroundedCue.drop ? 0.25 : 0.12) + punch(t, GroundedCue.grudge, 0.12)
@@ -330,7 +342,9 @@ func groundedOnTheDock(_ t: Double, x: Double, landed: Double, cursor: CGPoint) 
 /// Now, as the app is: held, falling or on the Dock.
 func groundedNow(_ t: Double) -> Shot {
     let cursor = GroundedHand.cursor(t) ?? groundedFreeCursor(t)
-    if let hand = GroundedHand.hand(t), let state = groundedSwings[min(groundedSwings.count - 1, Int(t * dangleFPS))] {
+    if let hand = GroundedHand.hand(t),
+        let state = groundedSwings[min(groundedSwings.count - 1, Int((t * fps).rounded()))]
+    {
         var shot = Shot(coat: groundedCoat)
         shot.catX = hand.x - scruffX
         let frameTop = hand.y - scruffDrop
@@ -355,7 +369,7 @@ func groundedNow(_ t: Double) -> Shot {
         shot.cursor = cursor
         clicks([fall.from], at: cursor, t, into: &shot)
         shot.camera = groundedCamera(catX: fall.x, height: height)
-        shot.behind = { ctx in fallShadow(catX: fall.x, height: height, ctx: ctx) }
+        shot.draw(.desktop) { ctx in fallShadow(catX: fall.x, height: height, ctx: ctx) }
         return shot
     }
     return groundedOnTheDock(t, x: fall.x, landed: fall.lands, cursor: cursor)
@@ -367,7 +381,7 @@ func groundedRewinding(_ t: Double) -> Shot {
     var shot = groundedNow(GroundedCue.rewind - since * 5)
     shot.shake = 0
     shot.night = 0.25 * (0.5 + 0.5 * sin(since * 70))
-    shot.overlay = { ctx in drawRewind(age: since, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawRewind(age: since, ctx: ctx) }
     return shot
 }
 
@@ -392,7 +406,7 @@ func groundedFloating(_ t: Double) -> Shot {
     // The app's sitting frame, with its shadow drawn in the window's bottom row, so the shadow floats with it.
     let gaze = eyes(lookingAt: CGPoint(x: cursor.x, y: cursor.y + floatLift * spritePixel), catX: groundedHome)
     shot.pose = Pose(animation: "drawn", eyes: gaze, lift: floatLift, sprite: "cat-\(groundedCoat.rawValue)-sit-0")
-    shot.behind = { ctx in
+    shot.draw(.desktop) { ctx in
         ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
         ctx.fill(
             CGRect(
@@ -417,11 +431,8 @@ func groundedScene(_ t: Double) -> Shot {
     // The hush: lights down while he is held high, then a flash as he lands on the drop.
     if t >= Music.breakdown && t < GroundedCue.drop { shot.night = 0.45 * clamp01((t - Music.breakdown) / 0.2) }
     if t >= GroundedCue.drop { shot.flash = max(shot.flash, 0.7 * exp(-(t - GroundedCue.drop) * 8)) }
-    let behind = shot.behind
-    shot.behind = { ctx in
-        GroundedDock.draw(t, ctx: ctx)
-        behind?(ctx)
-    }
+    // The Dock goes under everything else on the desktop.
+    shot.layers.insert(Drawing(depth: .desktop) { ctx in GroundedDock.draw(t, ctx: ctx) }, at: 0)
     return shot
 }
 
