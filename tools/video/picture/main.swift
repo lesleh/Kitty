@@ -286,6 +286,8 @@ struct Shot {
     var shake = 0.0
     var flash = 0.0
     var night = 0.0
+    /// How a filmed shot is shot, with depth of field and a grade, as film.swift draws it. Nil draws it flat.
+    var look: Look? = nil
     /// Everything else, such as dust, confetti and a video's own drawing.
     var layers: [any Layer] = []
 
@@ -746,7 +748,12 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     ctx.saveGState()
     ctx.translateBy(x: 0, y: height)
     ctx.scaleBy(x: 1, y: -1)
-    drawFrame(video.scene(t), t: t, desktop: desktop, screen: screen, ctx: ctx)
+    let shot = video.scene(t)
+    if let look = shot.look {
+        film(shot, look: look, t: t, desktop: desktop, screen: screen, ctx: ctx)
+    } else {
+        drawFrame(shot, t: t, desktop: desktop, screen: screen, ctx: ctx)
+    }
     if let pixelCaptions {
         pixelCaptions.draw(t, ctx: ctx)
     } else if let caption = laidCaptions.last(where: { $0.0 <= t }) {
