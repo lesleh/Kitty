@@ -184,12 +184,15 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `<date>-<video>.swift` | One video: the moments its picture and sound share, its scenes and captions (built with `-D PICTURE`), and its sound effects (built with `-D SOUND`) |
 | `picture/main.swift` | Draws every frame of a video from its scenes: the desktop, the cats, the cursor, the captions and the camera moves |
 | `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. New videos use them by default, starting with the yarn video. The cursor, coats, sphynx and music videos keep plain white boxes |
+| `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look` |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
+| `sound/orchestra.swift` | Plays recorded instruments from the VSCO 2 Community Edition sample library at any pitch, and puts them in a hall with a reverb |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
 | `stages/blowup.py` | Draws the heart eyes, the bike pump and the phone for the blowup video. Only for the video, like `stages/main.py` |
 | `stages/door.py` | Draws the door for the made video, from shut to wide open, with a clear doorway for the code. Only for the video, like `stages/main.py` |
+| `stages/lonely.py` | Draws the sad eyes, the frown, ginger lying awake and the rain cloud for the lonely video. Only for the video, like `stages/main.py` |
 | `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |
