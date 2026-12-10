@@ -184,7 +184,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `<date>-<video>.swift` | One video: the moments its picture and sound share, its scenes and captions (built with `-D PICTURE`), and its sound effects (built with `-D SOUND`) |
 | `picture/main.swift` | Draws every frame of a video from its scenes: the desktop, the cats, the cursor, the captions and the camera moves |
 | `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. New videos use them by default, starting with the yarn video. The cursor, coats, sphynx and music videos keep plain white boxes |
-| `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look` |
+| `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look`. A `Look` can also turn the frame into a Game Boy screen, in 4 dithered greens on an LCD grid, outside a circle that keeps the colour |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `sound/orchestra.swift` | Plays recorded instruments from the VSCO 2 Community Edition sample library at any pitch, and puts them in a hall with a reverb |
 | `sound/band.swift` | The theme played by a pop band of recorded instruments, with the same notes, form, hush and drop as the chiptune, so any video can use it |

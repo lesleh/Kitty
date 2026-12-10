@@ -66,6 +66,27 @@ struct Look {
     var backgroundStreak = 0.0
     /// How far the dark edges close in: 1 is the usual, 2 is tight around the middle.
     var vignette = 1.0
+    /// The frame as a Game Boy's screen, outside a circle that keeps the colour. Nil keeps it all in colour.
+    var gameBoy: GameBoy? = nil
+}
+
+/// A Game Boy's screen over the frame: 6-pixel blocks in 4 greens, about the Game Boy's 160 pixels across, with a
+/// faint grid between them like its screen. Inside a circle of `clear` video pixels round `centre`, the frame keeps
+/// its colour, with a pale ring at the edge.
+struct GameBoy {
+    var centre = CGPoint.zero
+    var clear = 0.0
+    /// Video pixels to a block.
+    static let block = 6
+    /// Darkest first, as RGB: the BGB emulator's greens, which have more contrast than the original screen's.
+    static let greens: [(UInt8, UInt8, UInt8)] = [(8, 24, 32), (52, 104, 86), (136, 192, 112), (224, 248, 208)]
+    /// For sprites: the brightness, from 0 to 1, where each green after the first starts. Flat, with no dither,
+    /// so outlines stay dark and fur and cream keep their own shades.
+    static let spriteSteps = [0.22, 0.5, 0.86]
+    /// A 4 by 4 ordered dither, so the background's shades become even patterns rather than blotches.
+    static let bayer: [[Double]] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map {
+        $0.map { ($0 + 0.5) / 16 }
+    }
 }
 
 // MARK: - Editing
@@ -246,6 +267,15 @@ func film(_ shot: Shot, look: Look, t: Double, desktop: CGImage, screen: CGSize,
         frame, toBitmap: ctx.data!, rowBytes: videoWidth * 4,
         bounds: CGRect(x: 0, y: 0, width: videoWidth, height: videoHeight), format: .RGBA8, colorSpace: filmSpace)
 
+    if let gameBoy = look.gameBoy {
+        // Where the sprites are, so they get flat shades and the background gets the dither.
+        var sprites = [UInt8](repeating: 0, count: videoWidth * videoHeight * 4)
+        filmContext.render(
+            cats, toBitmap: &sprites, rowBytes: videoWidth * 4,
+            bounds: CGRect(x: 0, y: 0, width: videoWidth, height: videoHeight), format: .RGBA8, colorSpace: filmSpace)
+        applyGameBoy(gameBoy, to: ctx, sprites: sprites)
+    }
+
     let full = CGRect(x: 0, y: 0, width: width, height: height)
     let centre = CGPoint(x: width / 2, y: height / 2)
     ctx.drawRadialGradient(
@@ -256,6 +286,82 @@ func film(_ shot: Shot, look: Look, t: Double, desktop: CGImage, screen: CGSize,
         ctx.fill(full)
     }
     for layer in shot.layers where layer.depth == .screen { layer.draw(in: shot, t: t, ctx: ctx) }
+}
+
+/// Turns the frame in `ctx`'s bitmap, whose first row is the top of the frame, into a Game Boy's screen. Each block
+/// takes its average brightness. A block mostly covered by `sprites`, a frame of the cats layer, gets a flat green;
+/// the background is dithered, a shade darker than the sprites, so they stand out.
+func applyGameBoy(_ gameBoy: GameBoy, to ctx: CGContext, sprites: [UInt8]) {
+    let pixels = ctx.data!.assumingMemoryBound(to: UInt8.self)
+    let size = GameBoy.block
+    let greens = GameBoy.greens
+    let across = (videoWidth + size - 1) / size
+    let down = (videoHeight + size - 1) / size
+    // Each block's average brightness, and whether sprites cover most of it.
+    var brightness = [Double](repeating: 0, count: across * down)
+    var sprite = [Bool](repeating: false, count: across * down)
+    for row in 0..<down {
+        for column in 0..<across {
+            let rows = row * size..<min(row * size + size, videoHeight)
+            let columns = column * size..<min(column * size + size, videoWidth)
+            var total = 0
+            var cover = 0
+            for y in rows {
+                for x in columns {
+                    let i = (y * videoWidth + x) * 4
+                    total += 54 * Int(pixels[i]) + 183 * Int(pixels[i + 1]) + 19 * Int(pixels[i + 2])
+                    cover += Int(sprites[i + 3])
+                }
+            }
+            let count = rows.count * columns.count
+            brightness[row * across + column] = Double(total) / Double(256 * 255 * count)
+            sprite[row * across + column] = cover > 128 * count
+        }
+    }
+    for row in 0..<down {
+        for column in 0..<across {
+            let rows = row * size..<min(row * size + size, videoHeight)
+            let columns = column * size..<min(column * size + size, videoWidth)
+            let distance = hypot(
+                Double(column * size + size / 2) - gameBoy.centre.x, Double(row * size + size / 2) - gameBoy.centre.y)
+            if gameBoy.clear > 0 && distance < gameBoy.clear { continue }
+            var level = 3
+            if gameBoy.clear <= 0 || distance >= gameBoy.clear + Double(2 * size) {
+                if sprite[row * across + column] {
+                    level = GameBoy.spriteSteps.filter { brightness[row * across + column] >= $0 }.count
+                } else {
+                    // The background's brightness smoothed over the blocks round it, so ripples do not speckle.
+                    var sum = 0.0
+                    var n = 0.0
+                    for r in max(0, row - 2)...min(down - 1, row + 2) {
+                        for c in max(0, column - 2)...min(across - 1, column + 2) where !sprite[r * across + c] {
+                            sum += brightness[r * across + c]
+                            n += 1
+                        }
+                    }
+                    let v = clamp01(1.1 * sum / n - 0.12) * 3
+                    let threshold = GameBoy.bayer[row % 4][column % 4]
+                    level = min(3, Int(v) + (v - v.rounded(.down) > threshold ? 1 : 0))
+                }
+            }
+            // The last row and column of each block are a shade darker, for the screen's grid.
+            let colour = greens[level]
+            let gap = greens[max(0, level - 1)]
+            for y in rows {
+                for x in columns {
+                    let i = (y * videoWidth + x) * 4
+                    let edge = y == rows.upperBound - 1 || x == columns.upperBound - 1
+                    let c = edge && level > 0 ? mixRGB(colour, gap, 0.35) : colour
+                    (pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]) = (c.0, c.1, c.2, 255)
+                }
+            }
+        }
+    }
+}
+
+func mixRGB(_ a: (UInt8, UInt8, UInt8), _ b: (UInt8, UInt8, UInt8), _ u: Double) -> (UInt8, UInt8, UInt8) {
+    func m(_ x: UInt8, _ y: UInt8) -> UInt8 { UInt8(lerp(Double(x), Double(y), u).rounded()) }
+    return (m(a.0, b.0), m(a.1, b.1), m(a.2, b.2))
 }
 
 // MARK: - Documentary text
