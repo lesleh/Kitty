@@ -59,6 +59,15 @@ The problem was the text, not the pacing. The busy picture and sound under it, w
 - No labels on the cat while a caption is up. Show it with pictures instead, such as an arrow or the art itself.
 - When in doubt, cut words rather than slow them down.
 
+## Safe areas
+
+TikTok draws its own buttons and text over every video. It publishes safe areas only for ads, and estimates for ordinary posts disagree, so `tools/video/sheet.sh` shows 2 limits on a 1080 by 1920 frame:
+
+- red bands: covered on every post. The top 108px has the Following and For You tabs, the bottom 320px the username, caption and sound, and the right 120px the like, comment and share buttons
+- yellow outline: the clear area of TikTok's In-Feed ad layout. It leaves 240px at the top, 660px at the bottom and 120px on the left. Beside the buttons, below 840px, it leaves 300px on the right
+
+Keep captions, the cat's face and the payoff inside the yellow outline. The Dock and the cat's feet can sit between the outline and the red, which a long post caption can cover. Nothing that matters goes under the red. When something important sits outside the outline, ask the user to check a draft in the TikTok app before posting.
+
 ## Loops
 
 Every video ends by leading into its own frame 0, in the picture and in the music. A viewer who lets it run into a second loop counts as a rewatch. The user likes the loops, so keep them in every new video.
