@@ -39,6 +39,7 @@ let videos: [any Video] = [
     PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), GroundedVideo(), BlowupVideo(), VfxVideo(),
     MadeVideo(),
     WavesVideo(),
+    LonelyVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
