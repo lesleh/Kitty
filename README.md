@@ -187,6 +187,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look` |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `sound/orchestra.swift` | Plays recorded instruments from the VSCO 2 Community Edition sample library at any pitch, and puts them in a hall with a reverb |
+| `sound/band.swift` | The theme played by a pop band of recorded instruments, with the same notes, form, hush and drop as the chiptune, so any video can use it |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |

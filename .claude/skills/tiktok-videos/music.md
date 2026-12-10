@@ -18,6 +18,17 @@ The mouse video keeps the theme's first bar and its turnaround, so it loops like
 
 The lonely video plays the theme's first 4 chords in F minor (Fm, Cm, Db, Bbm) at 80 bpm, 3 seconds a bar, on recorded piano and strings from `sound/orchestra.swift`. The tune is the theme's, with A, D and E flattened. An F major swell at 12 seconds leads to the hush, and the chiptune theme's last 3 bars come back on the drop. The recorded instruments are doubled in level, so the sad part sits about 3 dB under the chiptune. The chiptune's build at the very end is left out, because the loop goes back to the rain and no crash.
 
+## The band version of the theme
+
+`sound/band.swift` plays the theme on recorded instruments from the sample library in `sound/orchestra.swift`, with the same notes, form, hush and drop as the chiptune, so it fits any video cut to the theme:
+
+- drums: a concert bass drum over the theme's synth kick, which gives the punch a phone speaker can play, a snare on 2 and 4, and a tambourine on the off-beats
+- bass: a double bass, plucked
+- chords: a marimba arpeggio, piano off-beats, a violin pad and horn stabs, with a harp arpeggio in the hush
+- tune: xylophone and plucked violins, then trumpet, then trumpet and violins from the drop
+
+`BandLineup` sets when the band takes over each part, which instrument plays the arpeggio, when the trumpet, the piano off-beats and the violin pad come in, and whether the full band's extra colour plays: the triangle, the harp in the hush, the xylophone on the tune and the horn stabs. Each part is silent until its time, so a video can play the chiptune's part until then. Some of the library's file names are an octave or 2 off the pitch they sound, so each instrument's offset was measured. The glockenspiel files are near silent, so the band leaves them out.
+
 ## Limits for any change
 
 - Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".
