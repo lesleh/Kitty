@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the instruments for the band video: a snare drum, a double bass, an upright piano, a trumpet, a violin, a
-cowbell, a gong on its stand and an anvil.
+"""Draws the instruments for the band video, one for each in the band version of the theme: a bass drum, a snare
+drum, a tambourine, a crash cymbal on a tall stand, a triangle, a double bass, a marimba, an upright piano, a xylophone, a violin, a
+trumpet, a harp and a French horn.
 
     python3 tools/video/stages/band.py <out-dir> [preview.png]
 
@@ -32,6 +33,9 @@ PALETTE = {
     "v": (150, 70, 30, 255),  # violin varnish shadow
     "V": (204, 112, 48, 255),  # violin varnish
     "w": (240, 166, 92, 255),  # violin varnish highlight
+    "g": (86, 170, 74, 255),  # xylophone green
+    "b": (64, 120, 210, 255),  # xylophone blue
+    "p": (150, 84, 190, 255),  # xylophone purple
 }
 
 PIANO = grid("""
@@ -83,19 +87,7 @@ XVVVVvX
 ..XXX..
 """)
 
-COWBELL = grid("""
-..XXXX..
-..X..X..
-.XXXXXX.
-.X+000X.
-.X+000X.
-X+00009X
-X+00009X
-X+00099X
-XXXXXXXX
-""")
-
-DRUM = grid("""
+SNARE = grid("""
 .XXXXXXXXXXXX.
 X777777777777X
 XXXXXXXXXXXXXX
@@ -138,52 +130,176 @@ XVVVVVVVVvX
 .....X.....
 """)
 
-GONG = grid("""
-XXXXXXXXXXXXXXXXXX
-X3333333333333333X
-XXXXXXXXXXXXXXXXXX
-X2X....X..X....X2X
-X2X....X..X....X2X
-X2X...XXXXXX...X2X
-X2X..X665555X..X2X
-X2X.X66555555X.X2X
-X2X.X65554555X.X2X
-X2X.X65544554X.X2X
-X2X.X55554554X.X2X
-X2X.X55555544X.X2X
-X2X..X555444X..X2X
-X2X...XXXXXX...X2X
-X2X............X2X
-X2X............X2X
-XX2XX........XX2XX
-X222X........X222X
-XXXXX........XXXXX
+
+BASS_DRUM = grid("""
+....XXXXXX....
+..XXrRRRRrXX..
+.XrRX7777XRrX.
+.XRX777777XRX.
+XrX77777777XrX
+XRX77755777XRX
+XRX77555577XRX
+XRX77555577XRX
+XRX77755777XRX
+XrX77777777XrX
+.XRX777777XRX.
+.XrRX7777XRrX.
+..XXrRRRRrXX..
+....XXXXXX....
 """)
 
-ANVIL = grid("""
+TAMBOURINE = grid("""
+...XXXX...
+.XX6336XX.
+.X377773X.
+X57777775X
+X37777773X
+X57777775X
+.X377773X.
+.XX6336XX.
+...XXXX...
+""")
+
+CYMBAL = grid("""
+.......XX.......
+...XXXX66XXXX...
+.XX6655555544XX.
+X66555555555444X
+.XXXXXXXXXXXXXX.
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+.......X0X......
+......X000X.....
+.....X0X.X0X....
+....X0X...X0X...
+...XXX.....XXX..
+""")
+
+TRIANGLE = grid("""
+....X....
+...X+X...
+...X+X...
+..X+X0X..
+..X+X0X..
+.X+X.X0X.
+.X+X.X0X.
+X+XXXXX0X
+X+000000X
+XXXXXXXXX
+""")
+
+MARIMBA = grid("""
+XXXXXXXXXXXXXXXXXXXXXX
+X32X32X32X32X32X32X32X
+X32X32X32X32X32X32X32X
+XXXXXXXXXXXXXXXXXXXXXX
+X09X09X09X09X09X09X09X
+X09X09X09X09X09X09X09X
+.X9X09X09X09X09X09X9X.
+.XXXXXXXXXXXXXXXXXXX..
+.X2X..............X2X.
+.X2X..............X2X.
+XXXX..............XXXX
+""")
+
+XYLOPHONE = grid("""
 XXXXXXXXXXXXXXXXXXX
-X+++++++++++++++++X
-.X000000000000000X.
-..XX9000000000009X.
-....XX00000000XX...
-.....X00000009X....
-.....X00000009X....
-....X0000000009X...
-...X000000000009X..
-...XXXXXXXXXXXXXX..
+XrrXVVX55XggXbbXppX
+XrrXVVX55XggXbbXppX
+XrrXVVX55XggXbbXppX
+XXXXXXXXXXXXXXXXXXX
+.X1X...........X1X.
+.XXX...........XXX.
+""")
+
+HARP = grid("""
+.XXXX..........
+X333XXX....XX..
+X3XXX33XXXX33X.
+X2X..XX3333XX3X
+X2X.7.7.7XXXVvX
+X2X.7.7.7.XVvX.
+X2X.7.7.7.XVvX.
+X2X.7.7.7XVvX..
+X2X.7.7.7XVvX..
+X2X.7.7.XVvX...
+X2X.7.7.XVvX...
+X2X.7.7XVvX....
+X2X.7.7XVvX....
+X2X.7.XVvX.....
+X2X.7.XVvX.....
+X2X.7XVvX......
+X2X.7XVvX......
+X2X.XVvX.......
+X2X.XVvX.......
+X2XXVvX........
+X2XXVvX........
+X22Vv22X.......
+X222222XX......
+.XXXXXX........
+""")
+
+HORN = grid("""
+.....XXXXX........
+...XX55555XX......
+XXX555566555X.....
+655556XXX6555X....
+XX55XX...XX65X....
+X556X.....X655X...
+X556X.....X655X...
+X456X.....X654X...
+X466X.....X664X...
+.X45XX...XX6544X..
+.X4556XXX6655544X.
+..X44556564455544X
+...XX44444X5551114
+.....XXXXX.XXXXXXX
 """)
 
 
 def sprites():
     return {
-        "band-piano": PIANO,
-        "band-trumpet": TRUMPET,
-        "band-violin": VIOLIN,
-        "band-cowbell": COWBELL,
-        "band-drum": DRUM,
+        "band-bass-drum": BASS_DRUM,
+        "band-snare": SNARE,
+        "band-tambourine": TAMBOURINE,
+        "band-cymbal": CYMBAL,
+        "band-triangle": TRIANGLE,
         "band-double-bass": DOUBLE_BASS,
-        "band-gong": GONG,
-        "band-anvil": ANVIL,
+        "band-marimba": MARIMBA,
+        "band-piano": PIANO,
+        "band-xylophone": XYLOPHONE,
+        "band-violin": VIOLIN,
+        "band-trumpet": TRUMPET,
+        "band-harp": HARP,
+        "band-horn": HORN,
     }
 
 
