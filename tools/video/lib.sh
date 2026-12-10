@@ -44,7 +44,7 @@ make_sound() {
   local suffix
   suffix=$(suffix_of "$video")
   mkdir -p "$out/parts"
-  swiftc -O -D SOUND "$here/shared.swift" "$here"/20*.swift "$here/sound/main.swift" -o "$out/sound"
+  swiftc -O -D SOUND "$here/shared.swift" "$here"/20*.swift "$here"/sound/*.swift -o "$out/sound"
   "$out/sound" "$out" "$video"
   ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
     -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
