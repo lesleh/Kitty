@@ -24,10 +24,9 @@ from pixels import blank, copy, grid, png_bytes, stamp, to_rgba  # noqa: E402
 from shapes import Canvas  # noqa: E402
 
 PALETTE = dict(COLOURS) | {
-    "1": (104, 130, 196, 255),  # mask and cape: light
-    "2": (64, 84, 140, 255),  # mask and cape: slate blue
-    "3": (42, 54, 98, 255),  # mask and cape: shadow
-    "4": (168, 214, 255, 255),  # mask and cape: bright edge
+    "1": (136, 166, 228, 255),  # mask and cape: light
+    "2": (88, 112, 178, 255),  # mask and cape: slate blue
+    "3": (58, 72, 128, 255),  # mask and cape: shadow
     "5": (26, 30, 58, 255),  # cape lining
     "6": (178, 172, 184, 255),  # dust: light
     "7": (130, 126, 142, 255),  # dust
@@ -63,8 +62,8 @@ def inside_poly(x, y, pts):
     return c
 
 
-def shape(w, h, test, light="1", mid="2", dark="3", edge="4", lit_from=(-0.3, -1)):
-    """A filled shape with a bright edge, shaded from the top left: the mask and the cape."""
+def shape(w, h, test, light="1", mid="2", dark="3", edge="X", lit_from=(-0.3, -1)):
+    """A filled shape with the cats' dark outline, shaded from the top: the mask and the cape."""
     g = blank(w, h)
     filled = [[test(x + .5, y + .5) for x in range(w)] for y in range(h)]
     ys = [y for y in range(h) for x in range(w) if filled[y][x]]
@@ -248,7 +247,7 @@ def back_cape(phase):
 
 def tie(g, points):
     for x, y in points:
-        g[PAD_Y + y][PAD_X + x] = "4"
+        g[PAD_Y + y][PAD_X + x] = "1"
     return g
 
 
@@ -465,12 +464,12 @@ def glow(g):
     return out
 
 
-def edge(g):
-    """Only the mask's bright edge and the gold of the eyes, which catch what light there is."""
+def eyes_only(g):
+    """Only the gold of his eyes, which catch what light there is."""
     out = blank(len(g[0]), len(g))
     for y, row in enumerate(g):
         for x, ch in enumerate(row):
-            if ch in "4Qq":
+            if ch in "Qq":
                 out[y][x] = ch
     return out
 
@@ -560,7 +559,7 @@ def fight(frame):
             u = (x - 38) / 22
             middle = 9 + 4 * math.sin(frame * 1.9 + u * 6) * u
             if 0 <= u <= 1 and abs(y - middle) <= 1.2 + 2.6 * u and g[y][x] in ".9":
-                g[y][x] = "2" if abs(y - middle) < 1.2 + 1.8 * u else "4"
+                g[y][x] = "2" if abs(y - middle) < 1.2 + 1.8 * u else "3"
     # Rings of ginger stripes on the tail.
     for x in range(12, 28, 3):
         for y in range(36, 45):
@@ -575,6 +574,8 @@ def fight(frame):
 # body parts.
 CLOSE = dict(PALETTE) | {
     "0": (198, 204, 216, 255),  # claw shadow
+    "<": (206, 192, 168, 255),  # teeth: ivory
+    ">": (138, 124, 110, 255),  # teeth: shadow
     "+": (196, 246, 150, 255),  # iris: light green
     "=": (40, 104, 52, 255),  # iris: deep green
     "~": (46, 40, 48, 255),  # inside the mouth
@@ -767,7 +768,7 @@ def teeth():
             for x in range(w):
                 d = x + .5 - (fx + (0.04 * i * i if fx < cx else -0.04 * i * i))
                 if abs(d) <= half and 0 <= y < h:
-                    g[y][x] = "W" if d < 0.5 else "0"
+                    g[y][x] = "<" if d < 0.5 else ">"
 
     fang(17.5, top, 12, True, 2.8)
     fang(36.5, top, 12, True, 2.8)
@@ -775,9 +776,6 @@ def teeth():
     fang(32.5, int(cy + ry * 0.62), 6, False, 2.0)
     for fx in (23.5, 26.5, 29.5):
         fang(fx, top, 3, True, 1.0)
-    # The glint on the left fang.
-    for x, y in ((16, top + 3), (17, top + 2), (17, top + 3), (17, top + 4), (18, top + 3)):
-        g[y][x] = "W"
     return g
 
 
@@ -818,7 +816,7 @@ def sprites():
     out["catman-freeze"] = catman_side(WALK_FREEZE)
     out["catman-tackle"] = catman_tackle()
     for name in ("catman-sit", "catman-back", "catman-back-yawn", "catman-freeze", "catman-tackle"):
-        out[f"{name}-edge"] = edge(out[name])
+        out[f"{name}-eyes"] = eyes_only(out[name])
     for frame in range(4):
         phase = frame * math.pi / 2
         out[f"catman-cape-front-{frame}"] = front_cape(phase)

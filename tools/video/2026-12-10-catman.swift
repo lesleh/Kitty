@@ -914,7 +914,7 @@ func catmanCutsShot(_ t: Double) -> NightShot {
     case 3: eyes("catman-eyes-wide", px: 24 + age * 4)
     case 4:
         s.art = [Art(name: "catman-teeth", centre: middle, px: 36 * punchIn)]
-        s.ambient = (0.38, 0.4, 0.52)
+        s.ambient = (0.22, 0.22, 0.28)
     case 5: return catmanCalicoEye(t, from: from - 0.8, px: 31 * punchIn)
     case 6: eyes("catman-eye-narrow", px: 36 * punchIn)
     case 7: s.art = [Art(name: "catman-claws-4", centre: CGPoint(x: 540, y: 860), px: 27 * punchIn)]
@@ -983,7 +983,7 @@ func catmanTackleShot(_ t: Double) -> NightShot {
     s.shake = frozen ? 0 : shake(now, c.tackle, 30)
     let flash = catmanFlash(now)
     s.frontFlash = frozen ? 0.15 : flash * 0.6
-    s.rim = frozen ? 1 : 0
+    s.rim = 0
     s.skyFlash = frozen ? 0.5 : flash
     s.rain = 1
     var ginger: Figure
@@ -1151,7 +1151,7 @@ func catmanGuardShot(_ t: Double) -> NightShot {
         cam.y -= 300 * u
     }
     s.cam = cam
-    s.ambient = (0.05, 0.06, 0.11)
+    s.ambient = (0.13, 0.14, 0.22)
     s.pool = catmanPool(t)
     s.poolStrength = 1
     let flash = catmanFlash(t)
@@ -1163,7 +1163,7 @@ func catmanGuardShot(_ t: Double) -> NightShot {
 
     // Catman: on guard, facing us, then turning to go, frozen mid-step, then gone.
     var catman: [Figure] = []
-    var edge: String? = nil
+    var eyes: String? = nil
     let leaving = t >= c.leaving
     if t < c.lookUp {
         if !leaving {
@@ -1172,7 +1172,7 @@ func catmanGuardShot(_ t: Double) -> NightShot {
                 Figure(name: catmanCape("front", t), x: CatmanPlace.watch, padded: true),
                 Figure(name: lit ? "catman-sit-lit" : "catman-sit", x: CatmanPlace.watch, padded: true),
             ]
-            edge = "catman-sit-edge"
+            eyes = "catman-sit-eyes"
         } else {
             // A careful step towards the Trash, held while she stirs.
             let stepping = t < c.twitchAgain ? (t - c.leaving) : t >= c.rollOver + 0.6 ? (t - c.rollOver - 0.6) : 0
@@ -1181,7 +1181,7 @@ func catmanGuardShot(_ t: Double) -> NightShot {
                 Figure(name: catmanCape("side", t), x: x, padded: true),
                 Figure(name: "catman-freeze", x: x, padded: true),
             ]
-            edge = "catman-freeze-edge"
+            eyes = "catman-freeze-eyes"
         }
     }
     var calico = catmanCalico(t)
@@ -1201,13 +1201,13 @@ func catmanGuardShot(_ t: Double) -> NightShot {
     }
     s.near = catman + [calico]
     s.shine = []
-    if let edge, let body = catman.last {
+    if let eyes, let body = catman.last {
         s.shine.append { ctx in
             ctx.saveGState()
             cam.apply(ctx)
             var glow = body
             glow.alpha = 0.55
-            glow.draw(edge, ctx: ctx)
+            glow.draw(eyes, ctx: ctx)
             ctx.restoreGState()
         }
     }
@@ -1274,7 +1274,7 @@ func catmanSignalShot(_ t: Double) -> NightShot {
             cam.apply(ctx)
             var glow = catman
             glow.alpha = 0.5
-            glow.draw("\(back)-edge", ctx: ctx)
+            glow.draw("\(back)-eyes", ctx: ctx)
             ctx.restoreGState()
         }
     ]
