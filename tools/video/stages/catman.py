@@ -550,6 +550,12 @@ def fight(frame):
                 g[y][x] = "X" if ch == "X" else {"H": "h", "O": "o", "M": "n"}.get(ch, "o")
             else:
                 g[y][x] = "X" if ch == "X" else {"H": "J", "O": "K", "M": "L"}.get(ch, "K")
+    # Both heads poking out of the cloud, so it reads as the two of them: ginger wide-eyed on the left, Catman's mask
+    # on the right, each knocked about a pixel or two every frame.
+    dx, dy = round(2 * math.sin(frame * 2.3)), round(math.cos(frame * 1.9))
+    ginger = ginger_side(prowl_spec(0, eyes=(WIDE_NEAR, WIDE_FAR), raised=True))
+    stamp(g, [row[15:32] for row in ginger[11:27]], 8 + dx, 8 + dy)
+    stamp(g, [row[22:43] for row in catman_sit()[9:31]], 31 - dx, 1 - dy)
     # Paws: cream on his, claws on Catman's.
     for x, y in ((8, 18), (9, 18), (8, 17)):
         flood(g, x + round(3 * math.sin(frame * 2.1)), y + round(4 * math.cos(frame * 1.7)) - 18 + 18, "C")

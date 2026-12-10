@@ -71,6 +71,9 @@ enum CatmanCue {
     static let fight = 38.0
     static let tuft = 42.4
     static let legsIt = 45.0
+    /// Ginger turns and his legs spin on the spot, then he bolts off to the left.
+    static let scrabble = 45.35
+    static let bolt = 45.85
     static let crash = 46.6
     // The protector.
     static let reveal = 48.0
@@ -350,6 +353,8 @@ struct NightShot {
     var dockBlur = 0.0
     var whip = 0.0
     var shake = 0.0
+    /// Extra light on the far plane alone, so a background action reads without lighting the rest.
+    var farFlash = 0.0
     var white = 0.0
     var red = 0.0
     var grade = Grade(
@@ -538,7 +543,7 @@ func catmanFilm(_ s: NightShot, t: Double, ctx: CGContext) {
 
     let catLight = lightMap(s, cam: cam, flash: s.frontFlash)
     if let farCam = s.farCam, !s.far.isEmpty || !s.farExtras.isEmpty {
-        let farLight = lightMap(s, cam: farCam, flash: s.frontFlash)
+        let farLight = lightMap(s, cam: farCam, flash: s.frontFlash + s.farFlash)
         let far = filmLayer { c in
             farCam.apply(c)
             for figure in s.far { figure.draw(ctx: c) }
@@ -1059,18 +1064,19 @@ func catmanFightShot(_ t: Double) -> NightShot {
     var s = NightShot()
     let face = CatmanPlace.calicoFace
     s.cam = NightCam(x: face.x - 40, y: face.y - 70, scale: 4.6)
-    s.ambient = (0.05, 0.06, 0.1)
+    s.ambient = (0.1, 0.11, 0.16)
     s.pool = catmanPool(t)
     s.near = [catmanCalico(t)]
     let flash = catmanFlash(t)
     s.skyFlash = flash
-    s.rim = flash * 1.2
+    s.rim = flash * 0.5
     s.frontFlash = flash * 0.2
+    s.farFlash = 0.22 + flash * 0.6
     let frame = Int(t / 0.08)
     let jolt = CGPoint(x: 10 * (hash(frame) - 0.5), y: 8 * (hash(frame + 3) - 0.5))
-    s.farCam = NightCam(x: 32 + jolt.x, y: ground - 70 + jolt.y, scale: 6.5)
+    s.farCam = NightCam(x: 64 + jolt.x, y: ground - 80 + jolt.y, scale: 4)
     s.far = [Figure(name: "catman-fight-\(frame % 4)", x: 0, lift: -10, padded: true)]
-    s.farBlur = 11
+    s.farBlur = 4
     s.dockBlur = 2
     // The tuft: drifting down from the fight, side to side, onto her nose.
     let tuftFrom = CatmanCue.tuft - 2.4
@@ -1098,40 +1104,71 @@ func catmanFightShot(_ t: Double) -> NightShot {
     return s
 }
 
-/// 45 s: ginger legs it. The camera whips round after him, arrives too late, and settles on dust.
+/// 45 s: the cloud clears. Ginger stares at Catman, turns, scrabbles on the spot and bolts off to the left. Something
+/// crashes off screen, and the dust settles.
 func catmanLegsItShot(_ t: Double) -> NightShot {
     var s = NightShot()
     let c = CatmanCue.self
     let age = t - c.legsIt
-    let whip = easeInOut(clamp01((age - 0.15) / 0.45))
-    s.cam = NightCam(x: lerp(190, -280, whip), y: ground - 70, scale: 2.6)
-    s.whip = 160 * sin(.pi * whip)
-    s.ambient = (0.05, 0.06, 0.1)
+    let cam = NightCam(x: 212, y: ground - 70, scale: 2.2)
+    s.cam = cam
+    s.ambient = (0.18, 0.18, 0.25)
     s.pool = catmanPool(t)
-    s.near = [catmanCalico(t)]
-    if age < 0.5 {
-        let x = lerp(120, -700, easeIn(clamp01(age / 0.5)))
-        s.near.append(Figure(name: "cat-ginger-walk-\(Int(t / 0.05) % 4)", x: x, flipped: true))
-    }
+    s.shake = shake(t, c.crash, 10)
+    let hero = CatmanPlace.watch - 40
+    s.near = [
+        Figure(name: catmanCape("front", t), x: hero, padded: true),
+        Figure(name: "catman-sit", x: hero, padded: true),
+        catmanCalico(t),
+    ]
     if age < 0.3 {
         s.near.append(
-            Figure(name: "catman-fight-\(Int(t / 0.08) % 4)", x: 120, lift: -10, padded: true, alpha: 1 - age / 0.3))
+            Figure(name: "catman-fight-\(Int(t / 0.08) % 4)", x: hero, lift: -10, padded: true, alpha: 1 - age / 0.3))
     }
-    // Dust drifting through the empty frame, catching what little light there is.
-    let cam = s.cam
+    // Ginger: frozen wide-eyed, then legs spinning on the spot, then gone.
+    let from = -18.0
+    if t < c.scrabble {
+        s.near.append(Figure(name: "catman-ginger-freeze", x: from, glow: "catman-ginger-freeze-glow"))
+    } else if t < c.bolt + 0.5 {
+        let run = clamp01((t - c.bolt) / 0.5)
+        let x = from - 300 * easeIn(run) + (t < c.bolt ? 3 * sin(t * 90) : 0)
+        s.near.append(Figure(name: "cat-ginger-walk-\(Int(t / 0.03) % 4)", x: x, lift: 1, flipped: true))
+    }
+    // Dust: kicked up behind his feet as they spin, then hanging in the empty frame, then a puff off the left edge
+    // when he hits something.
     s.shine = [
         { ctx in
             ctx.saveGState()
             cam.apply(ctx)
             for i in 0..<40 {
-                let x = -470 + 380 * hash(i * 3 + 1) + age * (12 + 20 * hash(i * 3 + 2))
-                let y = ground - 6 - 120 * hash(i * 3) * hash(i * 5 + 4) + 6 * sin(age * 1.5 + Double(i))
-                let alpha = 0.55 * clamp01((age - 0.35) / 0.3) * (0.4 + 0.6 * hash(i * 11))
+                let since = t - c.scrabble - 0.4 * hash(i * 7)
+                guard since > 0 else { continue }
+                let x = from + 100 + 30 * hash(i * 3 + 1) + since * (40 + 60 * hash(i * 3 + 2)) - 260 * hash(i * 13)
+                let y = ground - 4 - 70 * hash(i * 3) * (1 - exp(-since * 3)) + 6 * sin(t * 1.5 + Double(i))
+                let alpha = 0.6 * exp(-since * 0.6) * (0.4 + 0.6 * hash(i * 11))
                 ctx.setFillColor(CGColor(srgbRed: 0.62, green: 0.6, blue: 0.68, alpha: alpha))
                 ctx.fill(CGRect(x: x, y: y, width: spritePixel, height: spritePixel))
             }
+            let crash = t - c.crash
+            if crash > 0 {
+                for i in 0..<24 {
+                    let x = -130 + crash * (30 + 80 * hash(i * 5 + 1))
+                    let y = ground - 10 - 100 * hash(i * 5 + 2) * (1 - exp(-crash * 4))
+                    let alpha = 0.7 * exp(-crash * 1.2) * (0.4 + 0.6 * hash(i * 5 + 3))
+                    ctx.setFillColor(CGColor(srgbRed: 0.62, green: 0.6, blue: 0.68, alpha: alpha))
+                    ctx.fill(CGRect(x: x, y: y, width: spritePixel * 1.5, height: spritePixel * 1.5))
+                }
+            }
             ctx.restoreGState()
-        }
+        },
+        { ctx in
+            ctx.saveGState()
+            cam.apply(ctx)
+            var eyes = Figure(name: "catman-sit", x: hero, padded: true)
+            eyes.alpha = 0.55 * clamp01(age / 0.3)
+            eyes.draw("catman-sit-eyes", ctx: ctx)
+            ctx.restoreGState()
+        },
     ]
     return s
 }
@@ -1871,7 +1908,8 @@ extension Effects {
             let at = c.fight + 0.1 + Double(i) * 0.31 + 0.12 * catmanRandom(i + 100)
             catmanSlap(at, pitch: 0.8 + 0.6 * catmanRandom(i + 200))
         }
-        catmanScrabble(c.legsIt)
+        catmanScrabble(c.scrabble)
+        whoosh(c.bolt, length: 0.35, gain: 0.4)
         catmanCrash(c.crash)
         // She stirs, settles, and he slips away.
         catmanSnore(c.twitchAgain + 0.6)
