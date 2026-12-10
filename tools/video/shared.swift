@@ -40,6 +40,7 @@ let videos: [any Video] = [
     MadeVideo(),
     WavesVideo(),
     LonelyVideo(),
+    BandVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
@@ -71,6 +72,17 @@ enum Score {
     static let form = [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]
     /// The arpeggio's path through a chord's 3 notes and the same 3 an octave up, a note every quarter-beat.
     static let arpeggio = [0, 1, 2, 3, 4, 5, 4, 3]
+
+    /// Each tune note of a bar, with how long it lasts: until the next note, across the bar line too.
+    static func tune(bar: Int) -> [(at: Double, note: Int, length: Double)] {
+        let notes = melody[form[bar]]
+        let steps = notes + melody[form[(bar + 1) % form.count]]
+        return (0..<8).compactMap { step in
+            guard let note = notes[step] else { return nil }
+            let next = (step + 1..<16).first { steps[$0] != nil } ?? 16
+            return (Double(bar) * 2 + Double(step) * beat / 2, note, Double(next - step) * beat / 2)
+        }
+    }
 }
 
 func clamp01(_ x: Double) -> Double { min(1, max(0, x)) }
