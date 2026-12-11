@@ -14,6 +14,20 @@ import CoreGraphics
 import ImageIO
 #endif
 
+/// Phone footage of the real app flattens into the rendered video of the same take, frame for frame, and tilts
+/// back into the footage before the loop.
+struct MorphVideo: Video {
+    let name = "morph"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { morphScene(t) }
+    var captions: [(Double, String)] { morphCaptions }
+    var pixelCaptions: PixelCaptions? { morphPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.morph() }
+    #endif
+}
+
 /// When things happen in the morph video.
 enum MorphCue {
     /// The take's time at video time 0, when the first pounce is mid-leap.
@@ -439,13 +453,13 @@ func morphScene(_ t: Double) -> Shot {
     shot.pose = tick.pose
     shot.cursor = tick.cursor
     shot.camera = morphCamera
-    shot.behind = { ctx in
+    shot.draw(.desktop) { ctx in
         let screenBottom = morphScreenHeight - morphOrigin.y
         drawImage(morphDesktop, in: CGRect(x: 0, y: 0, width: 572, height: screenBottom), ctx: ctx)
         ctx.setFillColor(morphBezel)
         ctx.fill(CGRect(x: -100, y: screenBottom, width: 800, height: 100))
     }
-    shot.overlay = { ctx in drawMorphFootage(t, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawMorphFootage(t, ctx: ctx) }
     return shot
 }
 

@@ -14,6 +14,20 @@ import CoreGraphics
 import CoreText
 #endif
 
+/// The cat bursts out of the Critters icon in the Dock and shows what it does, and the Settings window
+/// shows every coat on the drop.
+struct InstallVideo: Video {
+    let name = "install"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { installScene(t) }
+    var captions: [(Double, String)] { installCaptions }
+    var pixelCaptions: PixelCaptions? { installPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.install() }
+    #endif
+}
+
 /// When things happen in the install video.
 enum InstallCue {
     /// The cat is already bursting out of its icon on the first frame, this far into the burst: at the top
@@ -374,7 +388,7 @@ let installScruff = CGPoint(x: 64, y: -104)
 func installBurst(_ t: Double) -> Shot {
     var shot = Shot()
     shot.catX = installCatX
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     let since = t + InstallCue.burstAge
     shot.cursor = path(
         [
@@ -384,12 +398,12 @@ func installBurst(_ t: Double) -> Shot {
         ], t)
     shot.pose.eyes = eyes(lookingAt: shot.cursor, catX: installCatX)
     // The confetti is a little ahead of the leap, so on the first frame it rings the cat rather than covers it.
-    shot.confetti = [4, 8].map {
-        Burst(at: CGPoint(x: InstallDock.iconCentre.x, y: ground - 60), age: since + 0.15, seed: $0)
+    for seed in [4, 8] {
+        shot.add(Confetti(at: CGPoint(x: InstallDock.iconCentre.x, y: ground - 60), age: since + 0.15, seed: seed))
     }
     if since < 0.5 {
         shot.pose = Pose(eyes: .named("happy"), mouth: "open", lift: (8 * sin(.pi * since / 0.5)).rounded())
-        shot.dust = [Burst(at: CGPoint(x: InstallDock.iconCentre.x, y: ground), age: since, seed: 5)]
+        shot.add(Dust(at: CGPoint(x: InstallDock.iconCentre.x, y: ground), age: since, seed: 5))
     }
     if let frame = clipFrame(swatClip.0, swatClip.1, t - InstallCue.swats[1] + swatHitsAfter)
         ?? clipFrame(swatClip.0, swatClip.1, t - InstallCue.swats[0] + swatHitsAfter)
@@ -409,7 +423,7 @@ func installBurst(_ t: Double) -> Shot {
 /// It hangs limp from the scruff, a pose drawn only for this video by stages/install.py.
 func installCarry(_ t: Double) -> Shot {
     var shot = Shot()
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     let u = t - InstallCue.pickUp
     let raise = easeOut(clamp01(u / 0.3)) * (1 - easeIn(clamp01((t - InstallCue.putDown + 0.3) / 0.3)))
     let sway = 44 * sin(2 * .pi * u) * raise
@@ -426,7 +440,7 @@ func installCarry(_ t: Double) -> Shot {
         shot.cursor = path([Key(InstallCue.putDown, held.x, held.y), Key(InstallCue.zoomies, 420, 560, easeOut)], t)
         shot.pose = Pose(eyes: .gaze(0, 0), lift: hop(t - InstallCue.putDown, height: 3))
         shot.pose.frame = installSwish(t, from: InstallCue.putDown + 0.15)
-        shot.dust = [Burst(at: CGPoint(x: installCatX + 64, y: ground), age: t - InstallCue.putDown, seed: 6)]
+        shot.add(Dust(at: CGPoint(x: installCatX + 64, y: ground), age: t - InstallCue.putDown, seed: 6))
     }
     shot.camera = installClose
     // Out a little while it is up, so its head stays under the caption.
@@ -452,12 +466,12 @@ func installRunningLeft(_ t: Double) -> Bool { t >= InstallCue.turns[0] && t < I
 /// 4 to 6 s. Zoomies along the Dock, out to the right, back past home and home again.
 func installZoomies(_ t: Double) -> Shot {
     var shot = Shot()
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     shot.catX = installZoomiesX(t)
     if t < InstallCue.home {
         let left = installRunningLeft(t)
         shot.pose = Pose(animation: "walk", frame: Int((t - InstallCue.zoomies) / 0.07) % 4, flipped: left)
-        shot.speedLines = !left
+        if !left { shot.add(SpeedLines()) }
     } else {
         shot.pose.frame = installSwish(t, from: InstallCue.home + 0.1)
     }
@@ -465,7 +479,7 @@ func installZoomies(_ t: Double) -> Shot {
         let at = InstallCue.zoomies + Double(step) * 0.14
         guard at < InstallCue.home, t >= at else { continue }
         let heels = installZoomiesX(at) + (installRunningLeft(at) ? 88 : 40)
-        shot.dust.append(Burst(at: CGPoint(x: heels, y: ground), age: t - at, seed: 10 + step))
+        shot.add(Dust(at: CGPoint(x: heels, y: ground), age: t - at, seed: 10 + step))
     }
     let run = Camera(x: installCatX + faceOffset.x + 40, zoom: 1.8, feet: 1350, below: 30)
     let away =
@@ -488,7 +502,7 @@ let installPrey = CGPoint(x: installLandedX + 34, y: 690)
 /// and walks home proud.
 func installPounce(_ t: Double) -> Shot {
     var shot = Shot()
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     shot.catX = installCatX
     shot.cursor = path(
         [
@@ -530,13 +544,12 @@ func installPounce(_ t: Double) -> Shot {
     shot.shake = shake(t, InstallCue.landing, 26)
     shot.flash = t >= InstallCue.landing ? 0.4 * exp(-(t - InstallCue.landing) * 12) : 0
     if t >= InstallCue.leap {
-        shot.dust.append(Burst(at: CGPoint(x: installCatX + 64, y: ground), age: t - InstallCue.leap, seed: 1))
+        shot.add(Dust(at: CGPoint(x: installCatX + 64, y: ground), age: t - InstallCue.leap, seed: 1))
     }
     if t >= InstallCue.landing {
-        shot.dust.append(Burst(at: CGPoint(x: installLandedX + 64, y: ground), age: t - InstallCue.landing, seed: 2))
-        shot.confetti = [
-            Burst(at: CGPoint(x: installLandedX + 64, y: ground - 40), age: t - InstallCue.landing, seed: 3)
-        ]
+        shot.add(Dust(at: CGPoint(x: installLandedX + 64, y: ground), age: t - InstallCue.landing, seed: 2))
+        shot.add(
+            Confetti(at: CGPoint(x: installLandedX + 64, y: ground - 40), age: t - InstallCue.landing, seed: 3))
     }
     return shot
 }
@@ -546,7 +559,7 @@ func installPounce(_ t: Double) -> Shot {
 func installNaps(_ t: Double) -> Shot {
     var shot = Shot()
     shot.catX = installCatX
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     switch t {
     case ..<InstallCue.yawn:
         let beat = max(0, Int((t - InstallCue.knead) / 0.25))
@@ -574,7 +587,7 @@ func installNaps(_ t: Double) -> Shot {
     if t >= InstallCue.rightClick && t < InstallCue.chooseSettings + 0.08 {
         let appear = clamp01((t - InstallCue.rightClick) / 0.08)
         let highlighted = t >= 13.72 ? 1 : nil
-        shot.inFront = { ctx in
+        shot.draw(.front) { ctx in
             drawInstallMenu(at: installRightClick, highlighted: highlighted, alpha: appear, ctx: ctx)
         }
     }
@@ -592,7 +605,7 @@ func installNaps(_ t: Double) -> Shot {
 func installPicks(_ t: Double) -> Shot {
     var shot = Shot()
     shot.catX = installCatX
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     shot.coat = installChoices[installChosen(t)].0
     var keys = [Key(InstallCue.settings, installSettingsItem.x, installSettingsItem.y)]
     for (pick, index) in zip(InstallCue.picks, installPickOrder) {
@@ -608,14 +621,14 @@ func installPicks(_ t: Double) -> Shot {
         let since = t - InstallCue.picks[pick]
         shot.pose = Pose(eyes: since < 0.25 ? .named("happy") : .gaze(0, 0), lift: hop(since, height: 6))
         if since < 0.2 { shot.pose.mouth = "open" }
-        shot.confetti = [Burst(at: CGPoint(x: InstallDock.iconCentre.x, y: ground - 60), age: since, seed: 20 + pick)]
+        shot.add(Confetti(at: CGPoint(x: InstallDock.iconCentre.x, y: ground - 60), age: since, seed: 20 + pick))
         shot.flash = 0.3 * exp(-since * 14)
         shot.shake = shake(t, InstallCue.picks[pick], 14)
     }
     // The window fades as the camera dives to the cat, so only the cat and its coat fill the frame.
     let windowAlpha = 1 - clamp01((t - InstallCue.closeUp) / 0.15)
     if windowAlpha > 0 {
-        shot.inFront = { ctx in
+        shot.draw(.front) { ctx in
             ctx.saveGState()
             ctx.setAlpha(windowAlpha)
             ctx.beginTransparencyLayer(auxiliaryInfo: nil)
@@ -641,7 +654,7 @@ func installPicks(_ t: Double) -> Shot {
 func installOutro(_ t: Double) -> Shot {
     var shot = Shot()
     shot.catX = installCatX
-    shot.behind = installDesktop(t)
+    shot.draw(.desktop, installDesktop(t))
     let cursor = path(
         [Key(InstallCue.dive, 330, 620), Key(InstallCue.hover, installOnIcon.x, installOnIcon.y, easeOut)], t)
     shot.cursor = cursor
@@ -650,9 +663,8 @@ func installOutro(_ t: Double) -> Shot {
     if t >= 18.6 && t < 18.72 { shot.pose.eyes = .named("closed") }
     shot.catHidden = t >= InstallCue.dive + 0.15
     if t >= InstallCue.dive + 0.15 {
-        shot.dust = [
-            Burst(at: CGPoint(x: InstallDock.iconCentre.x, y: ground), age: t - InstallCue.dive - 0.15, seed: 7)
-        ]
+        shot.add(
+            Dust(at: CGPoint(x: InstallDock.iconCentre.x, y: ground), age: t - InstallCue.dive - 0.15, seed: 7))
     }
     clicks([InstallCue.click], at: cursor, t, into: &shot)
     shot.camera = installClose

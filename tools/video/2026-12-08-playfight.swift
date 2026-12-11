@@ -14,6 +14,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A photo of the real calico and ginger asleep carries the hook, then the pixel pair play fight on the Dock:
+/// slapping paws, a shuffle and a chase on the drop. It loops back to the photo.
+struct PlayfightVideo: Video {
+    let name = "playfight"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { playfightScene(t) }
+    var captions: [(Double, String)] { playfightCaptions }
+    var pixelCaptions: PixelCaptions? { playfightPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.playfight() }
+    #endif
+}
+
 /// When things happen in the play fight video.
 enum PlayfightCue {
     static let working = 2.0
@@ -258,15 +272,15 @@ func playfightGingerPose(_ t: Double) -> Pose {
 }
 
 /// Puffs of dust behind each running cat, every 0.21 seconds of the chase.
-func playfightDust(_ t: Double) -> [Burst] {
+func playfightDust(_ t: Double) -> [Dust] {
     guard t >= PlayfightCue.chase, t < PlayfightCue.chaseEnds + 0.5 else { return [] }
-    var bursts: [Burst] = []
+    var bursts: [Dust] = []
     let starts = stride(from: PlayfightCue.chase, through: min(t, PlayfightCue.chaseEnds), by: 0.21)
     for (n, start) in starts.enumerated() {
         let tick = PlayfightChase.at(start)
         for (x, runs, seed) in [(tick.calico, tick.calicoRuns, 1), (tick.ginger, tick.gingerRuns, 2)] where runs != 0 {
             bursts.append(
-                Burst(at: CGPoint(x: x + 64 - Double(runs) * 36, y: ground), age: t - start, seed: n * 3 + seed))
+                Dust(at: CGPoint(x: x + 64 - Double(runs) * 36, y: ground), age: t - start, seed: n * 3 + seed))
         }
     }
     return bursts
@@ -371,14 +385,12 @@ func playfightOnTheDock(_ t: Double) -> Shot {
     shot.catHidden = true
     let calico = playfightCalicoX(t)
     let ginger = playfightGingerX(t)
+    shot.draw(.desktop) { ctx in PlayfightWork.draw(t, ctx: ctx) }
+    for dust in playfightDust(t) { shot.add(dust) }
     // He is drawn in front, so he sits on her rather than behind her.
-    shot.others = [
-        RowCat(coat: .calico, x: calico, pose: playfightCalicoPose(t)),
-        RowCat(coat: .ginger, x: ginger, pose: playfightGingerPose(t)),
-    ]
-    shot.dust = playfightDust(t)
+    shot.add(RowCat(coat: .calico, x: calico, pose: playfightCalicoPose(t)))
+    shot.add(RowCat(coat: .ginger, x: ginger, pose: playfightGingerPose(t)))
     shot.camera = playfightCamera(t, calico: calico, ginger: ginger)
-    shot.behind = { ctx in PlayfightWork.draw(t, ctx: ctx) }
     for slap in PlayfightCue.slaps {
         shot.camera.zoom += punch(t, slap.at, 0.04)
         shot.shake += shake(t, slap.at, 8)
@@ -397,7 +409,7 @@ func playfightOnTheDock(_ t: Double) -> Shot {
 func playfightPhotoShot(_ t: Double) -> Shot {
     var shot = Shot()
     shot.catHidden = true
-    shot.overlay = { ctx in PlayfightPhoto.draw(t, ctx: ctx) }
+    shot.draw(.screen) { ctx in PlayfightPhoto.draw(t, ctx: ctx) }
     if t >= PlayfightCue.backToPhoto { shot.flash = 0.4 * exp(-(t - PlayfightCue.backToPhoto) * 10) }
     return shot
 }

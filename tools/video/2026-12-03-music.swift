@@ -13,6 +13,21 @@ import CoreGraphics
 import CoreText
 #endif
 
+/// How the theme is built: each part alone, then all of them together through the drop.
+struct MusicVideo: Video {
+    let name = "music"
+    let length = 46.0
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { musicScene(t) }
+    var captions: [(Double, String)] { musicCaptions }
+    #endif
+    #if SOUND
+    /// Every sound in the music video is music.
+    func addEffects(to effects: Effects) {}
+    func soundtrack() -> Track { musicVideoSoundtrack() }
+    #endif
+}
+
 /// The parts of the music video, in the order they play.
 enum MusicPart: CaseIterable {
     /// The theme's first bar, everything playing, with the crash on frame 0.
@@ -325,7 +340,7 @@ func musicScene(_ t: Double) -> Shot {
         together(theme, t: t, shot: &shot)
     }
 
-    shot.overlay = { ctx in drawRoll(part, theme: theme, since: since, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawRoll(part, theme: theme, since: since, ctx: ctx) }
     return shot
 }
 
@@ -350,9 +365,9 @@ func together(_ theme: Double, t: Double, shot: inout Shot) {
         shot.flash = 0.6 * exp(-since * 8)
         shot.shake += shake(t, MusicCue.drop, 26)
         shot.camera.zoom += punch(t, MusicCue.drop, 0.2)
-        shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3)]
+        shot.add(Confetti(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: since, seed: 3))
     }
-    if t >= Video.music.length + loopCrashLead { loopCrash(t - Video.music.length, shot: &shot) }
+    if t >= MusicVideo().length + loopCrashLead { loopCrash(t - MusicVideo().length, shot: &shot) }
 }
 
 /// How long before frame 0 the crash's hop, burst, shake and zoom start.
@@ -362,7 +377,7 @@ let loopCrashLead = -0.3
 /// start in the video's last moments, at negative `s`, and carry on over the loop without a jump.
 func loopCrash(_ s: Double, shot: inout Shot) {
     let burst = s - loopCrashLead
-    shot.confetti = [Burst(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: burst, seed: 7)]
+    shot.add(Confetti(at: CGPoint(x: home + faceOffset.x, y: ground - 70), age: burst, seed: 7))
     shot.camera.zoom += punch(s + 0.05, 0, 0.12)
     shot.shake = shake(s + 0.05, 0, 22)
     guard s >= -0.12 else { return }
@@ -408,7 +423,7 @@ extension Track {
 /// The music video's soundtrack: each part of the theme alone, then the whole theme from its fifth bar.
 /// The parts alone are turned up to about 4 dB under the whole theme. The drums need no help.
 func musicVideoSoundtrack() -> Track {
-    let track = Track(seconds: Video.music.length)
+    let track = Track(seconds: MusicVideo().length)
     let theme = music()
     let at = MusicCue.starts
     track.mix(theme, from: 0, length: 2, at: at[.hook]!)

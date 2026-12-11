@@ -13,6 +13,22 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// How to make music panic, in 4 steps: the theme turns into the chase music one change at a time, and the
+/// cat reacts to each.
+struct PanicVideo: Video {
+    let name = "panic"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { panicScene(t) }
+    var captions: [(Double, String)] { panicCaptions }
+    var pixelCaptions: PixelCaptions? { panicPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.panic() }
+    func musicParts(_ parts: Set<Part>) -> Track { panicSoundtrack(parts) }
+    var barLines: [Double] { PanicCue.barLines }
+    #endif
+}
+
 /// When things happen in the panic video. Steps 1 and 2 play at the theme's 120 bpm. Step 3 speeds up to
 /// 200 bpm over 16 beats, so the beats from there come closer together.
 enum PanicCue {
@@ -274,9 +290,9 @@ func panicScene(_ t: Double) -> Shot {
     shot.catX = cat.x
     shot.pose = cat.pose
     shot.camera = Camera(x: 158, zoom: 1.6, feet: 1350, below: 70)
-    shot.behind = { ctx in panicHole(t, ctx: ctx) }
-    if let mouse = panicMouse(t) { shot.inFront = { ctx in drawMouse(mouse, ctx: ctx) } }
-    shot.overlay = { ctx in
+    shot.draw(.desktop) { ctx in panicHole(t, ctx: ctx) }
+    if let mouse = panicMouse(t) { shot.draw(.front) { ctx in drawMouse(mouse, ctx: ctx) } }
+    shot.draw(.screen) { ctx in
         drawKeys(t, ctx: ctx)
         drawCounter(t, ctx: ctx)
     }
@@ -285,7 +301,7 @@ func panicScene(_ t: Double) -> Shot {
     if t >= cue.step4 {
         shot.camera.zoom += punch(t, cue.step4, 0.14)
         shot.shake += shake(t, cue.step4, 26)
-        shot.dust.append(Burst(at: CGPoint(x: panicLanding + 64, y: ground), age: t - cue.step4, seed: 140))
+        shot.add(Dust(at: CGPoint(x: panicLanding + 64, y: ground), age: t - cue.step4, seed: 140))
         shot.night = 0.35 * (1 - clamp01((t - cue.resume) / 0.3))
     }
     return shot
