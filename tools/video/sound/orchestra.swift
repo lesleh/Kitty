@@ -96,9 +96,13 @@ final class Instrument {
 
     /// The files in `folder` whose names contain `layer`. Their note names are `octaves` off from MIDI's numbering.
     convenience init(_ folder: String, layer: String, octaves: Int = 0) {
+        self.init(folder, layer: layer) { noteInName($0, octaves: octaves) }
+    }
+
+    /// The files in `folder` whose names contain `layer`, with `note` reading each file's MIDI note from its name.
+    convenience init(_ folder: String, layer: String, note: (String) -> Int?) {
         self.init(
-            notesIn: samplesRoot.appendingPathComponent(folder), where: { $0.contains(layer) },
-            note: { noteInName($0, octaves: octaves) },
+            notesIn: samplesRoot.appendingPathComponent(folder), where: { $0.contains(layer) }, note: note,
             missing: "Clone github.com/sgossner/VSCO-2-CE there, or set VSCO_SAMPLES.")
     }
 

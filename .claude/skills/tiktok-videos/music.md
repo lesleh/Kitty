@@ -18,6 +18,10 @@ The mouse video keeps the theme's first bar and its turnaround, so it loops like
 
 The lonely video plays the theme's first 4 chords in F minor (Fm, Cm, Db, Bbm) at 80 bpm, 3 seconds a bar, on recorded piano and strings from `sound/orchestra.swift`. The tune is the theme's, with A, D and E flattened. An F major swell at 12 seconds leads to the hush, and the chiptune theme's last 3 bars come back on the drop. The recorded instruments are doubled in level, so the sad part sits about 3 dB under the chiptune. The chiptune's build at the very end is left out, because the loop goes back to the rain and no crash.
 
+## The catman video's score
+
+The catman video does not use the chiptune theme. Its score is all recorded instruments, built in `catmanScore` in its file. A drone of cellos on F, with violas on B a tritone above, never changes chord. A music box, the glockenspiel samples detuned and wobbling, plays the theme slowly with every C turned to B. It stops one note before the end, and the missing F arrives as the whole orchestra on the tackle. The fight plays the theme at 120 bpm, and a low cello plays it in tune for Catman. The silences cut the music to zero, reverb included, with `catmanMusicGate`, so a silence is never a fading tail. The 8-bit sounds are only the jokes: the ta-da, the slaps and the scrabbling. The glockenspiel files end in the note name, such as `glock_medium_C6.wav`, which `Instrument` cannot read, so the file loads them itself.
+
 ## The band version of the theme
 
 `sound/band.swift` plays the theme on recorded instruments from the sample library in `sound/orchestra.swift`, with the same notes, form, hush and drop as the chiptune, so it fits any video cut to the theme:
@@ -45,6 +49,20 @@ The form uses all of the theme's chords and tune:
 2 rhythm guitars strum power chords in 8ths all the way through, each from different takes, so they sound like 2 players. The bass plays 8ths on the root. An earlier version at 120 bpm, with piano and a clean guitar, sounded like pop and not rock, and the user rejected it.
 
 No free library has a distorted guitar, so `overdrive` plays the FreePats direct guitar through a high-pass, 2 stages of soft clipping and a speaker roll-off. The clipping comes out near full scale whatever goes in, so `overdrive` sets the guitar's level after it.
+
+## The Christmas special
+
+`sound/christmas.swift` plays the theme's Christmas special. It keeps the tune's pitches, the form, 120 bpm and 2-second bars, so it still cuts to the other videos. It is a 20-second loop with no intro and no ending: bar 10's C7 leads straight back into bar 1, and the reverb's tails wrap round to the start. The Christmas video plays it, and `tools/video/christmas-music.sh` makes it on its own in `build/video/christmas`.
+
+- Why it changed: the first version kept the tune's rhythm and added richer chords, and the user said it sounded bad. The tune moves every half-beat and never holds a note, so the new chords had nothing to sit on. A sketch with held phrase ends won against a 3/4 waltz sketch.
+- Harmony: `ChristmasScore` in `shared.swift` leaves `Score` unchanged. Bars 1 and 5 are F6, bars 2 and 6 are A7, bars 3 and 7 are Dm7, bar 4 is Bbmaj7, bar 8 goes Bb then Bbm6 (the minor iv) on beat 3, bar 9 is Gm7 and bar 10 is C7.
+- Tune: bars 2 and 6 hold their G from beat 3, bar 4 holds its A (the major 7th of Bbmaj7) and bar 8 holds a Db, the minor iv's sigh. Every other bar is unchanged.
+- Feel: a light shuffle, each off-beat 8th pushed to 0.6 of the beat.
+- Shape: bars 1 to 4 are glockenspiel, a ringing upright piano chord on every beat, a walking double bass and sleigh bells. Bars 5 to 10 add the flute doubling the glockenspiel, the violin pad and a soft snare on 2 and 4. Horn and trombone stabs play bars 8 to 10. A bell tree marks bars 1 and 5, and a harp run leads into each.
+- Balance: the tune sits about 3 dB over the next loudest part in every section.
+- The library has no celesta, chimes, brushes or handclaps, so the glockenspiel takes the tune and a soft snare takes the backbeat.
+- The glockenspiel sounds an octave above its file names, and is quiet rather than silent: about 15 dB under the piano, so it plays at a high gain. The upright piano in `Keys/Upright Piano` numbers its files instead of naming notes, a major third apart from A0.
+- The double bass fades in over 12 milliseconds rather than 4. Each recorded pluck starts with finger noise that measured 47 times the jumps inside the note with a 4-millisecond fade, and 17 times with 12. The pluck's body peaks about 70 milliseconds in, so the longer fade keeps it.
 
 ## Limits for any change
 

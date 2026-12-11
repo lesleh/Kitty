@@ -444,9 +444,11 @@ func writeMonoWAV(_ samples: [Float], to url: URL) {
 
 // MARK: - Main
 
-guard CommandLine.arguments.count == 3, let video = videos.first(where: { $0.name == CommandLine.arguments[2] })
+/// Every video, and music made on its own before it goes into a video.
+let pieces: [any Video] = videos + [ChristmasMusic()]
+guard CommandLine.arguments.count == 3, let video = pieces.first(where: { $0.name == CommandLine.arguments[2] })
 else {
-    let names = videos.map(\.name).joined(separator: "|")
+    let names = pieces.map(\.name).joined(separator: "|")
     FileHandle.standardError.write("usage: sound <out-dir> <\(names)>\n".data(using: .utf8)!)
     exit(2)
 }
