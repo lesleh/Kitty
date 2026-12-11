@@ -37,7 +37,7 @@ extension Video {
 let videos: [any Video] = [
     CursorVideo(), CoatsVideo(), SphynxVideo(), YarnVideo(), InstallVideo(), MusicVideo(), MouseVideo(),
     PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), ReplayVideo(),
-    GroundedVideo(), BlowupVideo(), VfxVideo(),
+    GroundedVideo(), BlowupVideo(), VfxVideo(), PlayfightVideo(),
     MadeVideo(),
     WavesVideo(),
     LonelyVideo(),

@@ -6,7 +6,7 @@
 //   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|grounded|blowup|vfx] [stages-dir]
 //       raw RGBA frames, 1080x1920 at FPS frames a second (30 by default), to standard output. The Sphynx video needs the stage sprites, and
 //       the install video needs the app icon, both drawn into stages-dir by the video's script. The morph video
-//       needs its footage, which its script puts there.
+//       needs its footage, and the play fight video its photo, which their scripts put there.
 
 import AppKit
 import CoreGraphics

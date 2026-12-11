@@ -101,6 +101,9 @@
             tuning.shortestZoom = .greatestFiniteMagnitude
             tuning.timeBetweenGrooms = 3600...3600
             tuning.timeBetweenBleps = 3600...3600
+            tuning.timeBetweenNaps = [:]
+            tuning.sleepSpread = 1...1
+            tuning.wakeDelay = 0...0
             return tuning
         }
 

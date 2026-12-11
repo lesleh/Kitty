@@ -6,6 +6,8 @@ final class Wander: Action {
     let speed: CGFloat
     let radius: CGFloat
     let shortest: CGFloat
+    /// Walks never end closer than this to another pet.
+    let keepApart: CGFloat
     /// Time between walks, which can depend on the time of day.
     let timeBetween: (Date) -> ClosedRange<TimeInterval>
     /// Frames index `animation`.
@@ -20,12 +22,14 @@ final class Wander: Action {
 
     /// `speed` is in points a second. Walks shorter than `shortest` are not worth getting up for.
     init(
-        speed: CGFloat, radius: CGFloat, shortest: CGFloat, timeBetween: @escaping (Date) -> ClosedRange<TimeInterval>,
+        speed: CGFloat, radius: CGFloat, shortest: CGFloat, keepApart: CGFloat = 0,
+        timeBetween: @escaping (Date) -> ClosedRange<TimeInterval>,
         steps: Clip, animation: AnimationName, random: Randomness
     ) {
         self.speed = speed
         self.radius = radius
         self.shortest = shortest
+        self.keepApart = keepApart
         self.timeBetween = timeBetween
         self.steps = steps
         self.animation = animation
@@ -49,7 +53,8 @@ final class Wander: Action {
         guard let nextWalkAt, moment.now >= nextWalkAt else { return false }
         let range = Self.walkableX(home: moment.memory.homeX, onScreenX: moment.world.onScreenX, radius: radius)
         let target = random.value(in: range)
-        guard abs(target - moment.world.position.x) >= shortest else {
+        let crowded = moment.world.neighbours.contains { abs($0.x - target) < keepApart }
+        guard abs(target - moment.world.position.x) >= shortest, !crowded else {
             schedule(moment)
             return false
         }

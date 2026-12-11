@@ -27,14 +27,14 @@ struct KittyApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var pet: PetController?
+    private var household: Household?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        pet = PetController()
+        household = Household()
     }
 
     func giveYarn() {
-        pet?.giveYarn()
+        household?.giveYarn()
     }
 
     /// Opening Kitty again while it is running shows Settings, since there is no Dock icon to click.

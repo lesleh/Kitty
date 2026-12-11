@@ -21,10 +21,15 @@ The cat lives on top of the Dock, above your other windows, on every desktop. It
 - While you hold the ball, the cat chases it and swats at it. Lift it higher than one cat height and the cat sits where it is and watches it. Time you hold the ball does not count towards the cat getting bored. A ball nobody touches for 2 minutes fades away.
 - Drag it to move it. It hangs by the scruff from the cursor, looking fed up. Swing it from side to side and its body swings under its head, while its legs and tail swing a moment behind and keep going after its body settles. Let go in the air and it falls back onto the Dock, legs splayed and reaching for it, and lands crouched. Then it sulks, still fed up, for a few seconds, and swats the cursor straight away if it moves within reach. A pat makes up for it. Wherever it lands becomes its new home, and it starts there next time you open Kitty.
 - Every 8 to 20 seconds it may walk to a new spot, up to 150 points either side of home. Walks never take it off the Dock.
-- After 20 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and it yawns and stretches.
+- After 20 to 40 seconds without mouse movement it curls up and sleeps. Move the mouse to wake it, and up to a second and a half later it yawns and stretches.
+- Every 5 to 15 minutes in the day, more often at night and less in the evening, it takes a nap of 40 seconds to 2 minutes, even while you use the mouse. A pat wakes it early.
 - Like a real cat, it is sleepier at night (11pm to 7am) and livelier in the evening (6pm to 11pm).
 
-There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To switch, right-click the cat and select **Settings…**. The cat changes straight away.
+There are five cats to choose from: a ginger and white tabby, a calico, a black cat with ghost stripes, a brown tabby, and a hairless Sphynx. To choose, right-click the cat and select **Settings…**, then select a cat to turn it on or off. You can have up to two cats on the desktop at once. Turning on a third swaps out the one you chose first, and the new cat takes its place. The cats change straight away.
+
+Each cat has its own spot on the Dock and goes its own way, and each dozes off and wakes at its own times. Two cats never sit on top of each other: a cat that stops on top of the other shuffles aside. They share one ball of yarn, and both chase it.
+
+Every 1 to 3 minutes, if both cats are awake and sitting about, they play together. Either they meet in the middle and slap paws, taking turns, the cat on the left first, or one runs back and forth along the Dock while the other chases it.
 
 Kitty has no Dock icon. Right-click the cat for **Give yarn**, **Settings…** and **Quit Kitty**. The same items are on the cat icon in the menu bar, but on a Mac with a notch that icon can be hidden when the menu bar is full. Opening Kitty again while it is running also shows Settings.
 
@@ -176,6 +181,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-07-grounded.sh` | The cat cannot float in mid-air any more: a rewind shows him floating where he was put, then he is dragged against the end of the Dock, shuffles over when an app quits and the Dock shrinks, and falls from the top of the screen onto the Dock on the music's drop |
 | `2026-12-07-blowup.sh` | The cat pats a heart bar stuck at 5 likes in 200 views, then works a bike pump to add views one at a time. Before the drop his views and notifications race up while he refreshes his phone and swells like a balloon. On the drop he blows up into his own pixels, then puts himself back together and starts again |
 | `2026-12-08-vfx.sh` | A breakdown of how the blowup video's cat explodes: the burst replayed with one more effect each time, and overlays showing how each works, from the cut-out into squares to the arcs, the landings and the rebuild. On the second drop every effect plays at once. 40 seconds, the theme twice |
+| `2026-12-08-playfight.sh` | Opens on a photo of the real calico and ginger asleep together, then cuts to the two pixel cats on the Dock slapping paws while code types itself in an editor. He sits on her, they square up, and on the music's drop he bolts and she chases him. They doze off a beat apart, then it cuts back to the photo. Needs the photo |
 | `2026-12-09-made.sh` | How the videos are made. The cat slams a door on the code, then gives in, and the camera goes through the doorway: a timeline of cue times, a scene asked what is on screen at a time, a frame taken apart into layers and pasted back together a sprite at a time, a strip of frames that speeds up until it plays and runs into ffmpeg, and the melody on its own with the maths for one note. The code it shows is read from the source as it renders. On the second drop every cat slams the door. 40 seconds, the theme twice |
 | `2026-12-09-waves.sh` | How notes become waves. The ginger cat bops in headphones on the sides of his head, with the melody's notes floating off them by name, then the camera dives into a cup. The melody's first notes play slowly, each named with its frequency and drawn as its wave, then at full speed along a scrolling lane of notes. The same notes then play as a square wave and as a triangle, 2 seconds each, with the line of code that picks the shape lit. The bass gets the same, then the melody, chords and bass are added up into one wave. Every wave shows the same 10 milliseconds, so a higher note is a tighter wave. The waves are read from the sound as it renders, and the code from the source. 40 seconds, the theme twice |
 | `2026-12-10-lonely.sh` | Ginger sleeps all day alone on a rainy Dock, to the theme slowed to 80 bpm in F minor on piano and strings. The colour is drained, rain runs down the screen and a small cloud rains on him. He wakes, mopes with sad eyes and cries, then the Critters icon bounces and a calico bursts out of it on the drop. The colour and the chiptune theme come back, they play, and they both fall asleep. The sad part has Georgia subtitles and the pixel captions take over on the drop. Needs the VSCO 2 Community Edition samples in `~/oss/VSCO-2-CE`, or the folder in `VSCO_SAMPLES` |
@@ -220,6 +226,12 @@ The morph video is made from one such take. Its script takes the phone's footage
 
 ```bash
 tools/video/2026-12-05-morph.sh ~/Desktop/IMG_1056.mov ~/Desktop/screenshot.png
+```
+
+The play fight video opens on a photo of the real cats, which is not in the repo either. Its script takes the photo's path:
+
+```bash
+tools/video/2026-12-08-playfight.sh ~/Desktop/kitty-photos/ginger-and-calico.webp
 ```
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.

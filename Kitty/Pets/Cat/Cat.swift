@@ -26,16 +26,29 @@ struct Cat: Species {
                     looks: React.Looks(happyEyes: Eyes.happy, openMouth: Mouth.open, heart: Effect.heart)),
                 Purr(after: tuning.purrAfter, within: tuning.happyFor, duration: tuning.purrFor),
                 Sleep(
-                    after: tuning.sleepAfter(at:), breathing: tuning.breathing, animation: Animation.sleep,
-                    zs: Effect.sleep),
+                    after: tuning.sleepAfter(at:), spread: tuning.sleepSpread, wakeDelay: tuning.wakeDelay,
+                    breathing: tuning.breathing, animation: Animation.sleep, zs: Effect.sleep, random: random),
+                Nap(
+                    timeBetween: { tuning.timeBetweenNaps[tuning.energy(at: $0)] }, length: tuning.napFor,
+                    breathing: tuning.breathing, animation: Animation.sleep, zs: Effect.sleep, random: random),
+                MakeRoom(
+                    apart: tuning.keepApart, speed: tuning.walkSpeed, steps: tuning.steps, animation: Animation.walk),
+                SlapPaws(
+                    speed: tuning.walkSpeed,
+                    looks: SlapPaws.Looks(
+                        walk: Animation.walk, steps: tuning.steps, swatLeft: Animation.swatLeft,
+                        swatRight: Animation.swatRight, swat: tuning.swatClip, lunge: tuning.swatLunge)),
+                Chase(
+                    runSpeed: tuning.fleeSpeed, chaseSpeed: tuning.chaseSpeed, gap: tuning.chaseGap,
+                    steps: tuning.zoomiesSteps, animation: Animation.run),
                 WakeUp(
                     yawnFor: tuning.yawnFor, stretchFor: tuning.stretchFor,
                     looks: WakeUp.Looks(yawnEyes: Eyes.closed, yawn: Mouth.yawn, stretch: Animation.stretch),
                     random: random),
                 Wander(
                     speed: tuning.walkSpeed, radius: tuning.wanderRadius, shortest: tuning.shortestWalk,
-                    timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps, animation: Animation.walk,
-                    random: random),
+                    keepApart: tuning.keepApart, timeBetween: tuning.timeBetweenWalks(at:), steps: tuning.steps,
+                    animation: Animation.walk, random: random),
                 Swat(
                     zone: tuning.swatZone, clip: tuning.swatClip, lunge: tuning.swatLunge, cooldown: tuning.swatCooldown
                 ),
