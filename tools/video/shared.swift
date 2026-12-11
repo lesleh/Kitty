@@ -85,5 +85,50 @@ enum Score {
     }
 }
 
+/// The theme's Christmas special: `Score`'s tune and form with richer chords. Each bar has 2 halves, so a bar can
+/// change chord on beat 3. The changes, by bar in `form` order:
+///
+/// - bars 2 and 6: C, then A7 on beat 3, which pulls harder into Dm
+/// - bar 8: Bb, then Bbm6 on beat 3, with the tune's A on step 4 flattened to Ab
+/// - bar 9: Gm7 for Gm
+/// - every F: F6, in the chords only, as the tune already has the D
+enum ChristmasScore {
+    struct Chord {
+        let name: String
+        let notes: [Int]
+        let root: Int
+    }
+
+    /// The chord in each half of each bar.
+    static let chords: [[Chord]] = Score.form.indices.map { bar in
+        let i = Score.form[bar]
+        let chord = Chord(name: Score.chordNames[i], notes: Score.chords[i], root: Score.roots[i])
+        switch (bar, chord.name) {
+        case (_, "F"): return Array(repeating: Chord(name: "F6", notes: [65, 69, 72, 74], root: 53), count: 2)
+        case (1, _), (5, _): return [chord, Chord(name: "A7", notes: [57, 61, 64, 67], root: 45)]
+        case (7, _): return [chord, Chord(name: "Bbm6", notes: [58, 61, 65, 67], root: 46)]
+        case (8, _): return Array(repeating: Chord(name: "Gm7", notes: [55, 62, 65, 70], root: 43), count: 2)
+        default: return [chord, chord]
+        }
+    }
+
+    /// The tune of each bar, on its 8 half-beats.
+    static func melody(bar: Int) -> [Int?] {
+        bar == 7 ? [72, nil, 70, nil, 68, nil, 65, nil] : Score.melody[Score.form[bar]]
+    }
+
+    /// Each tune note of a bar, on its half-beat step, with how many steps it lasts: until the next note, across the
+    /// bar line too.
+    static func tune(bar: Int) -> [(step: Int, note: Int, steps: Int)] {
+        let notes = melody(bar: bar)
+        let steps = notes + melody(bar: (bar + 1) % Score.form.count)
+        return (0..<8).compactMap { step in
+            guard let note = notes[step] else { return nil }
+            let next = (step + 1..<16).first { steps[$0] != nil } ?? 16
+            return (step, note, next - step)
+        }
+    }
+}
+
 func clamp01(_ x: Double) -> Double { min(1, max(0, x)) }
 func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }

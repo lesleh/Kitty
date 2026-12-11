@@ -31,6 +31,17 @@ The lonely video plays the theme's first 4 chords in F minor (Fm, Cm, Db, Bbm) a
 
 The band video plays only the band, and brings each part in as its first instrument lands: drums from frame 0, double bass at 2 seconds, the marimba arpeggio at 4, piano off-beats at 6, the tune on xylophone and plucked violins at 8, and the trumpet and the violin pad at 10. The full band's extra colour plays as usual, so the triangle, the harp in the hush and the horn stabs each get an instrument too. The loop goes from the full band back to drums alone on frame 0, with the crash. An earlier version swapped the chiptune for the band a part at a time, then crushed the band back to chiptune at the end. The user replaced it with this simpler one.
 
+## The Christmas special
+
+`sound/christmas.swift` plays the theme's Christmas special, which no video uses yet. `tools/video/christmas-music.sh` makes it on its own, in `build/video/christmas`. It keeps the tune, the form, 120 bpm and 2-second bars, so it still cuts to the other videos, but it does not loop: it is 35 seconds with its intro, ending and reverb tail.
+
+- Harmony: `ChristmasScore` in `shared.swift` starts from `Score` and leaves it unchanged. Bars 2 and 6 go C then A7 on beat 3. Bar 8 goes Bb then Bbm6, with the tune's A on step 4 flattened to Ab (68). Bar 9 is Gm7. Every F is F6. Bar 4 keeps its plain Bb for contrast.
+- Feel: every off-beat 8th is pushed to 2 thirds of the beat, a shuffle. Bar 10 slows by 1 second into the final F6.
+- Shape: a 5.5-second free intro of the glockenspiel playing bars 1 and 2 over a violin pad, then the theme once. Bars 1 to 4 are glockenspiel, upright piano, a walking double bass and sleigh bells. Bars 5 to 10 add flute an octave under the glockenspiel, a harp arpeggio, the violin pad, a soft snare on 2 and 4, and horn and trombone stabs. A bell tree marks bars 1 and 5, and a harp run leads into bar 5.
+- The library has no celesta, chimes, brushes or handclaps, so the glockenspiel takes the tune and a soft snare takes the backbeat.
+- The glockenspiel sounds an octave above its file names, and is quiet rather than silent: about 15 dB under the piano, so it plays at a high gain. The upright piano in `Keys/Upright Piano` numbers its files instead of naming notes, a major third apart from A0.
+- The double bass fades in over 12 milliseconds rather than 4. Each recorded pluck starts with finger noise that measured 47 times the jumps inside the note with a 4-millisecond fade, and 17 times with 12. The pluck's body peaks about 70 milliseconds in, so the longer fade keeps it.
+
 ## Limits for any change
 
 - Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".

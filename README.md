@@ -189,6 +189,8 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `sound/orchestra.swift` | Plays recorded instruments from the VSCO 2 Community Edition sample library at any pitch, and puts them in a hall with a reverb |
 | `sound/band.swift` | The theme played by a pop band of recorded instruments, with the same notes, form, hush and drop as the chiptune, so any video can use it |
+| `sound/christmas.swift` | The theme's Christmas special: the same tune with richer chords, swung, on glockenspiel, piano, sleigh bells and orchestra, with a free intro and a slow ending. No video uses it yet |
+| `christmas-music.sh` | Makes the Christmas special on its own, as a WAV and an MP4 over a still of the desktop, in `build/video/christmas` |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
@@ -198,7 +200,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/band.py` | Draws the band's 13 instruments for the band video, from the bass drum to the French horn. Only for the video, like `stages/main.py` |
 | `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
-| `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music |
+| `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music, including the Christmas special's chords |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 | `sheet.sh` | Makes a contact sheet of a finished video, a frame every third of a second, with the areas TikTok's buttons and text cover shaded red, to check nothing important sits under them |
 
