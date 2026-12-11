@@ -40,6 +40,7 @@ let videos: [any Video] = [
     MadeVideo(),
     WavesVideo(),
     LonelyVideo(),
+    CatmanVideo(),
     BandVideo(),
     ChristmasVideo(),
 ]

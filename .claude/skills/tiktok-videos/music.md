@@ -18,6 +18,10 @@ The mouse video keeps the theme's first bar and its turnaround, so it loops like
 
 The lonely video plays the theme's first 4 chords in F minor (Fm, Cm, Db, Bbm) at 80 bpm, 3 seconds a bar, on recorded piano and strings from `sound/orchestra.swift`. The tune is the theme's, with A, D and E flattened. An F major swell at 12 seconds leads to the hush, and the chiptune theme's last 3 bars come back on the drop. The recorded instruments are doubled in level, so the sad part sits about 3 dB under the chiptune. The chiptune's build at the very end is left out, because the loop goes back to the rain and no crash.
 
+## The catman video's score
+
+The catman video does not use the chiptune theme. Its score is all recorded instruments, built in `catmanScore` in its file. A drone of cellos on F, with violas on B a tritone above, never changes chord. A music box, the glockenspiel samples detuned and wobbling, plays the theme slowly with every C turned to B. It stops one note before the end, and the missing F arrives as the whole orchestra on the tackle. The fight plays the theme at 120 bpm, and a low cello plays it in tune for Catman. The silences cut the music to zero, reverb included, with `catmanMusicGate`, so a silence is never a fading tail. The 8-bit sounds are only the jokes: the ta-da, the slaps and the scrabbling. The glockenspiel files end in the note name, such as `glock_medium_C6.wav`, which `Instrument` cannot read, so the file loads them itself.
+
 ## The band version of the theme
 
 `sound/band.swift` plays the theme on recorded instruments from the sample library in `sound/orchestra.swift`, with the same notes, form, hush and drop as the chiptune, so it fits any video cut to the theme:
