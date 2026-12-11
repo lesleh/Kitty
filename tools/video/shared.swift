@@ -36,8 +36,8 @@ extension Video {
 /// Every video, in the order they were made.
 let videos: [any Video] = [
     CursorVideo(), CoatsVideo(), SphynxVideo(), YarnVideo(), InstallVideo(), MusicVideo(), MouseVideo(),
-    PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), GroundedVideo(), BlowupVideo(), VfxVideo(),
-    PlayfightVideo(),
+    PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), ReplayVideo(),
+    GroundedVideo(), BlowupVideo(), VfxVideo(), PlayfightVideo(),
     MadeVideo(),
     WavesVideo(),
     LonelyVideo(),
