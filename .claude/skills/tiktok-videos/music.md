@@ -35,6 +35,21 @@ The catman video does not use the chiptune theme. Its score is all recorded inst
 
 The band video plays only the band, and brings each part in as its first instrument lands: drums from frame 0, double bass at 2 seconds, the marimba arpeggio at 4, piano off-beats at 6, the tune on xylophone and plucked violins at 8, and the trumpet and the violin pad at 10. The full band's extra colour plays as usual, so the triangle, the harp in the hush and the horn stabs each get an instrument too. The loop goes from the full band back to drums alone on frame 0, with the crash. An earlier version swapped the chiptune for the band a part at a time, then crushed the band back to chiptune at the end. The user replaced it with this simpler one.
 
+## The pop punk version of the theme
+
+`sound/rock.swift` plays the theme as pop punk, aiming for Paramore. The phase video plays it. It runs at 180 bpm in a loop of 12 bars, 16 seconds. The user said a video can follow the music's length, so it is not stretched to 20 seconds. Its cues do not match `Music.breakdown` and `Music.drop`, so a video cut to it takes its cues from `RockScore` in `shared.swift`, as the phase video does. `RockScore.drums` lists every drum hit, so the picture can move with the drums. The samples come from 3 free libraries in `~/oss`, or the folder in `ROCK_SAMPLES`, and the file's header lists them. All 3 are public domain or CC0.
+
+The form uses all of the theme's chords and tune:
+
+- bars 0 and 1, drums alone: the verse beat with a crash on frame 0 and a snare pickup into the verse. The user asked for this so the music video can open on the drums
+- bars 2 to 5, verse: from 2.67 seconds, palm-muted guitars, closed hi-hat, the tune on lead guitar at its own pitch
+- bars 6 and 7, pre-chorus: from 8 seconds, the theme's Gm and C7 turnaround, open guitars, the kick on every beat and the tune an octave up. The band stops halfway through bar 7, at 10 seconds, and a snare roll and the tune's climb lead into the chorus
+- bars 8 to 11, chorus: from 10.67 seconds, a crash every bar, the second guitar an octave up and the tune doubled in octaves. A tom fill in the last bar leads back into the drums
+
+2 rhythm guitars strum power chords in 8ths all the way through, each from different takes, so they sound like 2 players. The bass plays 8ths on the root. An earlier version at 120 bpm, with piano and a clean guitar, sounded like pop and not rock, and the user rejected it.
+
+No free library has a distorted guitar, so `overdrive` plays the FreePats direct guitar through a high-pass, 2 stages of soft clipping and a speaker roll-off. The clipping comes out near full scale whatever goes in, so `overdrive` sets the guitar's level after it.
+
 ## The Christmas special
 
 `sound/christmas.swift` plays the theme's Christmas special. It keeps the tune's pitches, the form, 120 bpm and 2-second bars, so it still cuts to the other videos. It is a 20-second loop with no intro and no ending: bar 10's C7 leads straight back into bar 1, and the reverb's tails wrap round to the start. The Christmas video plays it, and `tools/video/christmas-music.sh` makes it on its own in `build/video/christmas`.

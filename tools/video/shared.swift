@@ -43,6 +43,7 @@ let videos: [any Video] = [
     CatmanVideo(),
     BandVideo(),
     ChristmasVideo(),
+    PhaseVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
@@ -85,6 +86,98 @@ enum Score {
             return (Double(bar) * 2 + Double(step) * beat / 2, note, Double(next - step) * beat / 2)
         }
     }
+}
+
+/// The pop punk version's timing and form, at 180 beats a minute.
+enum RockScore {
+    static let beat = 1.0 / 3
+    static let barLength = 4 * beat
+    static let eighth = beat / 2
+    /// Which of the theme's chords each bar plays: 2 bars of drums alone, the verse, the pre-chorus, then the chorus.
+    static let form: [Int?] = [nil, nil, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3]
+    static let length = Double(form.count) * barLength
+    static let verse = 2
+    static let preChorus = 6
+    /// The band stops halfway through the pre-chorus's last bar, and a snare roll leads into the chorus.
+    static let stopBar = 7
+    static let stop = (Double(stopBar) + 0.5) * barLength
+    static let chorus = 8
+    /// The chorus's last bar, with a tom fill back into the drums.
+    static let tag = 11
+
+    /// Every drum and cymbal hit, in the order the drummer plays them, so the sound and the picture share them.
+    static let drums: [RockHit] = {
+        var hits: [RockHit] = []
+        for bar in 0..<form.count {
+            let start = Double(bar) * barLength
+            let inVerse = bar < preChorus
+            let inChorus = bar >= chorus
+            func t(_ step: Int) -> Double { start + Double(step) * eighth }
+            func stopped(_ step: Int) -> Bool { t(step) >= stop && t(step) < Double(chorus) * barLength }
+            let kicks = inVerse ? [0, 3, 4] : [0, 2, 4, 6] + (inChorus && bar != tag ? [7] : [])
+            for step in 0..<8 where !stopped(step) {
+                let fill = (bar == tag && step >= 4) || (bar == verse - 1 && step >= 6)
+                if kicks.contains(step) { hits.append(RockHit(at: t(step), drum: .kick, gain: 1.25)) }
+                if step % 4 == 2 && !fill { hits.append(RockHit(at: t(step), drum: .snare, gain: 1.15)) }
+                if !fill && !(step == 0 && bar % 2 == 0) {
+                    let gain = step % 2 == 0 ? 0.55 : 0.38
+                    hits.append(RockHit(at: t(step), drum: inVerse ? .hat : .hatLoose, gain: gain, length: 0.15))
+                }
+            }
+            // The snare roll where the band stops.
+            if bar == stopBar {
+                for i in 0..<8 {
+                    let at = stop + Double(i) * eighth / 2
+                    hits.append(RockHit(at: at, drum: i < 4 ? .snareSoft : .snare, gain: 0.4 + 0.11 * Double(i)))
+                }
+            }
+            // The fill into the loop: 16ths down the toms.
+            if bar == tag {
+                for i in 0..<8 {
+                    hits.append(RockHit(at: t(4) + Double(i) * eighth / 2, drum: .tom, gain: 0.75, tom: i / 2))
+                }
+            }
+            // A snare pickup into the verse.
+            if bar == verse - 1 {
+                for i in 0..<4 {
+                    hits.append(RockHit(at: t(6) + Double(i) * eighth / 2, drum: .snare, gain: 0.6 + 0.12 * Double(i)))
+                }
+            }
+            if bar % 2 == 0 || inChorus {
+                hits.append(RockHit(at: start, drum: bar % 4 == 2 ? .crashHigh : .crash, gain: 0.55, length: 2.5))
+            }
+        }
+        return hits
+    }()
+
+    /// Each tune note of a bar, with how long it lasts: until the next note, across the bar line too, or to the end
+    /// of the bar before the drums play alone.
+    static func tune(bar: Int) -> [(at: Double, note: Int, length: Double)] {
+        guard let chord = form[bar] else { return [] }
+        let notes = Score.melody[chord]
+        let following = form[(bar + 1) % form.count]
+        let steps = notes + (following.map { Score.melody[$0] } ?? Array(repeating: nil, count: 8))
+        return (0..<8).compactMap { step in
+            guard let note = notes[step] else { return nil }
+            let next = (step + 1..<16).first { steps[$0] != nil } ?? (following == nil ? 8 : 16)
+            return (Double(bar) * barLength + Double(step) * eighth, note, Double(next - step) * eighth)
+        }
+    }
+}
+
+/// One drum or cymbal hit in the pop punk theme.
+struct RockHit {
+    enum Drum {
+        case kick, snare, snareSoft, hat, hatLoose, crash, crashHigh, tom
+    }
+    let at: Double
+    let drum: Drum
+    let gain: Double
+    var length = 0.5
+    /// Which of the 4 toms, high to low.
+    var tom = 0
+
+    var isCrash: Bool { drum == .crash || drum == .crashHigh }
 }
 
 /// The theme's Christmas special: `Score`'s tune and form, re-phrased with held phrase ends and Christmas chords.
