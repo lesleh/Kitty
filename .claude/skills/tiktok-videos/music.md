@@ -33,7 +33,7 @@ The band video plays only the band, and brings each part in as its first instrum
 
 ## The pop punk version of the theme
 
-`sound/rock.swift` plays the theme as pop punk, aiming for Paramore. No video uses it yet. It runs at 180 bpm in a loop of 12 bars, 16 seconds. The user said a video can follow the music's length, so it is not stretched to 20 seconds. Its cues do not match `Music.breakdown` and `Music.drop`, so a video cut to it needs its own cues from `RockScore`. The samples come from 3 free libraries in `~/oss`, or the folder in `ROCK_SAMPLES`, and the file's header lists them. All 3 are public domain or CC0.
+`sound/rock.swift` plays the theme as pop punk, aiming for Paramore. The phase video plays it. It runs at 180 bpm in a loop of 12 bars, 16 seconds. The user said a video can follow the music's length, so it is not stretched to 20 seconds. Its cues do not match `Music.breakdown` and `Music.drop`, so a video cut to it takes its cues from `RockScore` in `shared.swift`, as the phase video does. `RockScore.drums` lists every drum hit, so the picture can move with the drums. The samples come from 3 free libraries in `~/oss`, or the folder in `ROCK_SAMPLES`, and the file's header lists them. All 3 are public domain or CC0.
 
 The form uses all of the theme's chords and tune:
 
