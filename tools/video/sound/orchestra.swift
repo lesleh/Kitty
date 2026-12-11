@@ -95,22 +95,35 @@ final class Instrument {
     let notes: [Sample]
 
     /// The files in `folder` whose names contain `layer`. Their note names are `octaves` off from MIDI's numbering.
-    init(_ folder: String, layer: String, octaves: Int = 0) {
-        let url = samplesRoot.appendingPathComponent(folder)
+    convenience init(_ folder: String, layer: String, octaves: Int = 0) {
+        self.init(
+            notesIn: samplesRoot.appendingPathComponent(folder), where: { $0.contains(layer) },
+            note: { noteInName($0, octaves: octaves) },
+            missing: "Clone github.com/sgossner/VSCO-2-CE there, or set VSCO_SAMPLES.")
+    }
+
+    /// The WAV files in the folder at `url` that `include` accepts, each at the MIDI note `note` reads from its name.
+    /// `missing` says how to get the samples when the folder is not there.
+    init(notesIn url: URL, where include: (String) -> Bool, note: (String) -> Int?, missing: String) {
         guard let files = try? FileManager.default.contentsOfDirectory(atPath: url.path) else {
-            fatalError("No samples at \(url.path). Clone github.com/sgossner/VSCO-2-CE there, or set VSCO_SAMPLES.")
+            fatalError("No samples at \(url.path). \(missing)")
         }
-        notes = files.filter { $0.hasSuffix(".wav") && $0.contains(layer) }.compactMap { file in
-            guard let note = noteInName(file, octaves: octaves) else { return nil }
+        notes = files.filter { $0.hasSuffix(".wav") && include($0) }.compactMap { file in
+            guard let midi = note(file) else { return nil }
             let (samples, rate) = readWAV(url.appendingPathComponent(file))
-            return Sample(samples: samples, rate: rate, note: note)
+            return Sample(samples: samples, rate: rate, note: midi)
         }.sorted { $0.note < $1.note }
-        guard !notes.isEmpty else { fatalError("No samples in \(url.path) contain \(layer)") }
+        guard !notes.isEmpty else { fatalError("No matching samples in \(url.path)") }
     }
 
     /// One unpitched recording.
-    init(file: String) {
-        let (samples, rate) = readWAV(samplesRoot.appendingPathComponent(file))
+    convenience init(file: String) {
+        self.init(url: samplesRoot.appendingPathComponent(file))
+    }
+
+    /// One unpitched recording, from anywhere.
+    init(url: URL) {
+        let (samples, rate) = readWAV(url)
         notes = [Sample(samples: samples, rate: rate, note: 0)]
     }
 
