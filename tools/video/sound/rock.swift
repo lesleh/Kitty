@@ -67,38 +67,6 @@ func freePatsGuitar(_ library: String, take: Int) -> Instrument {
         missing: rockMissing)
 }
 
-/// The pop punk version's timing and form, at 180 beats a minute.
-enum RockScore {
-    static let beat = 1.0 / 3
-    static let barLength = 4 * beat
-    static let eighth = beat / 2
-    /// Which of the theme's chords each bar plays: 2 bars of drums alone, the verse, the pre-chorus, then the chorus.
-    static let form: [Int?] = [nil, nil, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3]
-    static let length = Double(form.count) * barLength
-    static let verse = 2
-    static let preChorus = 6
-    /// The band stops halfway through the pre-chorus's last bar, and a snare roll leads into the chorus.
-    static let stopBar = 7
-    static let stop = (Double(stopBar) + 0.5) * barLength
-    static let chorus = 8
-    /// The chorus's last bar, with a tom fill back into the drums.
-    static let tag = 11
-
-    /// Each tune note of a bar, with how long it lasts: until the next note, across the bar line too, or to the end
-    /// of the bar before the drums play alone.
-    static func tune(bar: Int) -> [(at: Double, note: Int, length: Double)] {
-        guard let chord = form[bar] else { return [] }
-        let notes = Score.melody[chord]
-        let following = form[(bar + 1) % form.count]
-        let steps = notes + (following.map { Score.melody[$0] } ?? Array(repeating: nil, count: 8))
-        return (0..<8).compactMap { step in
-            guard let note = notes[step] else { return nil }
-            let next = (step + 1..<16).first { steps[$0] != nil } ?? (following == nil ? 8 : 16)
-            return (Double(bar) * barLength + Double(step) * eighth, note, Double(next - step) * eighth)
-        }
-    }
-}
-
 enum Rock {
     static let kick = drumTakes("SMDrum Stereo (Samples)/Kik_Stereo", velocity: 0.95)
     static let snare = drumTakes("SMDrum Stereo (Samples)/Snare65_Reg_Stereo", velocity: 0.95)
@@ -189,10 +157,20 @@ func rockTheme(_ parts: Set<Part>) -> Track {
     let open = (Track(seconds: seconds), Track(seconds: seconds))
     let muted = Track(seconds: seconds)
     let lead = Track(seconds: seconds)
-    var hits = 0
-    func hit(_ takes: [Instrument], _ at: Double, gain: Double, length: Double = 0.5) {
-        hits += 1
-        takes[hits % takes.count].play(0, at: at, length: length, gain: gain, release: 0.05, into: drums)
+    // Each hit plays the next take of its drum, so repeated hits do not sound copied.
+    for (i, hit) in s.drums.enumerated() where parts.contains(hit.isCrash ? .transitions : .drums) {
+        let takes =
+            switch hit.drum {
+            case .kick: r.kick
+            case .snare: r.snare
+            case .snareSoft: r.snareSoft
+            case .hat: r.hat
+            case .hatLoose: r.hatLoose
+            case .crash: r.crash
+            case .crashHigh: r.crashHigh
+            case .tom: r.toms[hit.tom]
+            }
+        takes[(i + 1) % takes.count].play(0, at: hit.at, length: hit.length, gain: hit.gain, release: 0.05, into: drums)
     }
 
     for bar in 0..<s.form.count {
@@ -201,35 +179,6 @@ func rockTheme(_ parts: Set<Part>) -> Track {
         let chorus = bar >= s.chorus
         func t(_ step: Int) -> Double { start + Double(step) * s.eighth }
         func stopped(_ step: Int) -> Bool { t(step) >= s.stop && t(step) < Double(s.chorus) * s.barLength }
-
-        if parts.contains(.drums) {
-            let kicks = verse ? [0, 3, 4] : [0, 2, 4, 6] + (chorus && bar != s.tag ? [7] : [])
-            for step in 0..<8 where !stopped(step) {
-                let fill = (bar == s.tag && step >= 4) || (bar == s.verse - 1 && step >= 6)
-                if kicks.contains(step) { hit(r.kick, t(step), gain: 1.25) }
-                if step % 4 == 2 && !fill { hit(r.snare, t(step), gain: 1.15) }
-                if !fill && !(step == 0 && bar % 2 == 0) {
-                    hit(verse ? r.hat : r.hatLoose, t(step), gain: step % 2 == 0 ? 0.55 : 0.38, length: 0.15)
-                }
-            }
-            if bar == s.stopBar {
-                for i in 0..<8 {
-                    let at = s.stop + Double(i) * s.eighth / 2
-                    hit(i < 4 ? r.snareSoft : r.snare, at, gain: 0.4 + 0.11 * Double(i))
-                }
-            }
-            if bar == s.tag {
-                for i in 0..<8 { hit(r.toms[i / 2], t(4) + Double(i) * s.eighth / 2, gain: 0.75) }
-            }
-            // A snare pickup into the verse.
-            if bar == s.verse - 1 {
-                for i in 0..<4 { hit(r.snare, t(6) + Double(i) * s.eighth / 2, gain: 0.6 + 0.12 * Double(i)) }
-            }
-        }
-
-        if parts.contains(.transitions) && (bar % 2 == 0 || chorus) {
-            hit(bar % 4 == 2 ? r.crashHigh : r.crash, start, gain: 0.55, length: 2.5)
-        }
 
         guard let chord = s.form[bar] else { continue }
         let root = Score.roots[chord]
