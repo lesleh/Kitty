@@ -33,7 +33,7 @@ The band video plays only the band, and brings each part in as its first instrum
 
 ## The Christmas special
 
-`sound/christmas.swift` plays the theme's Christmas special, which no video uses yet. `tools/video/christmas-music.sh` makes it on its own, in `build/video/christmas`. It keeps the tune, the form, 120 bpm and 2-second bars, so it still cuts to the other videos, but it does not loop: it is 35 seconds with its intro, ending and reverb tail.
+`sound/christmas.swift` plays the theme's Christmas special. It keeps the tune, the form, 120 bpm and 2-second bars, so it still cuts to the other videos. `tools/video/christmas-music.sh` makes it on its own, in `build/video/christmas`: 35 seconds, ending on a held chord and the reverb's tail. The Christmas video plays it looped, 26.5 seconds long: the final chord lands on frame 0, held shorter so it clears the intro's C chord at 2.4 seconds, and the tails wrap round to the start.
 
 - Harmony: `ChristmasScore` in `shared.swift` starts from `Score` and leaves it unchanged. Bars 2 and 6 go C then A7 on beat 3. Bar 8 goes Bb then Bbm6, with the tune's A on step 4 flattened to Ab (68). Bar 9 is Gm7. Every F is F6. Bar 4 keeps its plain Bb for contrast.
 - Feel: every off-beat 8th is pushed to 2 thirds of the beat, a shuffle. Bar 10 slows by 1 second into the final F6.

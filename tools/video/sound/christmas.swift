@@ -8,37 +8,14 @@
 import Foundation
 
 enum Christmas {
-    /// When the theme starts at tempo, after the free intro.
-    static let start = 5.5
-    /// How many seconds bar 10 slows by, so it lasts 3 seconds.
-    static let slowing = 1.0
-    /// The final chord.
-    static let end = seconds(40)
-    /// The whole piece: the final chord held, then the reverb's tail.
+    /// The piece on its own: the final chord held, then the reverb's tail.
     static let length = 35.0
-
-    /// Seconds at `beat` beats into the theme. Bar 10 slows smoothly from full speed towards the final chord.
-    static func seconds(_ beat: Double) -> Double {
-        start + beat * Score.beat + slowing * pow(max(0, beat - 36) / 4, 3)
-    }
-
-    /// The time of half-beat `step` of `bar`. The swing pushes each off-beat to 2 thirds of the beat. Steps past 7
-    /// run into the next bar.
-    static func at(bar: Int, step: Int) -> Double {
-        seconds(Double(bar * 4 + step / 2) + (step % 2 == 1 ? 2.0 / 3 : 0))
-    }
 
     /// The double bass's walking line, a note a beat. The last beat of each bar leads into the next bar's root.
     static let walk = [
         [53, 55, 57, 59], [60, 55, 57, 49], [50, 53, 48, 47], [46, 50, 53, 52],
         [53, 55, 57, 59], [60, 55, 57, 49], [50, 53, 48, 47], [46, 50, 49, 44],
         [43, 46, 50, 47], [48, 52, 55, 58],
-    ]
-
-    /// The glockenspiel's free intro: bars 1 and 2 of the tune, slow, each note at its own time in seconds.
-    static let intro = [
-        (0.15, 72), (0.75, 69), (1.3, 72), (1.62, 74), (1.95, 72),
-        (2.7, 67), (3.25, 64), (3.8, 67), (4.12, 69), (4.5, 67),
     ]
 
     // Octave offsets are measured from the samples: the glockenspiel sounds an octave above its file names.
@@ -75,21 +52,27 @@ private func uprightNote(_ file: String) -> Int? {
     return 21 + 2 * number
 }
 
-/// The Christmas special on its own, before it goes into a video. `christmas-music.sh` makes it.
+/// The Christmas special on its own, as `christmas-music.sh` makes it, ending on a held chord.
 struct ChristmasMusic: Video {
-    let name = "christmas"
+    let name = "christmas-music"
     var length: Double { Christmas.length }
     func addEffects(to effects: Effects) {}
     func musicParts(_ parts: Set<Part>) -> Track { christmasTheme(parts) }
-    var barLines: [Double] { [0] + (0..<10).map { Christmas.seconds(Double($0 * 4)) } + [Christmas.end] }
+    var barLines: [Double] { ChristmasScore.barLines + [ChristmasScore.end] }
 }
 
-/// The Christmas special, in the given parts. The percussion gets a small room and the rest a hall.
-func christmasTheme(_ parts: Set<Part>) -> Track {
+/// The Christmas special, in the given parts. The percussion gets a small room and the rest a hall. Looping, it is
+/// `ChristmasScore.end` long: the final chord lands on the first frame, shorter so it clears the intro's next chord,
+/// and the tails wrap round to the start.
+func christmasTheme(_ parts: Set<Part>, looping: Bool = false) -> Track {
     let c = Christmas.self
-    let drums = Track(seconds: c.length - 3)
-    let band = Track(seconds: c.length - 3)
-    let end = c.end
+    let s = ChristmasScore.self
+    let length = looping ? s.end : c.length
+    // Looping, the dry tracks run past the end, and the reverb wraps what is past it round to the start.
+    let drums = Track(seconds: looping ? s.end + 6 : c.length - 3)
+    let band = Track(seconds: looping ? s.end + 6 : c.length - 3)
+    let end = s.end
+    let hold = looping ? 1.2 : 3.0
 
     /// A violin pad note that swells in, skipping the bow's start.
     func pad(_ notes: [Int], at: Double, length: Double, gain: Double, release: Double = 0.3) {
@@ -109,8 +92,9 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
 
     // The intro: the glockenspiel alone over the pad, then a beat of sleigh bells and a bass note into the theme.
     if parts.contains(.melody) {
-        for (i, (at, note)) in c.intro.enumerated() {
-            let next = i + 1 < c.intro.count ? c.intro[i + 1].0 : c.start
+        // Looping, the final chord's glockenspiel note plays the intro's first.
+        for (i, (at, note)) in s.intro.enumerated() where !(looping && i == 0) {
+            let next = i + 1 < s.intro.count ? s.intro[i + 1].at : s.start
             c.glock.play(note + 24, at: at, length: next - at, gain: 7.5, release: 0.6, into: band)
         }
     }
@@ -121,19 +105,19 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
         pad([70], at: 4.4, length: 1.0, gain: 1.2)
     }
     if parts.contains(.drums) {
-        for (i, at) in [c.start - 0.5, c.start - 0.5 + 1.0 / 3].enumerated() {
+        for (i, at) in [s.start - 0.5, s.start - 0.5 + 1.0 / 3].enumerated() {
             c.sleighBells[i].play(0, at: at, length: 0.3, gain: 2.7 + 0.9 * Double(i), release: 0.1, into: drums)
         }
     }
     if parts.contains(.bass) {
-        c.bass.play(52, at: c.start - 0.5, length: 0.45, gain: 4.4, release: 0.08, attack: 0.012, into: band)
+        c.bass.play(52, at: s.start - 0.5, length: 0.45, gain: 4.4, release: 0.08, attack: 0.012, into: band)
     }
 
     for bar in 0..<Score.form.count {
         let full = bar >= 4
         let halves = ChristmasScore.chords[bar]
         let split = halves[0].name != halves[1].name
-        func time(_ step: Int) -> Double { c.at(bar: bar, step: step) }
+        func time(_ step: Int) -> Double { s.at(bar: bar, step: step) }
 
         if parts.contains(.drums) {
             for step in 0..<8 {
@@ -206,38 +190,39 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
 
     // The ending: everyone holds F6, the tune lands on C, and the bells ring.
     if parts.contains(.melody) {
-        c.glock.play(96, at: end, length: 1.5, gain: 7.5, release: 2, into: band)
-        c.flute.play(84, at: end, length: 3.5, gain: 0.9, release: 1.5, attack: 0.03, into: band)
+        c.glock.play(96, at: end, length: looping ? 0.6 : 1.5, gain: 7.5, release: looping ? 0.6 : 2, into: band)
+        c.flute.play(84, at: end, length: hold + 0.5, gain: 0.9, release: 1.5, attack: 0.03, into: band)
     }
     if parts.contains(.chords) {
         // The piano rolls the chord up from a low F.
         for (i, note) in [41, 53, 60, 65, 69, 72, 74].enumerated() {
-            c.piano.play(note, at: end + 0.03 * Double(i), length: 3.5, gain: 0.4, release: 1.5, into: band)
+            c.piano.play(note, at: end + 0.03 * Double(i), length: hold + 0.5, gain: 0.4, release: 1.5, into: band)
         }
-        pad([77, 81, 84, 86], at: end, length: 3.5, gain: 0.9, release: 2)
+        // Looping, the intro's own pad holds the chord.
+        if !looping { pad([77, 81, 84, 86], at: end, length: 3.5, gain: 0.9, release: 2) }
         for note in [65, 69, 72, 74] {
-            c.horn.play(note, at: end, length: 3, gain: 0.4, release: 1.5, attack: 0.05, into: band)
+            c.horn.play(note, at: end, length: hold, gain: 0.4, release: 1.5, attack: 0.05, into: band)
         }
         for note in [60, 65] {
-            c.trombones.play(note, at: end, length: 3, gain: 0.45, release: 1.5, attack: 0.05, into: band)
+            c.trombones.play(note, at: end, length: hold, gain: 0.45, release: 1.5, attack: 0.05, into: band)
         }
-        harpRun(into: c.at(bar: 4, step: 0))
+        harpRun(into: s.at(bar: 4, step: 0))
         harpRun(into: end)
     }
     if parts.contains(.bass) {
         for note in [41, 53] {
-            c.bass.play(note, at: end, length: 2.5, gain: 4.4, release: 1, attack: 0.012, into: band)
+            c.bass.play(note, at: end, length: hold, gain: 4.4, release: 1, attack: 0.012, into: band)
         }
     }
     if parts.contains(.transitions) {
-        for bar in [0, 4] { c.bellTree.play(0, at: c.at(bar: bar, step: 0), length: 4, gain: 4.2, into: drums) }
+        for bar in [0, 4] { c.bellTree.play(0, at: s.at(bar: bar, step: 0), length: 4, gain: 4.2, into: drums) }
         c.bellTreeEnd.play(0, at: end, length: 5, gain: 5.5, into: drums)
         c.glockRun.play(0, at: end - 0.15, length: 5, gain: 5, into: band)
         c.sleighShake.play(0, at: end, length: 1.5, gain: 2.5, release: 0.5, into: drums)
     }
 
-    let mixed = reverb(band, wet: 0.3, length: c.length)
-    let room = reverb(drums, wet: 0.12, length: c.length)
+    let mixed = reverb(band, wet: 0.3, length: length)
+    let room = reverb(drums, wet: 0.12, length: length)
     for i in mixed.samples.indices { mixed.samples[i] += room.samples[i] }
     return mixed
 }

@@ -41,6 +41,7 @@ let videos: [any Video] = [
     WavesVideo(),
     LonelyVideo(),
     BandVideo(),
+    ChristmasVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
@@ -110,6 +111,32 @@ enum ChristmasScore {
         case (8, _): return Array(repeating: Chord(name: "Gm7", notes: [55, 62, 65, 70], root: 43), count: 2)
         default: return [chord, chord]
         }
+    }
+
+    /// When the theme starts at tempo, after the free intro.
+    static let start = 5.5
+    /// How many seconds bar 10 slows by, so it lasts 3 seconds.
+    static let slowing = 1.0
+    /// The final chord, which a looping video plays on its first frame.
+    static let end = seconds(40)
+    /// The free intro, then each bar's start.
+    static let barLines = [0] + (0..<10).map { seconds(Double($0 * 4)) }
+
+    /// The glockenspiel's free intro: bars 1 and 2 of the tune, slow, each note at its own time in seconds.
+    static let intro: [(at: Double, note: Int)] = [
+        (0.15, 72), (0.75, 69), (1.3, 72), (1.62, 74), (1.95, 72),
+        (2.7, 67), (3.25, 64), (3.8, 67), (4.12, 69), (4.5, 67),
+    ]
+
+    /// Seconds at `beat` beats into the theme. Bar 10 slows smoothly from full speed towards the final chord.
+    static func seconds(_ beat: Double) -> Double {
+        start + beat * Score.beat + slowing * pow(max(0, beat - 36) / 4, 3)
+    }
+
+    /// The time of half-beat `step` of `bar`. The swing pushes each off-beat to 2 thirds of the beat. Steps past 7
+    /// run into the next bar.
+    static func at(bar: Int, step: Int) -> Double {
+        seconds(Double(bar * 4 + step / 2) + (step % 2 == 1 ? 2.0 / 3 : 0))
     }
 
     /// The tune of each bar, on its 8 half-beats.
