@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The theme's Christmas special on its own, to listen to before it goes into a video. Writes the music as
+# The theme's Christmas special on its own: the 20-second loop the Christmas video plays. Writes the music as
 # mix-christmas-music-14.wav at -14 LUFS, each part in parts/, an Audacity project, and christmas-music.mp4: the music
 # over a still of the desktop. Needs the VSCO 2 Community Edition samples in ~/oss/VSCO-2-CE, or the folder in
 # VSCO_SAMPLES.

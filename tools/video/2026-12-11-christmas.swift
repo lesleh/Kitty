@@ -1,7 +1,7 @@
-// The Christmas video, made 2026-12-11: ginger finds out the Christmas tree's baubles are in tune. He swats out the
-// theme's opening on them through the Christmas special's free intro, one bauble a note, hopping for the high ones.
-// The band joins at tempo and the baubles ring on their own. On bar 5 the lights chase and he swats the top bauble.
-// Bar 10 slows as he crouches and leaps for the tree, and the swat lands the final chord on frame 0.
+// The Christmas video, made 2026-12-11: ginger finds out the Christmas tree's baubles are in tune. He plays the
+// Christmas special's tune on them, every bauble ringing its note, and swats the ones on his side on the downbeats
+// and the held notes. On bar 5 the band fills out and the lights chase. In bar 10 he crouches and leaps for the
+// tree, and the swat lands on frame 0, the first note of the loop.
 
 import Foundation
 
@@ -21,20 +21,19 @@ struct ChristmasVideo: Video {
     #endif
     #if SOUND
     func addEffects(to effects: Effects) {}
-    func musicParts(_ parts: Set<Part>) -> Track { christmasTheme(parts, looping: true) }
+    func musicParts(_ parts: Set<Part>) -> Track { christmasTheme(parts) }
     var barLines: [Double] { ChristmasScore.barLines }
     #endif
 }
 
 /// Every moment the picture and the sound share.
 enum ChristmasCue {
-    /// The band comes in at tempo, after a beat of sleigh bells.
-    static let countIn = ChristmasScore.start - 0.5
-    static let band = ChristmasScore.start
+    /// The hook caption clears on bar 3.
+    static let hookOff = ChristmasScore.at(bar: 2, step: 0)
     /// Bar 5: the bell tree, the harp run and the full band. The lights chase from here.
     static let full = ChristmasScore.at(bar: 4, step: 0)
     static let question = ChristmasScore.at(bar: 8, step: 0)
-    /// Bar 10 slows. He crouches, then leaps for the tree, and the swat lands on frame 0.
+    /// Bar 10: he crouches, then leaps for the tree, and the swat lands on frame 0.
     static let crouch = ChristmasScore.at(bar: 9, step: 0)
     static let leap = ChristmasScore.end - 1.1
     static let end = ChristmasScore.end
@@ -67,11 +66,11 @@ struct Bauble {
     let near: Bool
 }
 
-/// A bauble for every pitch in the tune, higher for a higher note. The notes the intro plays hang on his side.
+/// A bauble for every pitch in the tune, higher for a higher note. The notes he swats hang on his side.
 let christmasBaubles: [Bauble] = {
     let near: Set<Int> = [64, 67, 69, 72, 74]
     let colours = ["red", "gold", "blue", "purple", "silver"]
-    return [64, 65, 67, 68, 69, 70, 71, 72, 74].enumerated().map { i, note in
+    return [64, 65, 67, 69, 70, 71, 72, 73, 74].enumerated().map { i, note in
         let height = 28 + Double(note - 64) * 7.2
         let row = christmasTreeHeight - Int(height / spritePixel)
         let reach = Double(christmasHalfWidth(row)) * spritePixel
@@ -86,21 +85,18 @@ func christmasBauble(_ note: Int) -> Bauble {
     christmasBaubles.first { $0.note == note } ?? christmasBaubles[0]
 }
 
-/// Every glockenspiel note, with the time it rings: the free intro, then the tune. Frame 0's note is the final
-/// chord's, so it rings at the end too.
-let christmasNotes: [(at: Double, note: Int)] =
-    ChristmasScore.intro.enumerated().map { i, n in (i == 0 ? 0 : n.at, n.note) }
-    + (0..<Score.form.count).flatMap { bar in
-        ChristmasScore.tune(bar: bar).map { (ChristmasScore.at(bar: bar, step: $0.step), $0.note) }
-    }
+/// Every glockenspiel note, with the time it rings.
+let christmasNotes: [(at: Double, note: Int)] = (0..<Score.form.count).flatMap { bar in
+    ChristmasScore.tune(bar: bar).map { (ChristmasScore.at(bar: bar, step: $0.step), $0.note) }
+}
 
-/// The swats: every intro note, and the downbeat of bars 5 to 9 when the note hangs on his side.
-let christmasSwats: [(at: Double, note: Int)] =
-    ChristmasScore.intro.enumerated().map { i, n in (i == 0 ? 0 : n.at, n.note) }
-    + (4..<9).compactMap { bar in
-        guard let note = ChristmasScore.melody(bar: bar)[0], christmasBauble(note).near else { return nil }
-        return (ChristmasScore.at(bar: bar, step: 0), note)
+/// The swats: beats 1 and 3 of bars 1 to 9 when the note hangs on his side. The first is frame 0's.
+let christmasSwats: [(at: Double, note: Int)] = (0..<9).flatMap { bar in
+    [0, 4].compactMap { step in
+        guard let note = ChristmasScore.melody(bar: bar)[step], christmasBauble(note).near else { return nil }
+        return (ChristmasScore.at(bar: bar, step: step), note)
     }
+}
 
 /// How far a bauble swings at `t`, in radians, from every time its note rings.
 func christmasSwing(_ bauble: Bauble, _ t: Double) -> Double {
@@ -250,13 +246,8 @@ func christmasCat(_ t: Double) -> Pose {
         let up = max(0, 1 - t / 0.3)
         return Pose(animation: "sit", eyes: .named("hunting"), offsetX: Int(reach.lean * up), lift: reach.lift * up)
     }
-    let beat = (t - cue.band) / Score.beat
-    let bop = t >= cue.band ? hop(t - cue.band - beat.rounded(.down) * Score.beat, height: 2) : 0
-    // The free intro, between swats: eyes on the tree.
-    if t < cue.countIn { return Pose(animation: "sit", eyes: .gaze(1, -1)) }
-    // The sleigh bells: he looks round.
-    if t < cue.band { return Pose(animation: "sit", eyes: .gaze(-1, 0)) }
-    // Bars 1 to 4: he bops, watching the baubles ring on their own.
+    let bop = hop(t.truncatingRemainder(dividingBy: Score.beat), height: 2)
+    // Bars 1 to 4: he bops between swats, watching the baubles ring.
     if t < cue.full {
         let ringing = christmasNotes.last { $0.at <= t }
         let up = ringing.map { christmasBauble($0.note).middle.y < ground - 60 } ?? false
@@ -264,7 +255,7 @@ func christmasCat(_ t: Double) -> Pose {
     }
     // Bars 5 to 9: bopping with a heart between swats.
     if t < cue.crouch { return Pose(animation: "sit", eyes: .named("happy"), effects: ["heart"], lift: bop) }
-    // Bar 10 slows: a wiggle, then the leap.
+    // Bar 10: a wiggle, then the leap.
     if t < cue.leap { return Pose(animation: "crouch", frame: Int(t / 0.125) % 2, eyes: .named("hunting")) }
     let reach = christmasReach(christmasSwats[0].note)
     let u = easeOut((t - cue.leap) / (cue.end - swatHitsAfter - cue.leap))
@@ -303,7 +294,7 @@ func christmasScene(_ t: Double) -> Shot {
 
 let christmasCaptionLines: [(Double, String)] = [
     (0, "he found out\nthe baubles\nare *in tune*"),
-    (ChristmasCue.band, ""),
+    (ChristmasCue.hookOff, ""),
     (ChristmasCue.full, "so now it's a\n*christmas*\n*special*"),
     (ChristmasCue.question, "what should he\nplay next?"),
     // Nothing, so the last caption squashes out before the loop's.

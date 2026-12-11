@@ -33,11 +33,14 @@ The band video plays only the band, and brings each part in as its first instrum
 
 ## The Christmas special
 
-`sound/christmas.swift` plays the theme's Christmas special. It keeps the tune, the form, 120 bpm and 2-second bars, so it still cuts to the other videos. `tools/video/christmas-music.sh` makes it on its own, in `build/video/christmas`: 35 seconds, ending on a held chord and the reverb's tail. The Christmas video plays it looped, 26.5 seconds long: the final chord lands on frame 0, held shorter so it clears the intro's C chord at 2.4 seconds, and the tails wrap round to the start.
+`sound/christmas.swift` plays the theme's Christmas special. It keeps the tune's pitches, the form, 120 bpm and 2-second bars, so it still cuts to the other videos. It is a 20-second loop with no intro and no ending: bar 10's C7 leads straight back into bar 1, and the reverb's tails wrap round to the start. The Christmas video plays it, and `tools/video/christmas-music.sh` makes it on its own in `build/video/christmas`.
 
-- Harmony: `ChristmasScore` in `shared.swift` starts from `Score` and leaves it unchanged. Bars 2 and 6 go C then A7 on beat 3. Bar 8 goes Bb then Bbm6, with the tune's A on step 4 flattened to Ab (68). Bar 9 is Gm7. Every F is F6. Bar 4 keeps its plain Bb for contrast.
-- Feel: every off-beat 8th is pushed to 2 thirds of the beat, a shuffle. Bar 10 slows by 1 second into the final F6.
-- Shape: a 5.5-second free intro of the glockenspiel playing bars 1 and 2 over a violin pad, then the theme once. Bars 1 to 4 are glockenspiel, upright piano, a walking double bass and sleigh bells. Bars 5 to 10 add flute an octave under the glockenspiel, a harp arpeggio, the violin pad, a soft snare on 2 and 4, and horn and trombone stabs. A bell tree marks bars 1 and 5, and a harp run leads into bar 5.
+- Why it changed: the first version kept the tune's rhythm and added richer chords, and the user said it sounded bad. The tune moves every half-beat and never holds a note, so the new chords had nothing to sit on. A sketch with held phrase ends won against a 3/4 waltz sketch.
+- Harmony: `ChristmasScore` in `shared.swift` leaves `Score` unchanged. Bars 1 and 5 are F6, bars 2 and 6 are A7, bars 3 and 7 are Dm7, bar 4 is Bbmaj7, bar 8 goes Bb then Bbm6 (the minor iv) on beat 3, bar 9 is Gm7 and bar 10 is C7.
+- Tune: bars 2 and 6 hold their G from beat 3, bar 4 holds its A (the major 7th of Bbmaj7) and bar 8 holds a Db, the minor iv's sigh. Every other bar is unchanged.
+- Feel: a light shuffle, each off-beat 8th pushed to 0.6 of the beat.
+- Shape: bars 1 to 4 are glockenspiel, a ringing upright piano chord on every beat, a walking double bass and sleigh bells. Bars 5 to 10 add the flute doubling the glockenspiel, the violin pad and a soft snare on 2 and 4. Horn and trombone stabs play bars 8 to 10. A bell tree marks bars 1 and 5, and a harp run leads into each.
+- Balance: the tune sits about 3 dB over the next loudest part in every section.
 - The library has no celesta, chimes, brushes or handclaps, so the glockenspiel takes the tune and a soft snare takes the backbeat.
 - The glockenspiel sounds an octave above its file names, and is quiet rather than silent: about 15 dB under the piano, so it plays at a high gain. The upright piano in `Keys/Upright Piano` numbers its files instead of naming notes, a major third apart from A0.
 - The double bass fades in over 12 milliseconds rather than 4. Each recorded pluck starts with finger noise that measured 47 times the jumps inside the note with a 4-millisecond fade, and 17 times with 12. The pluck's body peaks about 70 milliseconds in, so the longer fade keeps it.
