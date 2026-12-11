@@ -1,7 +1,8 @@
-// The Christmas video, made 2026-12-11: ginger finds out the Christmas tree's baubles are in tune. He plays the
-// Christmas special's tune on them, every bauble ringing its note, and swats the ones on his side on the downbeats
-// and the held notes. On bar 5 the band fills out and the lights chase. In bar 10 he crouches and leaps for the
-// tree, and the swat lands on frame 0, the first note of the loop.
+// The Christmas video, made 2026-12-11: the calico finds out the Christmas tree's baubles are in tune. She plays the
+// Christmas special's tune on them, every bauble ringing its note, and swats the ones on her side on the downbeats
+// and the held notes. On bar 5 the band fills out and the lights chase. On bar 8's wistful chord the lights dim and
+// she looks up at the glowing star for 2 beats. In bar 10 she crouches and leaps for the tree, and the swat lands on
+// frame 0, the first note of the loop. The captions narrate it like a Christmas TV special.
 
 import Foundation
 
@@ -10,7 +11,7 @@ import AppKit
 import CoreGraphics
 #endif
 
-/// Ginger plays the Christmas tree's baubles.
+/// The calico plays the Christmas tree's baubles.
 struct ChristmasVideo: Video {
     let name = "christmas"
     var length: Double { ChristmasScore.end }
@@ -28,12 +29,17 @@ struct ChristmasVideo: Video {
 
 /// Every moment the picture and the sound share.
 enum ChristmasCue {
-    /// The hook caption clears on bar 3.
-    static let hookOff = ChristmasScore.at(bar: 2, step: 0)
+    /// Bar 3: the second caption.
+    static let glock = ChristmasScore.at(bar: 2, step: 0)
     /// Bar 5: the bell tree, the harp run and the full band. The lights chase from here.
     static let full = ChristmasScore.at(bar: 4, step: 0)
-    static let question = ChristmasScore.at(bar: 8, step: 0)
-    /// Bar 10: he crouches, then leaps for the tree, and the swat lands on frame 0.
+    /// Bar 6: A7, the III7 that leads into bar 7's Dm7.
+    static let secondary = ChristmasScore.at(bar: 5, step: 0)
+    /// Bar 8, the drop. Its wistful chord, the minor iv Bbm6, comes on beat 3 and lasts until bar 9.
+    static let drop = ChristmasScore.at(bar: 7, step: 0)
+    static let wistful = ChristmasScore.at(bar: 7, step: 4)
+    static let wistfulEnds = ChristmasScore.at(bar: 8, step: 0)
+    /// Bar 10: she crouches, then leaps for the tree, and the swat lands on frame 0.
     static let crouch = ChristmasScore.at(bar: 9, step: 0)
     static let leap = ChristmasScore.end - 1.1
     static let end = ChristmasScore.end
@@ -43,7 +49,7 @@ enum ChristmasCue {
 
 // MARK: - The tree
 
-/// Ginger's place, and the middle of the tree beside him, within reach of his right paw.
+/// The calico's place, and the middle of the tree beside her, within reach of her right paw.
 let christmasCatX = 150.0
 let christmasTreeX = christmasCatX + 186
 /// The tree sprite's size in sprite pixels, and the rows its pot takes, as stages/christmas.py draws it.
@@ -62,11 +68,11 @@ struct Bauble {
     let colour: String
     /// Its middle, in points.
     let middle: CGPoint
-    /// Whether it hangs on ginger's side of the tree, so he can reach it.
+    /// Whether it hangs on her side of the tree, so she can reach it.
     let near: Bool
 }
 
-/// A bauble for every pitch in the tune, higher for a higher note. The notes he swats hang on his side.
+/// A bauble for every pitch in the tune, higher for a higher note. The notes she swats hang on her side.
 let christmasBaubles: [Bauble] = {
     let near: Set<Int> = [64, 67, 69, 72, 74]
     let colours = ["red", "gold", "blue", "purple", "silver"]
@@ -90,7 +96,7 @@ let christmasNotes: [(at: Double, note: Int)] = (0..<Score.form.count).flatMap {
     ChristmasScore.tune(bar: bar).map { (ChristmasScore.at(bar: bar, step: $0.step), $0.note) }
 }
 
-/// The swats: beats 1 and 3 of bars 1 to 9 when the note hangs on his side. The first is frame 0's.
+/// The swats: beats 1 and 3 of bars 1 to 9 when the note hangs on her side. The first is frame 0's.
 let christmasSwats: [(at: Double, note: Int)] = (0..<9).flatMap { bar in
     [0, 4].compactMap { step in
         guard let note = ChristmasScore.melody(bar: bar)[step], christmasBauble(note).near else { return nil }
@@ -113,7 +119,7 @@ func christmasSparkle(_ bauble: Bauble, _ t: Double) -> Double {
     christmasNotes.filter { $0.note == bauble.note && t >= $0.at }.map { exp(-(t - $0.at) * 6) }.max() ?? 0
 }
 
-/// The tree, its lights, its star and its baubles, behind ginger.
+/// The tree, its lights, its star and its baubles, behind the calico.
 struct ChristmasTree: Layer {
     var depth: Depth { .desktop }
 
@@ -144,10 +150,13 @@ struct ChristmasTree: Layer {
                 let droop = Double(half * half - column * column) / Double(max(1, half * half)) * 2
                 let x = christmasTreeX + Double(column) * spritePixel
                 let y = top + (Double(row) + droop) * spritePixel
-                let glow =
+                // On the wistful chord they all dim, so the star stands out.
+                let wistful = t >= ChristmasCue.wistful && t < ChristmasCue.wistfulEnds
+                let pattern =
                     chasing
                     ? ((index + beat) % 3 == 0 ? 1 : 0.35)
                     : 0.55 + 0.45 * sin(t * 3 + Double(index) * 1.7)
+                let glow = wistful ? 0.2 : pattern
                 let colour = colours[index % colours.count]
                 ctx.setFillColor(colour.copy(alpha: 0.35 * glow)!)
                 ctx.fill(CGRect(x: x - 4, y: y - 4, width: 12, height: 12))
@@ -158,10 +167,13 @@ struct ChristmasTree: Layer {
         }
     }
 
-    /// The star on top, which flares on frame 0 and on bar 5.
+    /// The star on top, which flares on frame 0 and on bar 5, and glows softly while she looks up at it.
     func drawStar(t: Double, top: Double, ctx: CGContext) {
         let star = sprite("christmas-star")
-        let flare = [0, ChristmasCue.full].map { t >= $0 ? exp(-(t - $0) * 5) : 0 }.max() ?? 0
+        let cue = ChristmasCue.self
+        let look = clamp01((t - cue.wistful) / (cue.wistfulEnds - cue.wistful))
+        let soft = t >= cue.wistful && t < cue.wistfulEnds ? 0.6 * sin(.pi * look) : 0
+        let flare = ([0, cue.full].map { t >= $0 ? exp(-(t - $0) * 5) : 0 } + [soft]).max() ?? 0
         let size = Double(star.width) * spritePixel * (1 + 0.35 * flare)
         let middle = CGPoint(x: christmasTreeX, y: top - 10)
         ctx.setFillColor(CGColor(srgbRed: 1, green: 0.9, blue: 0.5, alpha: 0.12 + 0.3 * flare))
@@ -213,7 +225,7 @@ struct ChristmasSnow: Layer {
 
 // MARK: - The cat
 
-/// How high ginger hops to swat a bauble, in sprite pixels, and how far he leans in.
+/// How high she hops to swat a bauble, in sprite pixels, and how far she leans in.
 func christmasReach(_ note: Int) -> (lift: Double, lean: Double) {
     let bauble = christmasBauble(note)
     let lift = ((ground - bauble.middle.y - 28) / spritePixel).rounded()
@@ -221,7 +233,7 @@ func christmasReach(_ note: Int) -> (lift: Double, lean: Double) {
     return (lift, lean)
 }
 
-/// Ginger's pose at `t`.
+/// The calico's pose at `t`.
 func christmasCat(_ t: Double) -> Pose {
     let cue = ChristmasCue.self
     // The swat whose wind-up started last. Frame 0's swat winds up at the end of the loop.
@@ -237,7 +249,7 @@ func christmasCat(_ t: Double) -> Pose {
             ? (swat.at == cue.end ? 1 : easeOut(1 + since / swatHitsAfter))
             : max(0, 1 - since / 0.3)
         return Pose(
-            animation: "swat-right", frame: frame, eyes: .named("hunting"), offsetX: Int(reach.lean * up),
+            animation: "swat-right", frame: frame, offsetX: Int(reach.lean * up),
             lift: (reach.lift * up).rounded())
     }
     // Frame 0's swat comes down.
@@ -247,16 +259,18 @@ func christmasCat(_ t: Double) -> Pose {
         return Pose(animation: "sit", eyes: .named("hunting"), offsetX: Int(reach.lean * up), lift: reach.lift * up)
     }
     let bop = hop(t.truncatingRemainder(dividingBy: Score.beat), height: 2)
-    // Bars 1 to 4: he bops between swats, watching the baubles ring.
+    // Bars 1 to 4: she bops between swats, watching the baubles ring.
     if t < cue.full {
         let ringing = christmasNotes.last { $0.at <= t }
         let up = ringing.map { christmasBauble($0.note).middle.y < ground - 60 } ?? false
         return Pose(animation: "sit", eyes: .gaze(1, up ? -1 : 0), lift: bop)
     }
+    // Bar 8's wistful chord: she looks up at the star.
+    if t >= cue.wistful && t < cue.wistfulEnds { return Pose(animation: "sit", eyes: .gaze(1, -1)) }
     // Bars 5 to 9: bopping with a heart between swats.
     if t < cue.crouch { return Pose(animation: "sit", eyes: .named("happy"), effects: ["heart"], lift: bop) }
     // Bar 10: a wiggle, then the leap.
-    if t < cue.leap { return Pose(animation: "crouch", frame: Int(t / 0.125) % 2, eyes: .named("hunting")) }
+    if t < cue.leap { return Pose(animation: "crouch", frame: Int(t / 0.125) % 2) }
     let reach = christmasReach(christmasSwats[0].note)
     let u = easeOut((t - cue.leap) / (cue.end - swatHitsAfter - cue.leap))
     return Pose(animation: "leap", offsetX: Int(reach.lean * u), lift: (reach.lift * u + arc(u, height: 6)).rounded())
@@ -276,7 +290,8 @@ func christmasScene(_ t: Double) -> Shot {
     shot.camera = camera
     shot.shake = shake(t, 0, 8) + shake(t, cue.full, 14)
     shot.flash = t >= cue.full ? 0.45 * exp(-(t - cue.full) * 10) : 0
-    shot.night = 0.25
+    shot.coat = .calico
+    shot.night = t >= cue.wistful && t < cue.wistfulEnds ? 0.45 : 0.25
 
     shot.add(ChristmasSnow(depth: .desktop))
     shot.add(ChristmasTree())
@@ -293,10 +308,14 @@ func christmasScene(_ t: Double) -> Shot {
 // MARK: - Captions
 
 let christmasCaptionLines: [(Double, String)] = [
-    (0, "he found out\nthe baubles\nare *in tune*"),
-    (ChristmasCue.hookOff, ""),
-    (ChristmasCue.full, "so now it's a\n*christmas*\n*special*"),
-    (ChristmasCue.question, "what should he\nplay next?"),
+    (0, "merry *catmas*"),
+    (ChristmasCue.glock, "the glockenspiel\nis doing the\n*heavy lifting*"),
+    (ChristmasCue.full, "the F is an *F6*\n~(it's jazz now)"),
+    (ChristmasCue.secondary, "then *III7* to vi\n~(the mariah carey move)"),
+    // The minor iv is Bbm6, on beat 3 of bar 8. "White Christmas" uses the same move.
+    (ChristmasCue.drop, "the *wistful* iv\n~(see: white christmas)"),
+    // Bars 9 and 10 are Gm7 and C7, ii and V. The I is the F on frame 0, where the leap's swat lands.
+    (ChristmasCue.crouch, "then a *ii-V-I*\nback to the tonic\n~(the happy one)"),
     // Nothing, so the last caption squashes out before the loop's.
     (ChristmasCue.end - 0.25, ""),
 ]

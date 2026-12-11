@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ginger finds out the Christmas tree's baubles are in tune, and plays the theme's Christmas special on them. Writes
+# The calico finds out the Christmas tree's baubles are in tune, and plays the theme's Christmas special on them. Writes
 # kitty-tiktok-christmas.mp4 to build/video. It has no sound effects, so no -no-music copy. Needs the VSCO 2
 # Community Edition samples in ~/oss/VSCO-2-CE, or the folder in VSCO_SAMPLES.
 set -euo pipefail
