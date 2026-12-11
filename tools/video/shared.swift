@@ -41,6 +41,8 @@ let videos: [any Video] = [
     WavesVideo(),
     LonelyVideo(),
     CatmanVideo(),
+    BandVideo(),
+    ChristmasVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
@@ -72,6 +74,88 @@ enum Score {
     static let form = [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]
     /// The arpeggio's path through a chord's 3 notes and the same 3 an octave up, a note every quarter-beat.
     static let arpeggio = [0, 1, 2, 3, 4, 5, 4, 3]
+
+    /// Each tune note of a bar, with how long it lasts: until the next note, across the bar line too.
+    static func tune(bar: Int) -> [(at: Double, note: Int, length: Double)] {
+        let notes = melody[form[bar]]
+        let steps = notes + melody[form[(bar + 1) % form.count]]
+        return (0..<8).compactMap { step in
+            guard let note = notes[step] else { return nil }
+            let next = (step + 1..<16).first { steps[$0] != nil } ?? 16
+            return (Double(bar) * 2 + Double(step) * beat / 2, note, Double(next - step) * beat / 2)
+        }
+    }
+}
+
+/// The theme's Christmas special: `Score`'s tune and form, re-phrased with held phrase ends and Christmas chords.
+/// Each bar has 2 halves, so a bar can change chord on beat 3. The changes, by bar in `form` order:
+///
+/// - bars 1 and 5: F6, which the tune's D already implies
+/// - bars 2 and 6: A7 for C, which the tune's G, E and A fit, and which pulls into Dm. The tune drops its last A and
+///   G and holds the G
+/// - bars 3 and 7: Dm7
+/// - bar 4: Bbmaj7, with the tune holding its A, the major 7th, and dropping the F
+/// - bar 8: Bb, then Bbm6, the minor iv, on beat 3, with the tune's A raised to Db and held, then no F
+/// - bar 9: Gm7. Bar 10 stays C7
+enum ChristmasScore {
+    struct Chord {
+        let name: String
+        let notes: [Int]
+        let root: Int
+    }
+
+    static let f6 = Chord(name: "F6", notes: [65, 69, 72, 74], root: 53)
+    static let a7 = Chord(name: "A7", notes: [61, 64, 67, 69], root: 45)
+    static let dm7 = Chord(name: "Dm7", notes: [62, 65, 69, 72], root: 50)
+    static let bbmaj7 = Chord(name: "Bbmaj7", notes: [58, 62, 65, 69], root: 46)
+    static let bb = Chord(name: "Bb", notes: [58, 62, 65], root: 46)
+    static let bbm6 = Chord(name: "Bbm6", notes: [58, 61, 65, 67], root: 46)
+    static let gm7 = Chord(name: "Gm7", notes: [55, 62, 65, 70], root: 43)
+    static let c7 = Chord(name: "C7", notes: [60, 64, 70], root: 48)
+
+    /// The chord in each half of each bar.
+    static let chords: [[Chord]] = [
+        [f6, f6], [a7, a7], [dm7, dm7], [bbmaj7, bbmaj7], [f6, f6], [a7, a7], [dm7, dm7], [bb, bbm6], [gm7, gm7],
+        [c7, c7],
+    ]
+
+    /// The end of bar 10, where the loop goes back to bar 1.
+    static let end = seconds(40)
+    /// Each bar's start.
+    static let barLines = (0..<10).map { seconds(Double($0 * 4)) }
+
+    /// Seconds at `beat` beats into the theme.
+    static func seconds(_ beat: Double) -> Double { beat * Score.beat }
+
+    /// How far into the beat the swing pushes each off-beat: a light shuffle.
+    static let swing = 0.6
+
+    /// The time of half-beat `step` of `bar`, swung. Steps past 7 run into the next bar.
+    static func at(bar: Int, step: Int) -> Double {
+        seconds(Double(bar * 4 + step / 2) + (step % 2 == 1 ? swing : 0))
+    }
+
+    /// The tune of each bar, on its 8 half-beats.
+    static func melody(bar: Int) -> [Int?] {
+        switch bar {
+        case 1, 5: [67, nil, 64, nil, 67, nil, nil, nil]
+        case 3: [72, nil, 70, nil, 69, nil, nil, nil]
+        case 7: [72, nil, 70, nil, 73, nil, nil, nil]
+        default: Score.melody[Score.form[bar]]
+        }
+    }
+
+    /// Each tune note of a bar, on its half-beat step, with how many steps it lasts: until the next note, across the
+    /// bar line too.
+    static func tune(bar: Int) -> [(step: Int, note: Int, steps: Int)] {
+        let notes = melody(bar: bar)
+        let steps = notes + melody(bar: (bar + 1) % Score.form.count)
+        return (0..<8).compactMap { step in
+            guard let note = notes[step] else { return nil }
+            let next = (step + 1..<16).first { steps[$0] != nil } ?? 16
+            return (step, note, next - step)
+        }
+    }
 }
 
 func clamp01(_ x: Double) -> Double { min(1, max(0, x)) }

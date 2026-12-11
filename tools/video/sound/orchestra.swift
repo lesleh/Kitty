@@ -95,13 +95,18 @@ final class Instrument {
     let notes: [Sample]
 
     /// The files in `folder` whose names contain `layer`. Their note names are `octaves` off from MIDI's numbering.
-    init(_ folder: String, layer: String, octaves: Int = 0) {
+    convenience init(_ folder: String, layer: String, octaves: Int = 0) {
+        self.init(folder, layer: layer) { noteInName($0, octaves: octaves) }
+    }
+
+    /// The files in `folder` whose names contain `layer`, with `note` reading each file's MIDI note from its name.
+    init(_ folder: String, layer: String, note: (String) -> Int?) {
         let url = samplesRoot.appendingPathComponent(folder)
         guard let files = try? FileManager.default.contentsOfDirectory(atPath: url.path) else {
             fatalError("No samples at \(url.path). Clone github.com/sgossner/VSCO-2-CE there, or set VSCO_SAMPLES.")
         }
         notes = files.filter { $0.hasSuffix(".wav") && $0.contains(layer) }.compactMap { file in
-            guard let note = noteInName(file, octaves: octaves) else { return nil }
+            guard let note = note(file) else { return nil }
             let (samples, rate) = readWAV(url.appendingPathComponent(file))
             return Sample(samples: samples, rate: rate, note: note)
         }.sorted { $0.note < $1.note }

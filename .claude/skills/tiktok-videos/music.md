@@ -22,6 +22,33 @@ The lonely video plays the theme's first 4 chords in F minor (Fm, Cm, Db, Bbm) a
 
 The catman video does not use the chiptune theme. Its score is all recorded instruments, built in `catmanScore` in its file. A drone of cellos on F, with violas on B a tritone above, never changes chord. A music box, the glockenspiel samples detuned and wobbling, plays the theme slowly with every C turned to B. It stops one note before the end, and the missing F arrives as the whole orchestra on the tackle. The fight plays the theme at 120 bpm, and a low cello plays it in tune for Catman. The silences cut the music to zero, reverb included, with `catmanMusicGate`, so a silence is never a fading tail. The 8-bit sounds are only the jokes: the ta-da, the slaps and the scrabbling. The glockenspiel files end in the note name, such as `glock_medium_C6.wav`, which `Instrument` cannot read, so the file loads them itself.
 
+## The band version of the theme
+
+`sound/band.swift` plays the theme on recorded instruments from the sample library in `sound/orchestra.swift`, with the same notes, form, hush and drop as the chiptune, so it fits any video cut to the theme:
+
+- drums: a concert bass drum over the theme's synth kick, which gives the punch a phone speaker can play, a snare on 2 and 4, and a tambourine on the off-beats
+- bass: a double bass, plucked
+- chords: a marimba arpeggio, piano off-beats, a violin pad and horn stabs, with a harp arpeggio in the hush
+- tune: xylophone and plucked violins, then trumpet, then trumpet and violins from the drop
+
+`BandLineup` sets when the band takes over each part, which instrument plays the arpeggio, when the trumpet, the piano off-beats and the violin pad come in, and whether the full band's extra colour plays: the triangle, the harp in the hush, the xylophone on the tune and the horn stabs. Each part is silent until its time, so a video can play the chiptune's part until then. Some of the library's file names are an octave or 2 off the pitch they sound, so each instrument's offset was measured. The glockenspiel files are near silent, so the band leaves them out.
+
+The band video plays only the band, and brings each part in as its first instrument lands: drums from frame 0, double bass at 2 seconds, the marimba arpeggio at 4, piano off-beats at 6, the tune on xylophone and plucked violins at 8, and the trumpet and the violin pad at 10. The full band's extra colour plays as usual, so the triangle, the harp in the hush and the horn stabs each get an instrument too. The loop goes from the full band back to drums alone on frame 0, with the crash. An earlier version swapped the chiptune for the band a part at a time, then crushed the band back to chiptune at the end. The user replaced it with this simpler one.
+
+## The Christmas special
+
+`sound/christmas.swift` plays the theme's Christmas special. It keeps the tune's pitches, the form, 120 bpm and 2-second bars, so it still cuts to the other videos. It is a 20-second loop with no intro and no ending: bar 10's C7 leads straight back into bar 1, and the reverb's tails wrap round to the start. The Christmas video plays it, and `tools/video/christmas-music.sh` makes it on its own in `build/video/christmas`.
+
+- Why it changed: the first version kept the tune's rhythm and added richer chords, and the user said it sounded bad. The tune moves every half-beat and never holds a note, so the new chords had nothing to sit on. A sketch with held phrase ends won against a 3/4 waltz sketch.
+- Harmony: `ChristmasScore` in `shared.swift` leaves `Score` unchanged. Bars 1 and 5 are F6, bars 2 and 6 are A7, bars 3 and 7 are Dm7, bar 4 is Bbmaj7, bar 8 goes Bb then Bbm6 (the minor iv) on beat 3, bar 9 is Gm7 and bar 10 is C7.
+- Tune: bars 2 and 6 hold their G from beat 3, bar 4 holds its A (the major 7th of Bbmaj7) and bar 8 holds a Db, the minor iv's sigh. Every other bar is unchanged.
+- Feel: a light shuffle, each off-beat 8th pushed to 0.6 of the beat.
+- Shape: bars 1 to 4 are glockenspiel, a ringing upright piano chord on every beat, a walking double bass and sleigh bells. Bars 5 to 10 add the flute doubling the glockenspiel, the violin pad and a soft snare on 2 and 4. Horn and trombone stabs play bars 8 to 10. A bell tree marks bars 1 and 5, and a harp run leads into each.
+- Balance: the tune sits about 3 dB over the next loudest part in every section.
+- The library has no celesta, chimes, brushes or handclaps, so the glockenspiel takes the tune and a soft snare takes the backbeat.
+- The glockenspiel sounds an octave above its file names, and is quiet rather than silent: about 15 dB under the piano, so it plays at a high gain. The upright piano in `Keys/Upright Piano` numbers its files instead of naming notes, a major third apart from A0.
+- The double bass fades in over 12 milliseconds rather than 4. Each recorded pluck starts with finger noise that measured 47 times the jumps inside the note with a 4-millisecond fade, and 17 times with 12. The pluck's body peaks about 70 milliseconds in, so the longer fade keeps it.
+
 ## Limits for any change
 
 - Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".
