@@ -14,6 +14,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A sports-style instant replay of the swat: the old cat misses by a mile, then the new swat in slow motion, from
+/// two angles, until the paw meets the cursor on the drop.
+struct ReplayVideo: Video {
+    let name = "replay"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { replayScene(t) }
+    var captions: [(Double, String)] { replayCaptions }
+    var pixelCaptions: PixelCaptions? { replayPixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.replay() }
+    #endif
+}
+
 /// When things happen in the replay video.
 enum ReplayCue {
     /// The paw hits on these, at full speed.
@@ -263,13 +277,13 @@ func replayOld(_ t: Double) -> Shot {
     // The old paw's tip, 28 sprite pixels across with its claws, and the cursor's tip.
     let pawTip = onCat(30.6, 19)
     let gapAge = t - ReplayCue.oldHit - 0.1
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawMeasure(
             from: CGPoint(x: pawTip.x, y: ReplaySpot.old.y + 10),
             to: CGPoint(x: ReplaySpot.old.x - 2, y: ReplaySpot.old.y + 10),
             age: gapAge, ctx: ctx)
     }
-    shot.overlay = { ctx in drawBroadcast(t, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawBroadcast(t, ctx: ctx) }
     return shot
 }
 
@@ -298,16 +312,16 @@ func replayAngleOne(_ t: Double) -> Shot {
         ghosts.append((sitting, home, 0.22))
         if frame == 1 { ghosts.append((Pose(animation: "swat-right", frame: 0), home + replayLunge[0], 0.32)) }
     }
-    shot.behind = { ctx in drawGhosts(ghosts, t: t, ctx: ctx) }
+    shot.draw(.desktop) { ctx in drawGhosts(ghosts, t: t, ctx: ctx) }
     // From the paw at rest, up and out to where it is raised.
     let lunge = replayLunge[1]
     let raised = onCat(27.4, 6.4, lunge: lunge)
     let path = curve(onCat(17.7, 28.6), onCat(26, 20, lunge: lunge), raised)
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawTelestrator(path, age: t - ReplayCue.pawPath, over: 0.7, ctx: ctx)
         drawTelestratorRing(round: raised, radius: 13, age: t - ReplayCue.pawCircle, ctx: ctx)
     }
-    shot.overlay = { ctx in drawBroadcast(t, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawBroadcast(t, ctx: ctx) }
     return shot
 }
 
@@ -340,15 +354,15 @@ func replayAngleTwo(_ t: Double) -> Shot {
     let prediction = curve(
         onCat(27.4, 6.4, lunge: lunge), onCat(33, 12, lunge: lunge),
         CGPoint(x: ReplaySpot.right.x + 4, y: ReplaySpot.right.y + 6))
-    shot.inFront = { ctx in
+    shot.draw(.front) { ctx in
         drawTelestrator(prediction, age: t - ReplayCue.prediction, over: 0.8, dashed: true, ctx: ctx)
     }
-    shot.overlay = { ctx in drawBroadcast(t, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawBroadcast(t, ctx: ctx) }
     return shot
 }
 
 /// The burst where the paw meets the cursor.
-let contactBurst = Burst(at: CGPoint(x: ReplaySpot.right.x + 4, y: ReplaySpot.right.y + 8), age: 0, seed: 7)
+let contactBurst = Confetti(at: CGPoint(x: ReplaySpot.right.x + 4, y: ReplaySpot.right.y + 8), age: 0, seed: 7)
 
 /// 14 to 14.5 s. The drop: the paw meets the cursor and holds there a moment.
 func replayContact(_ t: Double) -> Shot {
@@ -364,7 +378,7 @@ func replayContact(_ t: Double) -> Shot {
     shot.shake = shake(t, ReplayCue.contact, 26)
     shot.flash = 0.7 * exp(-since * 8)
     shot.night = 0.4 * (1 - clamp01(since / 0.15))
-    shot.confetti = [Burst(at: contactBurst.at, age: since, seed: contactBurst.seed)]
+    shot.add(Confetti(at: contactBurst.at, age: since, seed: contactBurst.seed))
     return shot
 }
 
@@ -387,7 +401,7 @@ func replayPayoff(_ t: Double) -> Shot {
         shot.camera.zoom += punch(t, hit, 0.1)
         shot.shake += shake(t, hit, 16)
     }
-    shot.confetti = [Burst(at: contactBurst.at, age: t - ReplayCue.contact, seed: contactBurst.seed)]
+    shot.add(Confetti(at: contactBurst.at, age: t - ReplayCue.contact, seed: contactBurst.seed))
     return shot
 }
 

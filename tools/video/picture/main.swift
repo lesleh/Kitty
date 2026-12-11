@@ -3,8 +3,8 @@
 // Each video's own scene and captions are in its file, such as tools/video/2026-12-01-cursor.swift. Run it
 // through the video's script, such as 2026-12-01-cursor.sh, which builds it and encodes the output with ffmpeg.
 //
-//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|replay] [stages-dir]
-//       raw RGBA frames, 1080x1920 at 30 fps, to standard output. The Sphynx video needs the stage sprites, and
+//   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|grounded|blowup|vfx] [stages-dir]
+//       raw RGBA frames, 1080x1920 at FPS frames a second (30 by default), to standard output. The Sphynx video needs the stage sprites, and
 //       the install video needs the app icon, both drawn into stages-dir by the video's script. The morph video
 //       needs its footage, which its script puts there.
 
@@ -18,7 +18,8 @@ import ImageIO
 
 let videoWidth = 1080
 let videoHeight = 1920
-let fps = 30.0
+/// Frames a second. Scenes work in seconds, so they draw the same at any rate.
+let fps = ProcessInfo.processInfo.environment["FPS"].flatMap(Double.init) ?? 30
 
 // The desktop is laid out in screen points. The screenshot is a Retina capture: 2 pixels to a point.
 // The Dock positions below are measured from desktop.webp, the screenshot every video uses.
@@ -38,11 +39,11 @@ let ink = CGColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 1)
 // MARK: - Arguments and images
 
 let arguments = CommandLine.arguments
-guard (3...5).contains(arguments.count), let video = Video(rawValue: arguments.count >= 4 ? arguments[3] : "cursor")
+guard (3...5).contains(arguments.count),
+    let video = videos.first(where: { $0.name == (arguments.count >= 4 ? arguments[3] : "cursor") })
 else {
-    FileHandle.standardError.write(
-        "usage: picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|replay] [stages-dir]\n"
-            .data(using: .utf8)!)
+    let names = videos.map(\.name).joined(separator: "|")
+    FileHandle.standardError.write("usage: picture <repo> <screenshot> [\(names)] [stages-dir]\n".data(using: .utf8)!)
     exit(2)
 }
 let repo = URL(fileURLWithPath: arguments[1])
@@ -230,17 +231,41 @@ struct Camera {
 /// The opening and ending put the cat higher, so the Dock shows above TikTok's caption and username.
 let opening = Camera(x: home + faceOffset.x, zoom: 2.3, feet: 1350, below: 30)
 
-struct Burst {
-    let at: CGPoint
-    let age: Double
-    let seed: Int
+/// How far back a layer is drawn. Layers at the same depth draw in the order they were added.
+enum Depth {
+    /// On the desktop behind the cats, in screen points, over the screenshot.
+    case desktop
+    /// Other cats, behind the main one.
+    case cats
+    /// On the desktop in front of the cats, in screen points.
+    case front
+    /// Click ripples, under the cursor.
+    case clicks
+    /// Over the whole frame, in video pixels, under the flash and the caption.
+    case screen
+}
+
+/// Something drawn in a shot, other than the main cat and the cursor. A video can add its own kinds.
+protocol Layer {
+    var depth: Depth { get }
+    /// Draws the layer in `shot`, `t` seconds into the video.
+    func draw(in shot: Shot, t: Double, ctx: CGContext)
+}
+
+/// A video's own drawing, at a depth.
+struct Drawing: Layer {
+    let depth: Depth
+    let body: (CGContext) -> Void
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { body(ctx) }
 }
 
 /// Another cat in the shot, for shots of the whole row.
-struct RowCat {
+struct RowCat: Layer {
     var coat: Coat
     var x: Double
     var pose: Pose
+    var depth: Depth { .cats }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawCat(coat: coat, catX: x, pose: pose, t: t, ctx: ctx) }
 }
 
 /// Everything drawn in one frame.
@@ -253,41 +278,67 @@ struct Shot {
     var mystery = false
     /// Whether a mystery cat has its question mark. Close up, it would run into the caption.
     var questionMark = true
-    /// Snow falling round the cat, this many seconds after it started.
-    var frost: Double? = nil
-    /// Pixel confetti bursting from the cat.
-    var confetti: [Burst] = []
-    /// More cats, drawn behind the main one.
-    var others: [RowCat] = []
+    /// Whether the main cat is out of sight, such as before it arrives.
+    var catHidden = false
     var cursor: CGPoint? = nil
     var cursorPress = 0.0
-    var ripples: [(CGPoint, Double)] = []
     var camera = Camera(x: home + faceOffset.x, zoom: 2.4)
     var shake = 0.0
     var flash = 0.0
     var night = 0.0
-    var speedLines = false
-    var dust: [Burst] = []
-    /// The ball of yarn, drawn in front of the cat.
-    var yarn: YarnBall? = nil
-    /// Arcade-style text popping off a hit, such as a combo count.
-    var pops: [Pop] = []
-    /// Whether the main cat is out of sight, such as before it arrives.
-    var catHidden = false
-    /// A video's own drawing on the desktop, in screen points: behind the cats, over the screenshot.
-    var behind: ((CGContext) -> Void)? = nil
-    /// A video's own drawing in front of the cats and their effects, under the cursor.
-    var inFront: ((CGContext) -> Void)? = nil
-    /// A video's own drawing over the whole frame, in video pixels, under the flash and the caption.
-    var overlay: ((CGContext) -> Void)? = nil
+    /// How a filmed shot is shot, with depth of field and a grade, as film.swift draws it. Nil draws it flat.
+    var look: Look? = nil
+    /// Everything else, such as dust, confetti and a video's own drawing.
+    var layers: [any Layer] = []
+
+    mutating func add(_ layer: any Layer) { layers.append(layer) }
+    /// Adds a video's own drawing at `depth`.
+    mutating func draw(_ depth: Depth, _ body: @escaping (CGContext) -> Void) {
+        add(Drawing(depth: depth, body: body))
+    }
 }
 
-struct Pop {
+/// Text that pops off a hit, as arcade games show a combo: it springs in, rises and fades.
+struct Pop: Layer {
     let text: String
     let at: CGPoint
     let age: Double
     var size = 20.0
     var colour = accent
+    var depth: Depth { .front }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawPop(self, ctx: ctx) }
+}
+
+/// A ripple spreading from a click.
+struct Ripple: Layer {
+    let at: CGPoint
+    let age: Double
+    var depth: Depth { .clicks }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawRipple(at: at, age: age, ctx: ctx) }
+}
+
+/// Chunky pixel streaks trailing the running main cat.
+struct SpeedLines: Layer {
+    var depth: Depth { .desktop }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawSpeedLines(catX: shot.catX, t: t, ctx: ctx) }
+}
+
+/// A puff of pixel dust that flies up and out, then falls and fades.
+struct Dust: Layer {
+    let at: CGPoint
+    let age: Double
+    let seed: Int
+    var depth: Depth { .desktop }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawDust(self, ctx: ctx) }
+}
+
+/// Pixel confetti that bursts up and out, then falls and fades.
+struct Confetti: Layer {
+    let at: CGPoint
+    let age: Double
+    let seed: Int
+    var depth: Depth { .front }
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { drawConfetti(self, ctx: ctx) }
 }
 
 let swatClip = ([0, 1, 2, 3, 4], [0.08, 0.13, 0.08, 0.15, 0.12])
@@ -299,7 +350,7 @@ func clicks(_ times: [Double], at point: CGPoint, _ t: Double, into shot: inout 
     for click in times where t >= click {
         let age = t - click
         if age < 0.1 { shot.cursorPress = 1 - age / 0.1 }
-        if age < 0.4 { shot.ripples.append((point, age)) }
+        if age < 0.4 { shot.add(Ripple(at: point, age: age)) }
     }
 }
 
@@ -323,7 +374,11 @@ func drawSprite(_ name: String, x: Double, y: Double, flipped: Bool = false, sca
     let h = Double(image.height) * spritePixel
     // Scale about the sprite's middle, for the pop-in of effects.
     let rect = CGRect(x: x + w * (1 - scale) / 2, y: y + h * (1 - scale) / 2, width: w * scale, height: h * scale)
+    // Sprites are pixel art, so never smooth them, whatever the caller last set.
+    ctx.saveGState()
+    ctx.interpolationQuality = .none
     drawImage(image, in: rect, flipped: flipped, ctx: ctx)
+    ctx.restoreGState()
 }
 
 /// A question mark in sprite pixels, for the mystery cat.
@@ -396,18 +451,6 @@ func drawCat(
     }
 }
 
-/// The ball of yarn, its threads turned by how far it has rolled, with a ground shadow while it is down.
-func drawYarn(_ ball: YarnBall, ctx: CGContext) {
-    let p = spritePixel
-    if ball.height == 0 {
-        ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
-        ctx.fill(CGRect(x: ball.x - 20 + 2 * p, y: ground - p, width: 6 * p, height: p))
-    }
-    let turned = Int((ball.rolled / p).rounded(.down))
-    drawSprite("toy-yarn-\(((turned % 4) + 4) % 4)", x: ball.x - 20, y: ground - p - 40 - ball.height, ctx: ctx)
-}
-
-/// Text that pops off a hit, as arcade games show a combo: it springs in, rises and fades.
 func drawPop(_ pop: Pop, ctx: CGContext) {
     guard pop.age < 0.8 else { return }
     let font = NSFont.systemFont(ofSize: pop.size, weight: .black)
@@ -467,27 +510,13 @@ func drawRipple(at point: CGPoint, age: Double, ctx: CGContext) {
     ctx.strokeEllipse(in: circle)
 }
 
-/// Chunky pixel streaks trailing a running cat.
-/// Snow drifting down round the cat, in sprite-sized pixels, fading in.
-func drawFrost(catX: Double, age: Double, ctx: CGContext) {
-    let snap = { (v: Double) in (v / spritePixel).rounded() * spritePixel }
-    ctx.setFillColor(CGColor(gray: 1, alpha: 0.85 * clamp01(age / 0.3)))
-    for i in 0..<18 {
-        let fall = (age * (40 + 40 * hash(i + 300)) + 200 * hash(i + 400)).truncatingRemainder(dividingBy: 200)
-        let x = catX - 20 + 170 * hash(i + 500) + 6 * sin(age * 3 + Double(i))
-        let size = hash(i + 600) > 0.7 ? spritePixel * 2 : spritePixel
-        ctx.fill(CGRect(x: snap(x), y: snap(ground - 210 + fall), width: size, height: size))
-    }
-}
-
 let confettiColours = [
     accent, CGColor(srgbRed: 0.93, green: 0.75, blue: 0.67, alpha: 1),
     CGColor(srgbRed: 0.5, green: 0.84, blue: 0.75, alpha: 1),
     CGColor(gray: 1, alpha: 1), CGColor(srgbRed: 0.97, green: 0.63, blue: 0.69, alpha: 1),
 ]
 
-/// Pixel confetti that bursts up and out, then falls and fades.
-func drawConfetti(_ burst: Burst, ctx: CGContext) {
+func drawConfetti(_ burst: Confetti, ctx: CGContext) {
     guard burst.age < 1.4 else { return }
     let fade = clamp01((1.4 - burst.age) / 0.4)
     for i in 0..<36 {
@@ -512,8 +541,7 @@ func drawSpeedLines(catX: Double, t: Double, ctx: CGContext) {
     }
 }
 
-/// A puff of pixel dust that flies up and out, then falls and fades.
-func drawDust(_ burst: Burst, ctx: CGContext) {
+func drawDust(_ burst: Dust, ctx: CGContext) {
     guard burst.age < 0.5 else { return }
     let fade = 1 - burst.age / 0.5
     for i in 0..<9 {
@@ -558,52 +586,13 @@ func layOut(_ text: String) -> [CaptionLine] {
     }
 }
 
-func scene(_ t: Double) -> Shot {
-    switch video {
-    case .cursor: cursorScene(t)
-    case .coats: coatsScene(t)
-    case .sphynx: sphynxScene(t)
-    case .yarn: yarnScene(t)
-    case .install: installScene(t)
-    case .music: musicScene(t)
-    case .mouse: mouseScene(t)
-    case .panic: panicScene(t)
-    case .glowup: glowupScene(t)
-    case .dangle: dangleScene(t)
-    case .morph: morphScene(t)
-    case .replay: replayScene(t)
-    }
+extension Video {
+    var pixelCaptions: PixelCaptions? { nil }
 }
 
-let captions =
-    switch video {
-    case .cursor: cursorCaptions
-    case .coats: coatsCaptions
-    case .sphynx: sphynxCaptions
-    case .yarn: yarnCaptions
-    case .install: installCaptions
-    case .music: musicCaptions
-    case .mouse: mouseCaptions
-    case .panic: panicCaptions
-    case .glowup: glowupCaptions
-    case .dangle: dangleCaptions
-    case .morph: morphCaptions
-    case .replay: replayCaptions
-    }
-let laidCaptions = captions.map { ($0.0, layOut($0.1)) }
+let laidCaptions = video.captions.map { ($0.0, layOut($0.1)) }
 /// Videos whose captions use the pixel look in captions.swift. The others keep the white boxes.
-let pixelCaptions: PixelCaptions? =
-    switch video {
-    case .yarn: yarnPixelCaptions
-    case .install: installPixelCaptions
-    case .mouse: mousePixelCaptions
-    case .panic: panicPixelCaptions
-    case .glowup: glowupPixelCaptions
-    case .dangle: danglePixelCaptions
-    case .morph: morphPixelCaptions
-    case .replay: replayPixelCaptions
-    default: nil
-    }
+let pixelCaptions = video.pixelCaptions
 
 /// A caption in the style of TikTok's own text: each line on a white rounded box, popping in.
 func drawCaption(_ lines: [CaptionLine], age: Double, ctx: CGContext) {
@@ -663,15 +652,21 @@ func drawWaterBelow(_ desktop: CGImage, screen: CGSize, depth: Double, ctx: CGCo
         shade, start: CGPoint(x: 0, y: screen.height), end: CGPoint(x: 0, y: screen.height + depth), options: [])
 }
 
-func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
-    let shot = scene(t)
-    ctx.saveGState()
-    ctx.translateBy(x: 0, y: height)
-    ctx.scaleBy(x: 1, y: -1)
-    ctx.setFillColor(CGColor(gray: 0, alpha: 1))
-    ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+/// The parts of a shot's world, back to front, for a video that draws them one at a time.
+enum WorldPart: CaseIterable {
+    /// The desktop screenshot, and the water under it.
+    case desktop
+    /// The `.desktop` layers.
+    case back
+    /// The `.cats` layers and the main cat.
+    case cats
+    /// The `.front` and `.clicks` layers, and the cursor.
+    case front
+}
 
-    // The camera: points to video pixels, kept inside the 9:16 crop of the desktop.
+/// Where the shot's camera looks: video pixels per point, and the desktop point in the middle of the frame. It
+/// stays inside the 9:16 crop of the desktop.
+func cameraView(_ shot: Shot, t: Double, screen: CGSize) -> (scale: Double, centre: CGPoint) {
     let scale = width / screen.width * shot.camera.zoom
     let halfW = width / 2 / scale
     let halfH = height / 2 / scale
@@ -679,33 +674,58 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     let cx = min(max(shot.camera.x + wobble * sin(t * 83), halfW), screen.width - halfW)
     let cameraY = shot.camera.middle ?? ground - (shot.camera.feet - height / 2) / scale
     let cy = min(max(cameraY + wobble * cos(t * 71), halfH), screen.height + shot.camera.below - halfH)
+    return (scale, CGPoint(x: cx, y: cy))
+}
 
+/// Where a desktop point lands in the frame, in video pixels.
+func onScreen(_ point: CGPoint, shot: Shot, t: Double, screen: CGSize) -> CGPoint {
+    let view = cameraView(shot, t: t, screen: screen)
+    return CGPoint(
+        x: width / 2 + (point.x - view.centre.x) * view.scale, y: height / 2 + (point.y - view.centre.y) * view.scale)
+}
+
+/// Draws the parts of the shot's world, through its camera.
+func drawWorld(
+    _ shot: Shot, t: Double, desktop: CGImage, screen: CGSize, parts: Set<WorldPart> = Set(WorldPart.allCases),
+    ctx: CGContext
+) {
+    func drawLayers(_ depth: Depth) {
+        for layer in shot.layers where layer.depth == depth { layer.draw(in: shot, t: t, ctx: ctx) }
+    }
+    let view = cameraView(shot, t: t, screen: screen)
     ctx.saveGState()
     ctx.translateBy(x: width / 2, y: height / 2)
-    ctx.scaleBy(x: scale, y: scale)
-    ctx.translateBy(x: -cx, y: -cy)
+    ctx.scaleBy(x: view.scale, y: view.scale)
+    ctx.translateBy(x: -view.centre.x, y: -view.centre.y)
     ctx.interpolationQuality = .high
-    let desktopSize = CGSize(
-        width: Double(desktop.width) / pixelsPerPoint, height: Double(desktop.height) / pixelsPerPoint)
-    if shot.camera.below > 0 { drawWaterBelow(desktop, screen: screen, depth: shot.camera.below, ctx: ctx) }
-    drawImage(desktop, in: CGRect(origin: .zero, size: desktopSize), ctx: ctx)
-    shot.behind?(ctx)
-    if shot.speedLines { drawSpeedLines(catX: shot.catX, t: t, ctx: ctx) }
-    for burst in shot.dust { drawDust(burst, ctx: ctx) }
-    for cat in shot.others { drawCat(coat: cat.coat, catX: cat.x, pose: cat.pose, t: t, ctx: ctx) }
-    if !shot.catHidden {
-        drawCat(
-            coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale, mystery: shot.mystery,
-            questionMark: shot.questionMark, t: t, ctx: ctx)
+    if parts.contains(.desktop) {
+        let desktopSize = CGSize(
+            width: Double(desktop.width) / pixelsPerPoint, height: Double(desktop.height) / pixelsPerPoint)
+        if shot.camera.below > 0 { drawWaterBelow(desktop, screen: screen, depth: shot.camera.below, ctx: ctx) }
+        drawImage(desktop, in: CGRect(origin: .zero, size: desktopSize), ctx: ctx)
     }
-    if let yarn = shot.yarn { drawYarn(yarn, ctx: ctx) }
-    if let frost = shot.frost { drawFrost(catX: shot.catX, age: frost, ctx: ctx) }
-    for burst in shot.confetti { drawConfetti(burst, ctx: ctx) }
-    for pop in shot.pops { drawPop(pop, ctx: ctx) }
-    shot.inFront?(ctx)
-    for (point, age) in shot.ripples { drawRipple(at: point, age: age, ctx: ctx) }
-    if let cursor = shot.cursor { drawCursor(at: cursor, press: shot.cursorPress, ctx: ctx) }
+    if parts.contains(.back) { drawLayers(.desktop) }
+    if parts.contains(.cats) {
+        drawLayers(.cats)
+        if !shot.catHidden {
+            drawCat(
+                coat: shot.coat, catX: shot.catX, pose: shot.pose, effectScale: shot.effectScale,
+                mystery: shot.mystery, questionMark: shot.questionMark, t: t, ctx: ctx)
+        }
+    }
+    if parts.contains(.front) {
+        drawLayers(.front)
+        drawLayers(.clicks)
+        if let cursor = shot.cursor { drawCursor(at: cursor, press: shot.cursorPress, ctx: ctx) }
+    }
     ctx.restoreGState()
+}
+
+/// Draws the whole of a shot but the captions, in video pixels with y going down.
+func drawFrame(_ shot: Shot, t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
+    ctx.setFillColor(CGColor(gray: 0, alpha: 1))
+    ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    drawWorld(shot, t: t, desktop: desktop, screen: screen, ctx: ctx)
 
     let full = CGRect(x: 0, y: 0, width: width, height: height)
     if shot.night > 0 {
@@ -716,10 +736,23 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
     ctx.drawRadialGradient(
         vignette, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: 1150,
         options: [.drawsAfterEndLocation])
-    shot.overlay?(ctx)
+    for layer in shot.layers where layer.depth == .screen { layer.draw(in: shot, t: t, ctx: ctx) }
     if shot.flash > 0 {
         ctx.setFillColor(CGColor(gray: 1, alpha: shot.flash))
         ctx.fill(full)
+    }
+}
+
+/// Draws the video's frame at `t`, captions and all.
+func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
+    ctx.saveGState()
+    ctx.translateBy(x: 0, y: height)
+    ctx.scaleBy(x: 1, y: -1)
+    let shot = video.scene(t)
+    if let look = shot.look {
+        film(shot, look: look, t: t, desktop: desktop, screen: screen, ctx: ctx)
+    } else {
+        drawFrame(shot, t: t, desktop: desktop, screen: screen, ctx: ctx)
     }
     if let pixelCaptions {
         pixelCaptions.draw(t, ctx: ctx)

@@ -14,6 +14,20 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// The cat hangs from the cursor by the scruff and swings, then a rewind shows how stiff it used to be, and
+/// the drop swings it across the Dock.
+struct DangleVideo: Video {
+    let name = "dangle"
+    #if PICTURE
+    func scene(_ t: Double) -> Shot { dangleScene(t) }
+    var captions: [(Double, String)] { dangleCaptions }
+    var pixelCaptions: PixelCaptions? { danglePixelCaptions }
+    #endif
+    #if SOUND
+    func addEffects(to effects: Effects) { effects.dangle() }
+    #endif
+}
+
 /// When things happen in the dangle video.
 enum DangleCue {
     /// The cursor swings the hanging cat left and right, turning on every beat, right up to the rewind.
@@ -134,25 +148,22 @@ struct DangleState {
     var frame: Int { DangleFrames.index(lean: lean, swing: swing) }
 }
 
-/// The video's frame rate, which the physics ticks at, as the app ticks at 30 a second.
-let dangleFPS = 30.0
-
-/// The app's physics, run once over the whole video a tick a frame, as the app runs it. Each pick-up starts it
+/// The app's physics, run once over the whole video a tick a frame. Each pick-up starts it
 /// afresh, as the app does. It starts early, on the last pick-up, so frame 0 is in the swing the end winds up.
 let dangleStates: [DangleState] = {
-    let pickUp = Int((DangleCue.pickUpAgain * dangleFPS).rounded())
-    let preRoll = Int(duration * dangleFPS) - pickUp
+    let pickUp = Int((DangleCue.pickUpAgain * fps).rounded())
+    let preRoll = Int(duration * fps) - pickUp
     func hand(_ n: Int) -> CGPoint {
-        let t = Double(n) / dangleFPS
+        let t = Double(n) / fps
         let p = DangleHand.at(t < 0 ? t + duration : t)
         // The app's physics has y pointing up.
         return CGPoint(x: p.x, y: -p.y)
     }
     var dangle = Dangle(hand: hand(-preRoll))
     var states: [DangleState] = []
-    for n in -preRoll..<Int(duration * dangleFPS) {
+    for n in -preRoll..<Int(duration * fps) {
         if n == pickUp { dangle = Dangle(hand: hand(n)) }
-        dangle.update(hand: hand(n), elapsed: 1 / dangleFPS)
+        dangle.update(hand: hand(n), elapsed: 1 / fps)
         let body = Double(dangle.bodyAngle)
         let limbs = Double(dangle.limbAngle)
         guard n >= 0 else { continue }
@@ -168,7 +179,7 @@ let dangleStates: [DangleState] = {
 }()
 
 func dangleState(_ t: Double) -> DangleState {
-    dangleStates[min(dangleStates.count - 1, max(0, Int((t * dangleFPS).rounded())))]
+    dangleStates[min(dangleStates.count - 1, max(0, Int((t * fps).rounded())))]
 }
 
 /// The camera on the swing: close, with the Dock in view. It follows the cursor halfway, so the swing shows.
@@ -210,7 +221,7 @@ func dangleRewinding(_ t: Double) -> Shot {
     var shot = dangleHook(DangleCue.rewind - since * 8)
     shot.shake = 0
     shot.night = 0.25 * (0.5 + 0.5 * sin(since * 70))
-    shot.overlay = { ctx in drawRewind(age: since, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawRewind(age: since, ctx: ctx) }
     return shot
 }
 
@@ -239,7 +250,7 @@ func dangleFurniture(_ t: Double) -> Shot {
     shot.pose = Pose(
         animation: "drawn", eyes: .named("hunting"), lift: lift, sprite: "cat-\(dangleCoat.rawValue)-sit-0")
     let catX = shot.catX
-    shot.behind = { ctx in
+    shot.draw(.desktop) { ctx in
         ctx.setFillColor(CGColor(gray: 0, alpha: 0.22))
         ctx.fill(
             CGRect(
@@ -273,12 +284,12 @@ func drawRods(_ t: Double, age: Double, fade: Double = 1, ctx: CGContext) {
     ctx.setAlpha(fade)
     ctx.setLineCap(.round)
     let trail = min(1, age)
-    let steps = Int(trail * dangleFPS)
+    let steps = Int(trail * fps)
     if steps > 1 {
         ctx.setLineWidth(3)
         for i in 1..<steps {
-            let a = rodWeights(t - Double(i) / dangleFPS).feet
-            let b = rodWeights(t - Double(i - 1) / dangleFPS).feet
+            let a = rodWeights(t - Double(i) / fps).feet
+            let b = rodWeights(t - Double(i - 1) / fps).feet
             ctx.setStrokeColor(rodColour.copy(alpha: 0.7 * (1 - Double(i) / Double(steps)))!)
             ctx.move(to: a)
             ctx.addLine(to: b)
@@ -366,8 +377,8 @@ func danglePhysics(_ t: Double) -> Shot {
     shot.camera.below = 120
     let state = dangleState(t)
     // The rods stay on over the grid, so you can see their angles pick the frame that lights up.
-    shot.inFront = { ctx in drawRods(t, age: since - 0.25, ctx: ctx) }
-    shot.overlay = { ctx in drawFrameGrid(state: state, age: t - DangleCue.frames, ctx: ctx) }
+    shot.draw(.front) { ctx in drawRods(t, age: since - 0.25, ctx: ctx) }
+    shot.draw(.screen) { ctx in drawFrameGrid(state: state, age: t - DangleCue.frames, ctx: ctx) }
     return shot
 }
 
@@ -375,7 +386,7 @@ func danglePhysics(_ t: Double) -> Shot {
 func dangleLifting(_ t: Double) -> Shot {
     var shot = hangingShot(t)
     let fade = 1 - clamp01((t - DangleCue.lift) / 0.3)
-    shot.inFront = { ctx in drawRods(t, age: t - DangleCue.physics - 0.25, fade: fade, ctx: ctx) }
+    shot.draw(.front) { ctx in drawRods(t, age: t - DangleCue.physics - 0.25, fade: fade, ctx: ctx) }
     let u = clamp01((t - DangleCue.lift) / 0.3)
     shot.camera.feet = lerp(gridFeet, 1350, easeInOut(u))
     shot.camera.below = 120

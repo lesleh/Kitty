@@ -256,24 +256,17 @@ final class Effects {
 }
 
 /// Sound effects in time with a video's pictures.
-func effects(_ video: Video) -> Track {
+func effects(_ video: any Video) -> Track {
     let effects = Effects(seconds: video.length)
-    switch video {
-    case .cursor: effects.cursor()
-    case .coats: effects.coats()
-    case .sphynx: effects.sphynx()
-    case .yarn: effects.yarn()
-    case .install: effects.install()
-    case .mouse: effects.mouse()
-    case .panic: effects.panic()
-    case .glowup: effects.glowup()
-    case .dangle: effects.dangle()
-    case .morph: effects.morph()
-    case .replay: effects.replay()
-    // Every sound in the music video is music.
-    case .music: break
-    }
+    video.addEffects(to: effects)
     return effects.track
+}
+
+/// Most videos play the theme once, cut into clips at each bar and at the nap.
+extension Video {
+    func musicParts(_ parts: Set<Part>) -> Track { music(parts) }
+    func soundtrack() -> Track { musicParts(Set(Part.allCases)) }
+    var barLines: [Double] { Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown] }
 }
 
 func writeWAV(_ track: Track, to url: URL) {
@@ -451,35 +444,24 @@ func writeMonoWAV(_ samples: [Float], to url: URL) {
 
 // MARK: - Main
 
-guard CommandLine.arguments.count == 3, let video = Video(rawValue: CommandLine.arguments[2]) else {
-    let videos = Video.allCases.map(\.rawValue).joined(separator: "|")
-    FileHandle.standardError.write("usage: sound <out-dir> <\(videos)>\n".data(using: .utf8)!)
+/// Every video, and music made on its own before it goes into a video.
+let pieces: [any Video] = videos + [ChristmasMusic()]
+guard CommandLine.arguments.count == 3, let video = pieces.first(where: { $0.name == CommandLine.arguments[2] })
+else {
+    let names = pieces.map(\.name).joined(separator: "|")
+    FileHandle.standardError.write("usage: sound <out-dir> <\(names)>\n".data(using: .utf8)!)
     exit(2)
 }
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-/// The music in the video's parts. The mouse and panic videos have their own; the others play the theme's.
-func musicParts(_ parts: Set<Part>) -> Track {
-    switch video {
-    case .mouse: mouseSoundtrack(parts)
-    case .panic: panicSoundtrack(parts)
-    default: music(parts)
-    }
-}
-let soundtrack =
-    switch video {
-    case .music: musicVideoSoundtrack()
-    case .mouse: mouseSoundtrack()
-    case .panic: panicSoundtrack()
-    default: music()
-    }
+let soundtrack = video.soundtrack()
 writeWAV(soundtrack, to: out.appendingPathComponent("music.wav"))
-let suffix = video == .cursor ? "" : "-\(video.rawValue)"
+let suffix = video.name == "cursor" ? "" : "-\(video.name)"
 let videoEffects = effects(video)
 writeWAV(videoEffects, to: out.appendingPathComponent("sfx\(suffix).wav"))
 let stems = out.appendingPathComponent("stems")
 try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: true)
 for part in Part.allCases {
-    writeWAV(musicParts([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
+    writeWAV(video.musicParts([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
 }
 
 // The Audacity project: the music cut into bars, and the other sounds cut where they stop. The music
@@ -487,16 +469,11 @@ for part in Part.allCases {
 // loudest moment stays under full scale when Audacity plays it.
 let level = 0.6
 let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
-// A clip for each bar, and the nap cut off on its own, because the music changes there mid-bar.
-let cuts =
-    switch video {
-    case .mouse: MouseCue.barLines
-    case .panic: PanicCue.barLines
-    default: Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown]
-    }
+let cuts = video.barLines
 for part in [Part.drums, .bass, .chords, .melody] {
-    project.addTrack(part.rawValue.capitalized, gain: 0.5 * level, samples: musicParts([part]).samples, cuts: cuts)
+    project.addTrack(
+        part.rawValue.capitalized, gain: 0.5 * level, samples: video.musicParts([part]).samples, cuts: cuts)
 }
-project.addTrack("Transitions", gain: 0.5 * level, samples: musicParts([.transitions]).samples)
+project.addTrack("Transitions", gain: 0.5 * level, samples: video.musicParts([.transitions]).samples)
 project.addTrack("Effects", gain: level, samples: videoEffects.samples)
 try project.write()

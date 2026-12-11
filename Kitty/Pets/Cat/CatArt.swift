@@ -89,6 +89,10 @@ enum CatArt {
                 Sprite("cat-ginger-dangle-33"),
                 Sprite("cat-ginger-dangle-34"),
             ],
+            "fall": [
+                Sprite("cat-ginger-fall-0"),
+                Sprite("cat-ginger-fall-1"),
+            ],
             "run": [
                 Sprite("cat-ginger-walk-0", shadow: 3..<27),
                 Sprite("cat-ginger-walk-1", shadow: 3..<27),
@@ -187,6 +191,10 @@ enum CatArt {
                 Sprite("cat-calico-dangle-32"),
                 Sprite("cat-calico-dangle-33"),
                 Sprite("cat-calico-dangle-34"),
+            ],
+            "fall": [
+                Sprite("cat-calico-fall-0"),
+                Sprite("cat-calico-fall-1"),
             ],
             "run": [
                 Sprite("cat-calico-walk-0", shadow: 3..<27),
@@ -287,6 +295,10 @@ enum CatArt {
                 Sprite("cat-black-dangle-33"),
                 Sprite("cat-black-dangle-34"),
             ],
+            "fall": [
+                Sprite("cat-black-fall-0"),
+                Sprite("cat-black-fall-1"),
+            ],
             "run": [
                 Sprite("cat-black-walk-0", shadow: 3..<27),
                 Sprite("cat-black-walk-1", shadow: 3..<27),
@@ -386,6 +398,10 @@ enum CatArt {
                 Sprite("cat-brown-tabby-dangle-33"),
                 Sprite("cat-brown-tabby-dangle-34"),
             ],
+            "fall": [
+                Sprite("cat-brown-tabby-fall-0"),
+                Sprite("cat-brown-tabby-fall-1"),
+            ],
             "run": [
                 Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
                 Sprite("cat-brown-tabby-walk-1", shadow: 3..<27),
@@ -484,6 +500,10 @@ enum CatArt {
                 Sprite("cat-sphynx-dangle-32"),
                 Sprite("cat-sphynx-dangle-33"),
                 Sprite("cat-sphynx-dangle-34"),
+            ],
+            "fall": [
+                Sprite("cat-sphynx-fall-0"),
+                Sprite("cat-sphynx-fall-1"),
             ],
             "run": [
                 Sprite("cat-sphynx-walk-0", shadow: 3..<27),
@@ -664,6 +684,7 @@ extension Cat {
         static let stretch: AnimationName = "stretch"
         static let leap: AnimationName = "leap"
         static let dangle: AnimationName = "dangle"
+        static let fall: AnimationName = "fall"
         static let run: AnimationName = "run"
     }
 

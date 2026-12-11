@@ -84,12 +84,15 @@
         /// Seconds from launch to the take, given by `-filmLeadIn`. The cat sits still until then.
         static var leadIn: TimeInterval { max(UserDefaults.standard.double(forKey: "filmLeadIn"), 2) }
 
-        /// The left edge of the cat's window at the start of a take, measured from the Dock on the filming Mac. The
-        /// Trash's centre is at 1308, so the cat sits on it as `home` puts it in `tools/video/desktop.webp`.
-        static let startX: CGFloat = 1223
+        /// How far the left edge of the cat's window starts a take from the Dock's right end: as far right as the
+        /// cat can sit, beside the Trash, as `home` puts it in `tools/video/desktop.webp`. Measured from the
+        /// Dock's end, the start stays by the Trash however many apps are open.
+        static let fromDockEnd: CGFloat = 128
 
-        /// Where the cat's window starts a take: on top of the Dock, above the Trash.
-        static func origin(on visible: CGRect) -> CGPoint { CGPoint(x: startX, y: visible.minY) }
+        /// Where the cat's window starts a take: on top of the Dock, by the Trash.
+        static func origin(on shelf: Shelf) -> CGPoint {
+            CGPoint(x: shelf.span.upperBound - fromDockEnd, y: shelf.ground)
+        }
 
         /// The cat's tuning for a take: it stays where its pounces put it.
         static func tuning(_ tuning: CatTuning) -> CatTuning {
