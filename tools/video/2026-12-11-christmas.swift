@@ -23,7 +23,6 @@ struct ChristmasVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) {}
     func musicParts(_ parts: Set<Part>) -> Track { christmasTheme(parts) }
-    var barLines: [Double] { ChristmasScore.barLines }
     #endif
 }
 

@@ -52,7 +52,6 @@ struct ChristmasMusic: Video {
     var length: Double { ChristmasScore.end }
     func addEffects(to effects: Effects) {}
     func musicParts(_ parts: Set<Part>) -> Track { christmasTheme(parts) }
-    var barLines: [Double] { ChristmasScore.barLines }
 }
 
 /// The Christmas special, in the given parts, as a loop `ChristmasScore.end` long. The percussion gets a small room

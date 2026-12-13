@@ -22,7 +22,6 @@ struct MouseVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) { effects.mouse() }
     func musicParts(_ parts: Set<Part>) -> Track { mouseSoundtrack(parts) }
-    var barLines: [Double] { MouseCue.barLines }
     #endif
 }
 
@@ -67,8 +66,6 @@ enum MouseCue {
     static let holeOpens = 18.5
     static let eyes = 19.0
     static let emerge = 19.4
-    /// Where the music changes, for cutting it into clips in the Audacity project: each bar of the chase.
-    static let barLines = [0.0] + (0...8).map { beat(Double($0) * 4) } + [16.0, 18.0]
 }
 
 // MARK: - Picture

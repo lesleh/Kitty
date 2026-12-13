@@ -24,8 +24,6 @@ struct LonelyVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) { effects.lonely() }
     func musicParts(_ parts: Set<Part>) -> Track { lonelySoundtrack(parts) }
-    /// The sad part's 3-second bars, the swell, the hush, then the theme's last 3 bars.
-    var barLines: [Double] { [0, 3, 6, 9, 12, LonelyCue.hush, LonelyCue.drop, 16, 18] }
     #endif
 }
 

@@ -38,7 +38,6 @@ suffix_of() {
 # Writes the music and one video's sound effects, mixed and alone, at -14 LUFS:
 #   mix<suffix>-14.wav, sfx<suffix>-14.wav
 #   parts/      each instrument and the video's sound effects on their own, each at -14 LUFS
-#   audacity/   an Audacity project of the music in bars and the video's sound effects
 make_sound() {
   local video=$1 out=$2
   local suffix
@@ -91,7 +90,6 @@ make_video() {
   if $sound_only; then
     echo "$out/mix$suffix-14.wav"
     echo "$out/parts"
-    echo "$out/audacity/kitty-music.aup"
     return
   fi
 

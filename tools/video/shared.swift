@@ -24,8 +24,6 @@ protocol Video {
     func musicParts(_ parts: Set<Part>) -> Track
     /// The video's music, all of it.
     func soundtrack() -> Track
-    /// Where to cut the music into clips in the Audacity project.
-    var barLines: [Double] { get }
     #endif
 }
 
@@ -215,8 +213,6 @@ enum ChristmasScore {
 
     /// The end of bar 10, where the loop goes back to bar 1.
     static let end = seconds(40)
-    /// Each bar's start.
-    static let barLines = (0..<10).map { seconds(Double($0 * 4)) }
 
     /// Seconds at `beat` beats into the theme.
     static func seconds(_ beat: Double) -> Double { beat * Score.beat }

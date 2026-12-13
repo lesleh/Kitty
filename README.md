@@ -254,8 +254,6 @@ tools/video/2026-12-02-yarn.sh --sound
 
 This writes the mix to `build/video/mix-yarn-14.wav` (`mix-14.wav` for the cursor video), and each instrument and the video's sound effects on their own to `build/video/parts`.
 
-It also writes an Audacity project, `build/video/audacity/kitty-music.aup`, with a track for each instrument and one for the video's sound effects. The music is cut into one clip per bar, and the sound effects into one clip per sound. Repeated bars and sounds share one sample file, in `kitty-music_data`. The project is in the format of Audacity 2, which Audacity 3 and 4 open and convert. Keep the `.aup` file and the data folder together. Audacity 4 ignores clip names in this format, so a label track for each instrument shows which sample each clip uses. Audacity puts the label tracks below the audio tracks.
-
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

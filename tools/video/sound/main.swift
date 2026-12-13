@@ -3,8 +3,7 @@
 // the video's script, such as 2026-12-01-cursor.sh, which builds it, then mixes and sets the loudness.
 //
 //   sound <out-dir> <video>   writes music.wav, the video's sound effects (sfx.wav for the cursor video,
-//                             sfx-<video>.wav for the others), stems/<instrument>.wav for each instrument,
-//                             and an Audacity project of the music and the video's sound effects in audacity/
+//                             sfx-<video>.wav for the others), and stems/<instrument>.wav for each instrument
 
 import Foundation
 
@@ -262,11 +261,10 @@ func effects(_ video: any Video) -> Track {
     return effects.track
 }
 
-/// Most videos play the theme once, cut into clips at each bar and at the nap.
+/// Most videos play the theme once.
 extension Video {
     func musicParts(_ parts: Set<Part>) -> Track { music(parts) }
     func soundtrack() -> Track { musicParts(Set(Part.allCases)) }
-    var barLines: [Double] { Array(stride(from: 0, to: duration, by: 2)) + [Music.breakdown] }
 }
 
 func writeWAV(_ track: Track, to url: URL) {
@@ -295,153 +293,6 @@ func writeWAV(_ track: Track, to url: URL) {
     try! data.write(to: url)
 }
 
-// MARK: - Audacity project
-
-/// Writes an Audacity 2 project (.aup), which Audacity 3 and 4 open and convert. Each track is a row of clips,
-/// and each clip points at a mono WAV in the project's data folder. A sample used more than once is one file,
-/// and every clip that uses it shares it, so the repeats are easy to see. Label tracks show each clip's sample.
-final class AudacityProject {
-    struct Clip {
-        let at: Double
-        let sample: String
-    }
-
-    private let file: URL
-    private let data: URL
-    private var names: [[Float]: String] = [:]
-    private var lengths: [String: Int] = [:]
-    private var counts: [String: Int] = [:]
-    private var tracks: [(name: String, gain: Double, clips: [Clip])] = []
-
-    init(_ file: URL) throws {
-        self.file = file
-        data = file.deletingLastPathComponent()
-            .appendingPathComponent(file.deletingPathExtension().lastPathComponent + "_data")
-        try? FileManager.default.removeItem(at: data)
-        try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
-    }
-
-    /// The name of the sample file for these samples, writing it the first time they appear.
-    private func sample(_ samples: [Float], kind: String) -> String {
-        if let name = names[samples] { return name }
-        let number = (counts[kind] ?? 0) + 1
-        counts[kind] = number
-        let name = "\(kind)-\(number)"
-        names[samples] = name
-        lengths[name] = samples.count
-        writeMonoWAV(samples, to: data.appendingPathComponent("\(name).wav"))
-        return name
-    }
-
-    /// A track cut into clips at the given times, such as bar lines, with any silence at either end
-    /// of a clip trimmed off.
-    func addTrack(_ name: String, gain: Double, samples: [Float], cuts: [Double]) {
-        let edges = Set(cuts.map { Int($0 * sampleRate) } + [0, samples.count]).sorted()
-        let clips = zip(edges, edges.dropFirst()).compactMap { start, end -> Clip? in
-            let piece = samples[start..<end]
-            guard let first = piece.firstIndex(where: { $0 != 0 }), let last = piece.lastIndex(where: { $0 != 0 })
-            else { return nil }
-            return Clip(
-                at: Double(first) / sampleRate, sample: sample(Array(piece[first...last]), kind: name.lowercased()))
-        }
-        tracks.append((name, gain, clips))
-    }
-
-    /// A track cut into clips wherever there is a gap of silence, one clip for each sound.
-    func addTrack(_ name: String, gain: Double, samples: [Float], gap seconds: Double = 0.05) {
-        let gap = Int(seconds * sampleRate)
-        var clips: [Clip] = []
-        var i = 0
-        while i < samples.count {
-            guard samples[i] != 0 else {
-                i += 1
-                continue
-            }
-            let start = i
-            var end = i
-            while i < samples.count && i - end <= gap {
-                if samples[i] != 0 { end = i }
-                i += 1
-            }
-            let slice = Array(samples[start...end])
-            clips.append(Clip(at: Double(start) / sampleRate, sample: sample(slice, kind: name.lowercased())))
-        }
-        tracks.append((name, gain, clips))
-    }
-
-    func write() throws {
-        var xml = """
-            <?xml version="1.0" standalone="no" ?>
-            <!DOCTYPE project PUBLIC "-//audacityproject-1.3.0//DTD//EN" \
-            "http://audacity.sourceforge.net/xml/audacityproject-1.3.0.dtd" >
-            <project xmlns="http://audacity.sourceforge.net/xml/" projname="\(data.lastPathComponent)" \
-            version="1.3.0" audacityversion="2.4.2" sel0="0.0" sel1="0.0" vpos="0" h="0.0" zoom="86.0" rate="48000.0">
-
-            """
-        for track in tracks {
-            xml += """
-                \t<wavetrack name="\(track.name)" channel="2" linked="0" mute="0" solo="0" height="100" \
-                minimized="0" isSelected="0" rate="48000" gain="\(String(format: "%.4f", track.gain))" pan="0.0">
-
-                """
-            for clip in track.clips {
-                let length = lengths[clip.sample]!
-                xml += """
-                    \t\t<waveclip offset="\(String(format: "%.8f", clip.at))" name="\(clip.sample)">
-                    \t\t\t<sequence maxsamples="262144" sampleformat="262159" numsamples="\(length)">
-                    \t\t\t\t<waveblock start="0">
-                    \t\t\t\t\t<pcmaliasblockfile summaryfile="\(clip.sample).auf" aliasfile="\(clip.sample).wav" \
-                    aliasstart="0" aliaslen="\(length)" aliaschannel="0"/>
-                    \t\t\t\t</waveblock>
-                    \t\t\t</sequence>
-                    \t\t\t<envelope numpoints="0"/>
-                    \t\t</waveclip>
-
-                    """
-            }
-            xml += "\t</wavetrack>\n"
-        }
-        // Audacity 4 names imported clips after temporary files and ignores their names, so each track
-        // also gets a label track with the sample name over every clip.
-        for track in tracks {
-            xml += "\t<labeltrack name=\"\(track.name) samples\" numlabels=\"\(track.clips.count)\">\n"
-            for clip in track.clips {
-                let end = clip.at + Double(lengths[clip.sample]!) / sampleRate
-                xml += """
-                    \t\t<label t="\(String(format: "%.8f", clip.at))" t1="\(String(format: "%.8f", end))" \
-                    title="\(clip.sample)"/>
-
-                    """
-            }
-            xml += "\t</labeltrack>\n"
-        }
-        xml += "</project>\n"
-        try xml.write(to: file, atomically: true, encoding: .utf8)
-    }
-}
-
-/// A mono WAV of 32-bit float samples, which Audacity reads without any loss.
-func writeMonoWAV(_ samples: [Float], to url: URL) {
-    var data = Data()
-    func append32(_ v: UInt32) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
-    func append16(_ v: UInt16) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
-    let bytes = UInt32(samples.count * 4)
-    data.append("RIFF".data(using: .ascii)!)
-    append32(36 + bytes)
-    data.append("WAVEfmt ".data(using: .ascii)!)
-    append32(16)
-    append16(3)
-    append16(1)
-    append32(UInt32(sampleRate))
-    append32(UInt32(sampleRate) * 4)
-    append16(4)
-    append16(32)
-    data.append("data".data(using: .ascii)!)
-    append32(bytes)
-    for sample in samples { append32(sample.bitPattern) }
-    try! data.write(to: url)
-}
-
 // MARK: - Main
 
 /// Every video, and music made on its own before it goes into a video.
@@ -463,17 +314,3 @@ try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: 
 for part in Part.allCases {
     writeWAV(video.musicParts([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
 }
-
-// The Audacity project: the music cut into bars, and the other sounds cut where they stop. The music
-// is at half the volume of the effects, as in the video's mix, and everything is turned down so the
-// loudest moment stays under full scale when Audacity plays it.
-let level = 0.6
-let project = try AudacityProject(out.appendingPathComponent("audacity/kitty-music.aup"))
-let cuts = video.barLines
-for part in [Part.drums, .bass, .chords, .melody] {
-    project.addTrack(
-        part.rawValue.capitalized, gain: 0.5 * level, samples: video.musicParts([part]).samples, cuts: cuts)
-}
-project.addTrack("Transitions", gain: 0.5 * level, samples: video.musicParts([.transitions]).samples)
-project.addTrack("Effects", gain: level, samples: videoEffects.samples)
-try project.write()

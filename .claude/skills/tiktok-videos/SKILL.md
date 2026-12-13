@@ -66,5 +66,5 @@ The render is done when every step passes and you have looked at every frame of 
 
 - Copy the video and its `-no-music` copy to `~/Desktop`.
 - A video the user has posted must stay on the Desktop as it is. Give the new one a new name, such as `kitty-tiktok-v3.mp4`, or rename the old one to `-v1` first.
-- When the sound changed, refresh `~/Desktop/kitty-tiktok-parts` from `build/video/parts` and `~/Desktop/kitty-music-audacity` from `build/video/audacity`.
+- When the sound changed, refresh `~/Desktop/kitty-tiktok-parts` from `build/video/parts`.
 - Commit the change and tell the user which files on the Desktop are new.

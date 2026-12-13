@@ -25,10 +25,6 @@ struct WavesVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) { effects.waves() }
     func musicParts(_ parts: Set<Part>) -> Track { wavesSoundtrack(parts) }
-    /// A clip for each bar of both times through the theme, and the hush cut off on its own each time.
-    var barLines: [Double] {
-        Array(stride(from: 0, to: length, by: 2)) + [Music.breakdown, Music.breakdown + duration]
-    }
     #endif
 }
 
