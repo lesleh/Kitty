@@ -22,9 +22,6 @@ struct PhaseVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) { effects.phase() }
     func musicParts(_ parts: Set<Part>) -> Track { rockTheme(parts) }
-    var barLines: [Double] {
-        Array(stride(from: 0, to: RockScore.length, by: RockScore.barLength)) + [RockScore.stop]
-    }
     #endif
 }
 

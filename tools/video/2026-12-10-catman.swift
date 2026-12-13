@@ -26,13 +26,6 @@ struct CatmanVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) { effects.catman() }
     func musicParts(_ parts: Set<Part>) -> Track { catmanScore(parts) }
-    var barLines: [Double] {
-        [
-            0, CatmanCue.wide, CatmanCue.lightning, CatmanCue.stir, CatmanCue.gone, CatmanCue.behind, CatmanCue.cuts,
-            CatmanCue.pawUp, CatmanCue.tackle, CatmanCue.fight, CatmanCue.reveal, CatmanCue.stirAgain, CatmanCue.signal,
-            CatmanCue.title,
-        ]
-    }
     #endif
 }
 

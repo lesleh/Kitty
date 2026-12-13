@@ -25,7 +25,6 @@ struct PanicVideo: Video {
     #if SOUND
     func addEffects(to effects: Effects) { effects.panic() }
     func musicParts(_ parts: Set<Part>) -> Track { panicSoundtrack(parts) }
-    var barLines: [Double] { PanicCue.barLines }
     #endif
 }
 
@@ -53,8 +52,6 @@ enum PanicCue {
     static func beat(_ n: Double) -> Double { n <= 12 ? step1 + n / 2 : step3 - 9 + (81 + 9 * (n - 12)).squareRoot() }
     /// The beats the cat swats at nothing on, in step 3.
     static let swats = stride(from: 12.0, through: 22, by: 2).map { beat($0) }
-    /// Where the music changes, for cutting it into clips in the Audacity project.
-    static let barLines = [0.0, 2, 4, 6] + (0...4).map { beat(12 + Double($0) * 4) } + [16, 18]
 }
 
 /// The panic video's notes: the mouse chase's chords and tune in D minor.

@@ -70,7 +70,7 @@ No free library has a distorted guitar, so `overdrive` plays the FreePats direct
 - Change the length only in whole 2-second bars, and keep it in step with `duration` in `shared.swift`.
 - Keep the bass above about 100 Hz. Phone speakers barely play anything lower, so a deeper bass disappears on TikTok.
 - The music is mixed at half volume (`volume=0.5` in `make_sound` in `lib.sh`) under the sound effects. The user found it too loud before that.
-- Noise uses fixed seeds (`Seed`), so repeated bars come out identical. The Audacity project depends on that to share one sample file between repeats.
+- Noise uses fixed seeds (`Seed`), so repeated bars come out identical.
 
 ## Sound bugs already fixed
 
@@ -78,10 +78,6 @@ No free library has a distorted guitar, so `overdrive` plays the FreePats direct
 - A square wave starting on a beat with other hits pushed the encoded true peak to +0.9 dBFS in the yarn video, though the mix peaked at -1.8 dBFS. A triangle wave with a 3 millisecond fade-in fixed it. Use soft-edged sounds for anything that lands with a swipe on the beat.
 - Peaks over full scale after AAC encoding. Loudness is set in 2 passes to -14 LUFS with a true peak limit of -2 dB, which leaves room for the encoder.
 - Clipping when downmixing. Converting the stereo mix to mono raised it by 3 to 4 dB and clipped it. Lower the level before any downmix.
-
-## Audacity
-
-The user has Audacity 4.0.2. It ignores clip names in the Audacity 2 project format, so each instrument gets a label track that names its clips. Music clips are cut at each bar and at `Music.breakdown`, and silence is trimmed off both ends of every clip.
 
 ## Explaining the music
 
