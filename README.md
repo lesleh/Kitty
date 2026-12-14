@@ -200,7 +200,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `picture/shot.swift` | A shot, which is everything in one frame: the main cat, the cursor, the camera, and a list of layers at depths |
 | `picture/layers.swift` | The layers any video can add to a shot: pops, click ripples, speed lines, dust, confetti and the cursor |
 | `picture/cat.swift` | The cats' coats and poses, and drawing a cat as the app does |
-| `picture/motion.swift` | How things move over time: easing, ramps, keyframes, clips, hops, beat punches and shake |
+| `picture/motion.swift` | How things move over time: easing, ramps, keyframes, clips, hops, beat punches, shake, flashes, throws, wobbles, bounces and timelines, in which each step starts from where the last one left off |
 | `picture/sprites.swift` | Loads sprites from the app's asset catalog or a video's stages folder, and draws them as pixel art |
 | `picture/settings.swift` | The frame size, the desktop's scale, the Dock positions and the accent colours |
 | `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. New videos use them by default, starting with the yarn video. The cursor, coats, sphynx and music videos keep the plain white boxes at the end of the file |

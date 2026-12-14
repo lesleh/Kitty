@@ -70,17 +70,6 @@ struct Look {
 
 // MARK: - Editing
 
-/// One shot in an edit, from `at` until the next shot starts.
-struct Cut {
-    let at: Double
-    let shot: (Double) -> Shot
-}
-
-/// The shot the edit shows at `t`.
-func edit(_ cuts: [Cut], _ t: Double) -> Shot {
-    (cuts.last(where: { $0.at <= t }) ?? cuts[0]).shot(t)
-}
-
 /// The scene's time for edit time `t`, along straight lines between (edit time, scene time) keys. A flatter line
 /// is slow motion, a flat one a freeze frame. Before the first key and after the last, time runs at normal speed.
 func remap(_ t: Double, _ keys: [(Double, Double)]) -> Double {

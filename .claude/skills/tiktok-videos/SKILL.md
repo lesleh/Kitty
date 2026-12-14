@@ -36,6 +36,8 @@ A scene returns a `Shot`: the main cat, the cursor and the camera, plus a list o
 
 Code every video shares goes in `shared.swift`, `sound/main.swift` or the file in `picture/` for its topic, and steps every video shares go in `lib.sh`, not in a video's files. In `picture/`, movement and timing go in `motion.swift`, layers any video can add in `layers.swift`, the cat in `cat.swift`, the `Shot` and `Camera` in `shot.swift`, and drawing a whole frame in `frame.swift`. `main.swift` holds only the arguments and the loop that writes the frames. Change an older video's file only when the user asks for a change to that video. Render only the video you are working on.
 
+Use the helpers in `picture/motion.swift` before writing movement maths by hand. `thrown` moves anything along an arc, `wobble` and `bounce` give shakes and bounces that die away, and `keyframes` moves a value through timed keys. `punch`, `shake` and `flash` mark a hit. Something that goes through several moves in turn, such as riding a tree, flying off it, sitting and flying back, is a `Timeline`: each step starts from where the last one left off, as the timber video's ginger, baubles and star do.
+
 Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar every 2 seconds. Use `Music.breakdown` (13 seconds) for the hush before the payoff and `Music.drop` (14 seconds) for the payoff itself.
 
 Captions use 2 marks. `*word*` draws the word in the highlight colour. A line that starts with `~` is drawn smaller, under the main line.
