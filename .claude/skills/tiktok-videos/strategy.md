@@ -4,7 +4,7 @@ The goal is watch time and comments. Everything here comes from the user's own p
 
 ## Results so far
 
-The user reads these numbers from TikTok's analytics. Add new results to this table when the user shares them.
+These numbers came from TikTok's analytics, read by the user. Since 14 December 2026 the files in `data/` hold every post's stats, so read new results from there. Keep this table for the notes on each video.
 
 | Video | Average watch | Still watching at 3 s | At 10 s | Watched to the end | Notes |
 |---|---|---|---|---|---|
@@ -37,7 +37,8 @@ The account had 96 followers before these posts. By 4 December 2026 the user was
 
 ## Reading the stats
 
-- Use the numbers the user reads from TikTok. Ask for the retention slider's value at 3 seconds, at 10 seconds and at the end, plus the average watch time, the percentage who watched the full video and the "most viewers stopped watching" time.
+- Read the numbers from `data/stats.csv` and `data/retention.csv`. A daily scheduled run adds every post's stats to them. `SCRAPING.md` says what each column means, and which row wins when a post has 2 rows for one day.
+- For a post too new to be in the files, ask the user for the numbers from TikTok's analytics: the share still watching at 3 seconds, at 10 seconds and at the end, plus the average watch time.
 - Do not estimate numbers from a photo of a retention graph. That went wrong twice.
 - Confirm which video the user means before comparing. "The first video" once meant the plain-background one, not the first Dock video.
 - Under 100 views, a few people move every percentage a lot. Say so, and trust a change only when every measure moves the same way.
