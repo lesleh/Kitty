@@ -37,12 +37,20 @@ enum TimberCue {
     /// Ginger leaps into the tree and lands hard, and a bauble shakes loose and lands on the Dock.
     static let entry = 1.15
     static let looseLands = 1.45
+    /// The cut to her close-up, on her first swat.
+    static let closeOnHer = 1.5
+    /// The pull back to the whole tree, with the first caption.
+    static let pullBack = 2.0
     /// Ginger leaps up a perch on each.
     static let climbs = [3.0, 5.0]
+    /// The push in on ginger's face as he eyes the star, with the second caption.
+    static let pushIn = 6.0
     /// Bar 5: the full band, and the close-up of his paw and the star.
     static let reach = 8.0
     /// She stops playing and looks up.
     static let look = 10.0
+    /// The whip pan up from her to him.
+    static let whip = 11.0
     /// He gets the star.
     static let grab = 12.0
     /// The picture slows and the colour drains. From `hush`, only the glockenspiel plays.
@@ -60,6 +68,8 @@ enum TimberCue {
     static let hatLands = 16.6
     /// Bar 10: she swats the tree, and it springs back up with everything on it.
     static let reset = 18.0
+    /// The tree starts to spring back up, just after her swat starts.
+    static let springs = reset + 0.05
     static let upright = 18.9
     /// His hat flips back from her to him.
     static let hatBack = 19.0
@@ -102,15 +112,6 @@ func onTree(_ p: CGPoint, angle: Double) -> CGPoint {
 
 // MARK: - Timing
 
-/// A value along straight lines between (time, value) keys, eased in each stretch, and held before and after.
-func timberKeys(_ t: Double, _ keys: [(Double, Double)]) -> Double {
-    if t <= keys[0].0 { return keys[0].1 }
-    for (a, b) in zip(keys, keys.dropFirst()) where t <= b.0 {
-        return lerp(a.1, b.1, easeInOut((t - a.0) / (b.0 - a.0)))
-    }
-    return keys[keys.count - 1].1
-}
-
 /// How far through the fall things are, from 0 at the drop to 1 when they land: slow through the hero shot, then fast.
 func timberFall(_ t: Double, lands: Double) -> Double {
     clamp01(remap(t, [(TimberCue.drop, 0), (TimberCue.hero, 0.3), (TimberCue.heroEnds, 0.45), (lands, 1)]))
@@ -125,20 +126,20 @@ func timberAngle(_ t: Double) -> Double {
     let cue = TimberCue.self
     let degrees: Double
     if t < cue.drop {
-        let lean = timberKeys(
+        let lean = keyframes(
             t, [(0, 2), (2.9, 2), (3.3, 4.5), (4.9, 4.5), (5.3, 7), (8, 9), (12, 13), (13, 17), (14, 24)])
         // Each landing on a perch sets it rocking.
         let landings = [(cue.entry, 7.0)] + cue.climbs.map { ($0 + 0.3, 3.0) }
-        let kick = landings.map { at, size in t > at ? size * exp(-(t - at) * 3) * sin((t - at) * 9) : 0 }
+        let kick = landings.map { at, size in wobble(t - at, size: size, decay: 3, speed: 9) }
         degrees = lean + timberSway(t) * (t < cue.slow ? 1 : 0.3) + kick.reduce(0, +)
     } else if t < cue.crash {
         degrees = 24 + 66 * pow(timberFall(t, lands: cue.crash), 1.6)
-    } else if t < cue.reset + 0.05 {
-        degrees = 90 - 5 * exp(-(t - cue.crash) * 9) * abs(sin((t - cue.crash) * 16))
+    } else if t < cue.springs {
+        degrees = 90 - bounce(t - cue.crash, size: 5, decay: 9, speed: 16)
     } else {
-        let since = t - cue.reset - 0.05
+        let since = t - cue.springs
         let target = 2 + timberSway(t)
-        degrees = target + (90 - 2 - timberSway(cue.reset + 0.05)) * exp(-since * 5) * cos(since * 10)
+        degrees = target + (90 - 2 - timberSway(cue.springs)) * exp(-since * 5) * cos(since * 10)
     }
     return degrees * .pi / 180
 }
@@ -251,7 +252,7 @@ func timberGingerPose(_ t: Double) -> Pose {
         return Pose(animation: "swat-right", frame: frame)
     }
     if t >= cue.grab { return Pose(animation: "sit", eyes: .named("hunting"), mouth: "open") }
-    if t >= 6 && t < cue.reach { return Pose(animation: "sit", eyes: .named("hunting")) }
+    if t >= cue.pushIn && t < cue.reach { return Pose(animation: "sit", eyes: .named("hunting")) }
     return Pose(animation: "sit", eyes: .gaze(1, -1))
 }
 
@@ -260,21 +261,17 @@ func timberGingerOnTree(_ t: Double) -> CGPoint {
     CGPoint(x: timberGingerX + 64, y: ground - timberGingerLift(t) * spritePixel - 64)
 }
 
-/// Where ginger's middle is in the world, whether he is on the tree or off it.
+/// Where ginger's middle is in the world: on the tree, flying off it with the star, sitting in the wreckage, flung
+/// back up, then on the tree again.
 func timberGingerCentre(_ t: Double) -> CGPoint {
     let cue = TimberCue.self
-    if t < cue.drop || t >= cue.upright { return onTree(timberGingerOnTree(t), angle: timberAngle(t)) }
-    if t < cue.landed {
-        let start = onTree(timberGingerOnTree(cue.drop), angle: timberAngle(cue.drop))
-        let u = timberFall(t, lands: cue.landed)
-        let p = lerp(start, timberLanding, u)
-        return CGPoint(x: p.x, y: p.y - 70 * 4 * u * (1 - u))
-    }
-    if t < cue.reset + 0.05 { return timberLanding }
-    let u = easeInOut((t - cue.reset - 0.05) / (cue.upright - cue.reset - 0.05))
-    let home = onTree(timberGingerOnTree(cue.upright), angle: timberAngle(t))
-    let p = lerp(timberLanding, home, u)
-    return CGPoint(x: p.x, y: p.y - 90 * 4 * u * (1 - u))
+    let onIt = { (t: Double) in onTree(timberGingerOnTree(t), angle: timberAngle(t)) }
+    return Timeline(until: cue.drop, onIt)
+        .fly(until: cue.landed, to: timberLanding, height: 70, pace: { timberFall($0, lands: cue.landed) })
+        .hold(until: cue.springs)
+        .fly(until: cue.upright, height: 90) { t in onTree(timberGingerOnTree(cue.upright), angle: timberAngle(t)) }
+        .follow(onIt)
+        .at(t)
 }
 
 /// Ginger's pose off the tree: falling with the star, sitting in the wreckage, then flung back up.
@@ -283,7 +280,7 @@ func timberGingerFlying(_ t: Double) -> Pose {
     if t < cue.landed {
         return Pose(animation: "fall", frame: Int(t / 0.25) % 2, eyes: .named("hunting"), mouth: "open")
     }
-    if t < cue.reset + 0.05 {
+    if t < cue.springs {
         return Pose(animation: "sit", eyes: .gaze(0, 0), effects: t >= cue.hatLands ? ["heart"] : [])
     }
     return Pose(animation: "fall", frame: 0, eyes: .named("hunting"))
@@ -293,8 +290,8 @@ func timberGingerFlying(_ t: Double) -> Pose {
 func timberGingerSpin(_ t: Double) -> Double {
     let cue = TimberCue.self
     if t >= cue.drop && t < cue.landed { return 0.5 * sin(.pi * timberFall(t, lands: cue.landed)) }
-    if t >= cue.reset + 0.05 && t < cue.upright {
-        return -2 * .pi * easeInOut((t - cue.reset - 0.05) / (cue.upright - cue.reset - 0.05))
+    if t >= cue.springs && t < cue.upright {
+        return -2 * .pi * easeInOut((t - cue.springs) / (cue.upright - cue.springs))
     }
     return 0
 }
@@ -380,51 +377,66 @@ func timberHook(_ b: TimberBauble) -> CGPoint {
 func timberSwing(_ i: Int, _ t: Double) -> Double {
     var angle = 0.12 * sin(2 * .pi * t + Double(i))
     for (n, swat) in timberSwats.enumerated() where timberNear[n % 2] == i && t >= swat && t - swat < 1.5 {
-        angle += 0.5 * exp(-(t - swat) * 4) * sin((t - swat) * 14)
+        angle += wobble(t - swat, size: 0.5, decay: 4, speed: 14)
     }
     return angle
 }
 
-/// Where a bauble's hook is in the world, and how far it is turned, on the tree or off it.
 /// The bauble that shakes loose when ginger lands in the tree.
 let timberLoose = 6
 
-func timberBaublePlace(_ i: Int, _ t: Double) -> (hook: CGPoint, spin: Double, onTree: Bool) {
+/// When a bauble leaves the tree, when it comes to rest on the Dock, and when it flies back up.
+func timberBaubleTimes(_ i: Int) -> (falls: Double, lands: Double, back: Double) {
     let cue = TimberCue.self
+    let back = cue.springs + 0.03 * Double(i)
+    return i == timberLoose ? (cue.entry, cue.looseLands, back) : (cue.drop, timberRings[i].at, back)
+}
+
+/// Where a bauble's hook is in the world: on the tree, falling, bouncing on the Dock, flying back up, then on the tree
+/// again. The loose one drops when ginger lands in the tree. The rest fly off when the tree falls.
+func timberBaubleHook(_ i: Int, _ t: Double) -> CGPoint {
     let b = timberBaubles[i]
-    let back = cue.reset + 0.05 + 0.03 * Double(i)
+    let times = timberBaubleTimes(i)
+    let loose = i == timberLoose
     let rest = CGPoint(x: b.rest, y: ground - 44)
-    if i == timberLoose && t >= cue.entry && t < back {
-        if t < cue.looseLands {
-            let u = (t - cue.entry) / (cue.looseLands - cue.entry)
-            let start = onTree(timberHook(b), angle: timberAngle(cue.entry))
-            let p = CGPoint(x: lerp(start.x, rest.x, u), y: lerp(start.y, rest.y, u * u))
-            return (p, 3 * u, false)
+    let onIt = { (t: Double) in onTree(timberHook(b), angle: timberAngle(t)) }
+    let hanging = Timeline(until: times.falls, onIt)
+    let falling: Timeline<CGPoint>
+    if loose {
+        // Straight down, faster as it goes.
+        falling = hanging.then(until: times.lands) { t, from in
+            let u = (t - times.falls) / (times.lands - times.falls)
+            return CGPoint(x: lerp(from.x, rest.x, u), y: lerp(from.y, rest.y, u * u))
         }
-        let since = t - cue.looseLands
-        let bounce = 30 * exp(-since * 6) * abs(sin(since * 12))
-        return (CGPoint(x: rest.x, y: rest.y - bounce), 0.3, false)
-    }
-    if t < cue.drop || t >= cue.upright {
-        return (onTree(timberHook(b), angle: timberAngle(t)), timberSwing(i, t) - timberAngle(t), true)
-    }
-    let lands = timberRings[i].at
-    if t < lands {
-        let start = onTree(timberHook(b), angle: timberAngle(cue.drop))
-        let u = timberFall(t, lands: lands)
-        let p = lerp(start, rest, u)
+    } else {
         let height = 40 + 90 * hash(i * 13)
-        return (CGPoint(x: p.x, y: p.y - height * 4 * u * (1 - u)), 6 * u * (hash(i) - 0.5), false)
+        let pace = { (t: Double) in timberFall(t, lands: times.lands) }
+        falling = hanging.fly(until: times.lands, to: rest, height: height, pace: pace)
     }
-    if t < back {
-        let since = t - lands
-        let bounce = 26 * exp(-since * 7) * abs(sin(since * 12))
-        return (CGPoint(x: rest.x, y: rest.y - bounce), 0.4 * (hash(i * 3) - 0.5), false)
+    let size = loose ? 30.0 : 26
+    let decay = loose ? 6.0 : 7
+    let resting = falling.follow(until: times.back) { t in
+        CGPoint(x: rest.x, y: rest.y - bounce(t - times.lands, size: size, decay: decay, speed: 12))
     }
-    let u = easeInOut((t - back) / (cue.upright - back))
-    let home = onTree(timberHook(b), angle: timberAngle(t))
-    let p = lerp(rest, home, u)
-    return (CGPoint(x: p.x, y: p.y - 60 * 4 * u * (1 - u)), 0, false)
+    return resting.fly(until: TimberCue.upright, height: 60, to: onIt).follow(onIt).at(t)
+}
+
+/// How far a bauble is turned: swinging on the tree, tumbling as it falls, tilted where it comes to rest, then
+/// straight as it flies back.
+func timberBaubleSpin(_ i: Int, _ t: Double) -> Double {
+    let times = timberBaubleTimes(i)
+    let loose = i == timberLoose
+    let onIt = { (t: Double) in timberSwing(i, t) - timberAngle(t) }
+    return Timeline(until: times.falls, onIt)
+        .follow(until: times.lands) { t in
+            loose
+                ? 3 * ((t - times.falls) / (times.lands - times.falls))
+                : 6 * timberFall(t, lands: times.lands) * (hash(i) - 0.5)
+        }
+        .follow(until: times.back) { _ in loose ? 0.3 : 0.4 * (hash(i * 3) - 0.5) }
+        .follow(until: TimberCue.upright) { _ in 0 }
+        .follow(onIt)
+        .at(t)
 }
 
 func drawTimberBauble(_ b: TimberBauble, hook: CGPoint, spin: Double, ctx: CGContext) {
@@ -436,23 +448,29 @@ func drawTimberBauble(_ b: TimberBauble, hook: CGPoint, spin: Double, ctx: CGCon
     ctx.restoreGState()
 }
 
-/// Where the star is in the world: on top of the tree, in ginger's paws, on his head, then back on top.
+/// Where the star is in the world: on top of the tree, hugged to ginger's chest, worn on his head, flown back up,
+/// then on top again.
 func timberStar(_ t: Double) -> CGPoint {
     let cue = TimberCue.self
     let top = CGPoint(x: timberTreeX + 2, y: ground - timberTreeHeight * spritePixel - 22)
-    if t < cue.grab + 0.1 || t >= cue.upright { return onTree(top, angle: timberAngle(t)) }
-    let centre = timberGingerCentre(t)
-    if t < cue.landed {
-        // Hugged to his chest, turned with him.
-        let turn = t < cue.drop ? timberAngle(t) : timberGingerSpin(t)
-        return CGPoint(x: centre.x + 30 * sin(turn), y: centre.y + 30 * cos(turn))
-    }
-    let head = timberGingerHead(t)
-    let worn = CGPoint(x: head.x, y: head.y - 26)
-    if t < cue.reset + 0.05 { return worn }
-    let u = easeInOut((t - cue.reset - 0.05) / (cue.upright - cue.reset - 0.05))
-    let p = lerp(timberGingerHead(cue.reset + 0.05), onTree(top, angle: timberAngle(t)), u)
-    return CGPoint(x: p.x, y: p.y - 26 - 70 * 4 * u * (1 - u))
+    let onIt = { (t: Double) in onTree(top, angle: timberAngle(t)) }
+    return Timeline(until: cue.grab + 0.1, onIt)
+        .follow(until: cue.landed) { t in
+            // Hugged to his chest, turned with him.
+            let centre = timberGingerCentre(t)
+            let turn = t < cue.drop ? timberAngle(t) : timberGingerSpin(t)
+            return CGPoint(x: centre.x + 30 * sin(turn), y: centre.y + 30 * cos(turn))
+        }
+        .follow(until: cue.springs) { t in
+            let head = timberGingerHead(t)
+            return CGPoint(x: head.x, y: head.y - 26)
+        }
+        .fly(until: cue.upright, height: 70) { t in
+            let top = onIt(t)
+            return CGPoint(x: top.x, y: top.y - 26)
+        }
+        .follow(onIt)
+        .at(t)
 }
 
 func drawTimberStar(at middle: CGPoint, glow: Double, ctx: CGContext) {
@@ -528,8 +546,7 @@ struct TimberTree: Layer {
         ctx.restoreGState()
 
         for i in timberBaubles.indices {
-            let place = timberBaublePlace(i, t)
-            drawTimberBauble(timberBaubles[i], hook: place.hook, spin: place.spin, ctx: ctx)
+            drawTimberBauble(timberBaubles[i], hook: timberBaubleHook(i, t), spin: timberBaubleSpin(i, t), ctx: ctx)
         }
         // The star in front of ginger, so his hat never hides it.
         drawGinger(t, ctx: ctx)
@@ -573,14 +590,14 @@ struct TimberHeadwear: Layer {
             let from = timberGingerHead(cue.drop)
             let u = clamp01(
                 remap(t, [(cue.drop, 0), (cue.hero, 0.55), (cue.heroEnds, 0.65), (cue.hatLands, 1)]))
-            let p = lerp(from, CGPoint(x: her.x, y: her.y - 4), u)
-            drawHeadwear(.hat, at: CGPoint(x: p.x, y: p.y - 100 * 4 * u * (1 - u)), spin: 4 * .pi * u, ctx: ctx)
+            let to = CGPoint(x: her.x, y: her.y - 4)
+            drawHeadwear(.hat, at: thrown(from, to, u, height: 100), spin: 4 * .pi * u, ctx: ctx)
         } else if t >= cue.hatLands && t < cue.hatBack {
             drawHeadwear(.hat, at: CGPoint(x: her.x, y: her.y - 4), ctx: ctx)
         } else if t >= cue.hatBack && t < cue.hatHome {
             let u = easeInOut((t - cue.hatBack) / (cue.hatHome - cue.hatBack))
-            let p = lerp(CGPoint(x: her.x, y: her.y - 4), timberGingerHead(t), u)
-            drawHeadwear(.hat, at: CGPoint(x: p.x, y: p.y - 60 * 4 * u * (1 - u)), spin: -2 * .pi * u, ctx: ctx)
+            let from = CGPoint(x: her.x, y: her.y - 4)
+            drawHeadwear(.hat, at: thrown(from, timberGingerHead(t), u, height: 60), spin: -2 * .pi * u, ctx: ctx)
         }
     }
 }
@@ -717,29 +734,29 @@ func timberCameraAt(_ t: Double) -> (camera: Camera, blur: Double, bokeh: Bool) 
     let ginger = timberGingerCentre(t)
     let calico = CGPoint(x: timberCalicoX + 64, y: ground - 70)
     switch t {
-    case ..<1.5:
+    case ..<cue.closeOnHer:
         // After the flash-forward: close on ginger landing in the tree, with the star below the caption.
-        let zoom = lerp(1.8, 1.9, (t - 1) * 2)
+        let zoom = lerp(1.8, 1.9, (t - cue.flash) * 2)
         return (timberCamera(timberGingerX + 74, ground - timberPerches[0] * spritePixel - 138, zoom: zoom), 8, true)
-    case ..<2:
-        return (timberCamera(calico.x - 10, calico.y - 10, zoom: lerp(2.3, 2.4, (t - 1.5) * 2)), 8, true)
-    case ..<6:
+    case ..<cue.pullBack:
+        return (timberCamera(calico.x - 10, calico.y - 10, zoom: lerp(2.3, 2.4, (t - cue.closeOnHer) * 2)), 8, true)
+    case ..<cue.pushIn:
         // A pull back from the tree to the whole of it on the Dock, with both cats.
-        let u = easeInOut(clamp01(t - 2))
+        let u = easeInOut(clamp01(t - cue.pullBack))
         return (timberCamera(lerp(200, 236, u), lerp(540, timberWide.middle!, u), zoom: lerp(1.5, 1, u)), 2, false)
     case ..<cue.reach:
         let face = timberGingerHead(t)
-        let u = easeInOut((t - 6) / 2)
+        let u = easeInOut((t - cue.pushIn) / (cue.reach - cue.pushIn))
         return (timberCamera(face.x, lerp(560, face.y + 40, u), zoom: lerp(1.6, 2.6, u)), 6, true)
     case ..<cue.look:
         let star = timberStar(t)
         let face = timberGingerHead(t)
         return (timberCamera((star.x + face.x) / 2, (star.y + face.y) / 2 + 20, zoom: 3.1), 10, true)
-    case ..<11:
+    case ..<cue.whip:
         return (timberCamera(calico.x - 10, calico.y - 20, zoom: 2.6), 8, true)
     case ..<cue.grab:
         // A whip up from her to him.
-        let u = easeInOut(clamp01((t - 11) / 0.3))
+        let u = easeInOut(clamp01((t - cue.whip) / 0.3))
         let to = CGPoint(x: ginger.x, y: ginger.y - 20)
         let p = lerp(CGPoint(x: calico.x - 10, y: calico.y - 20), to, u)
         return (timberCamera(p.x, p.y, zoom: lerp(2.6, 2.0, u)), 6, false)
@@ -787,9 +804,8 @@ func timberStory(_ t: Double) -> Shot {
     camera.x += drift.x
     camera.middle = camera.middle.map { $0 + drift.y }
     shot.camera = camera
-    shot.shake = shake(t, cue.drop, 14) + shake(t, cue.crash, 24) + shake(t, cue.reset + 0.05, 8)
-    shot.flash =
-        (t >= cue.drop ? 0.5 * exp(-(t - cue.drop) * 10) : 0) + (t >= cue.crash ? 0.35 * exp(-(t - cue.crash) * 9) : 0)
+    shot.shake = shake(t, cue.drop, 14) + shake(t, cue.crash, 24) + shake(t, cue.springs, 8)
+    shot.flash = flash(t, cue.drop, 0.5, decay: 10) + flash(t, cue.crash, 0.35, decay: 9)
 
     shot.add(TimberSnow(depth: .desktop, time: t))
     shot.add(TimberSnowCover(time: t))
@@ -815,8 +831,8 @@ func timberStory(_ t: Double) -> Shot {
 
 let timberCaptionLines: [(Double, String)] = [
     (0, "*3 times*. today."),
-    (2, "she wanted a\n*quiet* christmas"),
-    (6, "it's *always*\nthe ginger one"),
+    (TimberCue.pullBack, "she wanted a\n*quiet* christmas"),
+    (TimberCue.pushIn, "it's *always*\nthe ginger one"),
     (TimberCue.look, ""),
     (TimberCue.drop, "*timber*"),
     (TimberCue.crash, "how many times has\n*yours* gone over?"),
@@ -844,13 +860,13 @@ extension Effects {
         timberCreak(cue.entry, length: 0.5, gain: 0.5)
         tick(cue.entry, gain: 0.4)
         for climb in cue.climbs { timberCreak(climb + 0.3, length: 0.5, gain: 0.4) }
-        timberCreak(6, length: 0.5, gain: 0.35)
+        timberCreak(cue.pushIn, length: 0.5, gain: 0.35)
         timberCreak(cue.grab, length: 1.0, gain: 0.5)
         timberCreak(cue.slow, length: 1.0, gain: 0.6, slowing: true)
         timberCrack(cue.drop)
         timberCrash(cue.crash)
         pop(cue.hatLands, 0.8)
-        timberSpring(cue.reset + 0.05)
+        timberSpring(cue.springs)
         pop(cue.hatHome, 1.1)
     }
 
