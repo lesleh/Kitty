@@ -9,7 +9,7 @@
 #
 # The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
-# positions in picture/main.swift measured again. out-dir is build/video by default.
+# positions in picture/settings.swift measured again. out-dir is build/video by default.
 #
 # FPS sets the frame rate, 30 by default, such as FPS=60 tools/video/2026-12-07-blowup.sh.
 

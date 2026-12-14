@@ -1,8 +1,10 @@
 // Pixel captions: a pixel font in a pixel dialogue box, to match the pixel cats. Each line drops in on the
 // beat, the highlighted words stamp in last, and the video's hits knock the caption about.
-// A video opts in through `pixelCaptions` in main.swift. The others keep the white boxes of drawCaption.
+// A video opts in through `pixelCaptions`. The others keep the white boxes of drawCaption, at the end of this file.
 
+import AppKit
 import CoreGraphics
+import CoreText
 import Foundation
 
 /// The cat's outline colour and cream, for the box and the words.
@@ -307,4 +309,88 @@ struct PixelCaptions {
         ctx.addPath(pixelBoxPath(box.insetBy(dx: s, dy: s), step: s))
         ctx.fillPath()
     }
+}
+
+// MARK: - White boxes
+
+struct CaptionLine {
+    let line: CTLine
+    let width: Double
+    let ascent: Double
+    let descent: Double
+    let small: Bool
+}
+
+func layOut(_ text: String) -> [CaptionLine] {
+    text.split(separator: "\n").map { raw in
+        let small = raw.hasPrefix("~")
+        let body = small ? String(raw.dropFirst()) : String(raw)
+        let font = NSFont.systemFont(ofSize: small ? 50 : 64, weight: small ? .semibold : .black)
+        let colour = small ? CGColor(gray: 0.28, alpha: 1) : ink
+        let attributed = NSMutableAttributedString()
+        for (i, part) in body.components(separatedBy: "*").enumerated() {
+            attributed.append(
+                NSAttributedString(
+                    string: part,
+                    attributes: [
+                        .font: font,
+                        NSAttributedString.Key(kCTForegroundColorAttributeName as String): i % 2 == 1 ? accent : colour,
+                    ]))
+        }
+        let line = CTLineCreateWithAttributedString(attributed)
+        var ascent: CGFloat = 0
+        var descent: CGFloat = 0
+        let lineWidth = CTLineGetTypographicBounds(line, &ascent, &descent, nil)
+        return CaptionLine(line: line, width: lineWidth, ascent: ascent, descent: descent, small: small)
+    }
+}
+
+extension Video {
+    var pixelCaptions: PixelCaptions? { nil }
+}
+
+let laidCaptions = video.captions.map { ($0.0, layOut($0.1)) }
+/// Videos whose captions use the pixel look in captions.swift. The others keep the white boxes.
+let pixelCaptions = video.pixelCaptions
+
+/// A caption in the style of TikTok's own text: each line on a white rounded box, popping in.
+func drawCaption(_ lines: [CaptionLine], age: Double, ctx: CGContext) {
+    let top = 290.0
+    let padX = 30.0
+    let padY = 14.0
+    let boxHeights = lines.map { $0.ascent + $0.descent + padY * 2 }
+    let middle = top + boxHeights.reduce(0, +) / 2
+    let pop = age < 0.18 ? lerp(0.6, 1, easeOutBack(age / 0.18)) : 1
+
+    ctx.saveGState()
+    ctx.setAlpha(clamp01(age / 0.05))
+    ctx.translateBy(x: width / 2, y: middle)
+    ctx.scaleBy(x: pop, y: pop)
+    ctx.translateBy(x: -width / 2, y: -middle)
+
+    var y = top
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: 24, color: CGColor(gray: 0, alpha: 0.3))
+    ctx.beginTransparencyLayer(auxiliaryInfo: nil)
+    for (line, boxHeight) in zip(lines, boxHeights) {
+        let box = CGRect(x: width / 2 - line.width / 2 - padX, y: y, width: line.width + padX * 2, height: boxHeight)
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        ctx.addPath(CGPath(roundedRect: box, cornerWidth: 22, cornerHeight: 22, transform: nil))
+        ctx.fillPath()
+        y += boxHeight - 6
+    }
+    ctx.endTransparencyLayer()
+    ctx.restoreGState()
+
+    y = top
+    for (line, boxHeight) in zip(lines, boxHeights) {
+        ctx.saveGState()
+        ctx.translateBy(x: width / 2 - line.width / 2, y: y + padY + line.ascent)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.textPosition = .zero
+        CTLineDraw(line.line, ctx)
+        ctx.restoreGState()
+        y += boxHeight - 6
+    }
+    ctx.restoreGState()
 }
