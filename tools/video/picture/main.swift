@@ -4,7 +4,7 @@
 // through the video's script, such as 2026-12-01-cursor.sh, which builds it and encodes the output with ffmpeg.
 //
 //   picture <repo> <screenshot> [cursor|coats|sphynx|yarn|install|music|mouse|panic|glowup|dangle|morph|grounded|blowup|vfx] [stages-dir]
-//       raw RGBA frames, 1080x1920 at FPS frames a second (30 by default), to standard output. The Sphynx video needs the stage sprites, and
+//       raw RGBA frames, 1080x1920 at FPS frames a second (60 by default), to standard output. The Sphynx video needs the stage sprites, and
 //       the install video needs the app icon, both drawn into stages-dir by the video's script. The morph video
 //       needs its footage, and the play fight video its photo, which their scripts put there.
 

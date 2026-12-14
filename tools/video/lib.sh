@@ -11,7 +11,8 @@
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
 # positions in picture/settings.swift measured again. out-dir is build/video by default.
 #
-# FPS sets the frame rate, 30 by default, such as FPS=60 tools/video/2026-12-07-blowup.sh.
+# FPS sets the frame rate, 60 by default. The videos made up to 14 December 2026 were made at 30, and FPS=30
+# makes them as they were first made, such as FPS=30 tools/video/2026-12-07-blowup.sh.
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 here=$root/tools/video
@@ -72,7 +73,7 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
@@ -81,7 +82,7 @@ make_video() {
     shift || true
   fi
   local out=${1:-$root/build/video}
-  local fps=${FPS:-30}
+  local fps=${FPS:-60}
   local suffix
   suffix=$(suffix_of "$video")
   mkdir -p "$out"

@@ -6,7 +6,7 @@ import Foundation
 let videoWidth = 1080
 let videoHeight = 1920
 /// Frames a second. Scenes work in seconds, so they draw the same at any rate.
-let fps = ProcessInfo.processInfo.environment["FPS"].flatMap(Double.init) ?? 30
+let fps = ProcessInfo.processInfo.environment["FPS"].flatMap(Double.init) ?? 60
 
 // The desktop is laid out in screen points. The screenshot is a Retina capture: 2 pixels to a point.
 // The Dock positions below are measured from desktop.webp, the screenshot every video uses.
