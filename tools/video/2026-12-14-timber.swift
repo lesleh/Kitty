@@ -465,10 +465,7 @@ func timberStar(_ t: Double) -> CGPoint {
             let head = timberGingerHead(t)
             return CGPoint(x: head.x, y: head.y - 26)
         }
-        .fly(until: cue.upright, height: 70) { t in
-            let top = onIt(t)
-            return CGPoint(x: top.x, y: top.y - 26)
-        }
+        .fly(until: cue.upright, height: 70, to: onIt)
         .follow(onIt)
         .at(t)
 }
