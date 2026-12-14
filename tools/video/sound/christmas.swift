@@ -55,14 +55,15 @@ struct ChristmasMusic: Video {
 }
 
 /// The Christmas special, in the given parts, as a loop `ChristmasScore.end` long. The percussion gets a small room
-/// and the rest a hall.
-func christmasTheme(_ parts: Set<Part>) -> Track {
+/// and the rest a hall. During `hush` only the glockenspiel plays, and `rings` adds glockenspiel notes to the tune.
+func christmasTheme(_ parts: Set<Part>, hush: Range<Double>? = nil, rings: [(at: Double, note: Int)] = []) -> Track {
     let c = Christmas.self
     let s = ChristmasScore.self
     let end = s.end
     // The dry tracks run past the end, and the reverb wraps what is past it round to the start.
     let drums = Track(seconds: end + 6)
     let band = Track(seconds: end + 6)
+    func hushed(_ at: Double) -> Bool { hush?.contains(at) ?? false }
 
     /// A violin pad note that swells in, skipping the bow's start.
     func pad(_ notes: [Int], at: Double, length: Double, gain: Double, release: Double = 0.3) {
@@ -89,6 +90,7 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
         if parts.contains(.drums) {
             for step in 0..<8 {
                 let onBeat = step % 2 == 0
+                if hushed(time(step)) { continue }
                 c.sleighBells[step % 2].play(
                     0, at: time(step), length: 0.3, gain: onBeat ? 3.4 : 2.4, release: 0.1, into: drums)
                 if full && (step == 2 || step == 6) {
@@ -98,7 +100,7 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
         }
 
         if parts.contains(.bass) {
-            for (beat, note) in c.walk[bar].enumerated() {
+            for (beat, note) in c.walk[bar].enumerated() where !hushed(time(beat * 2)) {
                 let length = time(beat * 2 + 2) - time(beat * 2) - 0.04
                 c.bass.play(
                     note, at: time(beat * 2), length: length, gain: 4.2, release: 0.08, attack: 0.012, into: band)
@@ -107,7 +109,7 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
 
         if parts.contains(.chords) {
             // The piano rings the chord on every beat, a touch louder on 2 and 4.
-            for beat in 0..<4 {
+            for beat in 0..<4 where !hushed(time(beat * 2)) {
                 for note in halves[beat / 2].notes {
                     c.softPiano.play(
                         note, at: time(beat * 2) + 0.01, length: 0.4, gain: beat % 2 == 1 ? 0.85 : 0.7, release: 0.25,
@@ -118,7 +120,9 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
                 // The violin pad, a chord a half-bar, or the whole bar when the chord stays.
                 for half in split ? [0, 1] : [0] {
                     let from = time(half * 4)
-                    let to = time(split && half == 0 ? 4 : 8)
+                    var to = time(split && half == 0 ? 4 : 8)
+                    // The pad stops where the hush starts.
+                    if let hush, from < hush.lowerBound && to > hush.lowerBound { to = hush.lowerBound }
                     pad(halves[half].notes.map { $0 + 12 }, at: from, length: to - from, gain: 0.6)
                 }
             }
@@ -152,6 +156,11 @@ func christmasTheme(_ parts: Set<Part>) -> Track {
         }
     }
 
+    if parts.contains(.melody) {
+        for ring in rings {
+            c.glock.play(ring.note + 12, at: ring.at, length: 1.2, gain: 6.5, release: 0.7, into: band)
+        }
+    }
     if parts.contains(.chords) {
         harpRun(into: s.at(bar: 4, step: 0))
         harpRun(into: end)
