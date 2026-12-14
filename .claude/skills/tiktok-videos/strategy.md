@@ -41,7 +41,10 @@ The account had 96 followers before these posts. By 4 December 2026 the user was
 - Do not estimate numbers from a photo of a retention graph. That went wrong twice.
 - Confirm which video the user means before comparing. "The first video" once meant the plain-background one, not the first Dock video.
 - Under 100 views, a few people move every percentage a lot. Say so, and trust a change only when every measure moves the same way.
-- A posted video cannot be replaced. Do not suggest reposting a near-copy: it reaches people who saw the first one, so it tests nothing. Test a new idea on new content.
+- A posted video cannot be replaced, but it can be reposted with a change. Each post gets about 200 views, mostly from the For You feed, so a repost reaches new viewers and is a fair retry.
+- Never re-upload a video unedited. The user wants at least a slight change, such as a new hook, new first 2 seconds or a new post caption.
+- Change one thing in a repost, so the stats can show whether it helped. Compare the share still watching at 3 seconds and the retention over the first 15 seconds with the original's. Views do not show the difference, as every post gets about 200.
+- Remake a video whose opening lost viewers. Repost a video whose opening held them with a smaller change, such as a new post caption.
 
 ## Openings
 
