@@ -19,7 +19,8 @@ Read these when the work needs them:
 1. Read [strategy.md](strategy.md).
 2. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
 3. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
-4. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
+4. Plan the shots, cuts, light and sound with the `cinematic-videos` skill.
+5. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
 
 The plan is done when every second from 0 to 20 has a beat in the table, frame 0 has action, the drop at 14 seconds has the payoff, and the last beat leads into frame 0.
 
