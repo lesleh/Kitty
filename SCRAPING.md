@@ -63,8 +63,20 @@ You need the built-in browser pane, signed in to TikTok as the account owner. Cl
 6. Check the result. `error` must be missing, `count` must equal `expected`, and `skipped` must be empty. If any check fails, stop and report it: do not append part of a run.
 7. Write `window.tiktokStats.stats` to a scratch file, with a final newline. Do the same for `window.tiktokStats.retention`.
 8. Check each scratch file with `shasum -a 256`. Each hash must match the one in `window.tiktokStats.sha256`. A mismatch means the copy changed on the way, so get the text again.
-9. Run `python3 tools/stats/append.py <stats file> <retention file>`. It checks every row has the right number of columns, then appends.
-10. Commit `data/stats.csv` and `data/retention.csv` with the message `chore: add TikTok stats for YYYY-MM-DD`, then push.
+9. Run `tools/stats/publish.sh <stats file> <retention file>`. It prints `merged <PR URL>` when it finishes.
+
+`publish.sh` does the rest without asking:
+
+- it makes a temporary worktree on a new branch, `stats/<date>-<time>`, from the latest `origin/main`
+- it appends the rows there with `tools/stats/append.py`, which checks every row has the right number of columns
+- it commits as `chore: add TikTok stats for <date>`, pushes, opens a PR to `main` and merges it
+- it deletes the branch and the worktree
+
+It never changes the checkout it runs from. To check a run without publishing it, add `--dry-run` before the file names: the script stops after the commit and prints it.
+
+### The scheduled run
+
+A daily scheduled task in the Claude desktop app runs these steps. The app must be open, and the computer awake, at the time it is due. If the app is closed, the run starts the next time the app opens.
 
 ## How the script gets each field
 
