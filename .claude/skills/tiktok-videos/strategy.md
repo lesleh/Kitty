@@ -110,6 +110,60 @@ The post caption goes out under the user's name, so load the `my-voice` skill be
 
 Every video uses the same theme, so post with the original audio. All the videos then link to one sound page, which the user can rename to something like "Critters theme".
 
+## Untested ideas for getting past about 200 views
+
+These came from a review on 15 December 2026. None of them is proven. Treat each one as a hypothesis, and promote it to a rule above only when the stats support it. Write the evidence next to it when you do.
+
+The user makes these videos for fun, not for views. Offer these ideas as experiments the user can choose. Do not apply them to a video the user has already planned their own way.
+
+Where an idea conflicts with a rule above, or with the `cinematic-videos` skill, the existing rule wins until the stats say otherwise. The conflicts are noted under each idea.
+
+### The baseline to beat
+
+From 30 November to 14 December 2026, 27 organic posts of the Dock videos got 155 to 257 views each, with a median of 214. The median share still watching at 3 seconds was 41% (21% to 55%). The median share watching to the end was 10.7% (4% to 21.7%). The median average watch was 8.2 seconds. They got 26 comments between them. The promoted post is left out.
+
+The theory behind the ideas: TikTok shows each post to a small first batch of viewers, and they swipe away too early for it to be pushed further. Dead time early on and a payoff that comes late are the likely causes. This is not confirmed.
+
+### The ideas
+
+1. Open on failure or action. Frame 0 shows something happening or going wrong, never setup, and it works with the sound off. This agrees with the 'Openings' section, which already asks for action on frame 0. It has been tried without a clear win: `cursor` opened on a swat and `timber` on a flash-forward to the fall, and `timber` had the lowest share at 3 seconds of the period, 21%.
+2. No dead frames. Every second has movement or new information: no intros, loading screens, slow zooms or empty frames. Conflicts: the `cinematic-videos` skill uses a slow push in to build suspense, a still beat before a reveal and a held shot in the breakdown at 13 seconds. The user chose a deadpan "almost nothing happens" for `blowup`, which had 51% still watching at 3 seconds and 17.5% to the end, both above the median. Read this idea as no dead time in the first 2 seconds, not as no stillness anywhere.
+3. The caption raises a question and never gives away the reveal. This extends the existing rule for reveal videos to every video.
+4. Show the stakes early. Any goal, fail state or counter is visible from frame 0.
+5. Break the pattern at about 2 to 3 seconds with a change of angle, scene or a reveal. Use snap zooms or hard cuts there, not slow moves. The `cinematic-videos` skill allows slow moves and fades elsewhere, so this applies to the opening only.
+6. Escalate, then twist. Each beat tops the last, and the biggest laugh is a twist, not the expected outcome. This agrees with the rule of three in the `cinematic-videos` skill.
+7. Use the desktop. Jokes that only work because the cat lives on a Mac desktop, with the Dock, the Trash, windows, the cursor, the menu bar or notifications. `grounded`, `typing` and `made` already do this.
+8. Use 2 acts. A first payoff at about 8 seconds stops early swipes, and a bigger second payoff comes near the end. In the theme, 8 seconds is the start of bar 5, where the chords repeat, so a first payoff can sit on that downbeat. The main payoff stays on the drop at 14 seconds. Conflict: the `cinematic-videos` skill wants the most contrast at the drop, so keep the first payoff smaller.
+9. Build the loop into the story. The ending gives a reason to start again, not only a matching frame. `typing`, `phase` and `lonely` already do this.
+10. Invite comments with a running counter, an absurd number, a rating prompt or a recurring bit. This adds options to the closing question in 'Framing'.
+11. Put the hook, reveal, twist, payoff and loop on the music's cues, as [music.md](music.md) and the beat grid in the skill describe.
+
+The shape the review suggests, on the theme's 20 seconds:
+
+| Time | Act | Beats |
+|---|---|---|
+| 0 to 8 s | First | hook with a question caption, a pattern break at 2 to 3 s, escalation, first payoff on bar 5 at 8 s |
+| 8 to 16 s | Second | a new complication, escalation, the hush at 13 s, the twist and main payoff on the drop at 14 s |
+| 16 to 20 s | Ending | the turnaround, an ending that leads into frame 0 with a reason to watch again |
+
+### Checks for a video that tests these ideas
+
+- Would someone stop scrolling on frame 0 with the sound off?
+- Is there any stretch in the first 8 seconds where nothing new happens?
+- Does the post caption or the hook give the reveal away?
+- Is there a payoff by about 8 seconds?
+- Does the second payoff top the first?
+- Does the last frame give a reason to watch frame 0 again?
+- Could this joke only happen on a desktop?
+
+### How to test them
+
+- Judge a batch of 5 to 10 videos, not one. One post's views are noise on an account this small.
+- Change one thing per batch, such as the caption style, the opening shot or the loop, so the result can be traced to it. Record in the 'Results so far' table which idea each video tests.
+- Read views, average watch, the share at 3 seconds, the share to the end, comments and the share from the For You feed from `data/stats.csv`. Read the point where most viewers leave from `data/retention.csv`. The files do not hold rewatches, so ask the user for those from TikTok's analytics.
+- The ideas work if a batch's views get past about 250, its share at 3 seconds beats the median of 41%, and its share to the end beats 10.7%.
+- Drop or rewrite any idea that does not hold up, and say why here.
+
 ## Ideas not made yet
 
 - A new behaviour as a "my desktop cat learned something" series. The ball of yarn is the first, made as the `yarn` video. Build the feature in the app first, then film it, and keep to what the app does: the yarn video's bats stay inside the app's limits, and its ball moves with the app's own physics.
