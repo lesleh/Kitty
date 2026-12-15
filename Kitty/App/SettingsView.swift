@@ -45,12 +45,8 @@ private struct PetChoice: View {
 
     var body: some View {
         Button(action: choose) {
-            let size = pet.art.frameSize
             VStack(spacing: 6) {
-                Canvas { context, _ in
-                    PoseRenderer.drawPortrait(of: pet.art, scale: Self.scale, in: context)
-                }
-                .frame(width: CGFloat(size.width) * Self.scale, height: CGFloat(size.height) * Self.scale)
+                PixelImage(image: PoseRenderer.portrait(of: pet.art), scale: Self.scale)
                 Text(pet.name)
                     .font(.callout)
             }

@@ -30,11 +30,9 @@ struct SpriteTests {
         let sprite = CatArt.ginger.frames("walk")[0]
         let scale = 4
         let source = try pixels(of: sprite.image)
-        let canvas = Canvas { context, _ in
-            context.draw(sprite, x: 0, y: 0, scale: CGFloat(scale), flipped: flipped)
-        }
-        .frame(width: CGFloat(sprite.width * scale), height: CGFloat(sprite.height * scale))
-        let renderer = ImageRenderer(content: canvas)
+        let bitmap = SpriteBitmap(width: sprite.width, height: sprite.height)
+        bitmap.draw(sprite, x: 0, y: 0, flipped: flipped)
+        let renderer = ImageRenderer(content: PixelImage(image: bitmap.makeImage(), scale: CGFloat(scale)))
         renderer.scale = 1
         let drawn = try pixels(of: try #require(renderer.cgImage))
 
@@ -53,6 +51,19 @@ struct SpriteTests {
             }
         }
         #expect(wrong.isEmpty, "\(wrong.count) wrong pixels, starting \(wrong.prefix(5))")
+    }
+
+    @Test func bitmapsCountPixelsFromTheTopLeft() throws {
+        let sprite = CatArt.ginger.frames("walk")[0]
+        let bitmap = SpriteBitmap(width: sprite.width + 3, height: sprite.height + 5)
+        bitmap.draw(sprite, x: 3, y: 5)
+        bitmap.fill(x: 0, y: 0, width: 1, height: 1, with: CGColor(gray: 0, alpha: 1))
+        let source = try pixels(of: sprite.image)
+        let drawn = try pixels(of: bitmap.makeImage())
+
+        #expect(drawn[0][0] == [0, 0, 0, 255])
+        #expect(drawn[0][1] == [0, 0, 0, 0])
+        #expect(Array(drawn[5...].map { Array($0[3...]) }) == source)
     }
 
     /// Premultiplied sRGB bytes for each pixel, rows from the top.

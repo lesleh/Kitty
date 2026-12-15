@@ -38,7 +38,7 @@ struct PetView: View {
     @State private var isDragging = false
 
     var body: some View {
-        // Read these here, outside the Canvas, so SwiftUI redraws when they change.
+        // Read these here, outside the animator, so SwiftUI redraws when they change.
         let art = pet.art
         let hop = pet.species.hop
         let pose = brain.pose
@@ -48,9 +48,8 @@ struct PetView: View {
         KeyframeAnimator(initialValue: 0.0, trigger: pose.hops) { height in
             // Snap to whole sprite pixels so the hop stays crisp.
             let lift = max(0, Int(height.rounded()))
-            Canvas { context, _ in
-                PoseRenderer.draw(pose, art: art, top: art.effectsRows, lift: lift, scale: Self.pixel, in: context)
-            }
+            PixelImage(
+                image: PoseRenderer.image(of: pose, art: art, top: art.effectsRows, lift: lift), scale: Self.pixel)
         } keyframes: { _ in
             CubicKeyframe(hop.height, duration: hop.riseFor)
             SpringKeyframe(0, duration: hop.settleFor, spring: .bouncy)
