@@ -20,19 +20,59 @@ struct Sprite {
     }
 }
 
-extension GraphicsContext {
-    /// Draws a sprite with its top-left corner at grid pixel x, y, each sprite pixel a `scale`-point square.
-    func draw(_ sprite: Sprite, x: Int, y: Int, scale: CGFloat, flipped: Bool = false) {
-        let rect = CGRect(
-            x: CGFloat(x) * scale, y: CGFloat(y) * scale,
-            width: CGFloat(sprite.width) * scale, height: CGFloat(sprite.height) * scale)
-        withCGContext { context in
-            // Core Graphics draws images bottom-up and this context runs top-down, so flip it back.
-            context.interpolationQuality = .none
-            context.setShouldAntialias(false)
-            context.translateBy(x: flipped ? rect.maxX : rect.minX, y: rect.maxY)
-            context.scaleBy(x: flipped ? -1 : 1, y: -1)
-            context.draw(sprite.image, in: CGRect(origin: .zero, size: rect.size))
+/// A picture one bitmap pixel to each sprite pixel, drawn from the top-left. Views show it scaled up with no
+/// smoothing. A SwiftUI `Canvas` would do the same, but the first one in the app holds over 100 MB of graphics memory.
+struct SpriteBitmap {
+    private let context: CGContext
+
+    init(width: Int, height: Int) {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else {
+            fatalError("Could not make a \(width) by \(height) bitmap.")
         }
+        context.interpolationQuality = .none
+        context.setShouldAntialias(false)
+        self.context = context
+    }
+
+    /// Draws a sprite with its top-left corner at pixel x, y, mirrored left to right when `flipped`.
+    func draw(_ sprite: Sprite, x: Int, y: Int, flipped: Bool = false) {
+        // Core Graphics counts rows from the bottom.
+        let rect = CGRect(x: x, y: context.height - y - sprite.height, width: sprite.width, height: sprite.height)
+        context.saveGState()
+        defer { context.restoreGState() }
+        if flipped {
+            context.translateBy(x: rect.minX + rect.maxX, y: 0)
+            context.scaleBy(x: -1, y: 1)
+        }
+        context.draw(sprite.image, in: rect)
+    }
+
+    /// Fills a rectangle of pixels whose top-left corner is at x, y.
+    func fill(x: Int, y: Int, width: Int, height: Int, with color: CGColor) {
+        context.setFillColor(color)
+        context.fill(CGRect(x: x, y: context.height - y - height, width: width, height: height))
+    }
+
+    /// The picture so far.
+    func makeImage() -> CGImage {
+        guard let image = context.makeImage() else { fatalError("Could not read back a bitmap.") }
+        return image
+    }
+}
+
+/// A sprite bitmap with each of its pixels shown as a sharp `scale`-point square.
+struct PixelImage: View {
+    let image: CGImage
+    let scale: CGFloat
+
+    var body: some View {
+        Image(decorative: image, scale: 1)
+            .resizable()
+            .interpolation(.none)
+            .frame(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
     }
 }

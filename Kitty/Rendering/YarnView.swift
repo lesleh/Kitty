@@ -17,25 +17,32 @@ struct YarnView: View {
     @State private var isDragging = false
 
     var body: some View {
-        // Read the ball here, outside the Canvas, so SwiftUI redraws when it moves.
+        // Read the ball here, in the body, so SwiftUI redraws when it moves.
         let yarn = playroom.yarn
-        Canvas { context, _ in
-            guard let yarn else { return }
-            let frames = ToyArt.yarn
-            let turned = Int((yarn.rolled / PetView.pixel).rounded(.down))
-            let frame = frames[((turned % frames.count) + frames.count) % frames.count]
-            if yarn.height == 0 {
-                let row = CGFloat(frame.height) * PetView.pixel
-                let rect = CGRect(
-                    x: CGFloat(Self.shadow.lowerBound) * PetView.pixel, y: row,
-                    width: CGFloat(Self.shadow.count) * PetView.pixel, height: PetView.pixel)
-                context.fill(Path(rect), with: .color(PoseRenderer.groundShadow))
+        Group {
+            if let yarn {
+                PixelImage(image: Self.image(of: yarn), scale: PetView.pixel)
+            } else {
+                Color.clear
             }
-            context.draw(frame, x: 0, y: 0, scale: PetView.pixel)
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .contentShape(Circle().inset(by: 2))
         .gesture(drag)
+    }
+
+    /// The ball turned to match how far it has rolled, with its ground shadow when it is on the ground.
+    private static func image(of yarn: Yarn) -> CGImage {
+        let frames = ToyArt.yarn
+        let turned = Int((yarn.rolled / PetView.pixel).rounded(.down))
+        let frame = frames[((turned % frames.count) + frames.count) % frames.count]
+        let bitmap = SpriteBitmap(width: frame.width, height: frame.height + 1)
+        if yarn.height == 0 {
+            bitmap.fill(
+                x: shadow.lowerBound, y: frame.height, width: shadow.count, height: 1, with: PoseRenderer.groundShadow)
+        }
+        bitmap.draw(frame, x: 0, y: 0)
+        return bitmap.makeImage()
     }
 
     private var drag: some Gesture {
