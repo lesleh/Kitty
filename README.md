@@ -109,6 +109,14 @@ Run every check a change must pass: lint, the art check, the build and the tests
 
 The tests are in `KittyTests`. Behaviour tests drive the pet through `PetSim`, which runs it in fake time with seeded randomness and reports what would be drawn. To run only the tests, select **Product > Test** in Xcode.
 
+Kitty runs in the App Sandbox and has no network entitlement, so it cannot reach the network. To prove it, run:
+
+```bash
+./scripts/check-sandbox.sh
+```
+
+The script builds a debug Kitty and checks 3 things. The signed app must have the sandbox entitlement and no network entitlement. The kernel must report the running app as sandboxed. A request the app makes must fail, while the same request from the script works. For the last check, the script attaches `lldb` to the app and has it run `curl`, which inherits the app's sandbox. The cat appears on screen for a few seconds while it runs. The script exits with status 1 if any check fails.
+
 ## How it works
 
 Thirty times a second, `PetController` gathers what the pet senses into a `World`: the time, the cursor, the pet's position, the ends of the Dock, and any clicks or drags since the last tick, and the ball of yarn if one is out. It hands the `World` to the pet's `Brain`, moves the window by however far the pet walked, and the view draws the brain's current `Pose`.
