@@ -40,7 +40,7 @@ let ink = CGColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 1)
 
 let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count),
-    let video = videos.first(where: { $0.name == (arguments.count >= 4 ? arguments[3] : "cursor") })
+    let video = (videos + referenceVideos).first(where: { $0.name == (arguments.count >= 4 ? arguments[3] : "cursor") })
 else {
     let names = videos.map(\.name).joined(separator: "|")
     FileHandle.standardError.write("usage: picture <repo> <screenshot> [\(names)] [stages-dir]\n".data(using: .utf8)!)
@@ -765,6 +765,11 @@ func render(_ t: Double, desktop: CGImage, screen: CGSize, ctx: CGContext) {
 
 // MARK: - Main
 
+if let golden = environment["GOLDEN"] {
+    writeGolden(to: golden)
+    exit(0)
+}
+
 let desktop = loadImage(URL(fileURLWithPath: arguments[2]))
 let screenHeight = Double(desktop.height) / pixelsPerPoint
 // A 9:16 crop from the left edge, which keeps the whole of the Dock in the screenshot.
@@ -779,7 +784,13 @@ let ctx = CGContext(
 
 let only = ProcessInfo.processInfo.environment["FRAME"].flatMap(Int.init)
 for n in only.map({ [$0] }) ?? Array(0..<Int(video.length * fps)) {
-    render(Double(n) / fps, desktop: desktop, screen: screen, ctx: ctx)
-    fwrite(ctx.data!, 1, videoWidth * videoHeight * 4, stdout)
+    let t = Double(n) / fps
+    render(t, desktop: desktop, screen: screen, ctx: ctx)
+    if writesReference {
+        dump(frame: n, t: t, shot: video.scene(t), caption: laidCaptions.lastIndex(where: { $0.0 <= t }))
+        writePNG(frame: n, ctx: ctx)
+    } else {
+        fwrite(ctx.data!, 1, videoWidth * videoHeight * 4, stdout)
+    }
 }
 fflush(stdout)

@@ -1,0 +1,23 @@
+{
+  "name": "kitty-composer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The TikTok videos' picture as interactive TypeScript, checked against the Swift original.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'",
+    "reference": "./reference.sh",
+    "player": "./player.sh"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}
