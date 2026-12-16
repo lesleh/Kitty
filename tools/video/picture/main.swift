@@ -40,7 +40,7 @@ let ink = CGColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 1)
 
 let arguments = CommandLine.arguments
 guard (3...5).contains(arguments.count),
-    let video = videos.first(where: { $0.name == (arguments.count >= 4 ? arguments[3] : "cursor") })
+    let video = (videos + referenceVideos).first(where: { $0.name == (arguments.count >= 4 ? arguments[3] : "cursor") })
 else {
     let names = videos.map(\.name).joined(separator: "|")
     FileHandle.standardError.write("usage: picture <repo> <screenshot> [\(names)] [stages-dir]\n".data(using: .utf8)!)

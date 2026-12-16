@@ -11,6 +11,13 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
+/// Videos only for checking the composer, such as the test card in testcard.swift.
+#if REFERENCE
+let referenceVideos: [any Video] = [TestCardVideo()]
+#else
+let referenceVideos: [any Video] = []
+#endif
+
 let environment = ProcessInfo.processInfo.environment
 let dumpPath = environment["DUMP"]
 let pngFolder = environment["PNG"]
@@ -127,6 +134,8 @@ func writeGolden(to file: String) {
     add("hop6", times.map { hop($0, height: 6) })
     add("punch", times.map { punch($0, 1, 0.12) })
     add("shake", times.map { shake($0, 1, 22) })
+    // The video's captions as CoreText lays them out: each line's width, ascent and descent.
+    add("captionLines", laidCaptions.map { $0.1.map { [$0.width, $0.ascent, $0.descent, $0.small] as [Any] } })
     let text = "{" + out.joined(separator: ",") + "}\n"
     FileManager.default.createFile(atPath: file, contents: text.data(using: .utf8))
 }
