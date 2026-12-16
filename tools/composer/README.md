@@ -2,7 +2,7 @@
 
 The TikTok videos' picture as TypeScript that draws live on a canvas, for an interactive player on the website. The Swift code in `tools/video` still makes the videos. The composer is a port of its picture, and is checked frame by frame against it.
 
-Ported so far: a test card for calibration.
+Ported so far: the coats video, and a test card for calibration.
 
 ## Check a ported video
 
