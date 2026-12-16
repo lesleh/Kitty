@@ -1,6 +1,6 @@
 # Composer
 
-The TikTok videos' picture as TypeScript that draws live on a canvas, for an interactive player on the website. The Swift code in `tools/video` still makes the videos. The composer is a port of its picture, and is checked frame by frame against it.
+The TikTok videos' picture as TypeScript that draws live on a canvas, for an interactive player on the playground site, lesleh.uk. The Swift code in `tools/video` still makes the videos. The composer is a port of its picture, and is checked frame by frame against it.
 
 Ported so far: the coats video, and a test card for calibration.
 
@@ -33,6 +33,16 @@ npm --prefix tools/composer run check
 ```
 
 The unit tests check the maths helpers against Swift's results in `test/golden.json`. If the Swift helpers change, copy them again from `build/composer-reference/<video>/golden.json`, without its `captionLines`.
+
+## Update the player on the playground site
+
+The Kitty Composer page on lesleh.uk loads a bundle of the composer from the playground repository's `public/kitty-composer` folder. To update it, run this from the repository root, with the path to your copy of the playground repository:
+
+```bash
+tools/composer/player.sh ~/projects/lesleh-playground/public/kitty-composer
+```
+
+The script builds the bundle with every sprite, writes each ported video's sound as AAC, and replaces the folder. Add a newly ported video to the `videos` list in `player.sh`, so it gets its sound. Then commit the folder in the playground repository.
 
 ## What the port has to match
 
