@@ -5,7 +5,8 @@ import { hasSprite, sprite, type Image } from './assets.ts';
 import { setShadow, transparencyLayer, type Ctx } from './canvas.ts';
 import { clamp01, easeOut, easeOutBack, hash, lerp, round, type Point } from './maths.ts';
 import { accent, css, gray, ground, spritePixel, srgb, withAlpha } from './settings.ts';
-import { coatAsset, type Coat, type Confetti, type Dust, type Layer, type Pop, type Pose, type Shot } from './shot.ts';
+import { coatAsset, type Coat, type Confetti, type Dust, type Eyes, type Layer, type Pop, type Pose, type Shot } from './shot.ts';
+import { noteSprite } from './workings.ts';
 
 interface Rect {
   x: number;
@@ -38,6 +39,7 @@ export function drawSprite(ctx: Ctx, name: string, x: number, y: number, flipped
   ctx.imageSmoothingEnabled = false;
   drawImage(ctx, image, rect, flipped);
   ctx.restore();
+  noteSprite(ctx, name, rect.x, rect.y, rect.w, rect.h);
 }
 
 /** This coat's own version of an eye or mouth image where the art has one, or else the shared one. */
@@ -73,6 +75,30 @@ const effectPlaces: Record<string, [string, number, number][]> = {
 /** A question mark in sprite pixels, for the mystery cat. */
 const questionMarkPixels = ['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'];
 
+const bodySprite = (coat: Coat, p: Pose): string => p.sprite ?? `cat-${coatAsset[coat]}-${p.animation}-${p.frame}`;
+
+function eyesSprite(coat: Coat, eyes: Eyes): string {
+  if ('named' in eyes) return face(coat, `eyes-${eyes.named}`);
+  const [gx, gy] = eyes.gaze;
+  return face(coat, `eyes-open-${['left', 'middle', 'right'][gx + 1]}-${['up', 'middle', 'down'][gy + 1]}`);
+}
+
+/** Every sprite a cat in this pose draws, so a player can load only those. */
+export function catSprites(coat: Coat, p: Pose, mystery = false): string[] {
+  const names = [bodySprite(coat, p)];
+  if (p.eyes) names.push(eyesSprite(coat, p.eyes));
+  if (p.mouth !== null && !mystery) names.push(face(coat, `mouth-${p.mouth}`));
+  for (const effect of p.effects) for (const [name] of effectPlaces[effect] ?? []) names.push(name);
+  return names;
+}
+
+/** Every sprite a shot draws. */
+export function shotSprites(s: Shot): string[] {
+  const names = s.catHidden ? [] : catSprites(s.coat, s.pose, s.mystery);
+  for (const layer of s.layers) if (layer.type === 'RowCat') names.push(...catSprites(layer.coat, layer.pose));
+  return names;
+}
+
 export interface CatOptions {
   effectScale?: number;
   mystery?: boolean;
@@ -96,7 +122,7 @@ export function drawCat(ctx: Ctx, coat: Coat, catX: number, p: Pose, t: number, 
   }
 
   const y = frameTop - p.lift * px;
-  const body = p.sprite ?? `cat-${coatAsset[coat]}-${p.animation}-${p.frame}`;
+  const body = bodySprite(coat, p);
   if (mystery) {
     ctx.save();
     transparencyLayer(ctx, (layer) => {
@@ -125,13 +151,7 @@ export function drawCat(ctx: Ctx, coat: Coat, catX: number, p: Pose, t: number, 
   }
 
   if (p.eyes) {
-    const name =
-      'named' in p.eyes
-        ? face(coat, `eyes-${p.eyes.named}`)
-        : face(
-            coat,
-            `eyes-open-${['left', 'middle', 'right'][p.eyes.gaze[0] + 1]}-${['up', 'middle', 'down'][p.eyes.gaze[1] + 1]}`,
-          );
+    const name = eyesSprite(coat, p.eyes);
     for (const eyeX of [9, 18]) drawSprite(ctx, name, x + eyeX * px, y + 10 * px);
   }
   if (p.mouth !== null && !mystery) {

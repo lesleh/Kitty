@@ -3,10 +3,11 @@
 import { desktop, type Image } from './assets.ts';
 import { type Ctx } from './canvas.ts';
 import { drawCaption, layOut, type CaptionLine } from './captions.ts';
-import { drawCat, drawCursor, drawImage, drawLayer } from './draw.ts';
+import { drawCat, drawCursor, drawImage, drawLayer, shotSprites } from './draw.ts';
 import { int, point, type Point } from './maths.ts';
 import { css, cssExact, fps, gray, ground, height, pixelsPerPoint, srgb, width } from './settings.ts';
-import { type Depth, type Layer, type Shot } from './shot.ts';
+import { layerKind, type Camera, type Depth, type Layer, type Shot } from './shot.ts';
+import { beginWorkings, drawWorkings } from './workings.ts';
 
 export interface Video {
   /** The name its Swift script passes. */
@@ -35,14 +36,16 @@ export function screenSize(image: Image = desktop()): Size {
 
 /** What the inspector can switch off. Everything is drawn by default. */
 export interface Visibility {
-  /** Layers to leave out, by their index in the shot's layers. */
-  hiddenLayers?: ReadonlySet<number>;
+  /** Layers to leave out, by `layerKind`. A layer's index changes from frame to frame, but its kind does not. */
+  hiddenLayers?: ReadonlySet<string>;
   desktop?: boolean;
   cat?: boolean;
   cursor?: boolean;
   captions?: boolean;
   /** The night tint, vignette and flash over the whole frame. */
   grade?: boolean;
+  /** Moves the shot's camera, for looking around a frame. */
+  camera?: (camera: Camera) => Camera;
 }
 
 /** Where the shot's camera looks: video pixels per point, and the desktop point in the middle of the frame. */
@@ -69,8 +72,8 @@ function drawWaterBelow(ctx: Ctx, image: Image, screen: Size, depth: number): vo
 
 function drawWorld(ctx: Ctx, s: Shot, t: number, screen: Size, visible: Visibility): void {
   const layers = (depth: Depth) =>
-    s.layers.forEach((layer: Layer, i) => {
-      if (layer.depth === depth && !visible.hiddenLayers?.has(i)) drawLayer(ctx, layer, s, t);
+    s.layers.forEach((layer: Layer) => {
+      if (layer.depth === depth && !visible.hiddenLayers?.has(layerKind(layer))) drawLayer(ctx, layer, s, t);
     });
   const view = cameraView(s, t, screen);
   ctx.save();
@@ -116,8 +119,8 @@ function drawFrame(ctx: Ctx, s: Shot, t: number, screen: Size, visible: Visibili
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, width, height);
   }
-  s.layers.forEach((layer, i) => {
-    if (layer.depth === 'screen' && !visible.hiddenLayers?.has(i)) drawLayer(ctx, layer, s, t);
+  s.layers.forEach((layer) => {
+    if (layer.depth === 'screen' && !visible.hiddenLayers?.has(layerKind(layer))) drawLayer(ctx, layer, s, t);
   });
   if (s.flash > 0 && grade) {
     ctx.fillStyle = css(gray(1, s.flash));
@@ -142,16 +145,26 @@ export function captionAt(c: Composition, t: number): number | null {
   return null;
 }
 
+/** Every sprite the video draws, so a player can load only those. */
+export function spritesFor(c: Composition): Set<string> {
+  const names = new Set<string>();
+  for (let n = 0; n < frameCount(c.video); n++) for (const name of shotSprites(c.video.scene(n / fps))) names.add(name);
+  return names;
+}
+
 /** Draws the video's frame at `t`, captions and all, and returns the shot it drew. */
 export function render(ctx: Ctx, c: Composition, t: number, visible: Visibility = {}, s = c.video.scene(t)): Shot {
   ctx.reset();
   if (s.look !== null) throw new Error('The film look is not ported yet');
-  drawFrame(ctx, s, t, screenSize(), visible);
+  beginWorkings();
+  const drawn = visible.camera ? { ...s, camera: visible.camera({ ...s.camera }) } : s;
+  drawFrame(ctx, drawn, t, screenSize(), visible);
   const index = captionAt(c, t);
   if (index !== null && visible.captions !== false) {
     const [at, lines] = c.captions[index]!;
     // The first caption is there from frame 0, which TikTok uses as the cover by default.
     drawCaption(ctx, lines, at === 0 ? 1 : t - at);
   }
+  drawWorkings(ctx);
   return s;
 }

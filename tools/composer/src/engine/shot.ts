@@ -132,6 +132,9 @@ export interface Drawing {
 
 export type Layer = RowCat | Ripple | SpeedLines | Dust | Confetti | Pop | Drawing;
 
+/** What the inspector calls a layer, the same in every frame: a drawing's name, or the layer's type. */
+export const layerKind = (layer: Layer): string => (layer.type === 'Drawing' ? layer.name : layer.type);
+
 export const rowCat = (coat: Coat, x: number, p: Pose): RowCat => ({ type: 'RowCat', depth: 'cats', coat, x, pose: p });
 export const ripple = (at: Point, age: number): Ripple => ({ type: 'Ripple', depth: 'clicks', at, age });
 export const speedLines = (): SpeedLines => ({ type: 'SpeedLines', depth: 'desktop' });
