@@ -161,8 +161,9 @@ func graded(_ image: CIImage, _ grade: Grade) -> CIImage {
 }
 
 /// Film grain: grey noise, twice the size of a video pixel, laid over the frame in soft light.
+/// GRAIN=0 leaves it out, so the composer's port can be checked against the rest of the look.
 func grained(_ image: CIImage, amount: Double, t: Double) -> CIImage {
-    guard amount > 0 else { return image }
+    guard amount > 0, ProcessInfo.processInfo.environment["GRAIN"] != "0" else { return image }
     let frame = Int((t * fps).rounded())
     let noise = CIFilter.randomGenerator().outputImage!
         .transformed(by: CGAffineTransform(translationX: 977 * hash(frame), y: 613 * hash(frame + 7_919)))
