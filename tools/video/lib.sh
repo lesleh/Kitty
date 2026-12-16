@@ -6,7 +6,7 @@
 #
 # A script whose video has no sound effects sets effects=false before calling make_video, and gets no
 # -no-music copy. A script whose video is cut to a TikTok sound, added in TikTok's editor, sets music=false:
-# its video has no audio at all.
+# its video's audio is only its sound effects, or none if it also sets effects=false.
 #
 # The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
@@ -46,6 +46,10 @@ make_sound() {
   mkdir -p "$out/parts"
   swiftc -O -D SOUND "$here/shared.swift" "$here"/20*.swift "$here"/sound/*.swift -o "$out/sound"
   "$out/sound" "$out" "$video"
+  if ! ${music:-true}; then
+    normalise "$out/sfx$suffix.wav" "$out/mix$suffix-14.wav"
+    return
+  fi
   ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
     -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
   normalise "$out/mix$suffix.wav" "$out/mix$suffix-14.wav"
@@ -87,13 +91,19 @@ make_video() {
   suffix=$(suffix_of "$video")
   mkdir -p "$out"
 
-  if ${music:-true}; then
+  local audio=true
+  if ! ${music:-true} && ! ${effects:-true}; then
+    audio=false
+  fi
+  if $audio; then
     make_sound "$video" "$out"
   fi
   if $sound_only; then
-    ${music:-true} || return 0
+    $audio || return 0
     echo "$out/mix$suffix-14.wav"
-    echo "$out/parts"
+    if ${music:-true}; then
+      echo "$out/parts"
+    fi
     return
   fi
 
@@ -109,13 +119,14 @@ make_video() {
   FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r "$fps" -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
-  if ! ${music:-true}; then
+  if ! $audio; then
     ffmpeg -v error -y -i "$out/picture$suffix.mp4" -c:v copy -movflags +faststart "$out/kitty-tiktok$suffix.mp4"
     echo "$out/kitty-tiktok$suffix.mp4"
     return
   fi
   local versions=("kitty-tiktok$suffix:mix$suffix-14")
-  if ${effects:-true}; then
+  # With no music, the mix is the effects alone, so a -no-music copy would be the same file.
+  if ${effects:-true} && ${music:-true}; then
     versions+=("kitty-tiktok$suffix-no-music:sfx$suffix-14")
   fi
   for version in "${versions[@]}"; do
@@ -124,5 +135,7 @@ make_video() {
       -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$out/$name.mp4"
     echo "$out/$name.mp4"
   done
-  echo "$out/parts"
+  if ${music:-true}; then
+    echo "$out/parts"
+  fi
 }
