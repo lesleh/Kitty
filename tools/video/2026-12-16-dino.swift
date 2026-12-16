@@ -213,7 +213,10 @@ func dinoScene(_ t: Double) -> Shot {
         shot.add(Dust(at: CGPoint(x: dinoGingerX + 88, y: ground), age: t - stomp, seed: 60 + i))
     }
     shot.add(RowCat(coat: .calico, x: dinoCalicoX, pose: dinoCalico(t)))
-    shot.look = Look(grade: .day, bloom: 0.15, grain: 0.03)
+    var look = Look(grade: .day, bloom: 0.15, grain: 0.03)
+    // Only the main cat reflects in the Dock's glass, so with 2 cats on it the reflection looks wrong.
+    look.reflection = false
+    shot.look = look
     return shot
 }
 
