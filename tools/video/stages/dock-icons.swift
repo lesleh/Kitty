@@ -40,10 +40,16 @@ func write(_ image: NSImage, to name: String) throws {
 }
 
 for app in apps {
-    // Safari is a link into a system volume, and its icon through the link has an alias badge.
+    // Safari is a link into a system volume.
     let path = URL(fileURLWithPath: app.path).resolvingSymlinksInPath().path
     guard FileManager.default.fileExists(atPath: path) else { fatalError("This Mac has no \(app.path)") }
-    try write(NSWorkspace.shared.icon(forFile: path), to: app.name)
+    // The app's own icon file, which has the default light look. NSWorkspace follows the Mac's icon style, so
+    // in dark mode it gives the dark icons.
+    guard let bundle = Bundle(path: path),
+        let file = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
+        let icon = bundle.image(forResource: file)
+    else { fatalError("\(app.path) has no icon file") }
+    try write(icon, to: app.name)
 }
 guard let bin = NSImage(contentsOfFile: trash) else { fatalError("This Mac has no \(trash)") }
 try write(bin, to: "trash")
