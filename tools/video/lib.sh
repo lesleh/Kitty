@@ -5,7 +5,8 @@
 #   tools/video/<date>-<video>.sh --sound [out-dir]        only the sound, which takes a few seconds
 #
 # A script whose video has no sound effects sets effects=false before calling make_video, and gets no
-# -no-music copy.
+# -no-music copy. A script whose video is cut to a TikTok sound, added in TikTok's editor, sets music=false:
+# its video has no audio at all.
 #
 # The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
@@ -86,8 +87,11 @@ make_video() {
   suffix=$(suffix_of "$video")
   mkdir -p "$out"
 
-  make_sound "$video" "$out"
+  if ${music:-true}; then
+    make_sound "$video" "$out"
+  fi
   if $sound_only; then
+    ${music:-true} || return 0
     echo "$out/mix$suffix-14.wav"
     echo "$out/parts"
     return
@@ -105,6 +109,11 @@ make_video() {
   FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r "$fps" -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
+  if ! ${music:-true}; then
+    ffmpeg -v error -y -i "$out/picture$suffix.mp4" -c:v copy -movflags +faststart "$out/kitty-tiktok$suffix.mp4"
+    echo "$out/kitty-tiktok$suffix.mp4"
+    return
+  fi
   local versions=("kitty-tiktok$suffix:mix$suffix-14")
   if ${effects:-true}; then
     versions+=("kitty-tiktok$suffix-no-music:sfx$suffix-14")
