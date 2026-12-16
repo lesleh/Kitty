@@ -168,6 +168,8 @@ struct PixelCaptions {
     let impacts: [Double]
     /// From when the caption pulses on each kick: the drop, unless the video's music is silent then.
     let pulseFrom: Double
+    /// How long a line takes to fade in as it arrives. 0 shows it whole on its first frame, to be in time with a voice.
+    let fadeIn: Double
 
     static let top = 290.0
     static let padX = 38.0
@@ -179,12 +181,13 @@ struct PixelCaptions {
 
     init(
         _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
-        pulseFrom: Double = Music.drop
+        pulseFrom: Double = Music.drop, fadeIn: Double = 0.05
     ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
         self.hits = hits
         self.impacts = impacts
         self.pulseFrom = pulseFrom
+        self.fadeIn = fadeIn
     }
 
     /// When a line's box arrives: an eighth note after the line above.
@@ -249,7 +252,7 @@ struct PixelCaptions {
             let u = clamp01(la / 0.2)
             var drop = -50 * (1 - easeOut(u))
             var scale = lerp(0.55, 1, easeOutBack(u))
-            var alpha = clamp01(la / 0.05)
+            var alpha = fadeIn > 0 ? clamp01(la / fadeIn) : 1
             let tilt = Self.tilts[i % Self.tilts.count] * (1 + 2 * (1 - easeOut(clamp01(la / 0.3)))) + knock
             if impact {
                 // An impact frame: oversized for 3 frames, then settling.
