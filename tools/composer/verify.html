@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Composer verification</title>
+    <style>
+      body { font: 14px system-ui, sans-serif; margin: 16px; background: #111; color: #eee; }
+      h1 { font-size: 18px; margin: 0 0 8px; }
+      table { border-collapse: collapse; margin: 8px 0; }
+      td, th { border: 1px solid #444; padding: 2px 8px; text-align: right; }
+      th { text-align: left; }
+      .pass { color: #6d6; }
+      .fail { color: #f66; }
+      .frames { display: flex; gap: 8px; margin-top: 8px; }
+      .frames figure { margin: 0; }
+      .frames canvas { width: 300px; height: 533px; image-rendering: pixelated; border: 1px solid #444; cursor: crosshair; }
+      .crops canvas { width: 300px; height: 300px; image-rendering: pixelated; border: 1px solid #444; }
+      figcaption { font-size: 12px; color: #aaa; }
+      button.frame { background: none; border: none; color: #8bf; cursor: pointer; padding: 0 4px; }
+      pre { white-space: pre-wrap; font-size: 11px; max-height: 300px; overflow: auto; background: #000; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Composer verification</h1>
+    <p id="status">Loading...</p>
+    <div id="summary"></div>
+    <label>Frame <input id="frame" type="number" min="0" value="0" /></label>
+    <span id="frameResult"></span>
+    <div class="frames">
+      <figure><canvas id="swift" width="1080" height="1920"></canvas><figcaption>Swift</figcaption></figure>
+      <figure><canvas id="port" width="1080" height="1920"></canvas><figcaption>TypeScript</figcaption></figure>
+      <figure><canvas id="diff" width="1080" height="1920"></canvas><figcaption>Difference x8</figcaption></figure>
+    </div>
+    <div class="frames crops">
+      <figure><canvas id="swiftCrop" width="150" height="150"></canvas><figcaption>Swift, close up</figcaption></figure>
+      <figure><canvas id="portCrop" width="150" height="150"></canvas><figcaption>TypeScript, close up</figcaption></figure>
+      <figure><canvas id="diffCrop" width="150" height="150"></canvas><figcaption>Difference, close up</figcaption></figure>
+    </div>
+    <h2>Report</h2>
+    <pre id="report"></pre>
+    <script type="module" src="/src/verify/page.ts"></script>
+  </body>
+</html>
