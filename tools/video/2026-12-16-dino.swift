@@ -35,31 +35,32 @@ enum DinoCue {
     /// 251 frames: the sound repeats every 8.352 seconds, and the end falls in its silence. A little over, so the
     /// frame count rounds down to 251.
     static let length = f(251) + 0.001
-    /// The sound says "rawr", "rawr", "dinosaur", "dinosaur", then 3 short hits. He mouths each one: a rawr from its
-    /// first attack to where the voice stops, and each syllable and hit the same way. The second rawr gets louder and
-    /// brighter on frame 101.
-    static let rawrs = [5..<50, 65..<131]
-    static let louder = 101
-    static let syllables = [
-        153..<159, 162..<167, 170..<174, 191..<198, 201..<205, 211..<214, 217..<219, 221..<223, 225..<228,
-    ]
-    /// He stomps on the first rawr's attack and its dip, the hit between the rawrs, and the second rawr's attack.
-    static let openingStomps = [7, 20, 55, 65].map(f)
-    /// The cut to his close-up, on the original's own cut, in the middle of the second rawr. He says the first
-    /// "dinosaur" in it.
+    /// The sound says "dinosaur", "dinosaur", a loud "rawr" and 2 quiet ones, then 3 short sounds. Each syllable runs from its
+    /// attack to the dip before the next: "di" from the "d" burst, "no" from the nasal, and the long "saur" from the
+    /// dip where the "s" is, to where the voice stops.
+    static let dinosaurs = [[8..<12, 13..<20, 21..<50], [65..<67, 68..<74, 75..<100]]
+    /// The loud rawr from its attack to where the voice stops. It starts as the voice brightens out of the second
+    /// "saur", where the original video captions it.
+    static let rawr = 101..<131
+    /// The quiet rawrs, each a burst, a second burst and a rolled "r", from the attack to where the voice stops.
+    static let quietRawrs = [153..<174, 191..<213]
+    /// The 3 short sounds at the end, which he mouths too.
+    static let babble = [217..<219, 221..<223, 225..<228]
+    /// He stomps on the first dinosaur's "di" and "saur", the small sound after it, and the second's "di" and "saur".
+    static let openingStomps = [8, 21, 55, 65, 75].map(f)
+    /// The cut to his close-up, on the original's own cut, just before the first rawr.
     static let close = f(97)
-    /// The cut to her close-up, in the gap between the dinosaurs. She is looking at him, rolls her eyes, and is fed up
-    /// by frame 195.
+    /// The cut to her close-up, after the first quiet rawr. She is looking at him, rolls her eyes through the second,
+    /// and is fed up by frame 195.
     static let her = f(175)
     static let eyeRoll = f(179)
     static let fedUp = f(195)
     /// In the first shot she turns to watch him on his second stomp, and back to the camera after his fourth.
     static let watch = f(20)
     static let lookBack = f(80)
-    /// The cut back to both of them on the second syllable of the second "dinosaur". He stomps it, its last
-    /// syllable and the 3 hits.
+    /// The cut back to both of them on the second quiet rawr's second burst. He stomps the 3 short sounds.
     static let back = f(201)
-    static let closingStomps = [201, 211, 217, 221, 225].map(f)
+    static let closingStomps = [217, 221, 225].map(f)
     /// The sound's silence: he raises a paw for one more stomp and freezes. Her ear flicks once.
     static let freeze = f(235)
     static let endFlick = f(240)
@@ -126,15 +127,15 @@ func drawDinoMusic(_ t: Double, ctx: CGContext) {
 
 // MARK: - The cats
 
-/// His mouth at `t`: wide for the first rawr and the louder end of the second, open for the rest of it and for each
-/// syllable and hit, and shut between them.
+/// His mouth at `t`: wide for the loud rawr, open for each quiet rawr, each syllable of a dinosaur and each short
+/// sound, and shut between them.
 func dinoMouth(_ t: Double) -> String? {
     let cue = DinoCue.self
     // A hair over, so frame n's own time never rounds down to frame n - 1.
     let frame = Int((t * 30 + 0.001).rounded(.down))
-    if cue.rawrs[0].contains(frame) { return "yawn" }
-    if cue.rawrs[1].contains(frame) { return frame >= cue.louder ? "yawn" : "open" }
-    return cue.syllables.contains { $0.contains(frame) } ? "open" : nil
+    if cue.rawr.contains(frame) { return "yawn" }
+    let open = (cue.dinosaurs.flatMap { $0 } + cue.quietRawrs + cue.babble).contains { $0.contains(frame) }
+    return open ? "open" : nil
 }
 
 /// Ginger in the onesie. In the two-shots he raises a paw just before each stomp and slams it down on the hit, and
@@ -222,16 +223,27 @@ func dinoScene(_ t: Double) -> Shot {
 
 // MARK: - Captions
 
-/// The user's own hook, up for the first shot. It squashes out just before the cut to his close-up, so none of it is
-/// left over his face.
-let dinoCaptionLines: [(Double, String)] = [
-    (0, "I wonder if\nI can mix in\n*tiktok sounds*"),
-    (DinoCue.close - 0.25, ""),
-]
+/// The voice's words as it says them: each "DINOSAUR" built up a syllable at a time on the syllables' attacks, the
+/// loud rawr, and the quiet rawrs in small letters, each up until the voice stops. Nothing is up on frame 0, before
+/// the first "di".
+let dinoCaptionLines: [(Double, String)] = {
+    let f = DinoCue.f
+    var lines: [(Double, String)] = [(0, "")]
+    for syllables in DinoCue.dinosaurs {
+        lines += zip(syllables, ["*DI*", "*DINO*", "*DINOSAUR*"]).map { (f($0.lowerBound), $1) }
+        lines.append((f(syllables[2].upperBound), ""))
+    }
+    for (rawr, text) in [(DinoCue.rawr, "rawr")] + DinoCue.quietRawrs.map({ ($0, "~rawr") }) {
+        lines += [(f(rawr.lowerBound), text), (f(rawr.upperBound), "")]
+    }
+    return lines.sorted { $0.0 < $1.0 }
+}()
 
-/// The opening stomps jolt the caption. The kick pulse is for the 120 bpm theme, so it is off.
+/// Each word lands whole on its own frame, with no drop-in, so it is in time with the voice. The stomps jolt it. The
+/// kick pulse is for the 120 bpm theme, so it is off.
 let dinoPixelCaptions = PixelCaptions(
-    dinoCaptionLines, hits: DinoCue.openingStomps.map { ($0, false) }, pulseFrom: DinoCue.length + 1)
+    dinoCaptionLines, hits: DinoCue.stomps.map { ($0, false) }, impacts: dinoCaptionLines.map(\.0),
+    pulseFrom: DinoCue.length + 1, fadeIn: 0)
 
 #endif
 
