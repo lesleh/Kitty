@@ -1,7 +1,8 @@
 // The dino video, made 2026-12-16. Ginger wears a dinosaur onesie on the Dock and stomps, sure he is terrifying,
 // while the calico sits beside him, fed up. It is cut to a TikTok sound that is added in TikTok's editor at post
-// time, so the video has no sound of its own. Every cue is a frame measured from that sound, and the video is as
-// long as one pass of it: he freezes mid-stomp in its silence, and frame 0 is that same stomp.
+// time, so its own audio is only our sound effects, which play under that sound. Every cue is a frame measured from
+// the sound, and the video is as long as one pass of it: he freezes mid-stomp in its silence, and frame 0 is that
+// same stomp.
 
 import Foundation
 
@@ -20,8 +21,8 @@ struct DinoVideo: Video {
     var pixelCaptions: PixelCaptions? { dinoPixelCaptions }
     #endif
     #if SOUND
-    /// None: the TikTok sound is the only audio.
-    func addEffects(to effects: Effects) {}
+    /// No music: the TikTok sound is added in TikTok's editor, and these play under it.
+    func addEffects(to effects: Effects) { effects.dinoEffects() }
     #endif
 }
 
@@ -34,22 +35,31 @@ enum DinoCue {
     /// 251 frames: the sound repeats every 8.352 seconds, and the end falls in its silence. A little over, so the
     /// frame count rounds down to 251.
     static let length = f(251) + 0.001
-    /// The first phrase's attacks and the second's, stomped in the first shot.
+    /// The sound says "rawr", "rawr", "dinosaur", "dinosaur", then 3 short hits. He mouths each one: a rawr from its
+    /// first attack to where the voice stops, and each syllable and hit the same way. The second rawr gets louder and
+    /// brighter on frame 101.
+    static let rawrs = [5..<50, 65..<131]
+    static let louder = 101
+    static let syllables = [
+        153..<159, 162..<167, 170..<174, 191..<198, 201..<205, 211..<214, 217..<219, 221..<223, 225..<228,
+    ]
+    /// He stomps on the first rawr's attack and its dip, the hit between the rawrs, and the second rawr's attack.
     static let openingStomps = [7, 20, 55, 65].map(f)
-    /// The cut to his close-up, on the original's own cut. He roars on the "rawr" and shuts his mouth on the pop.
+    /// The cut to his close-up, on the original's own cut, in the middle of the second rawr. He says the first
+    /// "dinosaur" in it.
     static let close = f(97)
-    static let rawr = f(101)
-    static let pop = f(141)
-    /// The cut to her close-up, on the original's second cut. She is looking at him, and rolls her eyes on the next
-    /// hit.
-    static let her = f(161)
-    static let eyeRoll = f(170)
+    /// The cut to her close-up, in the gap between the dinosaurs. She is looking at him, rolls her eyes, and is fed up
+    /// by frame 195.
+    static let her = f(175)
+    static let eyeRoll = f(179)
+    static let fedUp = f(195)
     /// In the first shot she turns to watch him on his second stomp, and back to the camera after his fourth.
     static let watch = f(20)
     static let lookBack = f(80)
-    /// The cut back to both of them on the first of the 6 closing hits, which he stomps.
-    static let back = f(191)
-    static let closingStomps = [191, 201, 211, 217, 221, 225].map(f)
+    /// The cut back to both of them on the second syllable of the second "dinosaur". He stomps it, its last
+    /// syllable and the 3 hits.
+    static let back = f(201)
+    static let closingStomps = [201, 211, 217, 221, 225].map(f)
     /// The sound's silence: he raises a paw for one more stomp and freezes. Her ear flicks once.
     static let freeze = f(235)
     static let endFlick = f(240)
@@ -116,24 +126,31 @@ func drawDinoMusic(_ t: Double, ctx: CGContext) {
 
 // MARK: - The cats
 
+/// His mouth at `t`: wide for the first rawr and the louder end of the second, open for the rest of it and for each
+/// syllable and hit, and shut between them.
+func dinoMouth(_ t: Double) -> String? {
+    let cue = DinoCue.self
+    // A hair over, so frame n's own time never rounds down to frame n - 1.
+    let frame = Int((t * 30 + 0.001).rounded(.down))
+    if cue.rawrs[0].contains(frame) { return "yawn" }
+    if cue.rawrs[1].contains(frame) { return frame >= cue.louder ? "yawn" : "open" }
+    return cue.syllables.contains { $0.contains(frame) } ? "open" : nil
+}
+
 /// Ginger in the onesie. In the two-shots he raises a paw just before each stomp and slams it down on the hit, and
-/// he holds a paw up from the freeze to the first stomp after the loop. In his close-up he roars.
+/// he holds a paw up from the freeze to the first stomp after the loop. He mouths every word of the sound, with wide
+/// eyes when he roars.
 func dinoGinger(_ t: Double) -> Pose {
     let cue = DinoCue.self
-    func dressed(_ animation: String, _ frame: Int, eyes: Eyes = .gaze(0, 0), mouth: String? = nil, lift: Double = 0)
-        -> Pose
-    {
+    let mouth = dinoMouth(t)
+    let roaring = mouth == "yawn"
+    func dressed(_ animation: String, _ frame: Int, lift: Double = 0) -> Pose {
         Pose(
-            animation: animation, frame: frame, eyes: eyes, mouth: mouth, lift: lift,
-            sprite: "cat-ginger-dino-\(animation)-\(frame)")
+            animation: animation, frame: frame, eyes: roaring ? .named("hunting") : .gaze(0, 0), mouth: mouth,
+            lift: lift, sprite: "cat-ginger-dino-\(animation)-\(frame)")
     }
-    if t >= cue.close && t < cue.back {
-        let roaring = t >= cue.rawr && t < cue.pop
-        // A breath in before the roar.
-        let breath = t < cue.rawr ? 1.0 : 0
-        return dressed(
-            "sit", 0, eyes: roaring ? .named("hunting") : .gaze(0, 0), mouth: roaring ? "yawn" : nil, lift: breath)
-    }
+    // Sitting up in the close-ups, chest out when he roars.
+    if t >= cue.close && t < cue.back { return dressed("sit", 0, lift: roaring ? 1 : 0) }
     if t >= cue.freeze || t < cue.openingStomps[0] { return dressed("knead", 0, lift: 1) }
     let (last, next, index) = dinoStomps(t)
     if let next, let last {
@@ -212,5 +229,30 @@ let dinoCaptionLines: [(Double, String)] = [
 /// The opening stomps jolt the caption. The kick pulse is for the 120 bpm theme, so it is off.
 let dinoPixelCaptions = PixelCaptions(
     dinoCaptionLines, hits: DinoCue.openingStomps.map { ($0, false) }, pulseFrom: DinoCue.length + 1)
+
+#endif
+
+#if SOUND
+
+extension Effects {
+    /// A stomp much too big for him: a deep boom with a tick on top, and the Music icon's pop as it hops.
+    func dinoStomp(_ at: Double) {
+        track.add(at: at, length: 0.45, gain: 1.1, glide(from: 95, to: 32, over: 0.4) >>> { $0 * exp(-$1 * 7) })
+        tick(at, gain: 0.35)
+        pop(at + 0.02, 0.7)
+    }
+
+    /// Every stomp in the two-shots, a whoosh into each close-up, a swish for her eye roll, her sigh once she is fed
+    /// up, and her ear flick in the silence.
+    func dinoEffects() {
+        let cue = DinoCue.self
+        for stomp in cue.stomps { dinoStomp(stomp) }
+        whoosh(cue.close - 0.12, length: 0.24, gain: 0.2)
+        whoosh(cue.her - 0.12, length: 0.24, gain: 0.2)
+        whoosh(cue.eyeRoll, length: cue.fedUp - cue.eyeRoll, gain: 0.1)
+        sigh(cue.fedUp)
+        tick(cue.endFlick, gain: 0.1)
+    }
+}
 
 #endif
