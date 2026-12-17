@@ -46,6 +46,7 @@ let videos: [any Video] = [
     TimberVideo(),
     TypingVideo(),
     DinoVideo(),
+    GlitchVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
