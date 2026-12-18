@@ -84,6 +84,7 @@ let pixelGlyphs: [Character: [String]] = [
     "(": ["..#", ".#.", "#..", "#..", "#..", "#..", "#..", ".#.", "..#"],
     ")": ["#..", ".#.", "..#", "..#", "..#", "..#", "..#", ".#.", "#.."],
     "#": [".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."],
+    "\u{2665}": [".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."],
     " ": ["..."],
 ]
 
@@ -170,6 +171,8 @@ struct PixelCaptions {
     let pulseFrom: Double
     /// How long a line takes to fade in as it arrives. 0 shows it whole on its first frame, to be in time with a voice.
     let fadeIn: Double
+    /// Highlighted words drawn in their own colour rather than the accent, by their text.
+    let colours: [String: CGColor]
 
     static let top = 290.0
     static let padX = 38.0
@@ -181,13 +184,14 @@ struct PixelCaptions {
 
     init(
         _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
-        pulseFrom: Double = Music.drop, fadeIn: Double = 0.05
+        pulseFrom: Double = Music.drop, fadeIn: Double = 0.05, colours: [String: CGColor] = [:]
     ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
         self.hits = hits
         self.impacts = impacts
         self.pulseFrom = pulseFrom
         self.fadeIn = fadeIn
+        self.colours = colours
     }
 
     /// When a line's box arrives: an eighth note after the line above.
@@ -288,7 +292,8 @@ struct PixelCaptions {
                 ctx.saveGState()
                 ctx.translateBy(x: box.minX + Self.padX + run.x + run.width / 2, y: box.minY + Self.padY + ascent / 2)
                 ctx.scaleBy(x: stamp.x, y: stamp.y)
-                let colour = run.highlighted ? accent : pixelPlum.copy(alpha: line.small ? 0.75 : 1)!
+                let colour =
+                    run.highlighted ? colours[run.text] ?? accent : pixelPlum.copy(alpha: line.small ? 0.75 : 1)!
                 drawPixelText(
                     run.text, at: CGPoint(x: -run.width / 2, y: -ascent / 2), px: line.px, colour: colour, ctx: ctx)
                 ctx.restoreGState()
