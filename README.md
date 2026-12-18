@@ -271,6 +271,18 @@ This writes the mix to `build/video/mix-yarn-14.wav` (`mix-14.wav` for the curso
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+The code is under the MIT licence. See [LICENSE](LICENSE). That includes every script that makes art, video or sound.
 
-The licence does not cover `tools/video/desktop.webp`. Its wallpaper and Dock icons belong to Apple.
+What the scripts in `tools/art`, `tools/video` and `tools/composer` make is under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). That covers:
+
+- the sprites in `Kitty/Assets.xcassets`
+- the app icon in `Kitty/AppIcon.icon`
+- `docs/kitty.png`
+- the rendered videos and audio, which the video scripts write to `build/video`
+
+You can use them for anything, including commercial work, as long as you give credit. For example: "Cat art by Leslie Hoare, from github.com/lesleh/Kitty, CC BY 4.0".
+
+Neither licence covers other people's work:
+
+- `tools/video/desktop.webp`: its wallpaper and Dock icons belong to Apple. Where a video shows them, CC BY covers the rest of the video, not them.
+- the Hazel portrait tribute videos that `tools/tribute` makes: the portrait in them is a commission by another artist and belongs to them, so those videos are not under CC BY.
