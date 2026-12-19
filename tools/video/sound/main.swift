@@ -344,6 +344,10 @@ func writeWAV(_ track: Track, to url: URL) {
 
 // MARK: - Main
 
+#if MIXER
+// Built by theme-mixer.sh: writes every variation in mixer/variations.swift instead.
+writeMixerParts(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+#else
 /// Every video, and music made on its own before it goes into a video.
 let pieces: [any Video] = videos + [ChristmasMusic()]
 guard CommandLine.arguments.count == 3, let video = pieces.first(where: { $0.name == CommandLine.arguments[2] })
@@ -363,3 +367,4 @@ try FileManager.default.createDirectory(at: stems, withIntermediateDirectories: 
 for part in Part.allCases {
     writeWAV(video.musicParts([part]), to: stems.appendingPathComponent("\(part.rawValue).wav"))
 }
+#endif

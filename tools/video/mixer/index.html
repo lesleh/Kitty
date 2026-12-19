@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme mixer</title>
+<style>
+  :root { color-scheme: light dark; --accent: #e07a3a; }
+  body { font: 15px/1.4 -apple-system, system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { margin: 0 0 18px; opacity: 0.7; }
+  .controls { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+  button.play { font: inherit; padding: 8px 20px; border-radius: 8px; border: 0; background: var(--accent); color: white; cursor: pointer; }
+  button.play:disabled { opacity: 0.4; cursor: wait; }
+  .bar { flex: 1; height: 6px; background: color-mix(in srgb, currentColor 15%, transparent); border-radius: 3px; position: relative; cursor: pointer; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: 3px; }
+  .time { font-variant-numeric: tabular-nums; width: 3.5em; text-align: right; }
+  fieldset { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 10px; margin: 0 0 12px; padding: 10px 14px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opts label { padding: 5px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); cursor: pointer; user-select: none; }
+  .opts input { display: none; }
+  .opts input:checked + span { color: var(--accent); font-weight: 600; }
+  .opts label:has(input:checked) { border-color: var(--accent); }
+  .pick { margin-top: 16px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, currentColor 7%, transparent); font-family: ui-monospace, monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Theme mixer</h1>
+<p class="note">Every part loops in sync. Switch any row while it plays. Each option is matched to the loudness of the theme's own part, the first in its row.</p>
+<div class="controls">
+  <button class="play" id="play" disabled>Loading...</button>
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <span class="time" id="time">0.0 s</span>
+</div>
+<div id="rows"></div>
+<div class="pick" id="pick"></div>
+<script>
+// Plays every variation that theme-mixer.sh wrote, listed in parts.json, all looping together. Switching an option
+// only changes which ones are heard, so the parts never drift apart.
+const ctx = new AudioContext();
+const master = ctx.createGain();
+// Headroom: the loudest mix of options peaks about 2 dB under full scale at this level.
+master.gain.value = 0.6;
+master.connect(ctx.destination);
+const gains = {};
+const buffers = {};
+const length = 20;
+let rows = [];
+let sources = [];
+let startedAt = 0;
+let offset = 0;
+let playing = false;
+
+const rowsEl = document.getElementById("rows");
+const button = document.getElementById("play");
+
+function buildRows() {
+  for (const row of rows) {
+    const fs = document.createElement("fieldset");
+    fs.innerHTML = `<legend>${row.part}</legend><div class="opts"></div>`;
+    const opts = fs.querySelector(".opts");
+    [...row.options, { id: "", label: "Off" }].forEach(({ id, label }, i) => {
+      const l = document.createElement("label");
+      l.innerHTML = `<input type="radio" name="${row.part}" value="${id}" ${i === 0 ? "checked" : ""}><span>${label}</span>`;
+      opts.appendChild(l);
+    });
+    rowsEl.appendChild(fs);
+  }
+}
+
+function checked(row) {
+  return document.querySelector(`input[name="${row.part}"]:checked`);
+}
+
+function applyGains() {
+  const on = new Set(rows.map(r => checked(r).value).filter(Boolean));
+  for (const [id, g] of Object.entries(gains)) {
+    g.gain.setTargetAtTime(on.has(id) ? 1 : 0, ctx.currentTime, 0.01);
+  }
+  document.getElementById("pick").textContent =
+    rows.map(r => `${r.part}: ${checked(r).nextElementSibling.textContent}`).join("  |  ");
+}
+
+function start(from) {
+  stop();
+  const when = ctx.currentTime + 0.05;
+  for (const [id, buffer] of Object.entries(buffers)) {
+    const s = ctx.createBufferSource();
+    s.buffer = buffer;
+    s.loop = true;
+    s.connect(gains[id]);
+    s.start(when, from % length);
+    sources.push(s);
+  }
+  startedAt = when - from;
+  playing = true;
+  button.textContent = "Stop";
+}
+
+function stop() {
+  for (const s of sources) s.stop();
+  sources = [];
+  if (playing) offset = (ctx.currentTime - startedAt) % length;
+  playing = false;
+  button.textContent = "Play";
+}
+
+button.onclick = async () => {
+  await ctx.resume();
+  playing ? stop() : start(offset);
+};
+document.getElementById("bar").onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  offset = ((e.clientX - r.left) / r.width) * length;
+  if (playing) start(offset);
+};
+rowsEl.addEventListener("change", applyGains);
+
+function tick() {
+  const t = Math.max(0, playing ? (ctx.currentTime - startedAt) % length : offset);
+  document.getElementById("fill").style.width = `${(t / length) * 100}%`;
+  document.getElementById("time").textContent = `${t.toFixed(1)} s`;
+  requestAnimationFrame(tick);
+}
+
+(async () => {
+  rows = await fetch("parts.json").then(r => r.json());
+  buildRows();
+  const ids = rows.flatMap(r => r.options.map(o => o.id));
+  await Promise.all(ids.map(async id => {
+    const data = await fetch(`stems/${id}.wav`).then(r => r.arrayBuffer());
+    buffers[id] = await ctx.decodeAudioData(data);
+    gains[id] = ctx.createGain();
+    gains[id].gain.value = 0;
+    gains[id].connect(master);
+  }));
+  applyGains();
+  button.disabled = false;
+  button.textContent = "Play";
+  tick();
+})();
+</script>
+</body>
+</html>
