@@ -44,6 +44,8 @@ Captions use 2 marks. `*word*` draws the word in the highlight colour. A line th
 
 New videos use the pixel captions in `picture/captions.swift` by default. The user made them the default on 4 December 2026, after the yarn, install, mouse and panic videos. Leave the older videos' white boxes as they are. To opt a video in, give its `Video` type a `pixelCaptions`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when a caption needs a new one. A caption that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
 
+New videos use the title look: pass `style: .title` to `PixelCaptions`. The user chose it on 19 December 2026 because the boxes looked dull. It drops the box, draws the plain words small and the highlighted words big in pixel bands of the highlight colour, and uses the bold font in `titleGlyphs` in `picture/title-captions.swift`. Put the punchline word between `*` marks, as it becomes the big word. A character with no bold glyph falls back to its thin regular glyph, so draw a bold one when a caption needs it. Leave older videos on the boxes.
+
 Sprites only a video needs come from a Python script that writes them into the build folder, as `stages/main.py` does. Keep them out of `Kitty/Assets.xcassets`, so the app does not change.
 
 Mock-ups the user asks to "just see", such as a possible new coat, go in the session scratchpad. Keep them out of the repo unless the user asks for them to be made real.
