@@ -56,6 +56,30 @@ func midi(_ note: Int) -> Double { 440 * pow(2, Double(note - 69) / 12) }
 func square(_ phase: Double, duty: Double = 0.5) -> Double { phase.truncatingRemainder(dividingBy: 1) < duty ? 1 : -1 }
 func triangle(_ phase: Double) -> Double { 4 * abs(phase.truncatingRemainder(dividingBy: 1) - 0.5) - 1 }
 
+/// PolyBLEP correction for a jump in a wave at phase 0, `dt` being the phase step per sample.
+func polyBLEP(_ t: Double, _ dt: Double) -> Double {
+    if t < dt {
+        let x = t / dt
+        return x + x - x * x - 1
+    }
+    if t > 1 - dt {
+        let x = (t - 1) / dt
+        return x * x + x + x + 1
+    }
+    return 0
+}
+
+/// A band-limited pulse wave: a square with its jumps smoothed, so high notes do not alias into fizz.
+func pulse(_ phase: Double, freq: Double, duty: Double = 0.5) -> Double {
+    let dt = min(0.5, freq / sampleRate)
+    let t = phase - phase.rounded(.down)
+    var value = t < duty ? 1.0 : -1.0
+    value += polyBLEP(t, dt)
+    let shifted = t - duty
+    value -= polyBLEP(shifted - shifted.rounded(.down), dt)
+    return value
+}
+
 /// A sine whose pitch glides from `from` to `to` over `over` seconds.
 func glide(from: Double, to: Double, over: Double) -> (Double) -> Double {
     var phase = 0.0
@@ -192,13 +216,13 @@ final class Effects {
         var noise = Noise(state: seed)
         var filter = LowPass()
         track.add(at: at - 0.03, length: 0.16, gain: 0.7 * gain) { u in
-            filter(noise.next(), cutoff: 9000 * exp(-u * 18) + 500) * min(1, u * 120) * exp(-u * 20)
+            filter(noise.next(), cutoff: 4500 * exp(-u * 18) + 500) * min(1, u * 120) * exp(-u * 20)
         }
         track.add(
             at: at, length: 0.12, gain: 0.35 * gain, glide(from: 1400, to: 250, over: 0.1) >>> { $0 * exp(-$1 * 25) })
     }
     func click(_ at: Double) {
-        track.add(at: at, length: 0.03, gain: 0.35) { u in sin(2 * .pi * 3200 * u) * exp(-u * 220) }
+        track.add(at: at, length: 0.03, gain: 0.3) { u in sin(2 * .pi * 2000 * u) * exp(-u * 220) }
     }
     func pop(_ at: Double, _ pitch: Double = 1) {
         track.add(
@@ -220,7 +244,8 @@ final class Effects {
     }
     func blip(_ at: Double, _ note: Int, gain: Double = 0.16) {
         let f = midi(note)
-        track.add(at: at, length: 0.1, gain: gain) { u in square(u * f) * exp(-u * 30) }
+        var lp = LowPass()
+        track.add(at: at, length: 0.1, gain: gain) { u in lp(pulse(u * f, freq: f), cutoff: 3500) * exp(-u * 30) }
     }
 
     // The purr: a rumble pulsing about 24 times a second.
