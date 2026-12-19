@@ -7,6 +7,8 @@
 # A script whose video has no sound effects sets effects=false before calling make_video, and gets no
 # -no-music copy. A script whose video is cut to a TikTok sound, added in TikTok's editor, sets music=false:
 # its video's audio is only its sound effects, or none if it also sets effects=false.
+# A script whose score is the point of its video sets music_gain=0.5, so its music is not set under the
+# effects. See music_gain_for.
 #
 # The screenshot defaults to desktop.webp beside this file, which every posted video uses. Another must be a
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
@@ -17,18 +19,40 @@
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 here=$root/tools/video
 
-# Sets a file to -14 LUFS, the loudness TikTok plays at, in two passes so the level is even. The -2 dB peak
-# limit leaves room for the AAC encoder, which can push peaks a little higher.
+# The loudness every video's sound is set to, in LUFS. Quieter than the -14 TikTok plays most posts at, so the
+# videos are easy to listen to. The user chose it on 19 December 2026.
+loudness=-18
+
+# Sets a file to $loudness, in two passes so the level is even. The -2 dB peak limit leaves room for the AAC
+# encoder, which can push peaks a little higher.
 normalise() {
   local input=$1 output=$2
   local stats
-  stats=$(ffmpeg -hide_banner -i "$input" -af loudnorm=I=-14:TP=-2:LRA=11:print_format=json -f null - 2>&1 |
+  stats=$(ffmpeg -hide_banner -i "$input" -af "loudnorm=I=$loudness:TP=-2:LRA=11:print_format=json" -f null - 2>&1 |
     sed -n '/^{/,/^}/p')
   local measured
   measured=$(python3 -c 'import json,sys; s=json.load(sys.stdin); print(":".join([
     "measured_I="+s["input_i"], "measured_TP="+s["input_tp"], "measured_LRA="+s["input_lra"],
     "measured_thresh="+s["input_thresh"], "offset="+s["target_offset"]]))' <<<"$stats")
-  ffmpeg -v error -y -i "$input" -af "loudnorm=I=-14:TP=-2:LRA=11:linear=true:$measured" -ar 48000 "$output"
+  ffmpeg -v error -y -i "$input" -af "loudnorm=I=$loudness:TP=-2:LRA=11:linear=true:$measured" -ar 48000 "$output"
+}
+
+# The integrated loudness of a file, in LUFS.
+loudness_of() {
+  ffmpeg -hide_banner -i "$1" -af ebur128 -f null - 2>&1 | awk '$1 == "I:" { value = $2 } END { print value }'
+}
+
+# The gain for the music under a video's effects. A script whose score is the point of its video sets
+# music_gain=0.5, the level every video used before 19 December 2026. Otherwise the music sits music_under dB
+# (default 8) under the effects, so it stays in the background however busy they are.
+music_gain_for() {
+  local music=$1 effects=$2
+  if [[ -n ${music_gain:-} ]]; then
+    echo "$music_gain"
+    return
+  fi
+  python3 -c 'import sys; m, e, under = map(float, sys.argv[1:]); print(10 ** ((e - under - m) / 20))' \
+    "$(loudness_of "$music")" "$(loudness_of "$effects")" "${music_under:-8}"
 }
 
 # The ending of a video's files: none for the cursor video, -<video> for the others.
@@ -36,9 +60,9 @@ suffix_of() {
   [[ $1 == cursor ]] || echo "-$1"
 }
 
-# Writes the music and one video's sound effects, mixed and alone, at -14 LUFS:
-#   mix<suffix>-14.wav, sfx<suffix>-14.wav
-#   parts/      each instrument and the video's sound effects on their own, each at -14 LUFS
+# Writes the music and one video's sound effects, mixed and alone, at $loudness:
+#   mix<suffix>-norm.wav, sfx<suffix>-norm.wav
+#   parts/      each instrument and the video's sound effects on their own, each at $loudness
 make_sound() {
   local video=$1 out=$2
   local suffix
@@ -47,20 +71,25 @@ make_sound() {
   swiftc -O -D SOUND "$here/shared.swift" "$here"/20*.swift "$here"/sound/*.swift -o "$out/sound"
   "$out/sound" "$out" "$video"
   if ! ${music:-true}; then
-    normalise "$out/sfx$suffix.wav" "$out/mix$suffix-14.wav"
+    normalise "$out/sfx$suffix.wav" "$out/mix$suffix-norm.wav"
     return
   fi
+  # A video with no effects has silent effects, so its music plays at full level.
+  local gain=1
+  if ${effects:-true}; then
+    gain=$(music_gain_for "$out/music.wav" "$out/sfx$suffix.wav")
+  fi
   ffmpeg -v error -y -i "$out/music.wav" -i "$out/sfx$suffix.wav" \
-    -filter_complex "[0]volume=0.5[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
-  normalise "$out/mix$suffix.wav" "$out/mix$suffix-14.wav"
+    -filter_complex "[0]volume=${gain}[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
+  normalise "$out/mix$suffix.wav" "$out/mix$suffix-norm.wav"
   for part in drums bass chords melody transitions; do
     normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
   done
   # Silence has no loudness to set, so a video with no effects gets no effects files.
   rm -f "$out/parts/effects.wav"
   if ${effects:-true}; then
-    normalise "$out/sfx$suffix.wav" "$out/sfx$suffix-14.wav"
-    cp "$out/sfx$suffix-14.wav" "$out/parts/effects.wav"
+    normalise "$out/sfx$suffix.wav" "$out/sfx$suffix-norm.wav"
+    cp "$out/sfx$suffix-norm.wav" "$out/parts/effects.wav"
   fi
 }
 
@@ -77,7 +106,7 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
@@ -100,7 +129,7 @@ make_video() {
   fi
   if $sound_only; then
     $audio || return 0
-    echo "$out/mix$suffix-14.wav"
+    echo "$out/mix$suffix-norm.wav"
     if ${music:-true}; then
       echo "$out/parts"
     fi
@@ -124,10 +153,10 @@ make_video() {
     echo "$out/kitty-tiktok$suffix.mp4"
     return
   fi
-  local versions=("kitty-tiktok$suffix:mix$suffix-14")
+  local versions=("kitty-tiktok$suffix:mix$suffix-norm")
   # With no music, the mix is the effects alone, so a -no-music copy would be the same file.
   if ${effects:-true} && ${music:-true}; then
-    versions+=("kitty-tiktok$suffix-no-music:sfx$suffix-14")
+    versions+=("kitty-tiktok$suffix-no-music:sfx$suffix-norm")
   fi
   for version in "${versions[@]}"; do
     local name=${version%%:*} audio=${version##*:}

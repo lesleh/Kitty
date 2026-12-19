@@ -268,7 +268,13 @@ To work on the music without drawing the picture, make only the sound. It needs 
 tools/video/2026-12-02-yarn.sh --sound
 ```
 
-This writes the mix to `build/video/mix-yarn-14.wav` (`mix-14.wav` for the cursor video), and each instrument and the video's sound effects on their own to `build/video/parts`.
+This writes the mix to `build/video/mix-yarn-norm.wav` (`mix-norm.wav` for the cursor video), and each instrument and the video's sound effects on their own to `build/video/parts`.
+
+To compare other drums, basslines, chords or melody sounds for the theme, run the theme mixer. It writes every variation in `tools/video/mixer/variations.swift`, then serves a page at <http://127.0.0.1:8765> that loops them all in sync, so you can switch parts while it plays:
+
+```bash
+tools/video/theme-mixer.sh
+```
 
 ## Licence
 

@@ -1,0 +1,302 @@
+// The theme's parts, in the chiptune sounds chosen on 19 December 2026: disco drums, a syncopated bass, a
+// galloping arpeggio and the tune on an NES-style triangle. The building blocks here also make every variation in
+// the theme mixer (tools/video/mixer), which plays them against each other.
+
+import Foundation
+
+/// Which sound of the theme to play. The music and waves videos draw the parts they play, so they keep `.original`.
+enum ThemeVersion {
+    /// The parts before 19 December 2026: four on the floor, an octave bounce, an up-down arpeggio and a pulse tune.
+    case original
+    case current
+}
+
+extension Track {
+    /// Adds another track of the same length, sample by sample.
+    func add(_ other: Track) {
+        for i in samples.indices where i < other.samples.count { samples[i] += other.samples[i] }
+    }
+}
+
+/// Each bar of the theme lasts 2 seconds, so the grids below divide 2 seconds into slots.
+let themeBars = Int(duration / 2)
+let themeBreakdown = Music.breakdown..<Music.drop
+
+/// 1 while `u` is under `length`, then a straight fade to 0 over `fade` seconds.
+func release(_ u: Double, _ length: Double, _ fade: Double) -> Double {
+    u < length ? 1 : max(0, 1 - (u - length) / fade)
+}
+
+/// A slight wobble in pitch that starts once a note has sounded for a moment, as in game music.
+func delayedVibrato(_ u: Double, depth: Double = 0.004) -> Double {
+    1 + depth * sin(2 * .pi * 5.5 * u) * min(1, u / 0.3)
+}
+
+/// A volume envelope stepped like a game console's: 16 levels, changed 60 times a second. It rises over `attack`,
+/// falls to `sustain`, and fades out after `hold`.
+func chipEnvelope(_ u: Double, hold: Double, sustain: Double = 0.6, fall: Double = 6, attack: Double = 0.004) -> Double
+{
+    let frame = (u * 60).rounded(.down) / 60
+    let level = (sustain + (1 - sustain) * exp(-frame * fall)) * release(frame, hold, 0.05)
+    return min(1, u / attack) * (max(0, min(1, level)) * 15).rounded() / 15
+}
+
+/// A triangle in 16 steps, as the NES's triangle channel plays it, so it buzzes faintly.
+func steppedTriangle(_ phase: Double) -> Double {
+    ((triangle(phase) + 1) / 2 * 15).rounded() / 15 * 2 - 1
+}
+
+// MARK: - Drums
+
+/// The synth drum sounds. The kick, clap and hat are the theme's since the soft change of 19 December 2026.
+enum SynthDrum {
+    static func kick(_ at: Double, _ gain: Double, _ track: Track) {
+        let sound = glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) }
+        track.add(at: at, length: 0.2, gain: 0.55 * gain, sound)
+    }
+
+    static func clap(_ at: Double, _ gain: Double, _ track: Track) {
+        var noise = Noise(state: Seed.clap)
+        var previous = 0.0
+        var filter = LowPass()
+        track.add(at: at, length: 0.18, gain: 0.2 * gain) { u in
+            let n = noise.next()
+            defer { previous = n }
+            return filter(n - previous, cutoff: 4500) * 1.6 * exp(-u * 22)
+        }
+    }
+
+    static func hat(_ at: Double, _ gain: Double, _ track: Track) {
+        var noise = Noise(state: Seed.hat)
+        var previous = 0.0
+        var filter = LowPass()
+        track.add(at: at, length: 0.05, gain: 0.04 * gain) { u in
+            let n = noise.next()
+            defer { previous = n }
+            return filter(n - previous, cutoff: 9000) * exp(-u * 90)
+        }
+    }
+
+    static func openHat(_ at: Double, _ gain: Double, _ track: Track) {
+        var noise = Noise(state: Seed.hat)
+        var previous = 0.0
+        var filter = LowPass()
+        track.add(at: at, length: 0.3, gain: 0.035 * gain) { u in
+            let n = noise.next()
+            defer { previous = n }
+            return filter(n - previous, cutoff: 8000) * min(1, u * 400) * exp(-u * 12)
+        }
+    }
+}
+
+typealias DrumSound = (Double, Double, Track) -> Void
+
+/// A drum pattern: a string of slots for each drum, 16 to a bar. "x" is a hit and "o" a softer one. A string
+/// longer than one bar repeats every few bars, such as a 4-bar phrase with a fill at its end.
+struct Groove {
+    var lines: [(sound: DrumSound, slots: String, gain: Double)]
+}
+
+/// The groove through the theme, silent in the breakdown.
+func drumTrack(_ groove: Groove) -> Track {
+    let track = Track(seconds: duration)
+    let slot = 2.0 / 16
+    for line in groove.lines {
+        let slots = Array(line.slots)
+        for bar in 0..<themeBars {
+            for i in 0..<16 {
+                let c = slots[(bar * 16 + i) % slots.count]
+                let at = Double(bar) * 2 + Double(i) * slot
+                guard c != ".", !themeBreakdown.contains(at) else { continue }
+                line.sound(at, line.gain * (c == "o" ? 0.45 : 1), track)
+            }
+        }
+    }
+    return track
+}
+
+enum Grooves {
+    static let fourOnTheFloor = Groove(lines: [
+        (SynthDrum.kick, "x...x...x...x...", 1),
+        (SynthDrum.clap, "....x.......x...", 1),
+        (SynthDrum.hat, "..x...x...x...x.", 1),
+    ])
+    /// Four on the floor with an open hat on every off-beat, as in disco.
+    static let disco = Groove(lines: [
+        (SynthDrum.kick, "x...x...x...x...", 1),
+        (SynthDrum.clap, "....x.......x...", 1),
+        (SynthDrum.openHat, "..x...x...x...x.", 0.9),
+        (SynthDrum.hat, "o...o...o...o...", 1),
+    ])
+    /// The clap only on beat 3, so the beat feels half as fast while the tune keeps its pace.
+    static let halfTime = Groove(lines: [
+        (SynthDrum.kick, "x.........x.....", 1),
+        (SynthDrum.clap, "........x.......", 1.2),
+        (SynthDrum.hat, "x.o.x.o.x.o.x...", 1.4),
+        (SynthDrum.openHat, "..............x.", 1),
+    ])
+}
+
+// MARK: - Bass
+
+enum BassSound { case triangle, square, slide }
+
+/// One bar of a bassline: each note's slot (16 to a bar), semitones above the chord's root, and slots held. It gets
+/// the chord's third, in semitones.
+typealias BassBar = (_ third: Int) -> [(slot: Int, offset: Int, held: Int)]
+
+/// The chord's third above `root`, found by pitch class, since some chords are stored with another note lowest.
+func thirdAbove(_ root: Int, _ chord: [Int]) -> Int {
+    chord.map { (($0 - root) % 12 + 12) % 12 }.first { $0 == 3 || $0 == 4 } ?? 4
+}
+
+/// The bassline through the theme, silent in the breakdown. Triangle is the NES's bass channel, square the Game
+/// Boy's pulse channel through a low-pass, and slide is the triangle gliding from each note into the next.
+func bassline(_ bar: BassBar, sound: BassSound = .triangle, gain: Double = 1) -> Track {
+    let track = Track(seconds: duration)
+    let slot = 2.0 / 16
+    var previous: Double?
+    for b in 0..<themeBars {
+        let root = Score.roots[Score.form[b]]
+        for note in bar(thirdAbove(root, Score.chords[Score.form[b]])) {
+            let at = Double(b) * 2 + Double(note.slot) * slot
+            guard !themeBreakdown.contains(at) else {
+                previous = nil
+                continue
+            }
+            let f = midi(root + note.offset)
+            let length = Double(note.held) * slot * 0.92
+            let decay = 6 * 0.24 / max(0.24, length)
+            // A 3-millisecond fade-in, because a triangle wave starts at its peak and would click.
+            switch sound {
+            case .triangle:
+                track.add(at: at, length: length + 0.02, gain: 0.24 * gain) { u in
+                    triangle(u * f) * min(1, u * 333) * exp(-u * decay) * release(u, length, 0.02)
+                }
+            case .square:
+                var first = LowPass()
+                var second = LowPass()
+                track.add(at: at, length: length + 0.02, gain: 0.13 * gain) { u in
+                    let tone = second(first(pulse(u * f, freq: f), cutoff: 900), cutoff: 900)
+                    return tone * min(1, u * 333) * exp(-u * decay) * release(u, length, 0.02)
+                }
+            case .slide:
+                let start = previous ?? f
+                var phase = 0.0
+                track.add(at: at, length: length + 0.02, gain: 0.24 * gain) { u in
+                    phase += (start + (f - start) * min(1, u / 0.04)) / sampleRate
+                    return triangle(phase) * min(1, u * 333) * exp(-u * decay) * release(u, length, 0.02)
+                }
+            }
+            previous = f
+        }
+    }
+    return track
+}
+
+/// A bar of 8th notes, at these offsets from the root.
+func eighths(_ offsets: [Int]) -> BassBar {
+    { _ in offsets.enumerated().map { (slot: $0.offset * 2, offset: $0.element, held: 2) } }
+}
+
+/// The same notes every bar.
+func everyBar(_ notes: [(slot: Int, offset: Int, held: Int)]) -> BassBar { { _ in notes } }
+
+enum Basslines {
+    /// The root, held, then 4 short notes in the gaps the kick and the tune leave, the last leading into the next bar.
+    static let syncopated = everyBar([(0, 0, 5), (6, 0, 2), (8, 12, 3), (11, 7, 3), (14, 0, 2)])
+    static let octaveBounce = eighths([0, 12, 0, 12, 0, 12, 0, 12])
+}
+
+// MARK: - Chords
+
+/// An arpeggio: `path` walks the chord's 3 notes and the same 3 an octave up (0 to 5), one step per slot, `perBar`
+/// slots to a bar, in a thin pulse, or a quiet triangle in the breakdown. "." in `rhythm` rests on that slot.
+func arpeggio(_ path: [Int], perBar: Int = 16, rhythm: String? = nil, gain: Double = 1) -> Track {
+    let track = Track(seconds: duration)
+    let slot = 2.0 / Double(perBar)
+    let rests = rhythm.map(Array.init)
+    let length = min(0.24, slot * 0.96)
+    let decay = 18 * 0.12 / length
+    for bar in 0..<themeBars {
+        let chord = Score.chords[Score.form[bar]]
+        let tones = chord + chord.map { $0 + 12 }
+        for i in 0..<perBar {
+            if let rests, rests[i % rests.count] == "." { continue }
+            let at = Double(bar) * 2 + Double(i) * slot
+            let f = midi(tones[path[i % path.count]] + 12)
+            let quiet = themeBreakdown.contains(at)
+            var filter = LowPass()
+            track.add(at: at, length: length, gain: (quiet ? 0.08 : 0.05) * gain) { u in
+                (quiet ? triangle(u * f) : filter(pulse(u * f, freq: f, duty: 0.25), cutoff: 2500)) * exp(-u * decay)
+            }
+        }
+    }
+    return track
+}
+
+enum Arpeggios {
+    /// An 8th then two 16ths, climbing through the chord and back.
+    static func gallop(gain: Double = 1) -> Track {
+        arpeggio([0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 5, 3, 3, 3, 2, 1], rhythm: "x.xx", gain: gain)
+    }
+}
+
+// MARK: - Melody
+
+/// One tune note: when it starts, its frequency, how long until the next, and the note before if it runs into it.
+struct TuneNote {
+    let at: Double
+    let f: Double
+    let length: Double
+    let previous: Double?
+}
+
+/// The tune's notes an `octave` up, as the theme plays them, skipping the breakdown.
+func tuneNotes(octave: Int = 1) -> [TuneNote] {
+    var notes: [TuneNote] = []
+    var last: (end: Double, f: Double)?
+    for bar in 0..<themeBars {
+        for n in Score.tune(bar: bar) where !themeBreakdown.contains(n.at) {
+            let f = midi(n.note + 12 * octave)
+            let previous = last.flatMap { abs($0.end - n.at) < 0.01 ? $0.f : nil }
+            notes.append(TuneNote(at: n.at, f: f, length: n.length, previous: previous))
+            last = (n.at + n.length, f)
+        }
+    }
+    return notes
+}
+
+/// The tune with each note made by `voice`, which gets the note and returns its sound. A note lasts `hold` of the
+/// time until the next, plus `tail` seconds.
+func tune(
+    gain: Double, hold: Double = 0.9, tail: Double = 0.06, octave: Int = 1,
+    _ voice: (TuneNote) -> (Double) -> Double
+) -> Track {
+    let track = Track(seconds: duration)
+    for n in tuneNotes(octave: octave) {
+        track.add(at: n.at, length: n.length * hold + tail, gain: gain, voice(n))
+    }
+    return track
+}
+
+enum Tunes {
+    /// The NES triangle channel: no volume control, so each note plays at full level and stops.
+    static func nesTriangle(gain: Double = 1) -> Track {
+        tune(gain: 0.16 * gain) { n in
+            var phase = 0.0
+            return { u in
+                phase += n.f * delayedVibrato(u, depth: 0.005) / sampleRate
+                return steppedTriangle(phase) * min(1, u / 0.003) * release(u, n.length * 0.9, 0.01)
+            }
+        }
+    }
+}
+
+/// The theme's current parts, at the levels they were matched to in the mixer.
+enum Theme {
+    static func drums() -> Track { drumTrack(Grooves.disco) }
+    static func bass() -> Track { bassline(Basslines.syncopated, gain: 1.06) }
+    static func chords() -> Track { Arpeggios.gallop(gain: 1.15) }
+    static func melody() -> Track { Tunes.nesTriangle(gain: 0.73) }
+}

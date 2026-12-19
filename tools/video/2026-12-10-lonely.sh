@@ -15,4 +15,6 @@ draw_sprites() {
   python3 "$here/stages/lonely.py" "$1"
 }
 
+# Its own score is the point of the video, so the music keeps its level over the effects.
+music_gain=0.5
 make_video lonely "$@"
