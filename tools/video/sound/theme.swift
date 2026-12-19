@@ -49,47 +49,84 @@ func steppedTriangle(_ phase: Double) -> Double {
 // MARK: - Drums
 
 /// The synth drum sounds. The kick, clap and hat are the theme's since the soft change of 19 December 2026.
+/// Low-pass filters in a row. Each stage makes the cut above `cutoff` 6 dB an octave steeper.
+struct LowPassChain {
+    var stages: [LowPass]
+
+    init(_ count: Int) { stages = Array(repeating: LowPass(), count: count) }
+
+    mutating func callAsFunction(_ x: Double, cutoff: Double) -> Double {
+        var y = x
+        for i in stages.indices { y = stages[i](y, cutoff: cutoff) }
+        return y
+    }
+}
+
 enum SynthDrum {
     static func kick(_ at: Double, _ gain: Double, _ track: Track) {
         let sound = glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) }
         track.add(at: at, length: 0.2, gain: 0.55 * gain, sound)
     }
 
-    static func clap(_ at: Double, _ gain: Double, _ track: Track) {
+    static func clap(_ at: Double, _ gain: Double, _ track: Track) { clap(at, gain, track, cutoff: 4500, stages: 1) }
+
+    static func clap(_ at: Double, _ gain: Double, _ track: Track, cutoff: Double, stages: Int) {
         var noise = Noise(state: Seed.clap)
         var previous = 0.0
-        var filter = LowPass()
+        var filter = LowPassChain(stages)
         track.add(at: at, length: 0.18, gain: 0.2 * gain) { u in
             let n = noise.next()
             defer { previous = n }
-            return filter(n - previous, cutoff: 4500) * 1.6 * exp(-u * 22)
+            return filter(n - previous, cutoff: cutoff) * 1.6 * exp(-u * 22)
         }
     }
 
-    static func hat(_ at: Double, _ gain: Double, _ track: Track) {
+    static func hat(_ at: Double, _ gain: Double, _ track: Track) { hat(at, gain, track, cutoff: 9000, stages: 1) }
+
+    static func hat(_ at: Double, _ gain: Double, _ track: Track, cutoff: Double, stages: Int) {
         var noise = Noise(state: Seed.hat)
         var previous = 0.0
-        var filter = LowPass()
+        var filter = LowPassChain(stages)
         track.add(at: at, length: 0.05, gain: 0.04 * gain) { u in
             let n = noise.next()
             defer { previous = n }
-            return filter(n - previous, cutoff: 9000) * exp(-u * 90)
+            return filter(n - previous, cutoff: cutoff) * exp(-u * 90)
         }
     }
 
     static func openHat(_ at: Double, _ gain: Double, _ track: Track) {
+        openHat(at, gain, track, cutoff: 8000, decay: 12, stages: 1)
+    }
+
+    static func openHat(_ at: Double, _ gain: Double, _ track: Track, cutoff: Double, decay: Double, stages: Int) {
         var noise = Noise(state: Seed.hat)
         var previous = 0.0
-        var filter = LowPass()
+        var filter = LowPassChain(stages)
         track.add(at: at, length: 0.3, gain: 0.035 * gain) { u in
             let n = noise.next()
             defer { previous = n }
-            return filter(n - previous, cutoff: 8000) * min(1, u * 400) * exp(-u * 12)
+            return filter(n - previous, cutoff: cutoff) * min(1, u * 400) * exp(-u * decay)
         }
     }
 }
 
 typealias DrumSound = (Double, Double, Track) -> Void
+
+/// How bright the clap and hats are: each one's low-pass cutoff, how many filter stages cut above it, how fast the
+/// open hat dies away, and the hats' level. Their noise rises 6 dB an octave, so one stage only stops it rising.
+struct DrumTone {
+    var stages: Int
+    var clap: Double
+    var hat: Double
+    var openHat: Double
+    var openHatDecay: Double
+    var hats: Double
+
+    /// The disco drums as first chosen, which the user found a little harsh.
+    static let bright = DrumTone(stages: 1, clap: 4500, hat: 9000, openHat: 8000, openHatDecay: 12, hats: 1)
+    static let soft = DrumTone(stages: 2, clap: 3500, hat: 7000, openHat: 6000, openHatDecay: 16, hats: 0.9)
+    static let softer = DrumTone(stages: 3, clap: 2500, hat: 5000, openHat: 4000, openHatDecay: 20, hats: 0.8)
+}
 
 /// A drum pattern: a string of slots for each drum, 16 to a bar. "x" is a hit and "o" a softer one. A string
 /// longer than one bar repeats every few bars, such as a 4-bar phrase with a fill at its end.
@@ -121,13 +158,19 @@ enum Grooves {
         (SynthDrum.clap, "....x.......x...", 1),
         (SynthDrum.hat, "..x...x...x...x.", 1),
     ])
-    /// Four on the floor with an open hat on every off-beat, as in disco.
-    static let disco = Groove(lines: [
-        (SynthDrum.kick, "x...x...x...x...", 1),
-        (SynthDrum.clap, "....x.......x...", 1),
-        (SynthDrum.openHat, "..x...x...x...x.", 0.9),
-        (SynthDrum.hat, "o...o...o...o...", 1),
-    ])
+    /// Four on the floor with an open hat on every off-beat, as in disco, or a closed hat with `closedHats`.
+    static func disco(_ tone: DrumTone, closedHats: Bool = false) -> Groove {
+        let openHat: DrumSound = {
+            SynthDrum.openHat($0, $1, $2, cutoff: tone.openHat, decay: tone.openHatDecay, stages: tone.stages)
+        }
+        let hat: DrumSound = { SynthDrum.hat($0, $1, $2, cutoff: tone.hat, stages: tone.stages) }
+        return Groove(lines: [
+            (SynthDrum.kick, "x...x...x...x...", 1),
+            ({ SynthDrum.clap($0, $1, $2, cutoff: tone.clap, stages: tone.stages) }, "....x.......x...", 1),
+            (closedHats ? hat : openHat, "..x...x...x...x.", (closedHats ? 1.6 : 0.9) * tone.hats),
+            (hat, "o...o...o...o...", tone.hats),
+        ])
+    }
     /// The clap only on beat 3, so the beat feels half as fast while the tune keeps its pace.
     static let halfTime = Groove(lines: [
         (SynthDrum.kick, "x.........x.....", 1),
@@ -391,7 +434,7 @@ enum Tunes {
 
 /// The theme's current parts, at the levels they were matched to in the mixer.
 enum Theme {
-    static func drums() -> Track { drumTrack(Grooves.disco) }
+    static func drums() -> Track { drumTrack(Grooves.disco(.soft)) }
     static func bass() -> Track { bassline(Basslines.syncopated, gain: 1.06) }
     static func chords() -> Track { Arpeggios.gallop(gain: 1.15) }
     /// The tune's level, matched in the mixer.

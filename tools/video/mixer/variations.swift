@@ -28,7 +28,14 @@ func splice(_ first: Track, _ second: Track, at: Double) -> Track {
 }
 
 let drumOptions = [
-    Variation(id: "drums-disco", label: "Theme: disco open hats") { Theme.drums() },
+    Variation(id: "drums-disco", label: "Theme: disco open hats, softened") { Theme.drums() },
+    Variation(id: "drums-disco-bright", label: "Before: disco open hats, brighter") {
+        drumTrack(Grooves.disco(.bright))
+    },
+    Variation(id: "drums-disco-softer", label: "Disco open hats, softer still") { drumTrack(Grooves.disco(.softer)) },
+    Variation(id: "drums-disco-closed", label: "Disco with closed hats, softened") {
+        drumTrack(Grooves.disco(.soft, closedHats: true))
+    },
     Variation(id: "drums-four", label: "Before: four on the floor") { music([.drums], version: .original) },
     Variation(id: "drums-halftime", label: "Half time") { drumTrack(Grooves.halfTime) },
     Variation(id: "drums-fills", label: "16th hats, fill every 4 bars") {
