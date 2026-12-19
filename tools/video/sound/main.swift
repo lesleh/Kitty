@@ -107,9 +107,21 @@ enum Seed {
 
 /// Original chiptune at 120 beats a minute, in 10 bars of 2 seconds: F, C, Dm, Bb, twice, then a Gm, C7
 /// turnaround whose tune climbs into the first bar, so the loop pulls back into the start. The drums drop
-/// out for the breakdown and come back on the drop.
+/// out for the breakdown and come back on the drop. `version` picks the parts' sounds: see `ThemeVersion`.
+func music(_ parts: Set<Part> = Set(Part.allCases), version: ThemeVersion = .current) -> Track {
+    let track = version == .original ? originalParts(parts) : Track(seconds: duration)
+    if version == .current {
+        if parts.contains(.drums) { track.add(Theme.drums()) }
+        if parts.contains(.bass) { track.add(Theme.bass()) }
+        if parts.contains(.chords) { track.add(Theme.chords()) }
+        if parts.contains(.melody) { track.add(Theme.melody()) }
+    }
+    return addTransitions(to: track, parts)
+}
 
-func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
+/// The parts as they were before 19 December 2026, in the soft sounds: four on the floor, a bass bouncing between
+/// root and octave, an up-down arpeggio and a filtered pulse tune.
+func originalParts(_ parts: Set<Part>) -> Track {
     let track = Track(seconds: duration)
     let beat = Score.beat
     let breakdown = Music.breakdown..<Music.drop
@@ -117,22 +129,24 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     for b in 0..<Int(duration / beat) where parts.contains(.drums) {
         let t = Double(b) * beat
         guard !breakdown.contains(t) else { continue }
-        track.add(at: t, length: 0.2, gain: 0.8, glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) })
+        track.add(at: t, length: 0.2, gain: 0.55, glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) })
         if b % 2 == 1 {
             var noise = Noise(state: Seed.clap)
             var hp = 0.0
-            track.add(at: t, length: 0.18, gain: 0.3) { u in
+            var lp = LowPass()
+            track.add(at: t, length: 0.18, gain: 0.2) { u in
                 let n = noise.next()
                 defer { hp = n }
-                return (n - hp) * exp(-u * 22)
+                return lp(n - hp, cutoff: 4500) * 1.6 * exp(-u * 22)
             }
         }
         var noise = Noise(state: Seed.hat)
         var hiss = 0.0
-        track.add(at: t + beat / 2, length: 0.05, gain: 0.1) { u in
+        var lp = LowPass()
+        track.add(at: t + beat / 2, length: 0.05, gain: 0.04) { u in
             let n = noise.next()
             defer { hiss = n }
-            return (n - hiss) * exp(-u * 90)
+            return lp(n - hiss, cutoff: 9000) * exp(-u * 90)
         }
     }
 
@@ -149,21 +163,29 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
             }
             if !quiet && parts.contains(.melody), let note = melody[form[bar]][step] {
                 let f = midi(note + 12)
-                track.add(at: t, length: 0.24, gain: 0.07) { u in
-                    square(u * f * (1 + 0.004 * sin(u * 35))) * min(1, u * 200) * exp(-u * 5)
+                var lp = LowPass()
+                track.add(at: t, length: 0.24, gain: 0.15) { u in
+                    let ff = f * (1 + 0.004 * sin(u * 35))
+                    return lp(pulse(u * ff, freq: ff), cutoff: 3000) * min(1, u * 200) * exp(-u * 5)
                 }
             }
             for half in 0..<2 where parts.contains(.chords) {
                 let s = step * 2 + half
                 let tones = chord + chord.map { $0 + 12 }
                 let f = midi(tones[Score.arpeggio[s % 8]] + 12)
+                var lp = LowPass()
                 track.add(at: t + Double(half) * 0.125, length: 0.12, gain: quiet ? 0.08 : 0.05) { u in
-                    (quiet ? triangle(u * f) : square(u * f, duty: 0.25)) * exp(-u * 18)
+                    (quiet ? triangle(u * f) : lp(pulse(u * f, freq: f, duty: 0.25), cutoff: 2500)) * exp(-u * 18)
                 }
             }
         }
     }
 
+    return track
+}
+
+/// The build into the wake and the crashes, when `parts` has the transitions.
+func addTransitions(to track: Track, _ parts: Set<Part>) -> Track {
     guard parts.contains(.transitions) else { return track }
     // The build into the wake: a rising noise sweep and a snare roll, then a crash on the drop.
     var filter = LowPass()
@@ -173,7 +195,8 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     for i in 0..<8 {
         var noise = Noise(state: Seed.roll)
         var hp = 0.0
-        track.add(at: 13.5 + Double(i) * 0.0625, length: 0.06, gain: 0.08 + 0.03 * Double(i)) { u in
+        let roll = (0.08 + 0.03 * Double(i)) * 0.7
+        track.add(at: 13.5 + Double(i) * 0.0625, length: 0.06, gain: roll) { u in
             let n = noise.next()
             defer { hp = n }
             return (n - hp) * exp(-u * 40)
@@ -188,10 +211,11 @@ func music(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     for crash in [0, Music.drop] {
         var noise = Noise(state: Seed.crash)
         var hp = 0.0
-        track.add(at: crash, length: 1.4, gain: 0.16) { u in
+        var lp = LowPass()
+        track.add(at: crash, length: 1.4, gain: 0.1) { u in
             let n = noise.next()
             defer { hp = n }
-            return (n - hp) * exp(-u * 3)
+            return lp(n - hp, cutoff: 7000) * 1.3 * exp(-u * 3)
         }
     }
     return track

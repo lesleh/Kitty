@@ -424,7 +424,7 @@ extension Track {
 /// The parts alone are turned up to about 4 dB under the whole theme. The drums need no help.
 func musicVideoSoundtrack() -> Track {
     let track = Track(seconds: MusicVideo().length)
-    let theme = music()
+    let theme = music(version: .original)
     let at = MusicCue.starts
     track.mix(theme, from: 0, length: 2, at: at[.hook]!)
 
@@ -447,10 +447,10 @@ func musicVideoSoundtrack() -> Track {
         }
     }
 
-    track.mix(music([.chords]), from: 0, length: 4, at: at[.arpeggio]!, gain: 3.6)
-    track.mix(music([.drums]), from: 0, length: 4, at: at[.drums]!)
-    track.mix(music([.bass]), from: 0, length: 4, at: at[.bass]!, gain: 1.35)
-    track.mix(music([.melody]), from: 0, length: 8, at: at[.tune]!, gain: 2.6)
+    track.mix(music([.chords], version: .original), from: 0, length: 4, at: at[.arpeggio]!, gain: 3.6)
+    track.mix(music([.drums], version: .original), from: 0, length: 4, at: at[.drums]!)
+    track.mix(music([.bass], version: .original), from: 0, length: 4, at: at[.bass]!, gain: 1.35)
+    track.mix(music([.melody], version: .original), from: 0, length: 8, at: at[.tune]!, gain: 2.6)
     track.mix(theme, from: MusicCue.togetherFrom, length: duration - MusicCue.togetherFrom, at: at[.together]!)
     return track
 }

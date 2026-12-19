@@ -569,25 +569,27 @@ func shapeMelody() -> Track {
 func wavesSoundtrack(_ parts: Set<Part> = Set(Part.allCases)) -> Track {
     let cue = WavesCue.self
     let track = Track(seconds: 2 * duration)
-    let theme = music(parts)
+    let theme = music(parts, version: .original)
     track.mix(theme, from: 0, length: cue.slow, at: 0)
-    track.mix(music(parts.intersection([.drums])), from: cue.slow, length: cue.melody - cue.slow, at: cue.slow)
+    track.mix(
+        music(parts.intersection([.drums]), version: .original), from: cue.slow, length: cue.melody - cue.slow,
+        at: cue.slow)
     if parts.contains(.melody) {
         track.mix(slowMelody(), from: cue.slow, length: cue.melody - cue.slow, at: cue.slow)
     }
-    let melody = music(parts.intersection([.melody, .drums]))
+    let melody = music(parts.intersection([.melody, .drums]), version: .original)
     track.mix(melody, from: cue.melody, length: cue.square - cue.melody, at: cue.melody)
     // The drums and the hush's riser under the 2 shapes, and nothing else.
-    let backing = music(parts.intersection([.drums, .transitions]))
+    let backing = music(parts.intersection([.drums, .transitions]), version: .original)
     track.mix(backing, from: cue.square, length: cue.drop - cue.square, at: cue.square)
     if parts.contains(.melody) {
         track.mix(shapeMelody(), from: cue.square, length: cue.drop - cue.square, at: cue.square)
     }
     track.mix(theme, from: cue.drop, length: duration - cue.drop, at: cue.drop)
 
-    let bass = music(parts.intersection([.drums, .bass, .transitions]))
+    let bass = music(parts.intersection([.drums, .bass, .transitions]), version: .original)
     track.mix(bass, from: 0, length: cue.stacked - cue.bass, at: cue.bass)
-    let underMelody = music(parts.intersection([.drums, .bass, .melody, .transitions]))
+    let underMelody = music(parts.intersection([.drums, .bass, .melody, .transitions]), version: .original)
     track.mix(underMelody, from: cue.stacked - duration, length: cue.sum - cue.stacked, at: cue.stacked)
     track.mix(theme, from: cue.sum - duration, length: 2 * duration - cue.sum, at: cue.sum)
     return track
