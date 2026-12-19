@@ -173,6 +173,10 @@ struct PixelCaptions {
     let fadeIn: Double
     /// Highlighted words drawn in their own colour rather than the accent, by their text.
     let colours: [String: CGColor]
+    /// The box look, or the title look of `title-captions.swift`.
+    let style: PixelCaptionStyle
+    /// The title look's rows for each caption, worked out once.
+    let titleRows: [[TitleRow]]
 
     static let top = 290.0
     static let padX = 38.0
@@ -184,9 +188,12 @@ struct PixelCaptions {
 
     init(
         _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
-        pulseFrom: Double = Music.drop, fadeIn: Double = 0.05, colours: [String: CGColor] = [:]
+        pulseFrom: Double = Music.drop, fadeIn: Double = 0.05, colours: [String: CGColor] = [:],
+        style: PixelCaptionStyle = .box
     ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
+        self.style = style
+        titleRows = style == .title ? captions.map { TitleRow.rows($0.1) } : []
         self.hits = hits
         self.impacts = impacts
         self.pulseFrom = pulseFrom
@@ -214,34 +221,45 @@ struct PixelCaptions {
         guard let index = captions.lastIndex(where: { $0.start <= t }) else { return }
         let caption = captions[index]
         // The caption before squashes out as this one arrives.
-        if index > 0 && t - caption.start < 0.15 {
+        if style == .box && index > 0 && t - caption.start < 0.15 {
             let old = captions[index - 1]
             draw(old.lines, start: old.start, age: .infinity, exit: (t - caption.start) / 0.15, t: t, ctx: ctx)
         }
         // The first caption is all there from frame 0, which TikTok uses as the cover by default.
         let age = caption.start == 0 ? .infinity : t - caption.start
+        if style == .title {
+            if index > 0 && t - caption.start < 0.15 {
+                drawTitle(index - 1, age: .infinity, exit: (t - caption.start) / 0.15, t: t, ctx: ctx)
+            }
+            drawTitle(index, age: age, exit: nil, t: t, ctx: ctx)
+            return
+        }
         draw(caption.lines, start: caption.start, age: age, exit: nil, t: t, ctx: ctx)
+    }
+
+    /// How the video's hits and the kicks after the drop knock a caption that has been still for half a second.
+    func knocks(_ t: Double, quietUntil: Double) -> (jolt: Double, bounce: Double, knock: Double) {
+        var jolt = 0.0
+        var bounce = 1.0
+        var knock = 0.0
+        for hit in hits where t >= hit.at && t - hit.at < 0.4 && hit.at >= quietUntil {
+            let h = t - hit.at
+            jolt += (hit.big ? 24 : 14) * exp(-h * 12) * sin(h * 55)
+            bounce *= 1 + (hit.big ? 0.08 : 0.045) * exp(-h * 12) * cos(h * 30)
+            knock += (hit.big ? 2.5 : 1.5) * exp(-h * 12) * sin(h * 40)
+        }
+        // A small pulse on each kick after the drop.
+        let kick = (t / 0.5).rounded(.down) * 0.5
+        if t >= pulseFrom && kick >= quietUntil { bounce *= 1 + 0.025 * exp(-(t - kick) * 14) }
+        return (jolt, bounce, knock)
     }
 
     private func draw(_ lines: [PixelCaptionLine], start: Double, age: Double, exit: Double?, t: Double, ctx: CGContext)
     {
         // Nothing moves until the caption has been still for half a second.
-        var jolt = 0.0
-        var bounce = 1.0
-        var knock = 0.0
         let impact = impacts.contains(start)
         let quietUntil = start + Self.settled(lines, impact: impact) + 0.5
-        if exit == nil {
-            for hit in hits where t >= hit.at && t - hit.at < 0.4 && hit.at >= quietUntil {
-                let h = t - hit.at
-                jolt += (hit.big ? 24 : 14) * exp(-h * 12) * sin(h * 55)
-                bounce *= 1 + (hit.big ? 0.08 : 0.045) * exp(-h * 12) * cos(h * 30)
-                knock += (hit.big ? 2.5 : 1.5) * exp(-h * 12) * sin(h * 40)
-            }
-            // A small pulse on each kick after the drop.
-            let kick = (t / 0.5).rounded(.down) * 0.5
-            if t >= pulseFrom && kick >= quietUntil { bounce *= 1 + 0.025 * exp(-(t - kick) * 14) }
-        }
+        let (jolt, bounce, knock) = exit == nil ? knocks(t, quietUntil: quietUntil) : (0, 1, 0)
 
         var y = Self.top
         for (i, line) in lines.enumerated() {
