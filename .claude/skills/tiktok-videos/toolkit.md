@@ -1286,6 +1286,17 @@ Phone footage of the real Mac warps to straight-on while it cross-fades into the
 
 ## Captions and on-screen text
 
+### Title captions
+
+No box: the plain words small and bold, the highlighted word big in pixel bands from near white to the highlight colour, with a plum outline and a hard drop shadow. The big word's letters drop in one by one, and after the drop alternate letters hop on each beat. A sparkle off the last big word flares on the beat.
+
+![Date test at 14.6 s: catfished in the title look](toolkit/title-captions.jpg)
+
+- Where: `picture/title-captions.swift` `TitleRow` (rows and sizes), `PixelCaptions.drawTitle`, and the bold font `titleGlyphs`
+- Used in: no posted video yet; opt in with `PixelCaptions(..., style: .title)`
+- Status: shared in `picture/title-captions.swift`
+- To share: already shared; the bold font covers both cases, digits and `! ' + , . = ?`, and other characters fall back to the thin regular font
+
 ### Impact captions and hits
 
 Pixel captions jolt on each hit, slam in oversized for an impact, and pulse on the kicks once the music is back.
