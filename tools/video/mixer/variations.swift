@@ -1,6 +1,6 @@
 // Variations of each part of the theme, for theme-mixer.sh to write and the mixer page to play against each other.
-// The tune's notes and timing never change: only how each part plays them. Every option is chiptune, and the first
-// in each row is the theme's current part.
+// The tune's notes change only in the options marked Spice, which keep its shape. Every option is chiptune, and
+// the first in each row is the theme's current part.
 
 import Foundation
 
@@ -318,7 +318,8 @@ func softBlipTune() -> Track {
 
 func makeMelodyOptions() -> [Variation] {
     let options: [(String, String, () -> Track)] = [
-        ("nes-triangle", "Theme: NES triangle", Theme.melody),
+        ("theme", "Theme: NES triangle, grace notes and the run", Theme.melody),
+        ("nes-triangle", "Before: NES triangle, plain tune", { Tunes.nesTriangle(gain: Theme.melodyLevel) }),
         ("pulse-blips", "Before: short pulse blips", { music([.melody], version: .original) }),
         ("square-held", "Held square", { squareTune(gain: 0.1) { n, u in chipEnvelope(u, hold: n.length * 0.9) } }),
         ("gameboy-wave", "Game Boy wave", gameBoyTune),
@@ -333,13 +334,266 @@ func makeMelodyOptions() -> [Variation] {
     return options.map { Variation(id: "melody-\($0.0)", label: $0.1, make: $0.2) }
 }
 
+// MARK: - Spiced tunes
+
+/// The nearest `count` notes of bar `b`'s chord at least `gap` semitones below `note`, highest first.
+func chordTonesBelow(_ note: Int, bar b: Int, count: Int = 2, gap: Int = 1) -> [Int] {
+    let classes = Set(chordUnder(b).map { $0 % 12 })
+    return Array((gap...12).map { note - $0 }.filter { classes.contains($0 % 12) }.prefix(count))
+}
+
+/// Only the bars in `bars` of `tune`, the rest silent.
+func onlyBars(_ tune: [TuneBar], _ bars: ClosedRange<Int>) -> [TuneBar] {
+    tune.indices.map { bars.contains($0) ? tune[$0] : [:] }
+}
+
+/// A note filling each leap of a third, in the gap between them.
+func passingNotes(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in tune.indices {
+        if let a = out[b][0], let c = out[b][8], out[b][4] == nil, (3...4).contains(abs(a.note - c.note)) {
+            out[b][4] = SpiceNote(note: scaleStep(a.note, c.note > a.note ? 1 : -1))
+        }
+        if let a = out[b][24], out[b][28] == nil, let next = tune[(b + 1) % tune.count][0],
+            (3...4).contains(abs(a.note - next.note))
+        {
+            out[b][28] = SpiceNote(note: scaleStep(a.note, next.note > a.note ? 1 : -1))
+        }
+    }
+    return out
+}
+
+/// Beat 3's note and each bar's first note, from bar 2, come a 16th early, ahead of the beat.
+func anticipations(_ tune: [TuneBar], bars: ClosedRange<Int> = 1...9) -> [TuneBar] {
+    var out = tune
+    for b in bars {
+        if out[b][16] != nil, out[b][12] == nil, out[b][14] == nil { out[b][14] = out[b].removeValue(forKey: 16) }
+        if out[b][0] != nil, !out[b - 1].keys.contains(where: { $0 >= 28 }) {
+            out[b - 1][30] = out[b].removeValue(forKey: 0)
+        }
+    }
+    return out
+}
+
+/// Each bar's last note trills with the note above, a 32nd each, as console music did.
+func trills(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in tune.indices {
+        guard let last = out[b][24], !out[b].keys.contains(where: { $0 > 24 }) else { continue }
+        let above = SpiceNote(note: scaleStep(last.note, 1))
+        for (i, slot) in (24..<30).enumerated() { out[b][slot] = i % 2 == 0 ? last : above }
+    }
+    return out
+}
+
+/// Every A on a beat bends up into pitch from A flat, a blue note.
+func blueNotes(_ tune: [TuneBar]) -> [TuneBar] {
+    tune.map { bar in
+        var bar = bar
+        for (slot, n) in bar where n.note % 12 == 9 && slot % 8 == 0 { bar[slot]?.bend = true }
+        return bar
+    }
+}
+
+/// A quick flick to the note above and back on each beat 1 and beat 3 note, in 32nds.
+func mordents(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in tune.indices {
+        for slot in [0, 16] {
+            guard let n = tune[b][slot], tune[b][slot + 1] == nil, tune[b][slot + 2] == nil else { continue }
+            out[b][slot + 1] = SpiceNote(note: scaleStep(n.note, 1))
+            out[b][slot + 2] = n
+        }
+    }
+    return out
+}
+
+/// Each bar opens with a turn: the note, the note above, the note, the note below, then the note held.
+func turns(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in tune.indices {
+        guard let n = tune[b][0], (1...4).allSatisfy({ tune[b][$0] == nil }) else { continue }
+        out[b][1] = SpiceNote(note: scaleStep(n.note, 1))
+        out[b][2] = n
+        out[b][3] = SpiceNote(note: scaleStep(n.note, -1))
+        out[b][4] = n
+    }
+    return out
+}
+
+/// The second half of every second bar jumps up an octave.
+func octaveJumps(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in stride(from: 1, to: 9, by: 2) {
+        for (slot, n) in tune[b] where slot >= 16 { out[b][slot]?.note = n.note + 12 }
+    }
+    return out
+}
+
+/// Each note held for a beat repeats in 16ths, softer on the repeats, as a chip lead pulses.
+func stutter(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in tune.indices {
+        let slots = tune[b].keys.sorted()
+        for (i, slot) in slots.enumerated() {
+            let end = i + 1 < slots.count ? slots[i + 1] : 32
+            guard end - slot >= 8, let n = tune[b][slot] else { continue }
+            for (k, s) in stride(from: slot + 2, to: end, by: 2).enumerated() {
+                var copy = n
+                copy.gain = k % 2 == 0 ? 0.55 : 0.8
+                out[b][s] = copy
+            }
+        }
+    }
+    return out
+}
+
+/// Each note on a beat plays as a chip chord, cycling down through the 2 chord tones under it.
+func chipChords(_ tune: [TuneBar]) -> [TuneBar] {
+    tune.indices.map { b in
+        var bar = tune[b]
+        for (slot, n) in bar where slot % 8 == 0 {
+            bar[slot]?.chord = chordTonesBelow(n.note, bar: b, gap: 3).map { n.note - $0 }
+        }
+        return bar
+    }
+}
+
+/// The last note of each 2-bar phrase falls away in pitch.
+func falls(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in [1, 3, 5, 7] {
+        if let last = out[b].keys.max() { out[b][last]?.fall = true }
+    }
+    return out
+}
+
+/// In the rest at each bar's end, the 2 chord tones under the last note answer it, softly.
+func answers(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    for b in tune.indices {
+        guard let slot = tune[b].keys.max(), slot <= 24, let last = tune[b][slot] else { continue }
+        for (at, note) in zip([28, 30], chordTonesBelow(last.note, bar: b)) {
+            out[b][at] = SpiceNote(note: note, gain: 0.5)
+        }
+    }
+    return out
+}
+
+/// A second voice under the tune: a chord tone at least a third below on each beat, and a third below between.
+func harmony(_ tune: [TuneBar]) -> [TuneBar] {
+    tune.indices.map { b in
+        var bar: TuneBar = [:]
+        for (slot, n) in tune[b] {
+            let below = slot % 8 == 0 ? chordTonesBelow(n.note, bar: b, count: 1, gap: 3).first : nil
+            bar[slot] = SpiceNote(note: below ?? scaleStep(scaleStep(n.note, -1), -1))
+        }
+        return bar
+    }
+}
+
+/// The notes of `tune` that break the rules for added notes: out of key, or on a beat a semitone from the chord.
+/// Bar 10's B is the theme's own.
+func clashes(_ tune: [TuneBar]) -> [String] {
+    let plain = plainTune()
+    let key: Set<Int> = [0, 2, 4, 5, 7, 9, 10]
+    var found: [String] = []
+    for (b, bar) in tune.enumerated() {
+        for (slot, n) in bar.sorted(by: { $0.key < $1.key }) {
+            if let original = plain[b][slot], original.note % 12 == n.note % 12 { continue }
+            if !key.contains(n.note % 12), !(b == 9 && n.note % 12 == 11) {
+                found.append("bar \(b + 1), 32nd \(slot): MIDI \(n.note) is out of key")
+            }
+            let semitone = chordUnder(b).contains { [1, 11].contains((($0 - n.note) % 12 + 12) % 12) }
+            if slot % 8 == 0, semitone {
+                found.append("bar \(b + 1), 32nd \(slot): MIDI \(n.note) is a semitone from the chord")
+            }
+        }
+    }
+    return found
+}
+
+/// One voice of a spiced tune, and its level against the theme's tune.
+typealias SpiceVoice = (tune: [TuneBar], gain: Double)
+
+/// One spiced option for the mixer: its voices, played together.
+struct Spice {
+    let id: String
+    let label: String
+    let voices: [SpiceVoice]
+    var octaves = Array(repeating: 1, count: 10)
+    var swing = false
+
+    init(_ id: String, _ label: String, _ tune: [TuneBar]) {
+        self.init(id, label, voices: [(tune, 1)])
+    }
+
+    init(_ id: String, _ label: String, voices: [SpiceVoice]) {
+        self.id = id
+        self.label = label
+        self.voices = voices
+    }
+
+    var variation: Variation {
+        Variation(id: "melody-spice-\(id)", label: "Spice: \(label)") {
+            let track = Track(seconds: duration)
+            for voice in voices {
+                track.add(spicedTune(voice.tune, octaves: octaves, swing: swing, gain: Theme.melodyLevel * voice.gain))
+            }
+            return track
+        }
+    }
+}
+
+func makeSpicedOptions() -> [Variation] {
+    let plain = plainTune()
+    var lift = Spice("lift", "low, then up an octave", plain)
+    lift.octaves = [0, 0, 0, 0] + Array(repeating: 1, count: 6)
+    var swapOctaves = Spice("swap-octaves", "each phrase answered an octave up", plain)
+    swapOctaves.octaves = [0, 1, 0, 1, 0, 1, 0, 1, 0, 0]
+    var swung = Spice("swing", "passing notes, swung", passingNotes(plain))
+    swung.swing = true
+    let dropTune = turnaroundRun(graceNotes(plain, bars: 7..<10))
+    let spices = [
+        Spice("grace", "grace notes", graceNotes(plain)),
+        Spice("passing", "passing notes", passingNotes(plain)),
+        Spice("anticipation", "notes ahead of the beat", anticipations(plain)),
+        Spice("trill", "trills", trills(plain)),
+        lift,
+        Spice("run", "turnaround run", turnaroundRun(plain)),
+        Spice("blue", "blue notes", blueNotes(plain)),
+        Spice(
+            "repeat", "only on the repeat", turnaroundRun(anticipations(graceNotes(plain, bars: 4..<8), bars: 5...8))),
+        Spice("mordents", "mordents", mordents(plain)),
+        Spice("turns", "turns", turns(plain)),
+        Spice("octave-jumps", "octave jumps", octaveJumps(plain)),
+        Spice("stutter", "stutter in 16ths", stutter(plain)),
+        Spice("chip-chords", "chip chords", chipChords(plain)),
+        Spice("falls", "falls at phrase ends", falls(plain)),
+        Spice("answers", "answers in the rests", answers(plain)),
+        Spice("harmony", "harmony after the drop", voices: [(plain, 1), (onlyBars(harmony(plain), 7...9), 0.6)]),
+        swapOctaves,
+        swung,
+        Spice("blue-grace-run", "blue notes, grace notes and the run", blueNotes(turnaroundRun(graceNotes(plain)))),
+        Spice(
+            "drop", "everything after the drop",
+            voices: [(dropTune, 1), (onlyBars(harmony(dropTune), 7...9), 0.6)]),
+    ]
+    for spice in spices {
+        for problem in spice.voices.flatMap({ clashes($0.tune) }) {
+            FileHandle.standardError.write(Data("Spice \(spice.id): \(problem)\n".utf8))
+        }
+    }
+    return spices.map(\.variation)
+}
+
 // MARK: - Writing
 
 let mixerRows = [
     MixerRow(part: "Drums", options: drumOptions),
     MixerRow(part: "Bass", options: makeBassOptions()),
     MixerRow(part: "Chords", options: makeChordOptions()),
-    MixerRow(part: "Melody", options: makeMelodyOptions()),
+    MixerRow(part: "Melody", options: makeMelodyOptions() + makeSpicedOptions()),
     MixerRow(
         part: "Transitions",
         options: [Variation(id: "transitions", label: "Theme: crash and riser") { music([.transitions]) }]),

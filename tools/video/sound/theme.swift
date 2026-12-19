@@ -280,6 +280,102 @@ func tune(
     return track
 }
 
+// MARK: - The tune's ornaments
+
+/// One note of the tune with its ornaments, as the theme plays it and the mixer's spiced options change it.
+struct SpiceNote {
+    var note: Int
+    /// Bends up into pitch from a semitone below.
+    var bend = false
+    /// Drops away in pitch at its end.
+    var fall = false
+    /// Semitones below the note to cycle through 60 times a second, the chip way to play a chord on one voice.
+    var chord: [Int] = []
+    var gain = 1.0
+}
+
+/// A bar of the tune on a grid of 32nd notes, 32 to a bar.
+typealias TuneBar = [Int: SpiceNote]
+
+/// The tune as the score writes it, one bar per bar of the form.
+func plainTune() -> [TuneBar] {
+    Score.form.map { chord in
+        var bar: TuneBar = [:]
+        for (step, note) in Score.melody[chord].enumerated() {
+            if let note { bar[step * 4] = SpiceNote(note: note) }
+        }
+        return bar
+    }
+}
+
+/// The theme's chord under bar `b`.
+func chordUnder(_ b: Int) -> [Int] { Score.chords[Score.form[b]] }
+
+/// The next note of F major, the theme's key, up (1) or down (-1) from `note`.
+func scaleStep(_ note: Int, _ direction: Int) -> Int {
+    let key: Set<Int> = [0, 2, 4, 5, 7, 9, 10]
+    var n = note + direction
+    while !key.contains((n % 12 + 12) % 12) { n += direction }
+    return n
+}
+
+/// A quick note a step below each bar's first note and each beat 3 note, just before it.
+func graceNotes(_ tune: [TuneBar], bars: Range<Int> = 0..<10) -> [TuneBar] {
+    var out = tune
+    for b in bars {
+        if b < 9, let next = tune[b + 1][0], !out[b].keys.contains(where: { $0 >= 28 }) {
+            out[b][30] = SpiceNote(note: scaleStep(next.note, -1))
+        }
+        if let third = tune[b][16], !out[b].keys.contains(where: { $0 > 12 && $0 < 16 }) {
+            out[b][14] = SpiceNote(note: scaleStep(third.note, -1))
+        }
+    }
+    return out
+}
+
+/// The turnaround climbs in 16ths, up to C and back, then B into the C that opens bar 1.
+func turnaroundRun(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    let run = [67, 69, 70, 72, 70, 69, 70, 71]
+    out[9] = [0: SpiceNote(note: 67), 8: SpiceNote(note: 64)]
+    for (i, note) in run.enumerated() { out[9][16 + i * 2] = SpiceNote(note: note) }
+    return out
+}
+
+/// Plays `tune` in the theme's NES triangle, each bar `octaves` up (1 is the theme's own octave). With `swing`, the
+/// second 8th of each beat comes late, at two thirds of the beat.
+func spicedTune(
+    _ tune: [TuneBar], octaves: [Int] = Array(repeating: 1, count: 10), swing: Bool = false, gain: Double = 1
+) -> Track {
+    let track = Track(seconds: duration)
+    let slot = 2.0 / 32
+    var notes: [(at: Double, f: Double, n: SpiceNote)] = []
+    for (b, bar) in tune.enumerated() {
+        for (s, n) in bar.sorted(by: { $0.key < $1.key }) {
+            let p = Double(s % 8)
+            let inBeat = !swing ? p : p < 4 ? p * 4 / 3 : 16.0 / 3 + (p - 4) * 2 / 3
+            notes.append((Double(b) * 2 + (Double(s - s % 8) + inBeat) * slot, midi(n.note + 12 * octaves[b]), n))
+        }
+    }
+    for (i, note) in notes.enumerated() where !themeBreakdown.contains(note.at) {
+        let next = i + 1 < notes.count ? notes[i + 1].at : duration + notes[0].at
+        // The theme's longest gap is 1.25 s, into the drop, so no note is held past that.
+        let length = min(next - note.at, 1.25)
+        let n = note.n
+        var phase = 0.0
+        track.add(at: note.at, length: length * 0.9 + 0.06, gain: 0.16 * gain * n.gain) { u in
+            let bend = n.bend ? pow(2, -1.0 / 12 * max(0, 1 - u / 0.06)) : 1
+            let fallen = max(0, (u - length * 0.4) / (length * 0.5))
+            let fall = n.fall ? pow(2, -12 * fallen * fallen / 12) : 1
+            let step = Int(u * 60) % (n.chord.count + 1)
+            let chord = step == 0 ? 1 : pow(2, -Double(n.chord[step - 1]) / 12)
+            phase += note.f * bend * fall * chord * delayedVibrato(u, depth: 0.005) / sampleRate
+            return steppedTriangle(phase) * min(1, u / 0.003) * release(u, length * 0.9, 0.01)
+        }
+    }
+    return track
+}
+
 enum Tunes {
     /// The NES triangle channel: no volume control, so each note plays at full level and stops.
     static func nesTriangle(gain: Double = 1) -> Track {
@@ -298,5 +394,8 @@ enum Theme {
     static func drums() -> Track { drumTrack(Grooves.disco) }
     static func bass() -> Track { bassline(Basslines.syncopated, gain: 1.06) }
     static func chords() -> Track { Arpeggios.gallop(gain: 1.15) }
-    static func melody() -> Track { Tunes.nesTriangle(gain: 0.73) }
+    /// The tune's level, matched in the mixer.
+    static let melodyLevel = 0.73
+    /// The tune with grace notes and the turnaround run, on the NES triangle.
+    static func melody() -> Track { spicedTune(turnaroundRun(graceNotes(plainTune())), gain: melodyLevel) }
 }

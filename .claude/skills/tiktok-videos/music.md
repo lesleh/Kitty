@@ -7,6 +7,7 @@ Every video uses one 20-second chiptune theme, made sample by sample in `sound/m
 - 120 bpm, a bar every 2 seconds, 10 bars in all.
 - F major. Bars 1 to 8 play F, C, Dm, Bb twice (I, V, vi, IV). Bars 9 and 10 are a Gm, C7 turnaround (ii, V7). The melody climbs A, Bb, B into the C that opens bar 1.
 - The parts, chosen on 19 December 2026 in the theme mixer: disco drums (four on the floor with an open hat on every off-beat), a syncopated bass that fills the gaps the kick and tune leave, a galloping arpeggio (an 8th then two 16ths), and the tune on an NES-style stepped triangle. `Theme` in `sound/theme.swift` sets them.
+- The tune keeps the score's notes and adds 2 ornaments, chosen the same day: a grace note a step below each bar's first note and each beat 3 note, and a turnaround run in 16ths up to C and back, then B into bar 1. `Score.melody` stays plain, and `graceNotes` and `turnaroundRun` in `sound/theme.swift` add them.
 - The music and waves videos draw the parts they play, so they call `music(version: .original)`, the parts from before that date. Keep any video that draws the theme's notes on the version it was drawn for.
 - The breakdown at 13 seconds: the drums, bass and melody stop, and the chords switch from a thin square wave to a softer triangle wave. A noise riser and a snare roll build to the drop.
 - The drop at 14 seconds: a crash, and everything comes back. Each video puts its payoff here.
@@ -73,6 +74,7 @@ No free library has a distorted guitar, so `overdrive` plays the FreePats direct
 - Keep the bass above about 100 Hz. Phone speakers barely play anything lower, so a deeper bass disappears on TikTok.
 - Keep the theme soft and chiptune. On 19 December 2026 the user found it loud and grating: the square voices are band-limited (`pulse`) and filtered, the hats and claps are filtered and quiet, and the tune sits about 3 dB under the drums rather than 11. Do not bring back raw square waves. The user rejected sampled drums and every non-chip voice.
 - Try a change to a part in the theme mixer first: add a `Variation` to its row in `tools/video/mixer/variations.swift` and run `tools/video/theme-mixer.sh`. The user picks by ear there. Each option is matched to the theme part's loudness, so a choice is about the sound, not the level.
+- An added note must be in key, and a note on a beat must not be a semitone from the chord. The mixer build checks the spiced tunes with `clashes` and prints any that break this.
 - Write bass and walking lines from music theory, and check every note against the tune: chord notes on beats 1 and 3, no note a semitone from the tune. The first walking bass broke both rules and the user heard it as "half wrong". The user also preferred a steady drum pulse: syncopated drums under the straight tune sounded wrong, while syncopation in the bass worked.
 - The music sits 8 dB under each video's sound effects, measured in `music_gain_for` in `lib.sh`. A video whose own score is the point sets `music_gain=0.5` in its script, the old fixed level.
 - Every video's sound is set to -18 LUFS (`loudness` in `lib.sh`), quieter than TikTok's usual -14, because the user found the louder mix tiring.
