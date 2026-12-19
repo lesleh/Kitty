@@ -12,11 +12,12 @@ The app is called Critters in every video. The repo and the app are still called
 Read these when the work needs them:
 
 - [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a caption or reading stats.
+- [toolkit.md](toolkit.md): every reusable camera move, transition, effect, overlay, sprite trick and sound from the posted videos, with where each lives, a frame grab, recipes for whole sequences, and the parts most worth sharing. Read it before you plan or build a video, so the new one reuses what exists.
 - [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
 
 ## Plan a new video
 
-1. Read [strategy.md](strategy.md).
+1. Read [strategy.md](strategy.md), and the parts of [toolkit.md](toolkit.md) the idea could use.
 2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
 3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
 4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
