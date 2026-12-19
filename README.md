@@ -268,7 +268,7 @@ To work on the music without drawing the picture, make only the sound. It needs 
 tools/video/2026-12-02-yarn.sh --sound
 ```
 
-This writes the mix to `build/video/mix-yarn-14.wav` (`mix-14.wav` for the cursor video), and each instrument and the video's sound effects on their own to `build/video/parts`.
+This writes the mix to `build/video/mix-yarn-norm.wav` (`mix-norm.wav` for the cursor video), and each instrument and the video's sound effects on their own to `build/video/parts`.
 
 ## Licence
 

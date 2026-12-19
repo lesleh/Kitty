@@ -69,14 +69,15 @@ No free library has a distorted guitar, so `overdrive` plays the FreePats direct
 - Keep the turnaround as the last 2 bars. Without it the loop restarts the tune halfway through its phrase, which the user heard as music that "doesn't loop".
 - Change the length only in whole 2-second bars, and keep it in step with `duration` in `shared.swift`.
 - Keep the bass above about 100 Hz. Phone speakers barely play anything lower, so a deeper bass disappears on TikTok.
-- The music is mixed at half volume (`volume=0.5` in `make_sound` in `lib.sh`) under the sound effects. The user found it too loud before that.
+- The music sits 8 dB under each video's sound effects, measured in `music_gain_for` in `lib.sh`. A video whose own score is the point sets `music_gain=0.5` in its script, the old fixed level.
+- Every video's sound is set to -18 LUFS (`loudness` in `lib.sh`), quieter than TikTok's usual -14, because the user found the louder mix tiring.
 - Noise uses fixed seeds (`Seed`), so repeated bars come out identical.
 
 ## Sound bugs already fixed
 
 - Clicks. A sound that starts or stops away from zero makes the speaker jump, which is heard as a click. `Track.add` fades every sound out over its last 3 milliseconds. A sound whose wave starts away from zero, such as a triangle, needs its own fade-in too, as the bass has (`min(1, u * 333)`). To check for clicks, measure the biggest jump between samples at note changes against the jumps inside a note. The bass clicks were 35 times bigger before the fix.
 - A square wave starting on a beat with other hits pushed the encoded true peak to +0.9 dBFS in the yarn video, though the mix peaked at -1.8 dBFS. A triangle wave with a 3 millisecond fade-in fixed it. Use soft-edged sounds for anything that lands with a swipe on the beat.
-- Peaks over full scale after AAC encoding. Loudness is set in 2 passes to -14 LUFS with a true peak limit of -2 dB, which leaves room for the encoder.
+- Peaks over full scale after AAC encoding. Loudness is set in 2 passes to `loudness` with a true peak limit of -2 dB, which leaves room for the encoder.
 - Clipping when downmixing. Converting the stereo mix to mono raised it by 3 to 4 dB and clipped it. Lower the level before any downmix.
 
 ## Explaining the music

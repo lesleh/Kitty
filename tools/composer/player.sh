@@ -19,7 +19,7 @@ for video in "${videos[@]}"; do
   "$script" --sound "$sound"
   suffix=$([[ $video == cursor ]] || echo "-$video")
   # AAC at 128 kbit/s, which every browser plays: about 300 KB for a 20-second video.
-  ffmpeg -v error -y -i "$sound/mix$suffix-14.wav" -c:a aac -b:a 128k "$out/sound/$video.m4a"
+  ffmpeg -v error -y -i "$sound/mix$suffix-norm.wav" -c:a aac -b:a 128k "$out/sound/$video.m4a"
 done
 if [[ -n ${1:-} ]]; then
   # Replaces only an earlier copy of the bundle, never some other folder.
