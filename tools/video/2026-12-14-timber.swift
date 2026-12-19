@@ -829,7 +829,7 @@ let timberHits: [(at: Double, big: Bool)] =
     [(at: 0.5, big: false), (at: TimberCue.looseLands, big: false)] + timberSwats.map { (at: $0, big: false) }
     + [0, TimberCue.entry, TimberCue.drop, TimberCue.crash, TimberCue.reset].map { (at: $0, big: true) }
 
-let timberPixelCaptions = PixelCaptions(timberCaptionLines, hits: timberHits, impacts: [TimberCue.drop])
+let timberPixelCaptions = PixelCaptions(timberCaptionLines, hits: timberHits, impacts: [TimberCue.drop], style: .box)
 
 #endif
 

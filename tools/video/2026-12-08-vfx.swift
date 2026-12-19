@@ -533,7 +533,7 @@ let vfxPixelCaptions = PixelCaptions(
     vfxCaptions,
     hits: [(VfxCue.arcs, true), (VfxCue.boom, true), (VfxCue.grid, false), (VfxCue.apart, false)]
         + VfxCue.juiceBooms.enumerated().map { ($1, $0 >= 2) },
-    impacts: [VfxCue.boom])
+    impacts: [VfxCue.boom], style: .box)
 
 #endif
 

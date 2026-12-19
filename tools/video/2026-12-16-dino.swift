@@ -243,7 +243,7 @@ let dinoCaptionLines: [(Double, String)] = {
 /// kick pulse is for the 120 bpm theme, so it is off.
 let dinoPixelCaptions = PixelCaptions(
     dinoCaptionLines, hits: DinoCue.stomps.map { ($0, false) }, impacts: dinoCaptionLines.map(\.0),
-    pulseFrom: DinoCue.length + 1, fadeIn: 0)
+    pulseFrom: DinoCue.length + 1, fadeIn: 0, style: .box)
 
 #endif
 

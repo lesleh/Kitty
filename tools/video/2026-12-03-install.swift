@@ -709,7 +709,7 @@ let installPixelCaptions = PixelCaptions(
     hits: (InstallCue.swats + [InstallCue.putDown] + InstallCue.turns).map { ($0, false) } + [
         (InstallCue.landing, true), (InstallCue.settings, true),
     ],
-    impacts: InstallCue.picks)
+    impacts: InstallCue.picks, style: .box)
 
 #endif
 

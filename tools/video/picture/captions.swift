@@ -189,7 +189,7 @@ struct PixelCaptions {
     init(
         _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
         pulseFrom: Double = Music.drop, fadeIn: Double = 0.05, colours: [String: CGColor] = [:],
-        style: PixelCaptionStyle = .box
+        style: PixelCaptionStyle = .title
     ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
         self.style = style

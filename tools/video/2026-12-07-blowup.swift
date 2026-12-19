@@ -551,7 +551,7 @@ let blowupCaptions: [(Double, String)] = [
 let blowupPixelCaptions = PixelCaptions(
     blowupCaptions,
     hits: [(BlowupCue.pats[0], true), (BlowupCue.boom, true)] + BlowupCue.pats.dropFirst().map { ($0, false) },
-    impacts: [BlowupCue.boom])
+    impacts: [BlowupCue.boom], style: .box)
 
 #endif
 

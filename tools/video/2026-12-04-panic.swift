@@ -318,7 +318,7 @@ let panicPixelCaptions = PixelCaptions(
     panicCaptions,
     hits: [(PanicCue.step2, false), (PanicCue.step3, false), (PanicCue.step4, true)]
         + PanicCue.swats.map { ($0, false) },
-    impacts: [PanicCue.step2, PanicCue.step4], pulseFrom: PanicCue.resume)
+    impacts: [PanicCue.step2, PanicCue.step4], pulseFrom: PanicCue.resume, style: .box)
 
 #endif
 

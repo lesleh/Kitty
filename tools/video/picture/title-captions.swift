@@ -1,6 +1,6 @@
 // The title look for pixel captions: no box, small bold lead words over a big highlighted word in pixel bands,
 // with a hard outline and drop shadow. The big word's letters drop in one by one and hop on the beat.
-// A video opts in with `PixelCaptions(..., style: .title)`.
+// It is the default. A video opts out with `PixelCaptions(..., style: .box)`.
 
 import CoreGraphics
 import Foundation

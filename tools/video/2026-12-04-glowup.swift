@@ -404,7 +404,7 @@ let glowupPixelCaptions = PixelCaptions(
         + (GlowupCue.arrows + GlowupCue.sits + GlowupCue.shrinks + GlowupCue.shapes + GlowupCue.coats).map {
             ($0, false)
         },
-    impacts: [GlowupCue.verdict])
+    impacts: [GlowupCue.verdict], style: .box)
 
 #endif
 

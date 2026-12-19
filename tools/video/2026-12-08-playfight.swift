@@ -429,7 +429,7 @@ let playfightCaptions: [(Double, String)] = [
 let playfightPixelCaptions = PixelCaptions(
     playfightCaptions,
     hits: [(0, true), (PlayfightCue.cut, true), (PlayfightCue.chase, true), (PlayfightCue.backToPhoto, true)]
-        + PlayfightCue.slaps.map { ($0.at, false) })
+        + PlayfightCue.slaps.map { ($0.at, false) }, style: .box)
 
 #endif
 

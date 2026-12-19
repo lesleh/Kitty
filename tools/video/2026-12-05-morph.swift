@@ -475,7 +475,7 @@ let morphPixelCaptions = PixelCaptions(
     morphCaptions,
     hits: [(0, true), (MorphCue.swaps[0], true), (Music.drop, true), (MorphCue.swaps[1], true)]
         + MorphCue.swats.map { ($0, false) },
-    impacts: [Music.drop])
+    impacts: [Music.drop], style: .box)
 
 #endif
 

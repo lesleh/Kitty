@@ -528,7 +528,8 @@ let wavesCaptions: [(Double, String)] = [
 /// The captions in the pixel look, knocked by the drops, the switch to a triangle and the sum.
 let wavesPixelCaptions = PixelCaptions(
     wavesCaptions,
-    hits: [(WavesCue.drop, true), (WavesCue.dropAgain, true), (WavesCue.triangle, false), (WavesCue.sum, false)])
+    hits: [(WavesCue.drop, true), (WavesCue.dropAgain, true), (WavesCue.triangle, false), (WavesCue.sum, false)],
+    style: .box)
 
 #endif
 

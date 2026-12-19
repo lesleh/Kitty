@@ -5,6 +5,7 @@
 // -D PICTURE and the sound with -D SOUND. 2026-12-02-yarn.sh builds them.
 
 import Foundation
+
 #if PICTURE
 import CoreGraphics
 #endif
@@ -466,7 +467,7 @@ let yarnCaptions: [(Double, String)] = [
 /// The captions in the pixel look, knocked by every swat. AIR SWAT lands with an impact frame.
 let yarnPixelCaptions = PixelCaptions(
     yarnCaptions, hits: (YarnCue.rally + YarnCue.bats).map { ($0, false) } + [(YarnCue.airSwat, true)],
-    impacts: [YarnCue.airSwat])
+    impacts: [YarnCue.airSwat], style: .box)
 
 #endif
 

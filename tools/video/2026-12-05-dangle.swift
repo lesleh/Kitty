@@ -466,7 +466,7 @@ let danglePixelCaptions = PixelCaptions(
         (DangleCue.grudge, true),
     ]
         + (DangleCue.hookSwings + DangleCue.oldSwings + DangleCue.dropSwings).map { ($0, false) },
-    impacts: [DangleCue.drop])
+    impacts: [DangleCue.drop], style: .box)
 
 #endif
 

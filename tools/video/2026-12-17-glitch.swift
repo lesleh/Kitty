@@ -717,7 +717,7 @@ let glitchHits: [(at: Double, big: Bool)] = [
     (at: GlitchCue.snap, big: true),
 ]
 
-let glitchPixelCaptions = PixelCaptions(glitchCaptionLines, hits: glitchHits)
+let glitchPixelCaptions = PixelCaptions(glitchCaptionLines, hits: glitchHits, style: .box)
 
 #endif
 

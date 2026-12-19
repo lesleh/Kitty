@@ -599,7 +599,7 @@ let typingPixelLines: [(Double, String)] = [
 
 let typingPixelCaptions = PixelCaptions(
     typingPixelLines, hits: [(TypingCue.drop, true)] + TypingCue.play.map { ($0, false) },
-    impacts: [TypingCue.drop])
+    impacts: [TypingCue.drop], style: .box)
 
 #endif
 
