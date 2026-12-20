@@ -518,7 +518,7 @@ let lonelyPixelLines: [(Double, String)] = [
 
 let lonelyPixelCaptions = PixelCaptions(
     lonelyPixelLines, hits: [(LonelyCue.drop, true)] + LonelyCue.play.map { ($0, false) },
-    impacts: [LonelyCue.drop])
+    impacts: [LonelyCue.drop], style: .box)
 
 #endif
 

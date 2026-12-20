@@ -1008,7 +1008,7 @@ let madeCaptions: [(Double, String)] = [
 let madePixelCaptions = PixelCaptions(
     madeCaptions,
     hits: [(MadeCue.slam, true), (MadeCue.paw, false), (MadeCue.stack, true), (MadeCue.bigSlam, true)]
-        + MadeCue.pastes.map { ($0, false) } + [(MadeCue.lastPaw, false)])
+        + MadeCue.pastes.map { ($0, false) } + [(MadeCue.lastPaw, false)], style: .box)
 
 #endif
 

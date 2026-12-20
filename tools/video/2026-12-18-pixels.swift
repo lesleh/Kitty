@@ -430,7 +430,7 @@ let pixelsPixelCaptions = PixelCaptions(
         "green": CGColor(srgbRed: 0.12, green: 0.6, blue: 0.23, alpha: 1),
         "blue": CGColor(srgbRed: 0.17, green: 0.36, blue: 0.9, alpha: 1),
         "\u{2665}": CGColor(srgbRed: 0.94, green: 0.29, blue: 0.4, alpha: 1),
-    ])
+    ], style: .box)
 
 #endif
 

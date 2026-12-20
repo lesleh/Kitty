@@ -339,7 +339,7 @@ let bandCaptionLines: [(Double, String)] = [
 let bandPixelCaptions = PixelCaptions(
     bandCaptionLines,
     hits: BandCue.landings.filter { $0 != BandCue.drop }.map { ($0, false) } + [(BandCue.drop, true)],
-    impacts: [BandCue.drop])
+    impacts: [BandCue.drop], style: .box)
 
 #endif
 

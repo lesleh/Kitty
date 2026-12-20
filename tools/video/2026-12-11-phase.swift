@@ -269,7 +269,7 @@ let phaseCaptionLines: [(Double, String)] = [
 /// The crashes jolt the captions. The kick pulse is for the 120 bpm theme, so it is off.
 let phasePixelCaptions = PixelCaptions(
     phaseCaptionLines, hits: PhaseCue.crashes.map { ($0, $0 == PhaseCue.drop) }, impacts: [PhaseCue.drop],
-    pulseFrom: RockScore.length + 1)
+    pulseFrom: RockScore.length + 1, style: .box)
 
 #endif
 

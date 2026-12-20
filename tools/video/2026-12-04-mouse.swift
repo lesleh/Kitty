@@ -6,6 +6,7 @@
 // -D PICTURE and the sound with -D SOUND. 2026-12-04-mouse.sh builds them.
 
 import Foundation
+
 #if PICTURE
 import CoreGraphics
 #endif
@@ -387,7 +388,7 @@ let mouseCaptions: [(Double, String)] = [
 let mousePixelCaptions = PixelCaptions(
     mouseCaptions,
     hits: (MouseCue.landings + [MouseCue.miss]).map { ($0, true) } + MouseCue.swats.map { ($0, false) },
-    impacts: [MouseCue.slowMotion], pulseFrom: MouseCue.resume)
+    impacts: [MouseCue.slowMotion], pulseFrom: MouseCue.resume, style: .box)
 
 #endif
 

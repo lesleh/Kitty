@@ -323,6 +323,6 @@ let christmasPixelCaptions = PixelCaptions(
     christmasCaptionLines,
     hits: christmasSwats.map { ($0.at, $0.at == ChristmasCue.full) },
     impacts: [ChristmasCue.full],
-    pulseFrom: ChristmasCue.full)
+    pulseFrom: ChristmasCue.full, style: .box)
 
 #endif

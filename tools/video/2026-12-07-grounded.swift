@@ -455,7 +455,7 @@ let groundedPixelCaptions = PixelCaptions(
         (GroundedCue.firstLanding, true), (GroundedCue.old, true), (GroundedCue.atTheEnd, false),
         (GroundedCue.landing, true), (GroundedCue.quit, false), (GroundedCue.drop, true), (GroundedCue.grudge, true),
     ],
-    impacts: [GroundedCue.drop])
+    impacts: [GroundedCue.drop], style: .box)
 
 #endif
 

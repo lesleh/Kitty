@@ -1037,7 +1037,8 @@ func catmanTackleShot(_ t: Double) -> NightShot {
 }
 
 let catmanPlotTwistLabel = PixelCaptions(
-    [(CatmanCue.plotTwist, "*PLOT TWIST!*"), (CatmanCue.fight - 0.15, "")], hits: [], impacts: [CatmanCue.plotTwist])
+    [(CatmanCue.plotTwist, "*PLOT TWIST!*"), (CatmanCue.fight - 0.15, "")], hits: [], impacts: [CatmanCue.plotTwist],
+    style: .box)
 
 /// The pixel label, slammed in across the edge of the top bar.
 func catmanPlotTwist(_ t: Double, ctx: CGContext) {

@@ -433,7 +433,7 @@ let replayPixelCaptions = PixelCaptions(
         (ReplayCue.angleTwo, false), (ReplayCue.contact, true),
     ]
         + (ReplayCue.hookHits.dropFirst() + ReplayCue.payoffHits).map { ($0, false) },
-    impacts: [ReplayCue.contact])
+    impacts: [ReplayCue.contact], style: .box)
 
 #endif
 

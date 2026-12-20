@@ -470,7 +470,8 @@ let dateHits: [(at: Double, big: Bool)] =
 /// The match and the catfish land with an impact. The music is silent from the drop until "oh well", so the kick
 /// pulse waits for it.
 let datePixelCaptions = PixelCaptions(
-    dateCaptionLines, hits: dateHits, impacts: [DateCue.swipes[2], DateCue.fish], pulseFrom: DateCue.ohWell)
+    dateCaptionLines, hits: dateHits, impacts: [DateCue.swipes[2], DateCue.fish], pulseFrom: DateCue.ohWell, style: .box
+)
 
 #endif
 

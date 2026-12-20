@@ -49,47 +49,84 @@ func steppedTriangle(_ phase: Double) -> Double {
 // MARK: - Drums
 
 /// The synth drum sounds. The kick, clap and hat are the theme's since the soft change of 19 December 2026.
+/// Low-pass filters in a row. Each stage makes the cut above `cutoff` 6 dB an octave steeper.
+struct LowPassChain {
+    var stages: [LowPass]
+
+    init(_ count: Int) { stages = Array(repeating: LowPass(), count: count) }
+
+    mutating func callAsFunction(_ x: Double, cutoff: Double) -> Double {
+        var y = x
+        for i in stages.indices { y = stages[i](y, cutoff: cutoff) }
+        return y
+    }
+}
+
 enum SynthDrum {
     static func kick(_ at: Double, _ gain: Double, _ track: Track) {
         let sound = glide(from: 160, to: 45, over: 0.08) >>> { $0 * exp(-$1 * 16) }
         track.add(at: at, length: 0.2, gain: 0.55 * gain, sound)
     }
 
-    static func clap(_ at: Double, _ gain: Double, _ track: Track) {
+    static func clap(_ at: Double, _ gain: Double, _ track: Track) { clap(at, gain, track, cutoff: 4500, stages: 1) }
+
+    static func clap(_ at: Double, _ gain: Double, _ track: Track, cutoff: Double, stages: Int) {
         var noise = Noise(state: Seed.clap)
         var previous = 0.0
-        var filter = LowPass()
+        var filter = LowPassChain(stages)
         track.add(at: at, length: 0.18, gain: 0.2 * gain) { u in
             let n = noise.next()
             defer { previous = n }
-            return filter(n - previous, cutoff: 4500) * 1.6 * exp(-u * 22)
+            return filter(n - previous, cutoff: cutoff) * 1.6 * exp(-u * 22)
         }
     }
 
-    static func hat(_ at: Double, _ gain: Double, _ track: Track) {
+    static func hat(_ at: Double, _ gain: Double, _ track: Track) { hat(at, gain, track, cutoff: 9000, stages: 1) }
+
+    static func hat(_ at: Double, _ gain: Double, _ track: Track, cutoff: Double, stages: Int) {
         var noise = Noise(state: Seed.hat)
         var previous = 0.0
-        var filter = LowPass()
+        var filter = LowPassChain(stages)
         track.add(at: at, length: 0.05, gain: 0.04 * gain) { u in
             let n = noise.next()
             defer { previous = n }
-            return filter(n - previous, cutoff: 9000) * exp(-u * 90)
+            return filter(n - previous, cutoff: cutoff) * exp(-u * 90)
         }
     }
 
     static func openHat(_ at: Double, _ gain: Double, _ track: Track) {
+        openHat(at, gain, track, cutoff: 8000, decay: 12, stages: 1)
+    }
+
+    static func openHat(_ at: Double, _ gain: Double, _ track: Track, cutoff: Double, decay: Double, stages: Int) {
         var noise = Noise(state: Seed.hat)
         var previous = 0.0
-        var filter = LowPass()
+        var filter = LowPassChain(stages)
         track.add(at: at, length: 0.3, gain: 0.035 * gain) { u in
             let n = noise.next()
             defer { previous = n }
-            return filter(n - previous, cutoff: 8000) * min(1, u * 400) * exp(-u * 12)
+            return filter(n - previous, cutoff: cutoff) * min(1, u * 400) * exp(-u * decay)
         }
     }
 }
 
 typealias DrumSound = (Double, Double, Track) -> Void
+
+/// How bright the clap and hats are: each one's low-pass cutoff, how many filter stages cut above it, how fast the
+/// open hat dies away, and the hats' level. Their noise rises 6 dB an octave, so one stage only stops it rising.
+struct DrumTone {
+    var stages: Int
+    var clap: Double
+    var hat: Double
+    var openHat: Double
+    var openHatDecay: Double
+    var hats: Double
+
+    /// The disco drums as first chosen, which the user found a little harsh.
+    static let bright = DrumTone(stages: 1, clap: 4500, hat: 9000, openHat: 8000, openHatDecay: 12, hats: 1)
+    static let soft = DrumTone(stages: 2, clap: 3500, hat: 7000, openHat: 6000, openHatDecay: 16, hats: 0.9)
+    static let softer = DrumTone(stages: 3, clap: 2500, hat: 5000, openHat: 4000, openHatDecay: 20, hats: 0.8)
+}
 
 /// A drum pattern: a string of slots for each drum, 16 to a bar. "x" is a hit and "o" a softer one. A string
 /// longer than one bar repeats every few bars, such as a 4-bar phrase with a fill at its end.
@@ -121,13 +158,19 @@ enum Grooves {
         (SynthDrum.clap, "....x.......x...", 1),
         (SynthDrum.hat, "..x...x...x...x.", 1),
     ])
-    /// Four on the floor with an open hat on every off-beat, as in disco.
-    static let disco = Groove(lines: [
-        (SynthDrum.kick, "x...x...x...x...", 1),
-        (SynthDrum.clap, "....x.......x...", 1),
-        (SynthDrum.openHat, "..x...x...x...x.", 0.9),
-        (SynthDrum.hat, "o...o...o...o...", 1),
-    ])
+    /// Four on the floor with an open hat on every off-beat, as in disco, or a closed hat with `closedHats`.
+    static func disco(_ tone: DrumTone, closedHats: Bool = false) -> Groove {
+        let openHat: DrumSound = {
+            SynthDrum.openHat($0, $1, $2, cutoff: tone.openHat, decay: tone.openHatDecay, stages: tone.stages)
+        }
+        let hat: DrumSound = { SynthDrum.hat($0, $1, $2, cutoff: tone.hat, stages: tone.stages) }
+        return Groove(lines: [
+            (SynthDrum.kick, "x...x...x...x...", 1),
+            ({ SynthDrum.clap($0, $1, $2, cutoff: tone.clap, stages: tone.stages) }, "....x.......x...", 1),
+            (closedHats ? hat : openHat, "..x...x...x...x.", (closedHats ? 1.6 : 0.9) * tone.hats),
+            (hat, "o...o...o...o...", tone.hats),
+        ])
+    }
     /// The clap only on beat 3, so the beat feels half as fast while the tune keeps its pace.
     static let halfTime = Groove(lines: [
         (SynthDrum.kick, "x.........x.....", 1),
@@ -280,6 +323,102 @@ func tune(
     return track
 }
 
+// MARK: - The tune's ornaments
+
+/// One note of the tune with its ornaments, as the theme plays it and the mixer's spiced options change it.
+struct SpiceNote {
+    var note: Int
+    /// Bends up into pitch from a semitone below.
+    var bend = false
+    /// Drops away in pitch at its end.
+    var fall = false
+    /// Semitones below the note to cycle through 60 times a second, the chip way to play a chord on one voice.
+    var chord: [Int] = []
+    var gain = 1.0
+}
+
+/// A bar of the tune on a grid of 32nd notes, 32 to a bar.
+typealias TuneBar = [Int: SpiceNote]
+
+/// The tune as the score writes it, one bar per bar of the form.
+func plainTune() -> [TuneBar] {
+    Score.form.map { chord in
+        var bar: TuneBar = [:]
+        for (step, note) in Score.melody[chord].enumerated() {
+            if let note { bar[step * 4] = SpiceNote(note: note) }
+        }
+        return bar
+    }
+}
+
+/// The theme's chord under bar `b`.
+func chordUnder(_ b: Int) -> [Int] { Score.chords[Score.form[b]] }
+
+/// The next note of F major, the theme's key, up (1) or down (-1) from `note`.
+func scaleStep(_ note: Int, _ direction: Int) -> Int {
+    let key: Set<Int> = [0, 2, 4, 5, 7, 9, 10]
+    var n = note + direction
+    while !key.contains((n % 12 + 12) % 12) { n += direction }
+    return n
+}
+
+/// A quick note a step below each bar's first note and each beat 3 note, just before it.
+func graceNotes(_ tune: [TuneBar], bars: Range<Int> = 0..<10) -> [TuneBar] {
+    var out = tune
+    for b in bars {
+        if b < 9, let next = tune[b + 1][0], !out[b].keys.contains(where: { $0 >= 28 }) {
+            out[b][30] = SpiceNote(note: scaleStep(next.note, -1))
+        }
+        if let third = tune[b][16], !out[b].keys.contains(where: { $0 > 12 && $0 < 16 }) {
+            out[b][14] = SpiceNote(note: scaleStep(third.note, -1))
+        }
+    }
+    return out
+}
+
+/// The turnaround climbs in 16ths, up to C and back, then B into the C that opens bar 1.
+func turnaroundRun(_ tune: [TuneBar]) -> [TuneBar] {
+    var out = tune
+    let run = [67, 69, 70, 72, 70, 69, 70, 71]
+    out[9] = [0: SpiceNote(note: 67), 8: SpiceNote(note: 64)]
+    for (i, note) in run.enumerated() { out[9][16 + i * 2] = SpiceNote(note: note) }
+    return out
+}
+
+/// Plays `tune` in the theme's NES triangle, each bar `octaves` up (1 is the theme's own octave). With `swing`, the
+/// second 8th of each beat comes late, at two thirds of the beat.
+func spicedTune(
+    _ tune: [TuneBar], octaves: [Int] = Array(repeating: 1, count: 10), swing: Bool = false, gain: Double = 1
+) -> Track {
+    let track = Track(seconds: duration)
+    let slot = 2.0 / 32
+    var notes: [(at: Double, f: Double, n: SpiceNote)] = []
+    for (b, bar) in tune.enumerated() {
+        for (s, n) in bar.sorted(by: { $0.key < $1.key }) {
+            let p = Double(s % 8)
+            let inBeat = !swing ? p : p < 4 ? p * 4 / 3 : 16.0 / 3 + (p - 4) * 2 / 3
+            notes.append((Double(b) * 2 + (Double(s - s % 8) + inBeat) * slot, midi(n.note + 12 * octaves[b]), n))
+        }
+    }
+    for (i, note) in notes.enumerated() where !themeBreakdown.contains(note.at) {
+        let next = i + 1 < notes.count ? notes[i + 1].at : duration + notes[0].at
+        // The theme's longest gap is 1.25 s, into the drop, so no note is held past that.
+        let length = min(next - note.at, 1.25)
+        let n = note.n
+        var phase = 0.0
+        track.add(at: note.at, length: length * 0.9 + 0.06, gain: 0.16 * gain * n.gain) { u in
+            let bend = n.bend ? pow(2, -1.0 / 12 * max(0, 1 - u / 0.06)) : 1
+            let fallen = max(0, (u - length * 0.4) / (length * 0.5))
+            let fall = n.fall ? pow(2, -12 * fallen * fallen / 12) : 1
+            let step = Int(u * 60) % (n.chord.count + 1)
+            let chord = step == 0 ? 1 : pow(2, -Double(n.chord[step - 1]) / 12)
+            phase += note.f * bend * fall * chord * delayedVibrato(u, depth: 0.005) / sampleRate
+            return steppedTriangle(phase) * min(1, u / 0.003) * release(u, length * 0.9, 0.01)
+        }
+    }
+    return track
+}
+
 enum Tunes {
     /// The NES triangle channel: no volume control, so each note plays at full level and stops.
     static func nesTriangle(gain: Double = 1) -> Track {
@@ -295,8 +434,11 @@ enum Tunes {
 
 /// The theme's current parts, at the levels they were matched to in the mixer.
 enum Theme {
-    static func drums() -> Track { drumTrack(Grooves.disco) }
+    static func drums() -> Track { drumTrack(Grooves.disco(.soft)) }
     static func bass() -> Track { bassline(Basslines.syncopated, gain: 1.06) }
     static func chords() -> Track { Arpeggios.gallop(gain: 1.15) }
-    static func melody() -> Track { Tunes.nesTriangle(gain: 0.73) }
+    /// The tune's level, matched in the mixer.
+    static let melodyLevel = 0.73
+    /// The tune with grace notes and the turnaround run, on the NES triangle.
+    static func melody() -> Track { spicedTune(turnaroundRun(graceNotes(plainTune())), gain: melodyLevel) }
 }
