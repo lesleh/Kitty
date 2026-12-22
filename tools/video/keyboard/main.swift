@@ -295,6 +295,9 @@ case "render":
         index += 1
     }
     say("Drew \(index) frames")
+    // What the soundtrack plays, and when, for the sound step.
+    let cues = style.act?.cues(seconds: Double(index) / fps) ?? String(format: "length %.3f\n", Double(index) / fps)
+    try! cues.write(toFile: dir + "/cues.txt", atomically: true, encoding: .utf8)
 
 default:
     fail("Unknown step \(arguments[1])")

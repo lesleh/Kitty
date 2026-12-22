@@ -1,5 +1,5 @@
 // Timed sequences from the app, such as the reaction to a pat or a pounce, played on the keys. Each repeats for as
-// long as the video runs.
+// long as the video runs. Their moments sit on the theme's beat, every 0.5 seconds, as the videos' cues do.
 
 import Foundation
 
@@ -31,9 +31,9 @@ enum Act: String {
     /// Seconds before the act plays again.
     var length: Double {
         switch self {
-        case .pat: 3.2
-        case .jump: 2.8
-        case .pounce: 3.8
+        case .pat: 3.0
+        case .jump: 3.0
+        case .pounce: 4.0
         }
     }
 
@@ -42,14 +42,43 @@ enum Act: String {
         switch self {
         case .pat: return Act.pat(t)
         case .jump: return Act.jump(t)
-        case .pounce: return t < 1.9 ? Act.pounce(t, flipped: false) : Act.pounce(t - 1.9, flipped: true)
+        case .pounce: return t < 2 ? Act.pounce(t, flipped: false) : Act.pounce(t - 2, flipped: true)
         }
+    }
+
+    /// The sounds one play of the act makes, as a name and its times: "pat" and the pat, or "pounce" and when the
+    /// wiggle starts, the cat leaves the keys and he lands, for `Effects.pounce`.
+    var sounds: [(String, [Double])] {
+        let leap = [Act.crouchAt, Act.leapAt, Act.leapAt + Act.air]
+        switch self {
+        case .pat: return Act.pats.map { ("pat", [$0]) }
+        case .jump: return [("pounce", leap)]
+        case .pounce: return [("pounce", leap), ("pounce", leap.map { $0 + 2 })]
+        }
+    }
+
+    /// Every sound in a video `seconds` long, one line each, such as "pounce 0.28 1 1.5", after a "length" line.
+    func cues(seconds: Double) -> String {
+        var lines = [String(format: "length %.3f", seconds)]
+        for start in stride(from: 0, to: seconds, by: length) {
+            for (name, times) in sounds where start + times[0] < seconds {
+                lines.append(([name] + times.map { String(format: "%.3f", start + $0) }).joined(separator: " "))
+            }
+        }
+        return lines.joined(separator: "\n") + "\n"
     }
 
     // MARK: - Timings
 
-    /// The app's crouch: 6 frames of 0.12 seconds, shifting from side to side.
+    /// The app's crouch: 6 frames of 0.12 seconds, shifting from side to side. It ends on the second beat.
     static let wiggle = 0.72
+    static let crouchAt = 0.28
+    static let leapAt = crouchAt + wiggle
+    /// Time in the air, so the landing falls on the third beat.
+    static let air = 0.5
+    /// When the pats come, and how long the happy face lasts after the last, as the app's `happyFor` does.
+    static let pats = [0.5, 1.0]
+    static let happyFor = 1.5
 
     static func crouch(_ t: Double) -> String { "crouch-\(Int(t / 0.12) % 2)" }
 
@@ -64,18 +93,16 @@ enum Act: String {
     }
 
     static func pat(_ t: Double) -> Beat {
-        let pats = [0.5, 1.2]
-        guard let last = pats.last(where: { $0 <= t }), t < last + 1.5 else { return Beat() }
+        guard let last = pats.last(where: { $0 <= t }), t < last + happyFor else { return Beat() }
         return Beat(eyes: "happy", mouth: "open", lift: hop(t - last), heart: true)
     }
 
     static func jump(_ t: Double) -> Beat {
-        let air = 0.6
         let height = 14.0
-        let up = 0.5 + wiggle
+        let up = leapAt
         switch t {
-        case ..<0.5: return Beat()
-        case ..<up: return Beat(frame: crouch(t - 0.5))
+        case ..<crouchAt: return Beat()
+        case ..<up: return Beat(frame: crouch(t - crouchAt))
         case ..<(up + air):
             let p = (t - up) / air
             // Stretched out going up, legs down coming down.
@@ -87,15 +114,14 @@ enum Act: String {
 
     /// A pounce 2.5 keys to the right, or back to the left when flipped, then a sit.
     static func pounce(_ t: Double, flipped: Bool) -> Beat {
-        let air = 0.45
         let height = 10.0
         let distance = 2.5
-        let up = 0.5 + wiggle
+        let up = leapAt
         let from = flipped ? distance : 0
         let to = flipped ? 0 : distance
         switch t {
-        case ..<0.5: return Beat(shift: from, flipped: flipped)
-        case ..<up: return Beat(frame: crouch(t - 0.5), shift: from, flipped: flipped)
+        case ..<crouchAt: return Beat(shift: from, flipped: flipped)
+        case ..<up: return Beat(frame: crouch(t - crouchAt), shift: from, flipped: flipped)
         case ..<(up + air):
             let p = (t - up) / air
             return Beat(frame: "leap-0", lift: sin(.pi * p) * height, shift: from + (to - from) * p, flipped: flipped)

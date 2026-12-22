@@ -24,12 +24,14 @@
 #   --smooth 1          frames of smoothing on the tracked camera, for a video
 #   --sprite-fps 3      frames a second for an animation
 #   --motion-blur 1     how much of the camera's blur, measured from the key labels' edges, the cat gets: 0 for none
+#   --audio score       for a video: score plays the theme with the act's sound effects, and also writes a
+#                       -no-music copy with only the effects. phone keeps the clip's own sound. none is silent.
 #
 # Needs ffmpeg for video. The first frame's key labels must be readable: lit, in focus and not covered.
 set -euo pipefail
 
 if [[ $# -lt 1 || $1 == -h || $1 == --help ]]; then
-  sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 
@@ -75,19 +77,48 @@ done
 cp "$work/check.png" "${out%.*}-check.png"
 ffmpeg -v error -i "$input" -f rawvideo -pix_fmt gray - | "$keyboard" track "$work"
 
-# Everything but --keys goes to render.
+# Everything but --keys and --audio goes to render.
 render_options=()
+audio=score
 while [[ $# -gt 0 ]]; do
-  if [[ $1 == --keys ]]; then
-    shift 2
-    continue
-  fi
-  render_options+=("$1" "$2")
+  case $1 in
+    --keys) ;;
+    --audio) audio=$2 ;;
+    *) render_options+=("$1" "$2") ;;
+  esac
   shift 2
 done
+case $audio in
+  score | phone | none) ;;
+  *)
+    echo "--audio is score, phone or none" >&2
+    exit 2
+    ;;
+esac
 rate=$(python3 -c 'import sys; n, d = sys.argv[1].split("/"); print(float(n) / float(d))' "$fps")
 ffmpeg -v error -i "$input" -f rawvideo -pix_fmt rgb24 - |
   "$keyboard" render "$root" "$work" --fps "$rate" ${render_options[@]+"${render_options[@]}"} |
-  ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s "$size" -r "$fps" -i - -i "$input" -map 0:v -map '1:a:0?' \
-    -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a copy -shortest -movflags +faststart "$out"
+  ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s "$size" -r "$fps" -i - \
+    -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "$work/picture.mp4"
+
+# Puts a sound file, or the clip's own sound, under the picture.
+mux() {
+  local sound=$1 file=$2
+  ffmpeg -v error -y -i "$work/picture.mp4" -i "$sound" -map 0:v -map '1:a:0?' -c:v copy -c:a aac -b:a 192k \
+    -shortest -movflags +faststart "$file"
+}
+case $audio in
+  none) cp "$work/picture.mp4" "$out" ;;
+  phone) mux "$input" "$out" ;;
+  score)
+    # The videos' own sound step, with the cues the render wrote.
+    # shellcheck source=tools/video/lib.sh
+    source "$root/tools/video/lib.sh"
+    export KEYBOARD_CUES=$work/cues.txt
+    make_sound keyboard "$work/sound"
+    mux "$work/sound/mix-keyboard-norm.wav" "$out"
+    mux "$work/sound/sfx-keyboard-norm.wav" "${out%.*}-no-music.mp4"
+    echo "${out%.*}-no-music.mp4"
+    ;;
+esac
 echo "$out"
