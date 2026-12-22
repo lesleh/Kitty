@@ -114,3 +114,37 @@ struct Tracker {
         return h
     }
 }
+
+/// How blurred each frame of a video is, so the cat can be blurred as much as the camera blurred the keys.
+struct Sharpness {
+    var measured: [Double?] = []
+
+    /// The middle of the keyboard, as the frame shows it, at most 400 by 300 pixels.
+    static func patch(_ frame: Picture, _ h: Matrix) -> Picture? {
+        let corners = [(3.0, 0.4), (12.0, 0.4), (12.0, 4.0), (3.0, 4.0)].map { apply(h, $0) }
+        let x0 = max(0, Int(corners.map(\.0).min()!))
+        let x1 = min(frame.width - 1, Int(corners.map(\.0).max()!))
+        let y0 = max(0, Int(corners.map(\.1).min()!))
+        let y1 = min(frame.height - 1, Int(corners.map(\.1).max()!))
+        guard x1 - x0 > 40, y1 - y0 > 40 else { return nil }
+        let w = min(400, x1 - x0)
+        let ht = min(300, y1 - y0)
+        return frame.cropped((x0 + x1 - w) / 2, (y0 + y1 - ht) / 2, w, ht)
+    }
+
+    /// The camera's blur in a frame, less the little the cat's own drawing already has.
+    static func blur(_ frame: Picture, _ h: Matrix) -> Double? {
+        guard let sigma = patch(frame, h)?.edgeBlur else { return nil }
+        return max(0, sigma * sigma - 0.35 * 0.35).squareRoot()
+    }
+
+    mutating func add(_ frame: Picture, _ h: Matrix) { measured.append(Sharpness.blur(frame, h)) }
+
+    /// Each frame's blur, the median of 5 frames round it, so one bad measurement does not flicker the cat.
+    var blurs: [Double] {
+        measured.indices.map { i in
+            let near = measured[max(0, i - 2)...min(measured.count - 1, i + 2)].compactMap { $0 }.sorted()
+            return near.isEmpty ? 0 : near[near.count / 2]
+        }
+    }
+}

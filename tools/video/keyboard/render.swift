@@ -236,7 +236,8 @@ func prepare(_ sprite: Picture, _ light: Light) -> Prepared {
 }
 
 /// Draws the cat into `frame`.
-func draw(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Look, seed: Int) {
+/// Draws the cat into `frame`, blurred by `blur` pixels to match the camera.
+func draw(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Look, seed: Int, blur: Double = 0) {
     let size = prepared.sprite.width / upscale
     let card = Card(
         pose: pose, at: look.at, height: look.size, spriteSize: size, footRow: Double(prepared.foot),
@@ -294,12 +295,15 @@ func draw(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Loo
         }
     }
 
-    // The cat, sampled 9 times a pixel so its edges are as soft as the photo's.
+    // The cat, sampled 9 times a pixel so its edges are as soft as the photo's, on a layer of its own so it can
+    // be blurred like the camera blurred the keys.
     let map = card.spriteToFrame
     let corners = [(0.0, 0.0), (n, 0), (n, n), (0, n)].map { apply(map, $0) }
-    guard let (x0, y0, x1, y1) = bounds(corners, frame, margin: 2) else { return }
+    guard let (x0, y0, x1, y1) = bounds(corners, frame, margin: 2 + ceil(blur * 3)) else { return }
     let back = inverse(map)
     let offsets: [Double] = [-0.33, 0, 0.33]
+    // Premultiplied colour and coverage.
+    var layer = Picture(width: x1 - x0 + 1, height: y1 - y0 + 1, channels: 4)
     for y in y0...y1 {
         for x in x0...x1 {
             var sum = SIMD4<Float>(repeating: 0)
@@ -312,14 +316,23 @@ func draw(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Loo
                     sum += SIMD4(c.x * c.w, c.y * c.w, c.z * c.w, c.w)
                 }
             }
-            let a = sum[3] / 9
+            guard sum.w > 0 else { continue }
+            let noise = grain(x, y, seed) * 0.022 * sum.w
+            let i = layer.index(x - x0, y - y0)
+            layer.data[i] = (sum.x + noise) / 9
+            layer.data[i + 1] = (sum.y + noise) / 9
+            layer.data[i + 2] = (sum.z + noise) / 9
+            layer.data[i + 3] = sum.w / 9
+        }
+    }
+    layer = layer.smoothed(blur)
+    for y in y0...y1 {
+        for x in x0...x1 {
+            let l = layer.index(x - x0, y - y0)
+            let a = layer.data[l + 3]
             guard a > 0.002 else { continue }
             let i = frame.index(x, y)
-            let noise = grain(x, y, seed) * 0.022
-            for k in 0..<3 {
-                let colour = sum[k] / max(sum[3], 1e-6) + noise
-                frame.data[i + k] = colour * a + frame.data[i + k] * (1 - a)
-            }
+            for k in 0..<3 { frame.data[i + k] = layer.data[l + k] + frame.data[i + k] * (1 - a) }
         }
     }
 }

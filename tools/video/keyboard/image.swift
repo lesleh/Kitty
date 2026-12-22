@@ -171,6 +171,87 @@ struct Picture {
         return blurred(r).blurred(r).blurred(r)
     }
 
+    /// A true Gaussian blur, for the small blurs where box blurs are too coarse.
+    func smoothed(_ sigma: Double) -> Picture {
+        guard sigma > 0.05 else { return self }
+        let r = Int(ceil(sigma * 3))
+        let kernel = (-r...r).map { Float(exp(-Double($0 * $0) / (2 * sigma * sigma))) }
+        let total = kernel.reduce(0, +)
+        let weights = kernel.map { $0 / total }
+        let c = channels
+        var across = self
+        for y in 0..<height {
+            for x in 0..<width {
+                for k in 0..<c {
+                    var sum: Float = 0
+                    for (i, w) in weights.enumerated() {
+                        sum += w * data[index(min(width - 1, max(0, x + i - r)), y) + k]
+                    }
+                    across.data[index(x, y) + k] = sum
+                }
+            }
+        }
+        var out = across
+        for y in 0..<height {
+            for x in 0..<width {
+                for k in 0..<c {
+                    var sum: Float = 0
+                    for (i, w) in weights.enumerated() {
+                        sum += w * across.data[index(x, min(height - 1, max(0, y + i - r))) + k]
+                    }
+                    out.data[index(x, y) + k] = sum
+                }
+            }
+        }
+        return out
+    }
+
+    func cropped(_ x0: Int, _ y0: Int, _ w: Int, _ h: Int) -> Picture {
+        var out = Picture(width: w, height: h, channels: channels)
+        for y in 0..<h {
+            for x in 0..<w {
+                for k in 0..<channels { out.data[out.index(x, y) + k] = data[index(x0 + x, y0 + y) + k] }
+            }
+        }
+        return out
+    }
+
+    /// How blurred a grey picture is, as a Gaussian's sigma in pixels: from the width of its strongest edges, such
+    /// as the printed edges of key labels, which are sharp on the keys themselves. The median over many edges, from
+    /// where each rises past 10% to where it passes 90%, which is 2.56 sigma for a blurred step.
+    var edgeBlur: Double? {
+        var edges: [(x: Int, y: Int, gx: Double, gy: Double, m: Double)] = []
+        for y in 1..<(height - 1) {
+            for x in 1..<(width - 1) {
+                let gx = Double(data[index(x + 1, y)] - data[index(x - 1, y)]) / 2
+                let gy = Double(data[index(x, y + 1)] - data[index(x, y - 1)]) / 2
+                edges.append((x, y, gx, gy, hypot(gx, gy)))
+            }
+        }
+        guard edges.count > 1000 else { return nil }
+        edges.sort { $0.m > $1.m }
+        var widths: [Double] = []
+        for e in edges.prefix(max(50, edges.count / 200)) {
+            let dx = e.gx / e.m
+            let dy = e.gy / e.m
+            func at(_ t: Double) -> Float? { value(Double(e.x) + dx * t, Double(e.y) + dy * t) }
+            let ts = stride(from: -8.0, through: 8, by: 0.25).map { $0 }
+            guard ts.allSatisfy({ at($0) != nil }) else { continue }
+            let low = ts.filter { $0 <= 0 }.map { at($0)! }.min()!
+            let high = ts.filter { $0 >= 0 }.map { at($0)! }.max()!
+            guard high - low > 0.1 else { continue }
+            let l10 = low + 0.1 * (high - low)
+            let l90 = low + 0.9 * (high - low)
+            guard let t10 = ts.filter({ $0 <= 0 }).reversed().first(where: { at($0)! <= l10 }),
+                let t90 = ts.filter({ $0 >= 0 }).first(where: { at($0)! >= l90 })
+            else { continue }
+            widths.append(t90 - t10)
+        }
+        guard widths.count >= 20 else { return nil }
+        widths.sort()
+        return widths[widths.count / 2] / 2.563
+    }
+
     /// 8-bit bytes, RGB or RGBA as stored.
     var bytes: Data {
         Data(data.map { UInt8(max(0, min(255, ($0 * 255).rounded()))) })

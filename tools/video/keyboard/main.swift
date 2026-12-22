@@ -174,12 +174,18 @@ case "photo":
     let style = look(opts)
     let light = Light.read(frame, pose: pose, look: style)
     let sprite = poseFrames(repo: repo, look: style)[0]
-    draw(prepare(sprite, light), into: &frame, pose: pose, look: style, seed: 1)
+    let blur =
+        (Sharpness.blur(frame.gray, calibration.homography) ?? 0)
+        * (opts["motion-blur"].flatMap(Double.init) ?? 1)
+    draw(prepare(sprite, light), into: &frame, pose: pose, look: style, seed: 1, blur: blur)
     frame.save(out)
     let base = (out as NSString).deletingPathExtension
     let check = drawCheck(Picture.load(path, channels: 3)!, calibration, pose: pose, tilt: style.tilt)
     Picture(cgImage: check, channels: 3).save(base + "-check.png")
-    say(String(format: "Kept %d labels. Focal length %.0f pixels.", calibration.kept.count, lens.focal))
+    say(
+        String(
+            format: "Kept %d labels. Focal length %.0f pixels. Camera blur %.2f pixels.", calibration.kept.count,
+            lens.focal, blur))
     say(
         String(
             format: "Light: gain %.2f %.2f %.2f, rim %.2f %.2f %.2f at %.2f", light.gain[0], light.gain[1],
@@ -191,6 +197,7 @@ case "track":
     let saved = load(dir)
     let size = saved.width * saved.height
     var tracker: Tracker?
+    var sharpness = Sharpness()
     var lines: [String] = []
     var count = 0
     while true {
@@ -199,12 +206,20 @@ case "track":
         let frame = Picture(raw: data, width: saved.width, height: saved.height, channels: 1)
         if tracker == nil { tracker = Tracker(first: frame, homography: saved.homography) }
         let h = tracker!.next(frame)
+        sharpness.add(frame, h)
         lines.append(h.map { String(format: "%.12g", $0) }.joined(separator: " "))
         count += 1
         if count % 30 == 0 { say("Tracked \(count) frames") }
     }
     try! (lines.joined(separator: "\n") + "\n").write(toFile: dir + "/track.txt", atomically: true, encoding: .utf8)
+    let blurs = sharpness.blurs
+    try! (blurs.map { String(format: "%.3f", $0) }.joined(separator: "\n") + "\n")
+        .write(toFile: dir + "/blur.txt", atomically: true, encoding: .utf8)
     say("Tracked \(count) frames")
+    say(
+        String(
+            format: "Camera blur: up to %.1f pixels, %.1f on average", blurs.max() ?? 0,
+            blurs.reduce(0, +) / Double(max(1, blurs.count))))
 
 case "render":
     guard arguments.count >= 4 else { fail("Usage: keyboard render <repo> <out-dir> [options] < frames.rgb") }
@@ -223,6 +238,10 @@ case "render":
     track = smoothed(track, sigma: opts["smooth"].flatMap(Double.init) ?? 1)
     let style = look(opts)
     let fps = opts["fps"].flatMap(Double.init) ?? 30
+    // The camera's blur in each frame, times --motion-blur (1 by default, 0 for none).
+    let blurScale = opts["motion-blur"].flatMap(Double.init) ?? 1
+    let blurs = ((try? String(contentsOfFile: dir + "/blur.txt", encoding: .utf8)) ?? "")
+        .split(separator: "\n").compactMap { Double($0) }.map { $0 * blurScale }
     let sprites = poseFrames(repo: repo, look: style)
     var prepared: [Prepared] = []
     let size = saved.width * saved.height * 3
@@ -238,7 +257,8 @@ case "render":
             prepared = sprites.map { prepare($0, light) }
         }
         let which = Int(Double(index) / fps * style.spriteFPS) % prepared.count
-        draw(prepared[which], into: &frame, pose: pose, look: style, seed: index)
+        let blur = index < blurs.count ? blurs[index] : 0
+        draw(prepared[which], into: &frame, pose: pose, look: style, seed: index, blur: blur)
         FileHandle.standardOutput.write(frame.bytes)
         index += 1
     }

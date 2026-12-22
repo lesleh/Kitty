@@ -22,12 +22,13 @@
 #   --keys points.json  key labels and pixels, such as {"G": [535, 1878], ...}, when the labels cannot be read
 #   --smooth 1          frames of smoothing on the tracked camera, for a video
 #   --sprite-fps 3      frames a second for an animation
+#   --motion-blur 1     how much of the camera's blur, measured from the key labels' edges, the cat gets: 0 for none
 #
 # Needs ffmpeg for video. The first frame's key labels must be readable: lit, in focus and not covered.
 set -euo pipefail
 
 if [[ $# -lt 1 || $1 == -h || $1 == --help ]]; then
-  sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 
