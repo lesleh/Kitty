@@ -235,6 +235,8 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music, including the Christmas special's chords |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 | `sheet.sh` | Makes a contact sheet of a finished video, a frame every third of a second, with the areas TikTok's buttons and text cover shaded red, to check nothing important sits under them |
+| `keyboard.sh` | Puts the cat onto the keys of a real MacBook in a photo or phone video. Builds `keyboard/` and moves the frames in and out with ffmpeg |
+| `keyboard/` | Finds the keyboard from its key labels, follows the camera through a video, and draws the cat lit by the room, with a shadow from the screen's light |
 
 The dangle video swings the cat with the app's own physics: its script compiles `Kitty/Engine/Dangle.swift` into the picture.
 
@@ -251,6 +253,15 @@ The play fight video opens on a photo of the real cats, which is not in the repo
 ```bash
 tools/video/2026-12-08-playfight.sh ~/Desktop/kitty-photos/ginger-and-calico.webp
 ```
+
+To put the cat onto the keys of a real MacBook, in a photo or a phone video, run `tools/video/keyboard.sh`. It finds the keyboard by reading its key labels, so the shot can be from any angle, and it follows a moving camera from frame to frame. The cat leans back like the screen, as if he hopped out of it, and takes his light and colours from the room. It writes the result to `build/keyboard`, with a check image that shows the keys it found:
+
+```bash
+tools/video/keyboard.sh ~/Desktop/keyboard.jpg
+tools/video/keyboard.sh ~/Desktop/keyboard.mov --pose sit --at 8.25,2.6
+```
+
+Run it with `--help` for the options: where the cat stands, his size, pose and coat, and the lens when the keys cannot show it. The key labels must be readable in the first frame.
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
 

@@ -1284,6 +1284,15 @@ Phone footage of the real Mac warps to straight-on while it cross-fades into the
 - Status: tied to morph
 - To share: a large job tied to one filmed take; the homography maths is generic
 
+### Cat on a real keyboard
+
+The cat stands on the keys of a real MacBook in a photo or phone video, lit by the room and leaning like the screen, as if he hopped out of it. It finds the keyboard by reading its key labels, so it works from any camera position, and it follows a moving camera frame by frame. No grab: the photos are not in the repo.
+
+- Where: `keyboard.sh` and `keyboard/`: `calibrate.swift` reads the labels, `track.swift` follows the camera, `geometry.swift` holds the camera and the card the cat is drawn on, `render.swift` the light and shadows
+- Used in: no posted video yet
+- Status: shared, a standalone tool; a video's script can run it on its footage and use the output as a background
+- To share: already shared; it draws one cat, so a video with several needs `draw` called once for each
+
 ## Captions and on-screen text
 
 ### Title captions
