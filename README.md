@@ -216,6 +216,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `sound/rock.swift` | The theme played as pop punk at 180 bpm on drums, bass and distorted guitars from free sample libraries in `~/oss`, or the folder in `ROCK_SAMPLES`. It loops in 12 bars, 16 seconds, starting with 2 bars of drums alone. The phase video plays it |
 | `sound/christmas.swift` | The theme's Christmas special: the same tune with held phrase ends and Christmas chords, lightly swung, on glockenspiel, piano, sleigh bells and orchestra. A 20-second loop, which the Christmas video plays |
 | `christmas-music.sh` | Makes the Christmas special on its own, as a WAV and an MP4 over a still of the desktop, in `build/video/christmas` |
+| `canon/canon.py` | Pachelbel's Canon sung by 4 cats, made from 4 recorded meows: a 20-second loop for a video, or a 44-second version with `--full`. `canon/get-cats.sh` downloads stand-in meows, which stay out of the repo. No video uses it yet |
 | `stages/main.py` | Draws the cat part way to a Sphynx, for the Sphynx video's clues. These sprites are only for the video, so they stay out of the app's asset catalog |
 | `stages/install.py` | Draws the ginger cat held up by the scruff, for the install video's carry. Only for the video, like `stages/main.py` |
 | `stages/glowup.py` | Draws the old sleeping pose, kept from before the curled-up pose replaced it, and the new pose part built, for the glowup video. Only for the video, like `stages/main.py` |
