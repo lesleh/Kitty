@@ -13,6 +13,7 @@
 #                       function row towards you (2 is the QWERTY row, 3 the ASDF row). Between G and H by default.
 #   --size 2.6          the cat's height in keys. The app draws it about 1.35 keys tall on screen.
 #   --pose sit-0        a sprite frame, or an animation such as sit, whose frames play in turn
+#   --act pat           a timed scene from the app, for a video: pat (a hop and a heart), jump or pounce
 #   --coat ginger       ginger, calico, black, brown-tabby or sphynx
 #   --eyes auto         open, happy, closed or none. auto draws open eyes on poses drawn without them.
 #   --lift 0            keys above the keyboard, for a hop
@@ -28,7 +29,7 @@
 set -euo pipefail
 
 if [[ $# -lt 1 || $1 == -h || $1 == --help ]]; then
-  sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 

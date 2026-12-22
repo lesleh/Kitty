@@ -23,6 +23,8 @@ struct Look {
     var facing = Facing.screen
     /// Sprite frames a second, for an animation.
     var spriteFPS = 3.0
+    /// A timed sequence from the app, played instead of `pose` in a video.
+    var act: Act?
 }
 
 // MARK: - Sprites
@@ -30,7 +32,23 @@ struct Look {
 /// Poses drawn without eyes, for the app to draw them on.
 let posesWithoutEyes: Set<String> = ["sit", "knead", "fall"]
 
-func catSprite(repo: String, coat: String, frame: String, eyes: String) -> Picture {
+/// Draws `piece` over `sprite` with its top-left at (x, y).
+func stamp(_ piece: Picture, on sprite: inout Picture, x ox: Int, y oy: Int) {
+    for y in 0..<piece.height {
+        for x in 0..<piece.width {
+            let s = piece.index(x, y)
+            let a = piece.data[s + 3]
+            guard a > 0, (0..<sprite.width).contains(ox + x), (0..<sprite.height).contains(oy + y) else { continue }
+            let d = sprite.index(ox + x, oy + y)
+            for c in 0..<3 { sprite.data[d + c] = piece.data[s + c] * a + sprite.data[d + c] * (1 - a) }
+            sprite.data[d + 3] = a + sprite.data[d + 3] * (1 - a)
+        }
+    }
+}
+
+func catSprite(
+    repo: String, coat: String, frame: String, eyes: String, mouth: String? = nil, flipped: Bool = false
+) -> Picture {
     func art(_ name: String) -> Picture? {
         Picture.load("\(repo)/Kitty/Assets.xcassets/Cat/\(name).imageset/\(name).png", channels: 4)
     }
@@ -41,20 +59,21 @@ func catSprite(repo: String, coat: String, frame: String, eyes: String) -> Pictu
         let name = wanted == "open" ? "eyes-open-middle-middle" : "eyes-\(wanted)"
         guard let eye = art("cat-\(coat)-\(name)") ?? art("cat-\(name)") else { fail("No eyes cat-\(name)") }
         // Where the app draws each eye, from the top-left of the frame.
-        for (ex, ey) in [(9, 10), (18, 10)] {
-            for y in 0..<eye.height {
-                for x in 0..<eye.width {
-                    let s = eye.index(x, y)
-                    let a = eye.data[s + 3]
-                    guard a > 0 else { continue }
-                    let d = sprite.index(ex + x, ey + y)
-                    for c in 0..<3 { sprite.data[d + c] = eye.data[s + c] * a + sprite.data[d + c] * (1 - a) }
-                    sprite.data[d + 3] = a + sprite.data[d + 3] * (1 - a)
-                }
-            }
+        for (ex, ey) in [(9, 10), (18, 10)] { stamp(eye, on: &sprite, x: ex, y: ey) }
+    }
+    if let mouth {
+        let name = "mouth-\(mouth)"
+        guard let piece = art("cat-\(coat)-\(name)") ?? art("cat-\(name)") else { fail("No mouth cat-\(name)") }
+        stamp(piece, on: &sprite, x: 13, y: 15)
+    }
+    guard flipped else { return sprite }
+    var out = sprite
+    for y in 0..<sprite.height {
+        for x in 0..<sprite.width {
+            for c in 0..<4 { out.data[out.index(x, y) + c] = sprite.data[sprite.index(sprite.width - 1 - x, y) + c] }
         }
     }
-    return sprite
+    return out
 }
 
 /// The frames of `pose`: every frame of an animation, or just the one named.
@@ -229,71 +248,26 @@ struct Prepared {
     let foot: Int
 }
 
-func prepare(_ sprite: Picture, _ light: Light) -> Prepared {
+/// `foot` overrides the row the sprite stands on, for something that floats, such as the heart.
+func prepare(_ sprite: Picture, _ light: Light, foot: Int? = nil) -> Prepared {
     let big = enlarged(sprite)
     return Prepared(
-        sprite: graded(big, light), shadow: alphaOf(big).gaussian(0.7 * Double(upscale)), foot: footRow(sprite))
+        sprite: graded(big, light), shadow: alphaOf(big).gaussian(0.7 * Double(upscale)),
+        foot: foot ?? footRow(sprite))
 }
 
-/// Draws the cat into `frame`.
-/// Draws the cat into `frame`, blurred by `blur` pixels to match the camera.
-func draw(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Look, seed: Int, blur: Double = 0) {
+/// Draws the cat into `frame`, blurred by `blur` pixels to match the camera. Without `shadows`, only the sprite.
+func draw(
+    _ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Look, seed: Int, blur: Double = 0,
+    shadows: Bool = true
+) {
     let size = prepared.sprite.width / upscale
     let card = Card(
         pose: pose, at: look.at, height: look.size, spriteSize: size, footRow: Double(prepared.foot),
         lift: look.lift, tilt: look.tilt, facing: look.facing)
-    let s = look.size / 2.6
     let n = Double(size)
 
-    // Where the labels light themselves, shadows leave them be.
-    func keep(_ x: Int, _ y: Int) -> Float { Float(1 - smoothstep(0.40, 0.65, Double(frame.luma(x, y)))) }
-    func darken(_ x: Int, _ y: Int, _ amount: Float) {
-        let a = amount * keep(x, y)
-        guard a > 0 else { return }
-        let i = frame.index(x, y)
-        for c in 0..<3 { frame.data[i + c] *= 1 - a }
-    }
-
-    // The shadow the screen's light throws forward onto the keys.
-    let shadowMap = card.shadowToFrame(forward: 0.55, sideways: 0.12)
-    let shadowCorners = [(0.0, 0.0), (n, 0), (n, n), (0, n)].map { apply(shadowMap, $0) }
-    if let (x0, y0, x1, y1) = bounds(shadowCorners, frame, margin: 20) {
-        let back = inverse(shadowMap)
-        let opacity: Float = look.lift > 0 ? 0.4 : 0.45
-        for y in y0...y1 {
-            for x in x0...x1 {
-                let p = apply(back, (Double(x) + 0.5, Double(y) + 0.5))
-                guard let a = prepared.shadow.value(p.0 * Double(upscale), p.1 * Double(upscale)) else { continue }
-                darken(x, y, a * opacity)
-            }
-        }
-    }
-
-    // Soft darkness under the body, and a tight line where the feet meet the keys.
-    let toKeys = inverse(pose.keysToFrame)
-    let under = pose.keys(card.point(n / 2, Double(prepared.foot) - 6))
-    let feet = pose.keys(card.point(n / 2, Double(prepared.foot)))
-    let ground = feet.z < 0.05
-    let reach = [(-1.4, -0.6), (1.4, -0.6), (1.4, 0.8), (-1.4, 0.8)].map {
-        pose.project(under.u + $0.0 * s * (1 + look.lift), under.v + $0.1 * s * (1 + look.lift))
-    }
-    if let (x0, y0, x1, y1) = bounds(reach, frame, margin: 4) {
-        let spread = 1 + look.lift
-        for y in y0...y1 {
-            for x in x0...x1 {
-                let k = apply(toKeys, (Double(x) + 0.5, Double(y) + 0.5))
-                let du = (k.0 - under.u) / (0.82 * s * spread)
-                let dv = (k.1 - under.v - 0.07 * s) / (0.19 * s * spread)
-                var a = (1 - smoothstep(0.45, 1.35, hypot(du, dv))) * (ground ? 0.7 : 0.6 / spread)
-                if ground {
-                    let cu = (k.0 - feet.u) / (0.86 * s)
-                    let cv = (k.1 - feet.v - 0.02 * s) / (0.065 * s)
-                    a = 1 - (1 - a) * (1 - 0.8 * (1 - smoothstep(0.6, 1.3, hypot(cu, cv))))
-                }
-                darken(x, y, Float(a))
-            }
-        }
-    }
+    if shadows { drawShadows(prepared, into: &frame, pose: pose, look: look, card: card) }
 
     // The cat, sampled 9 times a pixel so its edges are as soft as the photo's, on a layer of its own so it can
     // be blurred like the camera blurred the keys.
@@ -333,6 +307,62 @@ func draw(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Loo
             guard a > 0.002 else { continue }
             let i = frame.index(x, y)
             for k in 0..<3 { frame.data[i + k] = layer.data[l + k] + frame.data[i + k] * (1 - a) }
+        }
+    }
+}
+
+/// The shadow the screen's light throws forward onto the keys, soft darkness under the body, and a tight line
+/// where the feet meet the keys.
+func drawShadows(_ prepared: Prepared, into frame: inout Picture, pose: Pose, look: Look, card: Card) {
+    let s = look.size / 2.6
+    let n = Double(prepared.sprite.width / upscale)
+
+    // Where the labels light themselves, shadows leave them be.
+    func keep(_ x: Int, _ y: Int) -> Float { Float(1 - smoothstep(0.40, 0.65, Double(frame.luma(x, y)))) }
+    func darken(_ x: Int, _ y: Int, _ amount: Float) {
+        let a = amount * keep(x, y)
+        guard a > 0 else { return }
+        let i = frame.index(x, y)
+        for c in 0..<3 { frame.data[i + c] *= 1 - a }
+    }
+
+    let shadowMap = card.shadowToFrame(forward: 0.55, sideways: 0.12)
+    let shadowCorners = [(0.0, 0.0), (n, 0), (n, n), (0, n)].map { apply(shadowMap, $0) }
+    if let (x0, y0, x1, y1) = bounds(shadowCorners, frame, margin: 20) {
+        let back = inverse(shadowMap)
+        let opacity: Float = look.lift > 0 ? 0.4 : 0.45
+        for y in y0...y1 {
+            for x in x0...x1 {
+                let p = apply(back, (Double(x) + 0.5, Double(y) + 0.5))
+                guard let a = prepared.shadow.value(p.0 * Double(upscale), p.1 * Double(upscale)) else { continue }
+                darken(x, y, a * opacity)
+            }
+        }
+    }
+
+    // Soft darkness under the body, and a tight line where the feet meet the keys.
+    let toKeys = inverse(pose.keysToFrame)
+    let under = pose.keys(card.point(n / 2, Double(prepared.foot) - 6))
+    let feet = pose.keys(card.point(n / 2, Double(prepared.foot)))
+    let ground = feet.z < 0.05
+    let reach = [(-1.4, -0.6), (1.4, -0.6), (1.4, 0.8), (-1.4, 0.8)].map {
+        pose.project(under.u + $0.0 * s * (1 + look.lift), under.v + $0.1 * s * (1 + look.lift))
+    }
+    if let (x0, y0, x1, y1) = bounds(reach, frame, margin: 4) {
+        let spread = 1 + look.lift
+        for y in y0...y1 {
+            for x in x0...x1 {
+                let k = apply(toKeys, (Double(x) + 0.5, Double(y) + 0.5))
+                let du = (k.0 - under.u) / (0.82 * s * spread)
+                let dv = (k.1 - under.v - 0.07 * s) / (0.19 * s * spread)
+                var a = (1 - smoothstep(0.45, 1.35, hypot(du, dv))) * (ground ? 0.7 : 0.6 / spread)
+                if ground {
+                    let cu = (k.0 - feet.u) / (0.86 * s)
+                    let cv = (k.1 - feet.v - 0.02 * s) / (0.065 * s)
+                    a = 1 - (1 - a) * (1 - 0.8 * (1 - smoothstep(0.6, 1.3, hypot(cu, cv))))
+                }
+                darken(x, y, Float(a))
+            }
         }
     }
 }

@@ -78,6 +78,10 @@ func look(_ opts: [String: String]) -> Look {
         look.facing = f
     }
     if let v = opts["sprite-fps"].flatMap(Double.init) { look.spriteFPS = v }
+    if let v = opts["act"] {
+        guard let act = Act(rawValue: v) else { fail("--act is pat, jump or pounce") }
+        look.act = act
+    }
     return look
 }
 
@@ -242,8 +246,12 @@ case "render":
     let blurScale = opts["motion-blur"].flatMap(Double.init) ?? 1
     let blurs = ((try? String(contentsOfFile: dir + "/blur.txt", encoding: .utf8)) ?? "")
         .split(separator: "\n").compactMap { Double($0) }.map { $0 * blurScale }
-    let sprites = poseFrames(repo: repo, look: style)
+    let sprites = style.act == nil ? poseFrames(repo: repo, look: style) : []
     var prepared: [Prepared] = []
+    var light: Light?
+    // An act's sprites, made the first time each is needed, and the heart.
+    var cache: [String: Prepared] = [:]
+    var heart: Prepared?
     let size = saved.width * saved.height * 3
     var index = 0
     while true {
@@ -251,14 +259,38 @@ case "render":
         guard data.count == size else { break }
         var frame = Picture(raw: data, width: saved.width, height: saved.height, channels: 3)
         let pose = Pose(homography: track[min(index, track.count - 1)], lens: lens)
-        if prepared.isEmpty {
+        if light == nil {
             // The room's light, read once, so the cat does not flicker with the camera's exposure.
-            let light = Light.read(frame, pose: pose, look: style)
-            prepared = sprites.map { prepare($0, light) }
+            light = Light.read(frame, pose: pose, look: style)
+            prepared = sprites.map { prepare($0, light!) }
         }
-        let which = Int(Double(index) / fps * style.spriteFPS) % prepared.count
         let blur = index < blurs.count ? blurs[index] : 0
-        draw(prepared[which], into: &frame, pose: pose, look: style, seed: index, blur: blur)
+        if let act = style.act {
+            let beat = act.beat(at: Double(index) / fps)
+            if cache[beat.key] == nil {
+                let sprite = catSprite(
+                    repo: repo, coat: style.coat, frame: beat.frame, eyes: beat.eyes, mouth: beat.mouth,
+                    flipped: beat.flipped)
+                cache[beat.key] = prepare(sprite, light!)
+            }
+            var moment = style
+            moment.at.u += beat.shift
+            moment.lift += beat.lift * style.size / 32
+            draw(cache[beat.key]!, into: &frame, pose: pose, look: moment, seed: index, blur: blur)
+            if beat.heart {
+                if heart == nil {
+                    // Stands where the sitting cat does, so it stays put while he hops.
+                    let sit = footRow(catSprite(repo: repo, coat: style.coat, frame: "sit-0", eyes: "none"))
+                    heart = prepare(heartSprite(repo: repo, size: 32), light!, foot: sit + heartRowsAbove)
+                }
+                var still = style
+                still.at.u += beat.shift
+                draw(heart!, into: &frame, pose: pose, look: still, seed: index, blur: blur, shadows: false)
+            }
+        } else {
+            let which = Int(Double(index) / fps * style.spriteFPS) % prepared.count
+            draw(prepared[which], into: &frame, pose: pose, look: style, seed: index, blur: blur)
+        }
         FileHandle.standardOutput.write(frame.bytes)
         index += 1
     }
