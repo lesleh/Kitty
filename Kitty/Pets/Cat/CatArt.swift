@@ -30,11 +30,19 @@ enum CatArt {
                 Sprite("cat-ginger-sleep-0", shadow: 2..<31),
                 Sprite("cat-ginger-sleep-1", shadow: 2..<31),
             ],
+            "lie-down": [
+                Sprite("cat-ginger-lie-down-0", shadow: 6..<30),
+                Sprite("cat-ginger-lie-down-1", shadow: 2..<31),
+            ],
             "walk": [
                 Sprite("cat-ginger-walk-0", shadow: 3..<27),
                 Sprite("cat-ginger-walk-1", shadow: 3..<27),
                 Sprite("cat-ginger-walk-2", shadow: 3..<27),
                 Sprite("cat-ginger-walk-3", shadow: 3..<27),
+            ],
+            "stand-up": [
+                Sprite("cat-ginger-stand-up-0", shadow: 3..<29),
+                Sprite("cat-ginger-stand-up-1", shadow: 3..<29),
             ],
             "groom": [
                 Sprite("cat-ginger-groom-0", shadow: 6..<30),
@@ -140,11 +148,19 @@ enum CatArt {
                 Sprite("cat-calico-sleep-0", shadow: 2..<31),
                 Sprite("cat-calico-sleep-1", shadow: 2..<31),
             ],
+            "lie-down": [
+                Sprite("cat-calico-lie-down-0", shadow: 6..<30),
+                Sprite("cat-calico-lie-down-1", shadow: 2..<31),
+            ],
             "walk": [
                 Sprite("cat-calico-walk-0", shadow: 3..<27),
                 Sprite("cat-calico-walk-1", shadow: 3..<27),
                 Sprite("cat-calico-walk-2", shadow: 3..<27),
                 Sprite("cat-calico-walk-3", shadow: 3..<27),
+            ],
+            "stand-up": [
+                Sprite("cat-calico-stand-up-0", shadow: 3..<29),
+                Sprite("cat-calico-stand-up-1", shadow: 3..<29),
             ],
             "groom": [
                 Sprite("cat-calico-groom-0", shadow: 6..<30),
@@ -250,11 +266,19 @@ enum CatArt {
                 Sprite("cat-black-sleep-0", shadow: 2..<31),
                 Sprite("cat-black-sleep-1", shadow: 2..<31),
             ],
+            "lie-down": [
+                Sprite("cat-black-lie-down-0", shadow: 6..<30),
+                Sprite("cat-black-lie-down-1", shadow: 2..<31),
+            ],
             "walk": [
                 Sprite("cat-black-walk-0", shadow: 3..<27),
                 Sprite("cat-black-walk-1", shadow: 3..<27),
                 Sprite("cat-black-walk-2", shadow: 3..<27),
                 Sprite("cat-black-walk-3", shadow: 3..<27),
+            ],
+            "stand-up": [
+                Sprite("cat-black-stand-up-0", shadow: 3..<29),
+                Sprite("cat-black-stand-up-1", shadow: 3..<29),
             ],
             "groom": [
                 Sprite("cat-black-groom-0", shadow: 6..<30),
@@ -360,11 +384,19 @@ enum CatArt {
                 Sprite("cat-brown-tabby-sleep-0", shadow: 2..<31),
                 Sprite("cat-brown-tabby-sleep-1", shadow: 2..<31),
             ],
+            "lie-down": [
+                Sprite("cat-brown-tabby-lie-down-0", shadow: 6..<30),
+                Sprite("cat-brown-tabby-lie-down-1", shadow: 2..<31),
+            ],
             "walk": [
                 Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
                 Sprite("cat-brown-tabby-walk-1", shadow: 3..<27),
                 Sprite("cat-brown-tabby-walk-2", shadow: 3..<27),
                 Sprite("cat-brown-tabby-walk-3", shadow: 3..<27),
+            ],
+            "stand-up": [
+                Sprite("cat-brown-tabby-stand-up-0", shadow: 3..<29),
+                Sprite("cat-brown-tabby-stand-up-1", shadow: 3..<29),
             ],
             "groom": [
                 Sprite("cat-brown-tabby-groom-0", shadow: 6..<30),
@@ -470,11 +502,19 @@ enum CatArt {
                 Sprite("cat-sphynx-sleep-0", shadow: 2..<31),
                 Sprite("cat-sphynx-sleep-1", shadow: 2..<31),
             ],
+            "lie-down": [
+                Sprite("cat-sphynx-lie-down-0", shadow: 6..<30),
+                Sprite("cat-sphynx-lie-down-1", shadow: 2..<31),
+            ],
             "walk": [
                 Sprite("cat-sphynx-walk-0", shadow: 3..<27),
                 Sprite("cat-sphynx-walk-1", shadow: 3..<27),
                 Sprite("cat-sphynx-walk-2", shadow: 3..<27),
                 Sprite("cat-sphynx-walk-3", shadow: 3..<27),
+            ],
+            "stand-up": [
+                Sprite("cat-sphynx-stand-up-0", shadow: 3..<29),
+                Sprite("cat-sphynx-stand-up-1", shadow: 3..<29),
             ],
             "groom": [
                 Sprite("cat-sphynx-groom-0", shadow: 6..<30),
@@ -712,7 +752,9 @@ extension Cat {
         static let swatLeft: AnimationName = "swat.left"
         static let swatRight: AnimationName = "swat.right"
         static let sleep: AnimationName = "sleep"
+        static let lieDown: AnimationName = "lie-down"
         static let walk: AnimationName = "walk"
+        static let standUp: AnimationName = "stand-up"
         static let groom: AnimationName = "groom"
         static let knead: AnimationName = "knead"
         static let crouch: AnimationName = "crouch"

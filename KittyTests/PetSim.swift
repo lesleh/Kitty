@@ -220,7 +220,7 @@ final class PetSim {
     // What you would see, read from the pose the view draws.
 
     var pose: Pose { brain.pose }
-    var isAsleep: Bool { pose.animation == Cat.Animation.sleep }
+    var isAsleep: Bool { brain.isAsleep }
     var isWalking: Bool { pose.animation == Cat.Animation.walk }
     var isRunning: Bool { pose.animation == Cat.Animation.run }
     var isCrouching: Bool { pose.animation == Cat.Animation.crouch }
@@ -260,7 +260,7 @@ final class PetSim {
     var showsHeart: Bool { pose.effects.contains(Cat.Effect.heart) }
     /// Tail position while sitting: 0 at rest, 1 up, 2 down.
     var tailFrame: Int? { pose.animation == .sit ? pose.frame : nil }
-    var breathFrame: Int? { isAsleep ? pose.frame : nil }
+    var breathFrame: Int? { pose.animation == Cat.Animation.sleep ? pose.frame : nil }
     var walkFrame: Int? { isWalking ? pose.frame : nil }
     var hops: Int { pose.hops }
     var yarn: Yarn? { playroom.yarn }

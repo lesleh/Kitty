@@ -39,6 +39,9 @@ struct CatTuning {
     ]
     var napFor: ClosedRange<TimeInterval> = 40...120
     var breathing = Clip(frameCount: 2, every: 1.4, loops: true)
+    /// Sinking down to sleep, and quicker, getting up again. Frames index the lying-down animation.
+    var lieDown = Clip(frames: [0, 1], frameTimes: [0.25, 0.3])
+    var getUp = Clip(frames: [1, 0], frameTimes: [0.15, 0.15])
     /// On waking: a yawn, then a stretch.
     var yawnFor: TimeInterval = 1.3
     var stretchFor: TimeInterval = 1.6
@@ -106,6 +109,9 @@ struct CatTuning {
     /// Points a second.
     var walkSpeed: CGFloat = 40
     var steps = Clip(frameCount: 4, every: 0.15, loops: true)
+    /// Turning and standing up to walk, and sitting down after. Frames index the standing-up animation.
+    var standUp = Clip(frames: [0, 1], frameTimes: [0.1, 0.1])
+    var sitDown = Clip(frames: [1, 0], frameTimes: [0.1, 0.1])
     func timeBetweenWalks(at date: Date) -> ClosedRange<TimeInterval> {
         switch energy(at: date) {
         case .sleepy: 16...40

@@ -62,8 +62,8 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | Script | What it draws |
 |---|---|
 | `cat/sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
-| `cat/walking.py` | The cat side on: its four-frame walk cycle, its gallop, the wind-up to a pounce, the leap and the stretch |
-| `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out |
+| `cat/walking.py` | The cat side on: its four-frame walk cycle, standing up from a sit, its gallop, the wind-up to a pounce, the leap and the stretch |
+| `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out, and curling up |
 | `cat/dangling.py` | The cat held up by the scruff: every lean of its body, each with every swing of its legs and tail |
 | `cat/palette.py` | The cat's colours, one letter for each |
 | `cat/coat.py` | Recolours the ginger fur into other coats, using patches tied to body parts |
@@ -128,6 +128,8 @@ The brain runs 2 kinds of behaviour:
 - **Actions** do one thing at a time with the whole body: Idle, Held, React, Sleep, WakeUp, Wander, Zoomies and, for the cat, Purr, Swat, Groom, Knead, Pounce and PlayWithYarn. Each has a priority. A higher-priority action can take over if it interrupts or if the running action gives way, as Idle always does.
 - **Details** add small touches to a sitting pose: LookAtCursor, Blink, Sulk and, for the cat, HuntingEyes, TailSwish, EarTwitch and Blep.
 
+When one animation gives way to another, a `Transition` can show frames in between, such as standing up between a sit and a walk. The cat has them between sitting and walking, and sitting and sleeping. The behaviours carry on underneath, and a pat or any other action cuts a transition short.
+
 While you hold the pet, `Held` swings it with `Dangle`: two weights on rods hanging from the cursor, one for the body and one for the legs and tail. The angle of each picks the dangling frame to draw.
 
 A `Pose` is only what to draw: an animation, a frame, the eyes, the mouth and any effects such as the heart. Each is a name from the pet's art, so the engine needs no list of what a pet can look like. `PoseRenderer` draws the pose with the chosen pet's `PetArt`.
@@ -139,7 +141,7 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 | Folder | What it holds |
 |---|---|
 | `Kitty/App` | The app, the floating windows for the pet and the ball of yarn, drag handling, hiding during full screen, the saved spot and the Settings window |
-| `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose` and the names it uses, `Clip` and `Playback` for animation timing, `Dangle` for swinging a held pet, and `Randomness` |
+| `Kitty/Engine` | `World`, `Brain`, the `Action` and `Detail` protocols, `Pose` and the names it uses, `Clip` and `Playback` for animation timing, `Transition` for the frames between animations, `Dangle` for swinging a held pet, and `Randomness` |
 | `Kitty/Behaviours` | Behaviours any pet can use, with nothing species-specific in them. Each is given the names of what to draw |
 | `Kitty/Pets` | `Pet` (the choices in Settings), `Species`, `Hop` and `PetArt` |
 | `Kitty/Pets/Cat` | The cat: `Cat`, `CatTuning` with every number that shapes its behaviour, cat-only behaviours, and the generated `CatArt.swift` with the names of everything the art can draw |

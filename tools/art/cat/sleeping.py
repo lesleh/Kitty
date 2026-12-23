@@ -32,24 +32,32 @@ CALICO_PATCHES = [
 ]
 
 
-def sleeping(breath, coat="ginger"):
-    """breath is 0 (in) or 1 (out): the back and haunch rise a pixel on the out-breath."""
+def moved(patches, head):
+    """The patches, with the head's moved by `head`."""
+    return [(part, cx + head[0], cy + head[1], *rest) if part == "head" else (part, cx, cy, *rest)
+            for part, cx, cy, *rest in patches]
+
+
+def sleeping(breath, coat="ginger", head=(0, 0)):
+    """breath is 0 (in) or 1 (out): the back and haunch rise a pixel on the out-breath. `head` is how far the head
+    is from where it rests, in whole pixels."""
+    hx, hy = head
     c = Canvas(32, 32)
     c.ellipse("body", 19, 23.6 - breath / 2, 10.8, 6.6 + breath / 2)
     c.ellipse("body", 22, 25.5, 8.5, 4.6)
     c.ellipse("haunch", 24.2, 24.6 - breath / 2, 5.6, 5.0 + breath / 2)
     c.ellipse("paw", 16.4, 28.2, 2.6, 1.6, ramp="cream")
-    c.ellipse("head", 11.2, 22.8, 8.2, 6.4)
-    ears = [coats.ear(triangle, coat) for triangle in EARS]
+    c.ellipse("head", 11.2 + hx, 22.8 + hy, 8.2, 6.4)
+    ears = [coats.ear([(x + hx, y + hy) for x, y in triangle], coat) for triangle in EARS]
     for ear in ears:
         c.poly("head", ear)
     c.capsule("tail", TAIL, coats.tail(TAIL_RADII, coat))
     g = c.render()
     inner_ears(c, g, ears)
     for (x, y), ch in MUZZLE.items():
-        g[y][x] = ch
+        g[y + hy][x + hx] = ch
     for x, y in CLOSED_EYES:
-        g[y][x] = coats.CLOSED_EYES.get(coat, "X")
+        g[y + hy][x + hx] = coats.CLOSED_EYES.get(coat, "X")
     for x, y in BACK_STRIPES:
         if g[y - breath][x] in "HOM":
             g[y - breath][x] = coats.STRIPE
@@ -58,9 +66,9 @@ def sleeping(breath, coat="ginger"):
             if c.part[y][x] == "tail" and g[y][x] in "HOM":
                 g[y][x] = coats.STRIPE
     if coat == "calico":
-        coats.recolour(g, c.part, CALICO_PATCHES)
+        coats.recolour(g, c.part, moved(CALICO_PATCHES, head))
     elif coat == "ginger":
-        coats.recolour(g, c.part, GINGER_PATCHES, base=coats.LIGHT_GINGER)
+        coats.recolour(g, c.part, moved(GINGER_PATCHES, head), base=coats.LIGHT_GINGER)
     elif coat in coats.REPAINTS:
         coats.repaint(g, c.part, coat)
     ground_shadow(g, 2, 31)
@@ -69,3 +77,8 @@ def sleeping(breath, coat="ginger"):
 
 def frames(coat="ginger"):
     return [sleeping(0, coat), sleeping(1, coat)]
+
+
+def lying_down(coat="ginger"):
+    """Curling up: already in a ring, with the head still up."""
+    return sleeping(0, coat, head=(2, -4))

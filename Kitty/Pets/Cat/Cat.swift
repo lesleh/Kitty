@@ -78,6 +78,13 @@ struct Cat: Species {
                 EarTwitch(clip: tuning.earTwitch, timeBetween: tuning.timeBetweenEarTwitches, random: random),
                 Blep(duration: tuning.blepFor, timeBetween: tuning.timeBetweenBleps, random: random),
             ],
+            transitions: [
+                Transition(
+                    from: .sit, to: Animation.walk, animation: Animation.standUp, clip: tuning.standUp, staysPut: true),
+                Transition(from: Animation.walk, to: .sit, animation: Animation.standUp, clip: tuning.sitDown),
+                Transition(from: .sit, to: Animation.sleep, animation: Animation.lieDown, clip: tuning.lieDown),
+                Transition(from: Animation.sleep, to: .sit, animation: Animation.lieDown, clip: tuning.getUp),
+            ],
             now: now)
     }
 }

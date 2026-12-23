@@ -138,9 +138,10 @@ struct PersonalityTests {
         let sim = PetSim()
         sim.run(21, cursor: .farAwayStill)
         #expect(sim.isAsleep)
-        sim.run(0.2, cursor: .farAway)
+        // Getting up takes 0.3 seconds, over the start of the yawn.
+        sim.run(0.5, cursor: .farAway)
         #expect(sim.pose.mouth == Cat.Mouth.yawn && sim.eyes == .closed)
-        sim.run(1.3, cursor: .farAway)
+        sim.run(1, cursor: .farAway)
         #expect(sim.pose.animation == Cat.Animation.stretch)
         sim.run(1.6, cursor: .farAway)
         #expect(sim.pose.animation == .sit)

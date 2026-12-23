@@ -1,5 +1,5 @@
-"""The cat side on with a three-quarter head, facing right: a four-frame step cycle, a gallop, the wind-up to a
-pounce, the leap and a stretch."""
+"""The cat side on with a three-quarter head, facing right: a four-frame step cycle, standing up from a sit, a
+gallop, the wind-up to a pounce, the leap and a stretch."""
 from cat import coat as coats
 from cat.sitting import inner_ears
 from pixels import grid, ground_shadow, stamp
@@ -171,6 +171,29 @@ LEAP = dict(
     eyes=(NEAR_EYE, FAR_EYE),
     saddle=(12, 13.5), hips=(5, 15),
 )
+
+
+# Standing up from a sit to walk: turned side on with the haunches still down, then half risen.
+STAND_UP = [
+    dict(
+        body=([(9.0, 25.2), (16.0, 20.8)], [5.0, 4.4]),
+        head=(-4, -1),
+        legs=[("farfront", (18.0, 23.5), (18.8, 29.3), "furdark"), ("farback", (11.0, 27.5), (14.0, 29.3), "furdark"),
+              ("nearback", (8.5, 27.5), (12.0, 29.3), "fur"), ("nearfront", (15.5, 23.5), (15.8, 29.3), "fur")],
+        tail=([(5.0, 28.0), (2.6, 27.0), (1.8, 23.5), (3.0, 20.5)], [1.8, 1.7, 1.6, 1.5]),
+        eyes=(NEAR_EYE, FAR_EYE),
+        saddle=(11.0, 20.5), hips=(7.0, 24.0),
+    ),
+    dict(
+        body=([(8.0, 23.4), (17.0, 21.0)], [5.0, 4.6]),
+        head=(-2, 0),
+        legs=[("farfront", (18.5, 24.0), (19.0, 29.3), "furdark"), ("farback", (9.5, 25.5), (11.0, 29.3), "furdark"),
+              ("nearback", (7.5, 25.5), (8.5, 29.3), "fur"), ("nearfront", (16.5, 24.0), (17.0, 29.3), "fur")],
+        tail=([(4.0, 24.0), (2.0, 20.5), (2.0, 16.0), (3.8, 13.0)], [1.8, 1.7, 1.6, 1.5]),
+        eyes=(NEAR_EYE, FAR_EYE),
+        saddle=(12.0, 19.0), hips=(6.5, 22.0),
+    ),
+]
 
 
 def low(ears):

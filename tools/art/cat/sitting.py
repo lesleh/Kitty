@@ -419,6 +419,13 @@ def crouch(index, coat="ginger"):
     return finish(c, g, ears, pose, [EYE_HUNTING] * 2, coat)
 
 
+def sink(coat="ginger"):
+    """Sinking down to sleep, eyes shut and head drooping to where it will lie."""
+    pose = dict(lean=-2, drop=4)
+    c, g, ears = body("down", pose, coat)
+    return finish(c, g, ears, pose, [EYE_CLOSED] * 2, coat)
+
+
 def swat(side, index, coat="ginger"):
     """One frame of a swat, with the wide hunting eyes drawn in, since the head moves."""
     pose = swat_pose(side, index)

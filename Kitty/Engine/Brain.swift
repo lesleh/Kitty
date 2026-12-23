@@ -10,7 +10,7 @@ struct BrainStep: Equatable {
     var bat: CGVector?
 }
 
-/// Runs one pet's behaviours: picks the action, layers on the details and publishes the pose to draw.
+/// Runs one pet's behaviours: picks the action, layers on the details, eases between animations and publishes the pose to draw.
 @Observable
 final class Brain {
     /// What to draw. The view reads only this.
@@ -18,6 +18,7 @@ final class Brain {
 
     @ObservationIgnored private let actions: [any Action]
     @ObservationIgnored private let details: [any Detail]
+    @ObservationIgnored private let transitions: Transitions
     @ObservationIgnored private let idle: any Action
     @ObservationIgnored private var current: any Action
     @ObservationIgnored private let memory: PetMemory
@@ -26,13 +27,14 @@ final class Brain {
 
     /// One of `actions` must give way, and want to run whenever nothing else does: it is what the pet does
     /// when idle.
-    init(actions: [any Action], details: [any Detail], now: Date) {
+    init(actions: [any Action], details: [any Detail], transitions: [Transition] = [], now: Date) {
         self.actions = actions.sorted { $0.priority > $1.priority }
         guard let idle = self.actions.last(where: { $0.givesWay }) else {
             preconditionFailure("A pet needs an action that gives way, to do when nothing else is happening")
         }
         self.idle = idle
         self.details = details
+        self.transitions = Transitions(transitions)
         current = idle
         memory = PetMemory(now: now)
     }
@@ -90,12 +92,14 @@ final class Brain {
         }
 
         var newPose = step?.pose ?? pose
-        dx += step?.dx ?? 0
         bat = bat ?? step?.bat
         for detail in details {
             detail.adjust(&newPose, moment, isSitting: current.showsSittingDetails)
         }
         newPose.hops = memory.hops
+        // Actions work out each step from where the pet is, so one that is held back carries on from there.
+        let staysPut = transitions.adjust(&newPose, now: now)
+        if !staysPut || step?.isLast == true { dx += step?.dx ?? 0 }
         if newPose != pose { pose = newPose }
         return BrainStep(dx: dx, bat: bat)
     }
