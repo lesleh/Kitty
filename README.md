@@ -212,8 +212,15 @@ Each video has its own script and its own Swift file, named for the day it was m
 | File | What it does |
 |---|---|
 | `<date>-<video>.swift` | One video: the moments its picture and sound share, its scenes and captions (built with `-D PICTURE`), and its sound effects (built with `-D SOUND`) |
-| `picture/main.swift` | Draws every frame of a video from its scenes: the desktop, the cats, the cursor, the captions and the camera moves |
-| `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. New videos use them by default, starting with the yarn video. The cursor, coats, sphynx and music videos keep plain white boxes |
+| `picture/main.swift` | Reads the arguments and writes every frame of the chosen video to standard output |
+| `picture/frame.swift` | Draws one frame from a video's scene: the desktop and the scene's world through its camera, then the vignette, the flash and the captions |
+| `picture/shot.swift` | A shot, which is everything in one frame: the main cat, the cursor, the camera, and a list of layers at depths |
+| `picture/layers.swift` | The layers any video can add to a shot: pops, click ripples, speed lines, dust, confetti and the cursor |
+| `picture/cat.swift` | The cats' coats and poses, and drawing a cat as the app does |
+| `picture/motion.swift` | How things move over time: easing, ramps, keyframes, clips, hops, beat punches, shake, flashes, throws, wobbles, bounces and timelines, in which each step starts from where the last one left off |
+| `picture/sprites.swift` | Loads sprites from the app's asset catalog or a video's stages folder, and draws them as pixel art |
+| `picture/settings.swift` | The frame size, the desktop's scale, the Dock positions and the accent colours |
+| `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. New videos use them by default, starting with the yarn video. The cursor, coats, sphynx and music videos keep the plain white boxes at the end of the file |
 | `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look` |
 | `picture/dock.swift` | A Dock drawn from scratch with 12 of the Mac's default apps, a divider and the Trash, on frosted glass. Gaps close when an app leaves, as macOS does. It covers the screenshot's own Dock, for videos that need more icons |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
@@ -273,7 +280,7 @@ Run it with `--help` for the options: where the cat stands, his size, pose and c
 
 The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
 
-The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/main.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot needs them measured again.
+The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/settings.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot needs them measured again.
 
 ```bash
 tools/video/2026-12-02-yarn.sh
