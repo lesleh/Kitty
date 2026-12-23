@@ -1,7 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// A cursor parked a little way off gets stalked: a crouch, a wiggle, then a leap that lands just short of it.
+/// A cursor parked a little way off gets stalked: the cat kneels, its ears go back, then further back, its back end
+/// wiggles, and it leaps, landing crouched just short of the cursor.
 final class Pounce: Action {
     /// Where a still cursor gets pounced on, measured from the cat's eyes (y pointing up).
     struct Zone {
@@ -14,13 +15,15 @@ final class Pounce: Action {
     let zone: Zone
     /// How long the cursor must stay still before the cat commits.
     let after: TimeInterval
-    /// The crouch, shifting from side to side. Frames index the crouch animation.
-    let wiggle: Clip
+    /// Kneeling, flattening the ears and wiggling. Frames index the pounce animation.
+    let windUp: Clip
     let leapFor: TimeInterval
     /// How high the leap goes, in sprite pixels.
     let height: Int
     /// How far short of the cursor the cat lands, in points.
     let landShort: CGFloat
+    /// How long the cat stays crouched after landing.
+    let landFor: TimeInterval
     let cooldown: TimeInterval
 
     private var startedAt: Date?
@@ -30,15 +33,16 @@ final class Pounce: Action {
     private var toX: CGFloat = 0
 
     init(
-        zone: Zone, after: TimeInterval, wiggle: Clip, leapFor: TimeInterval, height: Int, landShort: CGFloat,
-        cooldown: TimeInterval
+        zone: Zone, after: TimeInterval, windUp: Clip, leapFor: TimeInterval, height: Int, landShort: CGFloat,
+        landFor: TimeInterval, cooldown: TimeInterval
     ) {
         self.zone = zone
         self.after = after
-        self.wiggle = wiggle
+        self.windUp = windUp
         self.leapFor = leapFor
         self.height = height
         self.landShort = landShort
+        self.landFor = landFor
         self.cooldown = cooldown
     }
 
@@ -63,8 +67,8 @@ final class Pounce: Action {
 
     func update(_ moment: Moment) -> ActionStep? {
         let elapsed = moment.now.timeIntervalSince(startedAt ?? moment.now)
-        if let frame = Playback(clip: wiggle, startedAt: startedAt ?? moment.now).frame(at: moment.now) {
-            return ActionStep(pose: Pose(animation: Cat.Animation.crouch, frame: frame))
+        if let frame = Playback(clip: windUp, startedAt: startedAt ?? moment.now).frame(at: moment.now) {
+            return ActionStep(pose: Pose(animation: Cat.Animation.pounce, frame: frame, isFlipped: isLeft))
         }
 
         // The leap: decide where to land at take-off, then follow an arc there.
@@ -74,12 +78,16 @@ final class Pounce: Action {
             let target = moment.world.cursor.x + (isLeft ? landShort : -landShort)
             toX = target.clamped(to: moment.world.onScreenX)
         }
-        let progress = min(1, (elapsed - wiggle.duration) / leapFor)
+        let sinceTakeOff = elapsed - windUp.duration
+        let progress = min(1, sinceTakeOff / leapFor)
         let wanted = (fromX ?? x) + (toX - (fromX ?? x)) * progress
+        if progress >= 1 {
+            return ActionStep(
+                pose: Pose(animation: Cat.Animation.crouch), dx: wanted - x, isLast: sinceTakeOff >= leapFor + landFor)
+        }
         let lift = Int((sin(.pi * progress) * Double(height)).rounded())
         return ActionStep(
-            pose: Pose(animation: Cat.Animation.leap, isFlipped: isLeft, lift: lift), dx: wanted - x,
-            isLast: progress >= 1)
+            pose: Pose(animation: Cat.Animation.leap, isFlipped: isLeft, lift: lift), dx: wanted - x)
     }
 
     func stop(_ moment: Moment) {

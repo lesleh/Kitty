@@ -84,11 +84,14 @@ struct CatTuning {
     /// Pouncing on a cursor parked a little way off: further away than a swat reaches.
     var pounceZone = Pounce.Zone(minX: 130, maxX: 320, minY: -80, maxY: 60)
     var pounceAfter: TimeInterval = 1
-    /// The crouch, shifting side to side three times.
-    var pounceWiggle = Clip(frames: [0, 1, 0, 1, 0, 1], frameTimes: Array(repeating: 0.12, count: 6))
+    /// Kneel, ears back, ears further back, then the back end wiggles twice.
+    var pounceWindUp = Clip(
+        frames: [0, 1, 2, 3, 4, 5, 6, 3, 4, 5, 6], frameTimes: [0.2, 0.13, 0.2] + Array(repeating: 0.1, count: 8))
     var pounceLeapFor: TimeInterval = 0.4
     var pounceHeight = 6
     var pounceLandShort: CGFloat = 30
+    /// How long the cat stays crouched after landing.
+    var pounceLandFor: TimeInterval = 0.25
     var pounceCooldown: TimeInterval = 6
 
     /// A blep: the tip of the tongue left poking out.
@@ -118,7 +121,8 @@ struct CatTuning {
 
     /// Zoomies: a sudden sprint to the far side of home.
     var zoomiesSpeed: CGFloat = 170
-    var zoomiesSteps = Clip(frameCount: 4, every: 0.07, loops: true)
+    /// The gallop: gathered, then stretched out.
+    var zoomiesSteps = Clip(frameCount: 2, every: 0.07, loops: true)
     /// No zoomies at night.
     func timeBetweenZoomies(at date: Date) -> ClosedRange<TimeInterval>? {
         switch energy(at: date) {

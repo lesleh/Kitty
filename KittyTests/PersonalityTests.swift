@@ -173,17 +173,28 @@ struct PersonalityTests {
     func pouncesOnACursorParkedNearby(side: Double) {
         let sim = PetSim(x: 800)
         let cursorX = sim.x + CGFloat(side)
-        var crouched = false
+        var windUp: [Int] = []
+        var landed = false
         var highest = 0
         var flipped: Bool?
-        sim.run(3, cursor: .still(CGVector(dx: side, dy: 0))) { sim in
-            if sim.pose.animation == Cat.Animation.crouch { crouched = true }
+        sim.run(4, cursor: .still(CGVector(dx: side, dy: 0))) { sim in
+            if sim.pose.animation == Cat.Animation.pounce {
+                if windUp.last != sim.pose.frame { windUp.append(sim.pose.frame) }
+                #expect(sim.pose.isFlipped == (side < 0))
+                #expect(sim.x == 800)
+            }
+            if sim.isCrouching {
+                #expect(flipped != nil, "Crouches only after the leap")
+                landed = true
+            }
             if sim.pose.animation == Cat.Animation.leap {
                 highest = max(highest, sim.pose.lift)
                 flipped = sim.pose.isFlipped
             }
         }
-        #expect(crouched)
+        // Kneels, ears back, ears further back, then two wiggles.
+        #expect(windUp == [0, 1, 2, 3, 4, 5, 6, 3, 4, 5, 6])
+        #expect(landed)
         #expect(highest == 6)
         #expect(flipped == (side < 0))
         // Landed just short of the cursor, and sitting again.
@@ -194,7 +205,7 @@ struct PersonalityTests {
     @Test func leavesAFarOffCursorAlone() {
         let sim = PetSim(x: 800)
         sim.run(3, cursor: .still(CGVector(dx: 400, dy: 0))) { sim in
-            #expect(sim.pose.animation != Cat.Animation.crouch && sim.pose.animation != Cat.Animation.leap)
+            #expect(sim.pose.animation != Cat.Animation.pounce && sim.pose.animation != Cat.Animation.leap)
         }
         #expect(sim.x == 800)
     }

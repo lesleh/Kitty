@@ -21,8 +21,8 @@ COAT_DOCS = {
 OWN_MOUTHS = set(coats.REPAINTS)
 # Coats with a face of their own: their own eye colour, their own mouths, or both.
 OWN_FACE = [coat for coat in COATS if coats.EYES.get(coat) or coat in OWN_MOUTHS]
-# Animations that reuse another animation's frames.
-SAME_FRAMES = {"run": "walk"}
+# Animations that reuse another animation's frames, by name.
+SAME_FRAMES = {}
 # Each effect's sprites and where they go, in window grid pixels (the EFFECTS_ROWS above the cat included).
 EFFECTS = {
     "heart": [(effects.HEART, (13, 2))],
@@ -48,7 +48,9 @@ def animations(coat):
         "knead": [sitting.knead(i, coat) for i in range(2)],
         "crouch": [sitting.crouch(i, coat) for i in range(2)],
         "stretch": [walking.side(walking.STRETCH, coat)],
+        "pounce": [walking.side(spec, coat) for spec in walking.POUNCE],
         "leap": [walking.side(walking.LEAP, coat)],
+        "run": [walking.side(spec, coat) for spec in walking.GALLOP],
         "dangle": dangling.frames(coat),
         "fall": dangling.fall_frames(coat),
     }

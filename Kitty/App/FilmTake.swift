@@ -104,6 +104,9 @@
             tuning.timeBetweenNaps = [:]
             tuning.sleepSpread = 1...1
             tuning.wakeDelay = 0...0
+            // The script parks the cursor 1.72 seconds before each leap, so the wind-up starts early enough to
+            // leap on the beat however long it is.
+            tuning.pounceAfter = max(0, 1.72 - tuning.pounceWindUp.duration)
             return tuning
         }
 

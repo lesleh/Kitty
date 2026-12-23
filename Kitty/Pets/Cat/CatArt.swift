@@ -51,7 +51,20 @@ enum CatArt {
                 Sprite("cat-ginger-crouch-1", shadow: 6..<30),
             ],
             "stretch": [Sprite("cat-ginger-stretch-0", shadow: 3..<29)],
+            "pounce": [
+                Sprite("cat-ginger-pounce-0", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-1", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-2", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-3", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-4", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-5", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-6", shadow: 3..<29),
+            ],
             "leap": [Sprite("cat-ginger-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-ginger-run-0", shadow: 3..<29),
+                Sprite("cat-ginger-run-1", shadow: 3..<29),
+            ],
             "dangle": [
                 Sprite("cat-ginger-dangle-0"),
                 Sprite("cat-ginger-dangle-1"),
@@ -92,12 +105,6 @@ enum CatArt {
             "fall": [
                 Sprite("cat-ginger-fall-0"),
                 Sprite("cat-ginger-fall-1"),
-            ],
-            "run": [
-                Sprite("cat-ginger-walk-0", shadow: 3..<27),
-                Sprite("cat-ginger-walk-1", shadow: 3..<27),
-                Sprite("cat-ginger-walk-2", shadow: 3..<27),
-                Sprite("cat-ginger-walk-3", shadow: 3..<27),
             ],
         ],
         face: face,
@@ -154,7 +161,20 @@ enum CatArt {
                 Sprite("cat-calico-crouch-1", shadow: 6..<30),
             ],
             "stretch": [Sprite("cat-calico-stretch-0", shadow: 3..<29)],
+            "pounce": [
+                Sprite("cat-calico-pounce-0", shadow: 3..<29),
+                Sprite("cat-calico-pounce-1", shadow: 3..<29),
+                Sprite("cat-calico-pounce-2", shadow: 3..<29),
+                Sprite("cat-calico-pounce-3", shadow: 3..<29),
+                Sprite("cat-calico-pounce-4", shadow: 3..<29),
+                Sprite("cat-calico-pounce-5", shadow: 3..<29),
+                Sprite("cat-calico-pounce-6", shadow: 3..<29),
+            ],
             "leap": [Sprite("cat-calico-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-calico-run-0", shadow: 3..<29),
+                Sprite("cat-calico-run-1", shadow: 3..<29),
+            ],
             "dangle": [
                 Sprite("cat-calico-dangle-0"),
                 Sprite("cat-calico-dangle-1"),
@@ -195,12 +215,6 @@ enum CatArt {
             "fall": [
                 Sprite("cat-calico-fall-0"),
                 Sprite("cat-calico-fall-1"),
-            ],
-            "run": [
-                Sprite("cat-calico-walk-0", shadow: 3..<27),
-                Sprite("cat-calico-walk-1", shadow: 3..<27),
-                Sprite("cat-calico-walk-2", shadow: 3..<27),
-                Sprite("cat-calico-walk-3", shadow: 3..<27),
             ],
         ],
         face: calicoFace,
@@ -257,7 +271,20 @@ enum CatArt {
                 Sprite("cat-black-crouch-1", shadow: 6..<30),
             ],
             "stretch": [Sprite("cat-black-stretch-0", shadow: 3..<29)],
+            "pounce": [
+                Sprite("cat-black-pounce-0", shadow: 3..<29),
+                Sprite("cat-black-pounce-1", shadow: 3..<29),
+                Sprite("cat-black-pounce-2", shadow: 3..<29),
+                Sprite("cat-black-pounce-3", shadow: 3..<29),
+                Sprite("cat-black-pounce-4", shadow: 3..<29),
+                Sprite("cat-black-pounce-5", shadow: 3..<29),
+                Sprite("cat-black-pounce-6", shadow: 3..<29),
+            ],
             "leap": [Sprite("cat-black-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-black-run-0", shadow: 3..<29),
+                Sprite("cat-black-run-1", shadow: 3..<29),
+            ],
             "dangle": [
                 Sprite("cat-black-dangle-0"),
                 Sprite("cat-black-dangle-1"),
@@ -298,12 +325,6 @@ enum CatArt {
             "fall": [
                 Sprite("cat-black-fall-0"),
                 Sprite("cat-black-fall-1"),
-            ],
-            "run": [
-                Sprite("cat-black-walk-0", shadow: 3..<27),
-                Sprite("cat-black-walk-1", shadow: 3..<27),
-                Sprite("cat-black-walk-2", shadow: 3..<27),
-                Sprite("cat-black-walk-3", shadow: 3..<27),
             ],
         ],
         face: blackFace,
@@ -360,7 +381,20 @@ enum CatArt {
                 Sprite("cat-brown-tabby-crouch-1", shadow: 6..<30),
             ],
             "stretch": [Sprite("cat-brown-tabby-stretch-0", shadow: 3..<29)],
+            "pounce": [
+                Sprite("cat-brown-tabby-pounce-0", shadow: 3..<29),
+                Sprite("cat-brown-tabby-pounce-1", shadow: 3..<29),
+                Sprite("cat-brown-tabby-pounce-2", shadow: 3..<29),
+                Sprite("cat-brown-tabby-pounce-3", shadow: 3..<29),
+                Sprite("cat-brown-tabby-pounce-4", shadow: 3..<29),
+                Sprite("cat-brown-tabby-pounce-5", shadow: 3..<29),
+                Sprite("cat-brown-tabby-pounce-6", shadow: 3..<29),
+            ],
             "leap": [Sprite("cat-brown-tabby-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-brown-tabby-run-0", shadow: 3..<29),
+                Sprite("cat-brown-tabby-run-1", shadow: 3..<29),
+            ],
             "dangle": [
                 Sprite("cat-brown-tabby-dangle-0"),
                 Sprite("cat-brown-tabby-dangle-1"),
@@ -401,12 +435,6 @@ enum CatArt {
             "fall": [
                 Sprite("cat-brown-tabby-fall-0"),
                 Sprite("cat-brown-tabby-fall-1"),
-            ],
-            "run": [
-                Sprite("cat-brown-tabby-walk-0", shadow: 3..<27),
-                Sprite("cat-brown-tabby-walk-1", shadow: 3..<27),
-                Sprite("cat-brown-tabby-walk-2", shadow: 3..<27),
-                Sprite("cat-brown-tabby-walk-3", shadow: 3..<27),
             ],
         ],
         face: brownTabbyFace,
@@ -463,7 +491,20 @@ enum CatArt {
                 Sprite("cat-sphynx-crouch-1", shadow: 6..<30),
             ],
             "stretch": [Sprite("cat-sphynx-stretch-0", shadow: 3..<29)],
+            "pounce": [
+                Sprite("cat-sphynx-pounce-0", shadow: 3..<29),
+                Sprite("cat-sphynx-pounce-1", shadow: 3..<29),
+                Sprite("cat-sphynx-pounce-2", shadow: 3..<29),
+                Sprite("cat-sphynx-pounce-3", shadow: 3..<29),
+                Sprite("cat-sphynx-pounce-4", shadow: 3..<29),
+                Sprite("cat-sphynx-pounce-5", shadow: 3..<29),
+                Sprite("cat-sphynx-pounce-6", shadow: 3..<29),
+            ],
             "leap": [Sprite("cat-sphynx-leap-0", shadow: 3..<29)],
+            "run": [
+                Sprite("cat-sphynx-run-0", shadow: 3..<29),
+                Sprite("cat-sphynx-run-1", shadow: 3..<29),
+            ],
             "dangle": [
                 Sprite("cat-sphynx-dangle-0"),
                 Sprite("cat-sphynx-dangle-1"),
@@ -504,12 +545,6 @@ enum CatArt {
             "fall": [
                 Sprite("cat-sphynx-fall-0"),
                 Sprite("cat-sphynx-fall-1"),
-            ],
-            "run": [
-                Sprite("cat-sphynx-walk-0", shadow: 3..<27),
-                Sprite("cat-sphynx-walk-1", shadow: 3..<27),
-                Sprite("cat-sphynx-walk-2", shadow: 3..<27),
-                Sprite("cat-sphynx-walk-3", shadow: 3..<27),
             ],
         ],
         face: sphynxFace,
@@ -682,10 +717,11 @@ extension Cat {
         static let knead: AnimationName = "knead"
         static let crouch: AnimationName = "crouch"
         static let stretch: AnimationName = "stretch"
+        static let pounce: AnimationName = "pounce"
         static let leap: AnimationName = "leap"
+        static let run: AnimationName = "run"
         static let dangle: AnimationName = "dangle"
         static let fall: AnimationName = "fall"
-        static let run: AnimationName = "run"
     }
 
     /// Eyes drawn over a frame, besides open eyes.
