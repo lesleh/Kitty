@@ -51,6 +51,8 @@ In the renderer: `Look.backgroundShift` and `backgroundZoom` move the wallpaper 
 
 ## Comic timing
 
+This is the timing of a joke. [comedy.md](comedy.md) covers where the joke comes from.
+
 - The rule of three: 2 beats set a pattern and the third breaks it [fiveable-comedy] [rule-of-three]. The break must surprise but still follow from what came before [rule-of-three].
 - A cut to the reaction, including the double take, marks the joke [fiveable-comedy].
 - The longer hold on the anticipation is what makes the accent hit [som-takes].

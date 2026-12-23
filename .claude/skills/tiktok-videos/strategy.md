@@ -177,11 +177,11 @@ The shape the review suggests, on the theme's 20 seconds:
 ## Ideas not made yet
 
 - A new behaviour as a "my desktop cat learned something" series. The ball of yarn is the first, made as the `yarn` video. Build the feature in the app first, then film it, and keep to what the app does: the yarn video's bats stay inside the app's limits, and its ball moves with the app's own physics.
-- A Siamese that develops like a photo. Siamese kittens are born white, and the points darken from the coldest parts first. It can end on a loud yowl, the first meow in any video.
+- A Siamese that develops like a photo. Siamese kittens are born white, and the points darken from the coldest parts first. It can end on a huge, dramatic yowl with no sound at all, as the cats never meow.
 - "POV: you got a Siamese", or any breed: owners send these to friends.
 - "3 weird things about" a breed, acted out, with the best one last.
 - The art being drawn by the scripts, stage by stage, on the beat.
-- Fake patch notes for each new cat: "known issue: will not stop meowing. won't fix".
+- Fake patch notes for each new cat: "known issue: will not get off the Dock. won't fix".
 - A tier list, such as "ranking my cats by chaos". People argue with rankings in the comments.
 - Left or right: 2 coats side by side, and the comments vote for the next one.
 - Real cat against pixel cat. The user's own cats are the models for the coats, but filming matching actions is hard. Make the pixel cat match whatever the real cat does on film.

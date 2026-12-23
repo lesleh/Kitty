@@ -1,6 +1,6 @@
 ---
 name: cinematic-videos
-description: Film theory for the Critters videos made by tools/video, with a citation for every rule. Use when a video should feel cinematic, or when planning shots, camera moves, cuts, slow motion, light, colour grades, sound design or a genre parody.
+description: Film theory and visual comedy for the Critters videos made by tools/video, with a citation for every rule. Use when a video should be funny or feel cinematic, when cats or the cursor interact, or when planning shots, camera moves, cuts, slow motion, light, colour grades, sound design or a genre parody.
 ---
 
 # Cinematic videos
@@ -28,6 +28,7 @@ Read the file the work needs:
 - [editing.md](editing.md): where to cut, Murch's rule of six, transitions, pace, cutting to music, slow motion, suspense
 - [light-colour-sound.md](light-colour-sound.md): contrast and affinity, light, colour scripts, grading, how sound changes the picture, the mix
 - [story-and-genre.md](story-and-genre.md): staging a 32-pixel cat, comic timing, story in 20 to 70 seconds, genre conventions to parody
+- [comedy.md](comedy.md): silent comedy, what each cat and the cursor wants, cats together, and what to take from Edgar Wright, Buster Keaton and others
 
 ## Plan a cinematic video
 
@@ -37,7 +38,8 @@ Do these steps inside the `tiktok-videos` skill's planning step. They add to its
 2. Draw an intensity line across the beats: setup, build, peak, payoff. Hold affinity early so the peak has contrast to spend [block-review]. Read [light-colour-sound.md](light-colour-sound.md).
 3. Write a colour script: one grade for each beat, each change with a visible cause [eggleston-moma] [studiobinder-lighting].
 4. Add these columns to the plan's timeline table: the shot size, the camera move, the cut into the shot, and the question the shot answers [mackendrick]. Read [camera.md](camera.md) and [editing.md](editing.md).
-5. For a genre parody, list the conventions you will use from [story-and-genre.md](story-and-genre.md).
+5. If the video has a joke, say what each character wants and why they cannot all have it, and who tells the joke: the edit or the action. Read [comedy.md](comedy.md).
+6. For a genre parody, list the conventions you will use from [story-and-genre.md](story-and-genre.md).
 
 The plan is done when every shot has a size, a move and a reason, every cut changes the framing a lot or is a continuous move, every grade change has a cause on screen, and every impact has a sound.
 
@@ -50,4 +52,5 @@ Use these with the checks in the `tiktok-videos` skill:
 - the point of interest stays in about the same part of the screen across each cut, unless the cut means to jolt [murch-blink, from p. 17] [mascelli]
 - screen direction holds across each cut, or reverses on purpose [wiki-180]
 - the story still reads in the frames with no sound, as Murch cuts his first assembly silent [murch-blink, Afterword]
+- the joke passes 'Check the joke' in [comedy.md](comedy.md)
 - every move starts and ends on a still frame, except a whip [mascelli]

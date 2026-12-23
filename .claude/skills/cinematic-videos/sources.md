@@ -1,6 +1,6 @@
 # Sources
 
-Every citation key used in this skill, with how much of it was read. The research was done on 14 December 2026.
+Every citation key used in this skill, with how much of it was read. The research was done on 14 December 2026, and the comedy sources from `zhou-keaton` to `tcm-tit-for-tat` were added on 23 December 2026.
 
 How each source was read:
 
@@ -65,6 +65,12 @@ Two other markers appear in the skill:
 | kroll-grading | Noam Kroll, 'The Psychology of Color Grading', https://noamkroll.com/the-psychology-of-color-grading-its-emotional-impact-on-your-audience/ | read |
 | zhou-wright | Tony Zhou's Every Frame a Painting essay on Edgar Wright, through https://www.openculture.com/2015/05/the-art-of-making-intelligent-comedy-movies.html. The essay's transcript was blocked, so only the list of techniques was confirmed | read, titles only |
 | premiumbeat-wright | '8 Comedy Techniques Edgar Wright Does Right', https://www.premiumbeat.com/blog/8-comedy-techniques-edgar-wright-does-right | read |
+| zhou-keaton | Tony Zhou's Every Frame a Painting essay 'Buster Keaton: The Art of the Gag', from excerpts of its subtitles, https://amara.org/subtitles/MzpJo2lNir6Z/en-gb/1/download/Buster%20Keaton%20-%20The%20Art%20of%20the%20Gag.en-gb.txt | summary |
+| mubi-tati | 'Man About Town: Jacques Tati's "Jour de fête" and "PlayTime"', MUBI Notebook, https://mubi.com/notebook/posts/man-about-town-jacques-tati-s-jour-de-fete-and-playtime | summary |
+| criterion-tati | Criterion essays on Tati, https://www.criterion.com/current/posts/1680-playtime-things-fall-apart-beautifully and https://www.criterion.com/current/posts/3339-jacques-tati-things-fall-together. The search did not say which of them the single-shot point is from | summary |
+| jones-rules | Chuck Jones's rules for the Road Runner cartoons, https://www.mentalfloss.com/article/62035/chuck-jones-rules-writing-road-runner-cartoons | summary |
+| atkinson-visual | 'Visual Comedy: A Lecture by Rowan Atkinson', BBC, 1992, through https://en.wikipedia.org/wiki/Funny_Business_(TV_series) | summary |
+| tcm-tit-for-tat | Turner Classic Movies on Laurel and Hardy's feuds, https://www.tcm.com/articles/354587/laurel-and-hardy-shorts-introduction-to-laurel-and-hardy-comedy-shorts and https://www.tcm.com/articles/92506/tit-for-tat. The search did not say which of them the waiting point is from | summary |
 | som-takes | School of Motion, 'How to Animate Character Takes', https://www.schoolofmotion.com/blog/how-to-animate-character-takes | read |
 | kirupa-avery | Kirupa, principles of animation part 2, on Tex Avery's holds, https://www.kirupa.com/flash/principles_animation_pt2.htm | summary |
 | story-spine | The Story Spine, from Kenn Adams, https://www.npr.org/transcripts/nx-s1-5750619 and https://nofilmschool.com/pixar-story-structure | summary |
@@ -152,4 +158,5 @@ These were wanted but not read:
 - 'The Illusion of Life' and 'The Animator's Survival Kit': read only through secondary pages
 - Chion's chapter 3, on points of synchronisation: not reached
 - Tony Zhou's Edgar Wright essay transcript: blocked
+- The comedy sources from `zhou-keaton` to `tcm-tit-for-tat`: the sites were blocked, so they rest on search summaries. Neither of Zhou's essays was watched
 - StudioBinder: most pages returned errors, so its entries are search summaries

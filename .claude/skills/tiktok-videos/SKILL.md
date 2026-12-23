@@ -9,6 +9,18 @@ The videos are vertical clips, 20 seconds long except the 46-second music video,
 
 The app is called Critters in every video. The repo and the app are still called Kitty.
 
+## Rules for every video
+
+These are the user's, from 23 December 2026. Leave the videos made before then as they are.
+
+- No generative AI media: no generated footage, images, voices, music or sound effects. Only use something if a person could conceivably make it by hand, given time. Code that draws, animates and plays it is fine, as that is how every video here is made.
+- The cats do not talk, and they do not even meow. The jokes are visual.
+- More than one cat is available, and they can be funny together. The cursor is a character too.
+
+[comedy.md](../cinematic-videos/comedy.md) in the `cinematic-videos` skill says how to put the last 2 to work.
+
+## Reference
+
 Read these when the work needs them:
 
 - [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a caption or reading stats.
@@ -20,8 +32,8 @@ Read these when the work needs them:
 1. Read [strategy.md](strategy.md), and the parts of [toolkit.md](toolkit.md) the idea could use.
 2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
 3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
-4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
-5. Plan the shots, cuts, light and sound with the `cinematic-videos` skill.
+4. When the user is still talking about ideas in the abstract, stay there, and do not write a storyboard until they ask for one. Then write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
+5. Plan the jokes, shots, cuts, light and sound with the `cinematic-videos` skill.
 6. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
 
 The plan is done when every second from 0 to 20 has a beat in the table, frame 0 has action, the drop at 14 seconds has the payoff, and the last beat leads into frame 0.
