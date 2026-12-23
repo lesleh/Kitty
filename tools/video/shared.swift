@@ -51,6 +51,7 @@ let videos: [any Video] = [
     DateVideo(),
     TuneupVideo(),
     HuntVideo(),
+    PlanetVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
