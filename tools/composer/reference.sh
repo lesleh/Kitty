@@ -5,7 +5,8 @@
 #   build/composer-reference/<video>/frames/       each frame as a PNG, about 1 GB for 20 seconds
 #   build/composer-reference/<video>/golden.json   the maths helpers' results and the caption layout
 #
-# Film grain is left out, because the composer cannot reproduce Core Image's random generator.
+# The frames are at 30 a second, as the composer draws them. Film grain is left out, because the composer cannot
+# reproduce Core Image's random generator.
 #
 #   tools/composer/reference.sh <video>
 set -euo pipefail
@@ -25,6 +26,6 @@ swiftc -O -D PICTURE -D REFERENCE "$here/shared.swift" "$here"/20*.swift "$here"
 
 rm -f "$out"/frames/*.png
 args=("$root" "$here/desktop.webp" "$video" "$base/stages")
-GRAIN=0 DUMP="$out/scene.jsonl" PNG="$out/frames" "$base/picture" "${args[@]}"
-GOLDEN="$out/golden.json" "$base/picture" "${args[@]}"
+FPS=30 GRAIN=0 DUMP="$out/scene.jsonl" PNG="$out/frames" "$base/picture" "${args[@]}"
+FPS=30 GOLDEN="$out/golden.json" "$base/picture" "${args[@]}"
 echo "$out"

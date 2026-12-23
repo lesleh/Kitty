@@ -30,7 +30,7 @@ Each entry has:
 The frame grabs here are single frames at 270 by 480. To grab another, set `FRAME` (the frame number at 30 fps) on the picture binary that `lib.sh` builds:
 
 ```bash
-FRAME=420 build/video/picture "$PWD" tools/video/desktop.webp glowup build/video/stages | ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -i - -frames:v 1 -vf scale=270:480:flags=area -q:v 4 grab.jpg
+FPS=30 FRAME=420 build/video/picture "$PWD" tools/video/desktop.webp glowup build/video/stages | ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -i - -frames:v 1 -vf scale=270:480:flags=area -q:v 4 grab.jpg
 ```
 
 Run the video's script once first, so the binary and the video's sprites exist. The made, waves and vfx videos also read the sound step's `music.wav` and `stems/` from the folder above the sprites. The morph and playfight videos need footage and a photo that are not in the repo, so their entries have no grab.

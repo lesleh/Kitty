@@ -123,9 +123,6 @@ func run(_ t: Double, from: Double, to: Double, start: Double, speed: Double) ->
     return (from + (to > from ? travelled : -travelled), t >= start)
 }
 
-/// A leap's height in sprite pixels, `u` of the way through it.
-func arc(_ u: Double, height: Double) -> Double { (sin(.pi * clamp01(u)) * height).rounded() }
-
 // MARK: The cat
 
 func mouseCat(_ t: Double) -> (x: Double, pose: Pose) {

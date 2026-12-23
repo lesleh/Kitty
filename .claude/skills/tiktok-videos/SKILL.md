@@ -36,7 +36,9 @@ A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touc
 
 A scene returns a `Shot`: the main cat, the cursor and the camera, plus a list of layers. Add dust, confetti and other shared extras with `shot.add(_:)`, and the video's own drawing with `shot.draw(_:_:)` at a `Depth`. A video can define its own layer types in its file, as the yarn video does with `YarnBall`.
 
-Code every video shares goes in `shared.swift`, `picture/main.swift` or `sound/main.swift`, and steps every video shares go in `lib.sh`, not in a video's files. Change an older video's file only when the user asks for a change to that video. Render only the video you are working on.
+Code every video shares goes in `shared.swift`, `sound/main.swift` or the file in `picture/` for its topic, and steps every video shares go in `lib.sh`, not in a video's files. In `picture/`, movement and timing go in `motion.swift`, layers any video can add in `layers.swift`, the cat in `cat.swift`, the `Shot` and `Camera` in `shot.swift`, and drawing a whole frame in `frame.swift`. `main.swift` holds only the arguments and the loop that writes the frames. Change an older video's file only when the user asks for a change to that video. Render only the video you are working on.
+
+Use the helpers in `picture/motion.swift` before writing movement maths by hand. `thrown` moves anything along an arc, `wobble` and `bounce` give shakes and bounces that die away, and `keyframes` moves a value through timed keys. `punch`, `shake` and `flash` mark a hit. Something that goes through several moves in turn, such as riding a tree, flying off it, sitting and flying back, is a `Timeline`: each step starts from where the last one left off, as the timber video's ginger, baubles and star do.
 
 Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar every 2 seconds. Use `Music.breakdown` (13 seconds) for the hush before the payoff and `Music.drop` (14 seconds) for the payoff itself.
 
@@ -52,14 +54,14 @@ Mock-ups the user asks to "just see", such as a possible new coat, go in the ses
 
 ### The screenshot
 
-The desktop behind every video is `tools/video/desktop.webp`, and every video's script uses it when you give no path. The Dock positions in `picture/main.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
+The desktop behind every video is `tools/video/desktop.webp`, and every video's script uses it when you give no path. The Dock positions in `picture/settings.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot means measuring the Dock again. The MIT licence does not cover it, because the wallpaper and Dock icons are Apple's.
 
 ## Check the render
 
 You cannot hear the audio or watch the video. Check by measuring and by looking at frames, then tell the user what only listening can confirm.
 
 1. Render only the video you are working on, even after a change to shared code. Do not render the other videos to compare them: they are already posted, and the user counts it as wasted time. Building any video compiles every video's file, so a change that breaks another still fails the build. If a shared change can alter what other videos draw or play, such as a change to the music, say so and ask before rendering them.
-2. Make a contact sheet of the new video with `tools/video/sheet.sh build/video/kitty-tiktok-<video>.mp4`. It shows a frame every third of a second, 6 to a row, so each row is one bar. It shades the areas TikTok's buttons and text cover, as the 'Safe areas' section in [strategy.md](strategy.md) describes. Look at every frame. No caption may cover the cat, a heart or an icon. Captions, the cat's face and the payoff must stay inside the yellow outline. In the opening the Dock must show above TikTok's username and caption, which the `opening` camera in `picture/main.swift` does.
+2. Make a contact sheet of the new video with `tools/video/sheet.sh build/video/kitty-tiktok-<video>.mp4`. It shows a frame every third of a second, 6 to a row, so each row is one bar. It shades the areas TikTok's buttons and text cover, as the 'Safe areas' section in [strategy.md](strategy.md) describes. Look at every frame. No caption may cover the cat, a heart or an icon. Captions, the cat's face and the payoff must stay inside the yellow outline. In the opening the Dock must show above TikTok's username and caption, which the `opening` camera in `picture/shot.swift` does.
 3. Make a sheet of the last 8 frames and the first 4 frames. The loop must flow straight through, with nothing jumping.
 4. Measure the loudness with `ffmpeg -i <video> -af ebur128=peak=true -f null -`. The integrated loudness must be about -18 LUFS, the `loudness` in `lib.sh`, and the peak must stay under 0 dBFS.
 5. Lint the scripts: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift-format lint --strict --recursive tools/video`. `./scripts/check.sh` does not cover `tools/video`.
