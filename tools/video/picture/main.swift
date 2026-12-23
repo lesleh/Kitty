@@ -176,6 +176,11 @@ enum Eyes {
     case named(String)
 }
 
+/// Animations whose body sprites have their own eyes, so an eyes layer on them would draw a second pair.
+let animationsWithEyes: Set<String> = [
+    "crouch", "walk", "swat-left", "swat-right", "leap", "groom", "sleep", "stretch",
+]
+
 /// One drawing of the cat, as the app's `Pose` describes it.
 struct Pose {
     var animation = "sit"
@@ -429,7 +434,7 @@ func drawCat(
         drawSprite(body, x: x, y: y, flipped: pose.flipped, ctx: ctx)
     }
 
-    if let eyes = pose.eyes {
+    if let eyes = pose.eyes, !animationsWithEyes.contains(pose.animation) {
         let name =
             switch eyes {
             case .named(let name): coat.face("eyes-\(name)")
