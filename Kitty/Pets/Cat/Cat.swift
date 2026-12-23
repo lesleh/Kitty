@@ -55,9 +55,9 @@ struct Cat: Species {
                 Groom(clip: tuning.groom, timeBetween: tuning.timeBetweenGrooms, random: random),
                 Knead(within: tuning.kneadWithin, after: tuning.kneadAfter, clip: tuning.knead),
                 Pounce(
-                    zone: tuning.pounceZone, after: tuning.pounceAfter, wiggle: tuning.pounceWiggle,
+                    zone: tuning.pounceZone, after: tuning.pounceAfter, windUp: tuning.pounceWindUp,
                     leapFor: tuning.pounceLeapFor, height: tuning.pounceHeight, landShort: tuning.pounceLandShort,
-                    cooldown: tuning.pounceCooldown),
+                    landFor: tuning.pounceLandFor, cooldown: tuning.pounceCooldown),
                 PlayWithYarn(
                     tuning: tuning.yarn,
                     looks: PlayWithYarn.Looks(

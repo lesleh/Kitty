@@ -1,4 +1,5 @@
-"""The cat walking right, side on with a three-quarter head, in a four-frame step cycle."""
+"""The cat side on with a three-quarter head, facing right: a four-frame step cycle, a gallop, the wind-up to a
+pounce, the leap and a stretch."""
 from cat import coat as coats
 from cat.sitting import inner_ears
 from pixels import grid, ground_shadow, stamp
@@ -172,8 +173,72 @@ LEAP = dict(
 )
 
 
+def low(ears):
+    """Knelt flat to the ground, legs folded under. `ears` is how far they are flattened."""
+    return dict(
+        body=([(6.0, 25.6), (17.0, 25.9)], [4.2, 4.0]),
+        head=(1, 9),
+        legs=[("farfront", (19.5, 27.5), (23.0, 29.3), "furdark"), ("farback", (8.5, 27.5), (11.0, 29.3), "furdark"),
+              ("nearback", (6.5, 27.5), (9.5, 29.3), "fur"), ("nearfront", (17.5, 27.5), (21.5, 29.3), "fur")],
+        tail=([(3.0, 26.0), (1.2, 27.8), (1.4, 29.3)], [1.7, 1.6, 1.4]),
+        eyes=(NEAR_EYE, FAR_EYE),
+        saddle=(11.5, 23.0), hips=(6, 23.0), ears=ears,
+    )
+
+
+def wiggle(shift, lift, flick):
+    """Chest down and back end up. The hips move `shift` across and `lift` up, and the tail tip is at `flick`."""
+    return dict(
+        body=([(7.0 + shift, 19.6 + lift), (17.0, 25.6)], [4.4, 4.0]),
+        head=(1, 9),
+        legs=[("farfront", (19.5, 27.0), (23.0, 29.3), "furdark"),
+              ("farback", (9.0 + shift, 22.5), (10.0 + shift / 2, 29.3), "furdark"),
+              ("nearback", (7.5 + shift, 23.0), (8.5 + shift / 2, 29.3), "fur"),
+              ("nearfront", (17.5, 27.0), (21.5, 29.3), "fur")],
+        tail=([(3.5 + shift, 18.8 + lift), (1.6, 17.6), flick], [1.7, 1.6, 1.4]),
+        eyes=(NEAR_EYE, FAR_EYE),
+        saddle=(12.0 + shift / 2, 19.0), hips=(7 + shift, 17.0), ears=1,
+    )
+
+
+# Winding up to pounce: kneel, ears back, ears back further, then 4 frames of the back end wiggling.
+POUNCE = [low(0), low(0.5), low(1),
+          wiggle(-0.8, 0.0, (1.2, 14.0)), wiggle(0.0, -0.6, (0.6, 12.6)),
+          wiggle(0.8, 0.0, (1.4, 13.4)), wiggle(0.0, -0.6, (0.8, 12.2))]
+
+# Running flat out: gathered, with all four feet under it, then stretched out.
+GALLOP = [
+    dict(
+        body=([(7.0, 19.8), (17.5, 20.4)], [4.6, 4.2]),
+        head=(1, 2),
+        legs=[("farfront", (19.0, 22.5), (15.5, 27.5), "furdark"), ("farback", (8.5, 22.5), (14.0, 27.0), "furdark"),
+              ("nearback", (7.0, 23.0), (12.5, 28.0), "fur"), ("nearfront", (17.5, 23.0), (14.0, 28.5), "fur")],
+        tail=([(3.5, 18.0), (1.4, 15.5), (1.2, 12.0)], [1.7, 1.6, 1.5]),
+        eyes=(NEAR_EYE, FAR_EYE),
+        saddle=(12.0, 17.5), hips=(6.5, 17.5), ears=1,
+    ),
+    dict(
+        body=([(5.0, 21.0), (19.0, 21.5)], [4.4, 4.2]),
+        head=(2, 3),
+        legs=[("farfront", (20.0, 24.0), (30.0, 28.0), "furdark"), ("farback", (7.5, 24.0), (1.5, 28.0), "furdark"),
+              ("nearback", (6.5, 24.5), (0.8, 29.3), "fur"), ("nearfront", (19.0, 24.5), (28.5, 29.3), "fur")],
+        tail=([(3.0, 19.5), (1.0, 18.0), (0.8, 15.0)], [1.7, 1.6, 1.5]),
+        eyes=(NEAR_EYE, FAR_EYE),
+        saddle=(12.0, 19.0), hips=(5.0, 20.0), ears=1,
+    ),
+]
+
+
+def flattened(ear, amount):
+    """An ear triangle swung back and down by `amount`, from 0 (pricked) to 1 (flat)."""
+    near, (x, y), far = ear
+    # The back ear swings further than the front one, as it does when a cat flattens them.
+    dx, dy = (5, 4.5) if x < 22 else (3.5, 4)
+    return [near, (x - dx * amount, y + dy * amount), far]
+
+
 def side(spec, coat="ginger"):
-    """A side-on pose from a spec like STRETCH or LEAP."""
+    """A side-on pose from a spec like STRETCH or LEAP. `ears` in the spec flattens them, from 0 to 1."""
     hx, hy = spec["head"]
     c = Canvas(32, 32)
     for name, hip, foot, ramp in spec["legs"][:2]:
@@ -184,8 +249,10 @@ def side(spec, coat="ginger"):
     for name, hip, foot, ramp in spec["legs"][2:]:
         c.capsule(name, [hip, foot], [2.0, 1.7], ramp=ramp)
     c.ellipse("head", 22 + hx, 14.5 + hy, 8.5, 7.3)
-    ears = [coats.ear([(14.2 + hx, 12 + hy), (15.2 + hx, 3.5 + hy), (20.5 + hx, 8.2 + hy)], coat),
-            coats.ear([(23.5 + hx, 7.8 + hy), (28.5 + hx, 3 + hy), (29.8 + hx, 11 + hy)], coat)]
+    flat = spec.get("ears", 0)
+    ears = [[(14.2 + hx, 12 + hy), (15.2 + hx, 3.5 + hy), (20.5 + hx, 8.2 + hy)],
+            [(23.5 + hx, 7.8 + hy), (28.5 + hx, 3 + hy), (29.8 + hx, 11 + hy)]]
+    ears = [coats.ear(flattened(ear, flat), coat) for ear in ears]
     for ear in ears:
         c.poly("head", ear)
     g = c.render()
@@ -197,7 +264,7 @@ def side(spec, coat="ginger"):
                 for x in range(32):
                     if c.part[y][x] == name and g[y][x] not in "XS" and (x + .5 - foot[0]) ** 2 + (y + .5 - foot[1]) ** 2 <= 2.2:
                         g[y][x] = "C"
-    if coats.big_ears(coat):
+    if flat or coats.big_ears(coat):
         inner_ears(c, g, ears)
     else:
         for x, y, ch in ((16, 7, "P"), (16, 8, "P"), (17, 8, "p"), (16, 9, "C"), (27, 6, "P"), (27, 7, "p"), (26, 7, "P")):

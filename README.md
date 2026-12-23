@@ -13,7 +13,7 @@ The cat lives on top of the Dock, above your other windows, on every desktop. It
 - It blinks every 2 to 6 seconds, flicks its tail every 3 to 8 seconds, twitches an ear now and then, and sometimes forgets its tongue is out.
 - Click it and it hops, opens its mouth in a silent meow, and shows a heart. Three clicks in a row and it purrs instead.
 - Rest the cursor on its face and it kneads, treading with its front paws and purring.
-- Leave the cursor still a little way off and it crouches, wiggles, and pounces.
+- Leave the cursor still a little way off and it kneels, flattens its ears, wiggles its back end, and pounces.
 - Every so often it grooms itself, or gets the zoomies and sprints across its patch.
 - Right-click it and select **Give yarn** for a ball of yarn. The cat bats the ball along the top of the Dock and runs after it, as far as the ball goes. It swats a ball on the ground, hops to swat one a little higher, and waits underneath one that is out of reach. It misses about one swat in 7. A ball pinned against the end of the Dock gets hooked back out over the cat's head. After 20 to 30 seconds of play it gets bored and walks home. A bat never sends the ball higher than one cat height.
 - Now and then a ball of yarn rolls in on its own, every 10 to 30 minutes while the cat is awake.
@@ -62,7 +62,7 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | Script | What it draws |
 |---|---|
 | `cat/sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
-| `cat/walking.py` | The cat's four-frame walk cycle |
+| `cat/walking.py` | The cat side on: its four-frame walk cycle, its gallop, the wind-up to a pounce, the leap and the stretch |
 | `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out |
 | `cat/dangling.py` | The cat held up by the scruff: every lean of its body, each with every swing of its legs and tail |
 | `cat/palette.py` | The cat's colours, one letter for each |

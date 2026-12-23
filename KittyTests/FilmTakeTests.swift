@@ -105,7 +105,7 @@ struct FilmTakeTests {
     @Test func theTakePlaysInTheRightOrder() throws {
         let animations = try Self.simulate(.take, until: FilmScript.frameZero + 16).map(\.animation)
         let swat = ["swat.left", "sit"]
-        let pounce = ["crouch", "leap", "sit"]
+        let pounce = ["pounce", "leap", "crouch", "sit"]
         #expect(
             animations == ["sit"] + pounce + swat + swat + swat + ["swat.right", "sit", "knead", "sit"] + pounce + [
                 "swat.right", "sit",
