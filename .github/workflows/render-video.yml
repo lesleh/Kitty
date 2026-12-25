@@ -1,0 +1,49 @@
+name: Render a video
+
+# Renders one of the TikTok videos on GitHub's Mac, for when there is no Mac to hand. The MP4 and its contact sheet
+# are kept as a download on the run's page for 14 days.
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: The video's script
+        required: true
+        default: tools/video/2026-12-16-dino.sh
+      fps:
+        description: Frames a second
+        default: "60"
+  push:
+    branches: [claude/benjie-answer-video]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      SCRIPT: ${{ inputs.script || 'tools/video/2026-12-16-dino.sh' }}
+      FPS: ${{ inputs.fps || '30' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: command -v ffmpeg || brew install ffmpeg
+      - name: Show the tools
+        run: sw_vers && swiftc --version && ffmpeg -version | head -1 && python3 --version
+      - name: Render
+        run: time "$SCRIPT"
+      - name: Make the contact sheet
+        run: |
+          for video in build/video/kitty-tiktok*.mp4; do
+            tools/video/sheet.sh "$video"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video
+          path: |
+            build/video/kitty-tiktok*.mp4
+            build/video/*-sheet.png
+          retention-days: 14
