@@ -24,7 +24,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
-      SCRIPT: ${{ inputs.script || 'tools/video/2026-12-16-dino.sh' }}
+      SCRIPT: ${{ inputs.script || 'tools/video/2026-12-25-handsome.sh' }}
       FPS: ${{ inputs.fps || '30' }}
     steps:
       - uses: actions/checkout@v4
