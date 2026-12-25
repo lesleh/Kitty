@@ -224,9 +224,9 @@ func drawHandsomeCatman(x: Double, lift: Double, turn: Double, t: Double, ctx: C
 
 // MARK: - The window he sits on
 
-let handsomeWindow = CGRect(x: 26, y: 396, width: 420, height: 350)
+let handsomeWindow = CGRect(x: 82, y: 424, width: 460, height: 322)
 /// Where he lands, in points down the desktop: on the line being typed.
-let handsomeSeat = 668.0
+let handsomeSeat = 690.0
 let handsomeLetter = [
     "Hi all,", "", "The report is nearly finished.", "I just need to write one more",
 ]
@@ -265,7 +265,7 @@ func drawHandsomeWindow(_ t: Double, ctx: CGContext) {
         ctx.setFillColor(CGColor(srgbRed: red, green: green, blue: blue, alpha: 1))
         ctx.fillEllipse(in: CGRect(x: r.minX + 13 + Double(i) * 19, y: r.minY + 9, width: 12, height: 12))
     }
-    let left = r.minX + 28
+    let left = r.minX + 18
     var y = r.minY + 58
     for text in handsomeLetter {
         _ = drawHandsomeText(text, x: left, y: y, ctx: ctx)
@@ -278,7 +278,7 @@ func drawHandsomeWindow(_ t: Double, ctx: CGContext) {
     let extra = max(0, Int((t - cue.knead) * 22))
     let end = drawHandsomeText(text, x: left, y: y, ctx: ctx)
     if extra > 0 {
-        _ = drawHandsomeText(String(repeating: "g", count: min(33, extra)), x: left, y: y + 25, ctx: ctx)
+        _ = drawHandsomeText(String(repeating: "g", count: min(24, extra)), x: left, y: y + 25, ctx: ctx)
     } else if t < cue.plop || Int(t * 2.5) % 2 == 0 {
         ctx.setFillColor(CGColor(srgbRed: 0.1, green: 0.45, blue: 1, alpha: 1))
         ctx.fill(CGRect(x: left + end + 2, y: y - 17, width: 2.5, height: 22))
@@ -307,8 +307,13 @@ func handsomeDarkShot(_ t: Double) -> Shot {
     if t >= cue.runIn { shot.camera.zoom = ramp(t, cue.runIn, cue.runIn + 0.25, 2.25, 1.75) }
     shot.shake = shake(t, cue.lands, 14) + shake(t, cue.shove, 24)
     shot.flash = flash(t, cue.dark, 0.75, decay: 9)
-    // Before he arrives the light goes, and it comes back the moment he leaves.
-    shot.night = t < cue.shove ? ramp(t, cue.asked - 0.01, cue.asked + 0.12, 0.2, 0.62) : ramp(t, cue.shove, cue.shove + 0.12, 0.62, 0)
+    // The light goes as he arrives and comes back the moment he leaves. Only the desktop darkens, so he stands out.
+    let dim = t < cue.shove ? ramp(t, cue.asked - 0.01, cue.asked + 0.12, 0.3, 0.78)
+        : ramp(t, cue.shove, cue.shove + 0.12, 0.78, 0)
+    shot.draw(.desktop) { ctx in
+        ctx.setFillColor(CGColor(srgbRed: 0.03, green: 0.04, blue: 0.15, alpha: dim))
+        ctx.fill(CGRect(x: -400, y: -400, width: 1600, height: 1800))
+    }
     if t < cue.shove {
         let u = clamp01((t - cue.asked) / (cue.lands - cue.asked))
         shot.draw(.cats) { ctx in
@@ -347,7 +352,7 @@ func handsomeSunShot(_ t: Double) -> Shot {
     var shot = Shot()
     shot.catHidden = true
     shot.camera = Camera(
-        x: handsomeFace + 8, zoom: 2.75 + punch(t, cue.sunburn, 0.18), middle: ground - 74)
+        x: handsomeFace + 8, zoom: 2.7 + punch(t, cue.sunburn, 0.18), middle: ground - 82)
     let heat = ramp(t, cue.sunburn, cue.asFor - 0.1, 0, 1, { $0 })
     let p = spritePixel
     shot.draw(.cats) { ctx in
@@ -382,7 +387,7 @@ func handsomeSunShot(_ t: Double) -> Shot {
         let sun = CGGradient(
             colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
             colors: [
-                CGColor(srgbRed: 1, green: 0.85, blue: 0.45, alpha: 0.35 + 0.35 * heat),
+                CGColor(srgbRed: 1, green: 0.85, blue: 0.45, alpha: 0.18 + 0.27 * heat),
                 CGColor(srgbRed: 1, green: 0.6, blue: 0.2, alpha: 0.12 * heat),
             ] as CFArray, locations: [0, 1])!
         ctx.drawRadialGradient(
@@ -397,11 +402,24 @@ func handsomeTiltShot(_ t: Double) -> Shot {
     let cue = HandsomeCue.self
     var shot = Shot()
     shot.camera = Camera(
-        x: handsomeFace + 4, zoom: ramp(t, cue.asFor, cue.cantHelp, 2.6, 3.6, { $0 }), middle: ground - 70)
+        x: handsomeFace + 4, zoom: ramp(t, cue.asFor, cue.cantHelp, 2.5, 3.0, { $0 }), middle: ground - 80)
     shot.pose = Pose(animation: "sit", eyes: t < cue.handsome ? .gaze(1, 0) : .gaze(0, 0))
     if t >= cue.well {
-        shot.pose.eyes = nil
-        shot.pose.sprite = t >= cue.blink && t < cue.blink + 0.35 ? "handsome-tilt-happy" : "handsome-tilt-open"
+        shot.catHidden = true
+        let turn = 14 * easeOutBack(clamp01((t - cue.well) / 0.24)) * .pi / 180
+        let squint = t >= cue.blink && t < cue.blink + 0.35
+        let p = spritePixel
+        let top = ground - 32 * p
+        shot.draw(.cats) { ctx in
+            // The whole head turns on the neck, in one piece. The body does not move.
+            drawSprite("handsome-body", x: home, y: top, ctx: ctx)
+            ctx.saveGState()
+            ctx.translateBy(x: home + 16 * p, y: top + 18 * p)
+            ctx.rotate(by: turn)
+            ctx.translateBy(x: -(home + 16 * p), y: -(top + 18 * p))
+            drawSprite(squint ? "handsome-head-happy" : "handsome-head-open", x: home, y: top, ctx: ctx)
+            ctx.restoreGState()
+        }
     }
     return shot
 }
@@ -452,7 +470,7 @@ func handsomeWindowShot(_ t: Double) -> Shot {
     shot.shake = shake(t, cue.plop, 14)
     shot.draw(.desktop) { ctx in drawHandsomeWindow(t, ctx: ctx) }
     let u = clamp01((t - cue.makeOfIt) / (cue.plop - cue.makeOfIt))
-    let sits = 172.0
+    let sits = 180.0
     var pose = Pose(animation: "sit", eyes: .gaze(0, 0))
     var at = CGPoint(x: sits, y: handsomeSeat)
     if t < cue.plop {
@@ -518,7 +536,7 @@ let handsomeCaptionLines: [(Double, String)] = {
         (cue.asFor, "as for"),
         (cue.handsome, "as for *handsome*"),
         (cue.well, "as for *handsome*\nwell"),
-        (cue.cantHelp, "can't help you there"),
+        (cue.cantHelp, "can't help\nyou there"),
         (cue.tips + 0.45, ""),
         (cue.makeOfIt, "so make of it"),
         (cue.whatYou, "what you"),
