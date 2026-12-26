@@ -59,4 +59,4 @@ Screen dirt: specks, hairs and the odd scratch, light enough that the pixel art 
 
 ## Post
 
-Caption: "Not all heroes arrive on time." with `#cattok #orangecat #macos #indiedev #silentfilm`. Keep the title, and any word for how small the train is, out of the post, as they give away the reveal.
+Caption: "Benjie won't be taking questions about his bravery." with `#cattok #orangecat #macos #indiedev #silentfilm`. Keep the title, and any word for how small the train is, out of the post, as they give away the reveal.
