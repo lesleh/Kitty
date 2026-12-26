@@ -9,12 +9,10 @@ on:
       script:
         description: The video's script
         required: true
-        default: tools/video/2026-12-16-dino.sh
+        default: tools/video/2026-12-25-handsome.sh
       fps:
         description: Frames a second
         default: "60"
-  push:
-    branches: [claude/benjie-answer-video]
 
 permissions:
   contents: read
@@ -24,8 +22,8 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
-      SCRIPT: ${{ inputs.script || 'tools/video/2026-12-25-handsome.sh' }}
-      FPS: ${{ inputs.fps || '30' }}
+      SCRIPT: ${{ inputs.script }}
+      FPS: ${{ inputs.fps }}
     steps:
       - uses: actions/checkout@v4
       - name: Install ffmpeg
