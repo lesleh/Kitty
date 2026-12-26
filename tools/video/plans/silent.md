@@ -59,4 +59,4 @@ Screen dirt: specks, hairs and the odd scratch, light enough that the pixel art 
 
 ## Post
 
-Caption: "Sorry this one took so long. Benjie wanted to do his own stunts." with `#cattok #orangecat #macos #indiedev #silentfilm`. Keep the title, and any word for how small the train is, out of the post, as they give away the reveal.
+Caption: "Sorry this one took so long. Benjie wanted to do his own stunts." with `#cattok #desktoppet #8bit #silentfilm`. Keep the title, and any word for how small the train is, out of the post, as they give away the reveal.
