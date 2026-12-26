@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art"))
 
-from cat import sitting  # noqa: E402
+from cat import sitting, walking  # noqa: E402
 from cat.palette import COLOURS  # noqa: E402
 from mouse import mouse  # noqa: E402
 from pixels import blank, copy, grid, png_bytes, stamp, to_rgba  # noqa: E402
@@ -96,27 +96,68 @@ def hatted(cat):
     return g + copy(cat)
 
 
-def benjie(eye):
-    """The hero. The bowler hides his ears, and the monocle is on the eye at the right of the screen."""
-    cat = sitting.sitting(eyes=False)
-    for x, y in sitting.EYES:
-        stamp(cat, eye, x, y)
-    for y in range(8):
-        cat[y] = ["."] * 32
+def posed(pose, eye, coat="ginger", tail="rest"):
+    """The sitting cat in a pose of the video's own, in the form sitting.SWAT_FRAMES uses."""
+    pose = {"side": "left"} | pose
+    c, g, ears = sitting.body(tail, pose, coat)
+    return sitting.finish(c, g, ears, pose, [eye] * 2, coat)
+
+
+def benjie(eye, pose=None, monocle=(17, 9), hat=(7, -2), tail="rest"):
+    """The hero. The bowler hides his ears, and the monocle is on the eye at the right of the screen. `monocle` and
+    `hat` are where each goes on the cat, for when he has taken one off."""
+    pose = pose or {}
+    dx, dy = pose.get("lean", 0), pose.get("drop", 0)
+    cat = posed(pose, eye, tail=tail)
+    worn = hat[1] < 0
+    if worn:
+        # The hat hides his ears, but not a paw that is up at its brim.
+        for y in range(8 + dy):
+            cat[y] = [c if x < 7 + dx and pose.get("paw") else "." for x, c in enumerate(cat[y])]
     g = hatted(cat)
-    stamp(g, BOWLER, 7, TOP - 2)
-    stamp(g, MONOCLE, 17, TOP + 9)
-    # Its chain, looping down to his chest.
-    for x, y in [(23, 17), (23, 18), (22, 20), (21, 21), (20, 22), (18, 22)]:
-        g[TOP + y][x] = "1"
+    stamp(g, BOWLER, hat[0] + dx, TOP + hat[1] + dy)
+    stamp(g, MONOCLE, monocle[0] + dx, TOP + monocle[1] + dy)
+    if monocle == (17, 9):
+        # Its chain, looping down to his chest.
+        for x, y in [(23, 17), (23, 18), (22, 20), (21, 21), (20, 22), (18, 22)]:
+            if y + dy < 32:
+                g[TOP + y + dy][x + dx] = "1"
     return g
 
 
-def calico(eye, tied=True):
+def hero_poses():
+    """What Benjie does while he should be saving her: polish his monocle, straighten his hat, bow, and take the
+    credit."""
+    shoulder = sitting.SHOULDER
+    polish = [dict(paw=[shoulder, (12.4 + dx, 22.4), (15.4 + dx, 21.4 + dy)], paw_in_front=True)
+              for dx, dy in [(0, 0), (1.6, 0.8)]]
+    tip = [dict(paw=[shoulder, (6.4, 16.0), (5.4, 9.4 - lift)]) for lift in (0, 1)]
+    brace = dict(drop=-1, side="right", paw=sitting.mirrored([shoulder, (7.4, 18.4), (2.6, 18.6)]))
+    return {
+        "polish-0": benjie(sitting.eye(0, 1), polish[0], monocle=(14, 17)),
+        "polish-1": benjie(sitting.EYE_CLOSED, polish[1], monocle=(16, 18)),
+        "hat-0": benjie(sitting.eye(), tip[0], hat=(6, -2)),
+        "hat-1": benjie(sitting.EYE_HAPPY, tip[1], hat=(8, -3)),
+        "bow-0": benjie(sitting.EYE_CLOSED, dict(drop=2)),
+        "bow-1": benjie(sitting.EYE_CLOSED, dict(drop=5), hat=(7, 14)),
+        "brace": benjie(sitting.EYE_HAPPY, brace, tail="down"),
+    }
+
+
+def side_on(cat, x, y):
+    """Benjie side on, facing right, with his bowler's top-left corner at x, y on the 32 x 32 cat."""
+    for row in range(max(0, y + 9)):
+        for column in range(x, 32):
+            cat[row][column] = "."
+    g = hatted(cat)
+    stamp(g, BOWLER, x, TOP + y)
+    stamp(g, SIDE_MONOCLE, x + 11, TOP + y + 11)
+    return g
+
+
+def calico(eye, tied=True, pose=None):
     """The damsel. The string sits on her in 2 loops, slack enough to walk out of."""
-    cat = sitting.sitting(eyes=False, coat="calico")
-    for x, y in sitting.EYES:
-        stamp(cat, eye, x, y)
+    cat = posed(pose or {}, eye, coat="calico")
     if tied:
         # Each loop has a dark line above and below, so it shows on her white chest.
         for row, x0, x1, sag in [(20, 11, 20, 1.0), (24, 8, 23, 1.6)]:
@@ -138,6 +179,30 @@ def calico(eye, tied=True):
     return g
 
 
+# Her half-closed eyes, turned to the train: at it, and down at it. She is flipped when she is written out.
+EYE_SIDE = grid("""
+.....
+.....
+XXXXX
+XGGkX
+.XXX.
+.....
+""")
+EYE_DOWN = grid("""
+.....
+.....
+XXXXX
+XGGGX
+XGkkX
+.XXX.
+""")
+
+
+# Where the bowler goes on the cat side on, in each step of his walk and in his leap.
+WALK_HAT = [(13, 0), (13, -1), (13, 0), (13, -1)]
+LEAP_HAT = (15, -2)
+
+
 def villain():
     """The mouse, sitting up and facing left, with one ear squashed out from under his hat."""
     body = [row[::-1] for row in mouse.ALERT]
@@ -154,6 +219,62 @@ XpPX
     return g
 
 
+def paws(g, at):
+    """The mouse's 2 front paws held out in front of him, each a pink pad at the end of a short arm."""
+    for x, y in at:
+        stamp(g, grid("""
+XXXX
+PHHX
+XXXX
+"""), x, y)
+    return g
+
+
+def villain_poses():
+    """The mouse creeping, tying a knot, rubbing his paws together, and staring at how small his train is."""
+    sneak = []
+    for foot in (0, 1):
+        g = paws(villain(), [(1, 12), (4, 11 + foot)])
+        # One foot is off the ground, so its bottom row goes.
+        for x in range(1, 7) if foot else range(7, 15):
+            g[17][x] = "."
+        sneak.append(g)
+    stare = villain()
+    # The hat's brim is the top edge of his eyes.
+    for x in (1, 5):
+        stamp(stare, grid("XWWX\nXkWX\nXWWX\n.XX."), x, 9)
+    return {
+        "sneak-0": sneak[0],
+        "sneak-1": sneak[1],
+        "tie-0": paws(villain(), [(0, 11), (0, 14)]),
+        "tie-1": paws(villain(), [(0, 12), (1, 13)]),
+        "rub-0": paws(villain(), [(1, 12), (3, 13)]),
+        "rub-1": paws(villain(), [(2, 13), (2, 12)]),
+        "stare": stare,
+    }
+
+
+def scurry(step, holding):
+    """The mouse running, facing right, with one paw up on his hat's brim if he is `holding` it on."""
+    g = blank(20, 8) + copy(mouse.RUN[step])
+    stamp(g, [row[::-1] for row in TOP_HAT], 9, 2)
+    if holding:
+        stamp(g, grid("""
+.XX.
+XPPX
+XHHX
+XHX.
+"""), 6, 8)
+    return g
+
+
+SIDE_MONOCLE = grid("""
+.111.
+1W..1
+1...1
+1..z1
+.111.
+""")
 TRAIN = grid("""
 ....11111.............
 ....13331.............
@@ -236,10 +357,21 @@ def main():
         "silent-benjie-happy": benjie(sitting.EYE_HAPPY),
         "silent-calico-tied": calico(sitting.EYE_FED_UP),
         "silent-calico": calico(sitting.EYE_FED_UP, tied=False),
+        "silent-calico-down": calico(EYE_DOWN, pose=dict(ears_back=True)),
+        "silent-calico-side": calico(EYE_SIDE, pose=dict(ears_back=True)),
+        "silent-calico-blink": calico(sitting.EYE_CLOSED),
+        "silent-calico-blink-back": calico(sitting.EYE_CLOSED, pose=dict(ears_back=True)),
         "silent-mouse": villain(),
         "silent-train-0": train(),
         "silent-train-1": train(turned=True),
     }
+    drawn |= {f"silent-benjie-{name}": g for name, g in hero_poses().items()}
+    drawn |= {f"silent-benjie-walk-{i}": side_on(walking.walk(i), *WALK_HAT[i]) for i in range(4)}
+    drawn["silent-benjie-leap"] = side_on(walking.side(walking.LEAP), *LEAP_HAT)
+    drawn |= {f"silent-mouse-{name}": g for name, g in villain_poses().items()}
+    for step in range(2):
+        drawn[f"silent-mouse-run-{step}"] = scurry(step, False)
+        drawn[f"silent-mouse-flee-{step}"] = scurry(step, True)
     for turn in range(len(KEY_TURN)):
         for wheels in range(2):
             drawn[f"silent-toy-{turn}-{wheels}"] = train(turned=wheels == 1, turn=turn)

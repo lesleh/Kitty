@@ -31,9 +31,10 @@ enum SilentPiano {
     /// Each recording's loudest moment, by note. The library's high notes are far quieter than its low ones, which
     /// would bury the tune, so `key` plays them all at one level.
     private static func peaks(_ instrument: Instrument) -> [Int: Double] {
-        Dictionary(uniqueKeysWithValues: instrument.notes.map { sample in
-            (sample.note, Double(sample.samples.reduce(0) { max($0, abs($1)) }))
-        })
+        Dictionary(
+            uniqueKeysWithValues: instrument.notes.map { sample in
+                (sample.note, Double(sample.samples.reduce(0) { max($0, abs($1)) }))
+            })
     }
     private static let softPeaks = peaks(soft)
     private static let loudPeaks = peaks(loud)
@@ -123,38 +124,6 @@ func silentPiano(_ parts: Set<Part>) -> Track {
     return mixed
 }
 
-/// When things happen in the silent film, in seconds, so the picture and the piano share them. The plan is in
-/// plans/silent.md.
-enum SilentCue {
-    static let rewind = 2.0
-    static let sneak = 3.5
-    static let heroCard = 6.0
-    static let hero = 7.5
-    static let montage = 11.5
-    static let closeUp = 13.5
-    static let reveal = 15.0
-    static let bump = 15.5
-    static let scurry = 18.0
-    static let pose = 19.5
-    /// She gives Benjie the look she gave the train.
-    static let look = 21.7
-    static let theEnd = 22.5
-    static let end = 25.0
-    /// Each click of the train's key, from the reveal on: steady, then slower and slower until it stops. The key turns
-    /// one frame on each.
-    static let clicks: [Double] = {
-        var times: [Double] = []
-        var at = reveal + 0.06
-        var gap = 0.12
-        while at < 17.5 {
-            times.append(at)
-            at += gap
-            if at > bump + 0.4 { gap *= 1.22 }
-        }
-        return times
-    }()
-}
-
 /// The piano for the silent film, following the picture: a tremolo, a run down as the film rewinds, a tiptoe, the
 /// tune, the tremolo again, then nothing but one high note as the tiny train bumps her.
 func silentFilmPiano(_ parts: Set<Part>) -> Track {
@@ -200,7 +169,9 @@ func silentFilmPiano(_ parts: Set<Part>) -> Track {
     for (i, low) in [50, 53, 56, 53, 50].enumerated() {
         let at = c.sneak + Double(i) * beat
         play([low], at: at, length: 0.09, gain: 0.5, hard: false, part: .bass)
-        if i < 4 { play([[74, 77, 80, 77][i]], at: at + beat / 2, length: 0.07, gain: 0.4, hard: false, part: .melody) }
+        if i < 4 {
+            play([[74, 77, 80, 77][i]], at: at + beat / 2, length: 0.07, gain: 0.4, hard: false, part: .melody)
+        }
     }
     // The hero's card: a small fanfare, then 3 notes up into the tune.
     for (i, pair) in [[72, 76], [76, 79], [79, 84]].enumerated() {
@@ -247,7 +218,9 @@ func silentFilmPiano(_ parts: Set<Part>) -> Track {
             gain: 0.6 - 0.035 * Double(i), hard: false, part: .melody)
     }
     // Benjie's big finish: 3 grand chords with gaps between, then a last low note.
-    for (at, low, high, length) in [(0.0, 43, [70, 74, 79], 0.2), (0.5, 36, [70, 76, 79], 0.2), (1.0, 41, [69, 72, 77, 81], 0.42)] {
+    for (at, low, high, length) in [
+        (0.0, 43, [70, 74, 79], 0.2), (0.5, 36, [70, 76, 79], 0.2), (1.0, 41, [69, 72, 77, 81], 0.42),
+    ] {
         play([low - 12, low], at: c.pose + at, length: length, gain: 0.55, part: .bass)
         play(high, at: c.pose + at, length: length, gain: 0.6, part: .melody)
     }

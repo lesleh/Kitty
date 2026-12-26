@@ -2,7 +2,7 @@
 
 The mouse ties the calico to the track and sends a thundering runaway train at her while Benjie fusses over being a hero. The train turns out to be tiny. It bumps into her, and she is annoyed. The mouse runs away, and Benjie acts as if he saved her life.
 
-Status: story agreed on 26 December 2026. Nothing drawn yet. This replaces a plan believed lost on a broken MacBook.
+Status: story agreed on 26 December 2026. A rough cut of all 25 seconds is in `2026-12-26-silent.swift`, for judging timing and jokes. The user has not reviewed it yet. This replaces a plan believed lost on a broken MacBook.
 
 ## Cast
 
