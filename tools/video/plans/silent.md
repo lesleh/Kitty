@@ -2,7 +2,7 @@
 
 The mouse ties the calico to the track and sends a thundering runaway train at her while Benjie fusses over being a hero. The train turns out to be tiny. It bumps into her, and she is annoyed. The mouse runs away, and Benjie acts as if he saved her life.
 
-Status: story agreed on 26 December 2026. A rough cut of all 27.5 seconds is in `2026-12-26-silent.swift`, for judging timing and jokes. The user has not reviewed it yet. This replaces a plan believed lost on a broken MacBook.
+Status: story agreed on 26 December 2026. The video is `2026-12-26-silent.swift`, 27.5 seconds at 60 fps. This replaces a plan believed lost on a broken MacBook.
 
 ## Cast
 
@@ -56,3 +56,7 @@ Screen dirt: specks, hairs and the odd scratch, light enough that the pixel art 
 ## New art
 
 3 costumes (visible in the teaser), a tiny train, the track, the string, and the title card's border.
+
+## Post
+
+Caption: "Not all heroes arrive on time." with `#cattok #orangecat #macos #indiedev #silentfilm`. Keep the title, and any word for how small the train is, out of the post, as they give away the reveal.
