@@ -2,7 +2,7 @@
 
 The mouse ties the calico to the track and sends a thundering runaway train at her while Benjie fusses over being a hero. The train turns out to be tiny. It bumps into her, and she is annoyed. The mouse runs away, and Benjie acts as if he saved her life.
 
-Status: story agreed on 26 December 2026. A rough cut of all 25 seconds is in `2026-12-26-silent.swift`, for judging timing and jokes. The user has not reviewed it yet. This replaces a plan believed lost on a broken MacBook.
+Status: story agreed on 26 December 2026. A rough cut of all 27.5 seconds is in `2026-12-26-silent.swift`, for judging timing and jokes. The user has not reviewed it yet. This replaces a plan believed lost on a broken MacBook.
 
 ## Cast
 
@@ -17,16 +17,18 @@ Status: story agreed on 26 December 2026. A rough cut of all 25 seconds is in `2
 - It ends cleanly and does not loop. The user chose this on 26 December 2026.
 - It must work with no sound and no cards.
 - Nothing before 15 seconds gives away the train's size. Until then it is only shown in close-up, from low down, and never in the same frame as a cat or the whole Dock. The mouse is cut to on his own, watching.
+- The title cards are plain and still: no scrolling, rolling or weaving. The user asked for this on 26 December 2026.
+- The calico's annoyed look has a neutral, flat mouth: not a smile, and not a frown.
 - Sepia, with title cards from `picture/title-card.swift`: cream Baskerville, the key word in italics, in a double Art Deco border with a paw print.
 
-## Timeline, 25 seconds
+## Timeline, 27.5 seconds
 
-The user chose the length on 26 December 2026: "don't rush it, this is art". Most of the extra time is after the bump.
+The user chose the length on 26 December 2026: "don't rush it, this is art". Most of the extra time is after the bump. The credit card, asked for the same day, adds 2.5 seconds.
 
 | Time | Picture | Card | Piano |
 |---|---|---|---|
 | 0.0 | Low close-up: the train fills the frame, light glaring, zooming in. Cut to her tied up, bored, the light growing on her face. Cut just before it hits | | villain's tremolo |
-| 2.0 | The film whirrs backwards for a second, under the card | Earlier that day | run down the keys, then a rest |
+| 2.0 | The film whirrs backwards for half a second, then cuts to the card | Earlier that day | run down the keys, then a rest |
 | 3.5 | The mouse sneaks in, ties her to the track and scurries off to set the train going. She lets him | | tiptoe |
 | 6.0 | | Our hero arrives | small fanfare, then a run into the tune |
 | 7.5 | Benjie strides in from the left, polishes his monocle, straightens his hat and bows. The light behind him grows | | main tune |
@@ -38,7 +40,8 @@ The user chose the length on 26 December 2026: "don't rush it, this is art". Mos
 | 18.0 | The mouse edges back 2 steps, then scurries off the right of the screen, holding his top hat on, leaving the train behind | | 2 careful notes, then quick ones fading away |
 | 19.5 | Benjie leaps in from the left, far too late. He lands behind the stopped train and puts one paw on it as if he had held it back, chest out, monocle glinting | | 3 grand chords and a low note |
 | 21.7 | She gives him the look she gave the train | | 2 dry notes, a semitone down |
-| 22.5 | The picture closes to a circle on Benjie, still posing | The End | one last rolled chord, and the projector winds down |
+| 22.5 | A card gives Benjie the credit, and a second later its second line takes it back | The day is saved / according to Benjie | his fanfare, smaller, then the 2 dry notes |
+| 25.0 | Back to him. The picture closes to a circle on Benjie, still posing | The End | one last rolled chord, and the projector winds down |
 
 ## Music
 

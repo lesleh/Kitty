@@ -229,6 +229,15 @@ func silentFilmPiano(_ parts: Set<Part>) -> Track {
     for (i, note) in [56, 55].enumerated() {
         play([note], at: c.look + 0.28 * Double(i), length: 0.14, gain: 0.45, hard: false, part: .melody)
     }
+    // The credit card: his fanfare again, smaller, then her 2 dry notes as the second line takes it back.
+    for (i, pair) in [[72, 76], [76, 79], [79, 84]].enumerated() {
+        play(
+            pair, at: c.credit + Double(i) * beat / 2, length: i == 2 ? 0.4 : 0.16, gain: 0.5, hard: false,
+            part: .melody)
+    }
+    for (i, note) in [56, 55].enumerated() {
+        play([note], at: c.accordingTo + 0.28 * Double(i), length: 0.14, gain: 0.45, hard: false, part: .melody)
+    }
     // The End: one last chord, rolled from the bottom up and left to ring.
     for (i, note) in [41, 53, 60, 65, 69, 72, 77].enumerated() {
         play(

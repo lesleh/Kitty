@@ -44,8 +44,11 @@ enum SilentCue {
     static let pose = 19.5
     /// She gives Benjie the look she gave the train.
     static let look = 21.7
-    static let theEnd = 22.5
-    static let end = 25.0
+    /// The card that gives Benjie the credit, and its second line, which takes it back.
+    static let credit = 22.5
+    static let accordingTo = 23.5
+    static let theEnd = 25.0
+    static let end = 27.5
     /// Each click of the train's key, from the reveal on: steady, then slower and slower until it stops. The key turns
     /// one frame on each.
     static let clicks: [Double] = {
@@ -468,34 +471,33 @@ func silentIris(_ t: Double, ctx: CGContext) {
 
 // MARK: - The film
 
-/// A title card, in the strip's own context, with y going down. It weaves a little, as a card does in the gate.
-func silentCard(_ line: String, _ t: Double, roll: Double = 0, alpha: Double = 1, ctx: CGContext) {
+/// A title card, in the strip's own context, with y going down. The user wants the cards plain: they never move.
+func silentCard(_ lines: String..., size letters: Double = 104, alpha: Double = 1, ctx: CGContext) {
     let size = SilentStage.size
     ctx.saveGState()
     ctx.setAlpha(alpha)
-    ctx.translateBy(x: 0, y: size.height + roll)
+    ctx.translateBy(x: 0, y: size.height)
     ctx.scaleBy(x: 1, y: -1)
-    TitleCard.draw([line], in: CGRect(origin: .zero, size: size), ctx: ctx)
+    TitleCard.draw(lines, in: CGRect(origin: .zero, size: size), size: letters, ctx: ctx)
     ctx.restoreGState()
 }
 
-/// The film runs backwards, slipping in the gate, and the card settles over it.
+/// The opening again, backwards and at 4 times the speed, then a cut to the card.
 func silentRewind(_ t: Double, ctx: CGContext) {
     let at = t - SilentCue.rewind
-    if at < 1 {
-        // The opening again, backwards and at twice the speed.
-        let slip = (at * 5).truncatingRemainder(dividingBy: 1) * SilentStage.size.height
-        for copy in [0.0, 1.0] {
-            ctx.saveGState()
-            ctx.translateBy(x: 0, y: slip - copy * SilentStage.size.height)
-            ctx.clip(to: CGRect(origin: .zero, size: SilentStage.size))
-            silentOpening(max(0, 1.98 - at * 2), ctx: ctx)
-            ctx.restoreGState()
-        }
+    if at < silentRewindLength {
+        silentOpening(max(0, 1.98 - at * 4), ctx: ctx)
+    } else {
+        silentCard("Earlier *that day*", ctx: ctx)
     }
-    let settle = at < 1 ? (hash(Int(t * 24)) - 0.5) * 26 * (1 - at) : 0
-    let alpha = at < 1 ? keyframes(at, [(0, 0), (0.25, 0), (0.45, 0.8), (0.95, 0.88), (1, 1)]) : 1
-    if alpha > 0 { silentCard("Earlier *that day*", t, roll: settle, alpha: alpha, ctx: ctx) }
+}
+let silentRewindLength = 0.5
+
+/// Whether a title card is up at `t`.
+func silentCardUp(_ t: Double) -> Bool {
+    let c = SilentCue.self
+    return (c.rewind + silentRewindLength..<c.sneak).contains(t) || (c.heroCard..<c.hero).contains(t)
+        || (c.credit..<c.theEnd).contains(t) || t >= c.theEnd + 1.25
 }
 
 /// The shot at `t`, in colour, on the strip.
@@ -505,14 +507,18 @@ func silentStrip(_ t: Double, ctx: CGContext) {
     case ..<c.rewind: silentOpening(t, ctx: ctx)
     case ..<c.sneak: silentRewind(t, ctx: ctx)
     case ..<c.heroCard: silentSneak(t, ctx: ctx)
-    case ..<c.hero: silentCard("Our *hero* arrives", t, ctx: ctx)
+    case ..<c.hero: silentCard("Our *hero* arrives", ctx: ctx)
     case ..<c.montage: silentHero(t, ctx: ctx)
     case ..<c.closeUp: silentMontage(t, ctx: ctx)
     case ..<c.reveal: silentTrainClose(t, 0.2 + 0.8 * (t - c.closeUp) / (c.reveal - c.closeUp), ctx: ctx)
+    case ..<c.credit: silentReveal(t, ctx: ctx)
+    case ..<c.theEnd:
+        // The second line's place is kept from the start, so the first does not move.
+        silentCard("The day is *saved*", t < c.accordingTo ? " " : "according to *Benjie*", size: 92, ctx: ctx)
     case ..<(c.theEnd + 1.25):
         silentReveal(t, ctx: ctx)
         silentIris(t, ctx: ctx)
-    default: silentCard("The *End*", t, alpha: clamp01((t - c.theEnd - 1.25) / 0.2), ctx: ctx)
+    default: silentCard("The *End*", alpha: clamp01((t - c.theEnd - 1.25) / 0.2), ctx: ctx)
     }
 }
 
@@ -603,8 +609,10 @@ func silentScene(_ t: Double) -> Shot {
         strip.translateBy(x: 0, y: size.height)
         strip.scaleBy(x: 1, y: -1)
         strip.saveGState()
-        // The film weaves a pixel or so in the gate.
-        strip.translateBy(x: 1.6 * sin(t * 5.3), y: 1.4 * (hash(Int(t * 24) + 300) - 0.5))
+        // The film weaves a pixel or so in the gate, but not under a card.
+        if !silentCardUp(t) {
+            strip.translateBy(x: 1.6 * sin(t * 5.3), y: 1.4 * (hash(Int(t * 24) + 300) - 0.5))
+        }
         silentStrip(t, ctx: strip)
         strip.restoreGState()
         silentDirt(t, ctx: strip)

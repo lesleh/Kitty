@@ -157,7 +157,11 @@ def side_on(cat, x, y):
 
 def calico(eye, tied=True, pose=None):
     """The damsel. The string sits on her in 2 loops, slack enough to walk out of."""
-    cat = posed(pose or {}, eye, coat="calico")
+    pose = pose or {}
+    cat = posed(pose, eye, coat="calico")
+    if pose.get("ears_back"):
+        # Annoyed: the app's mouth turns up at the corners, so hers is a flat line instead. Not a frown.
+        stamp(cat, grid("mmmm\ncccc"), 14, 17)
     if tied:
         # Each loop has a dark line above and below, so it shows on her white chest.
         for row, x0, x1, sag in [(20, 11, 20, 1.0), (24, 8, 23, 1.6)]:

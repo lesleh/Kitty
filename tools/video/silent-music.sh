@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The silent film's soundtrack on its own, 25 seconds: the theme on an old piano, following the story in
+# The silent film's soundtrack on its own, 27.5 seconds: the theme on an old piano, following the story in
 # plans/silent.md, with a quiet projector and a faint crackle. Writes silent-film.wav, and silent-film.m4a to
 # listen to. With --tune it writes the plain tune's loop instead, as silent-piano. Needs the VSCO 2
 # Community Edition samples in ~/oss/VSCO-2-CE, or the folder in VSCO_SAMPLES.
