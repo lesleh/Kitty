@@ -209,6 +209,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-15-knock.sh` | Ginger knocks the apps off a Dock of the Mac's default apps, and the cursor keeps putting them back. He knocks off 2 more before it can react, then, after a warning, lifts his paw very slowly and takes 2 at once. The cursor dangles a ball of yarn and throws it on the drop. He plays with it while the cursor fixes the Dock, then bats it away, walks back and knocks Maps off again |
 | `2026-12-15-teardown.sh` | How the videos are made, in 60 seconds, shown on the knock video as it plays 3 times. The first pass shows the parts: the desktop screenshot, the Dock icons taken from the Mac, and the app's own cat sprites, blown up without smoothing, with the walk's 4 frames, the eyes as a separate layer, recoloured coats and flipping. The second shows the picture: the frames as a flipbook, a frame's 4 layers lifting apart, the camera as a box on the whole desktop, the yarn's path plotted a dot a frame, and filters. The third shows the timing: the cues on the beat grid, each cue's sound, the theme as a piano roll, and 4 transitions |
 | `2026-12-25-handsome.sh` | Benjie answers an advert for someone tall, dark and handsome, cut to a TikTok sound that is added in TikTok's editor. He is under 40 pixels tall, Catman turns up for "dark" and gets shoved out, and he ends asleep on an email. Sound effects only |
+| `2026-12-26-silent.sh` | The Tiny Train, a 27.5-second sepia silent film with title cards and a live piano. The mouse ties the calico to the track and sends a runaway train at her, which turns out to be tiny, and Benjie takes the credit. It needs the VSCO 2 samples, and its plan is in `plans/silent.md` |
 
 | File | What it does |
 |---|---|
@@ -245,6 +246,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/typing.py` | Draws ginger flopped flat on the Dock and the calico diving head first for the typing video. Only for the video, like `stages/main.py` |
 | `stages/dino.py` | Draws ginger's sit and knead frames in the dinosaur onesie for the dino video. Only for the video, like `stages/main.py` |
 | `stages/handsome.py` | Draws Benjie's sunglasses, and his head and body as separate pieces so his whole head can tilt. Only for the video, like `stages/main.py` |
+| `stages/silent.py` | Draws the silent film's cast and every pose they strike, and the tiny train. Only for the video, like `stages/main.py` |
 | `stages/planet.py` | Draws the pixel grass, ginger low in the grass with his ears flattening, the wiggle, a gallop, a skid and the eye close-ups for the planet video. Reuses the catman video's prowl and eyes. The mouse is the app's own. Only for the video, like `stages/main.py` |
 | `stages/dock-icons.swift` | Writes the icons for `picture/dock.swift` from the apps on this Mac. They are Apple's, so they go in the build folder and are never committed |
 | `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |

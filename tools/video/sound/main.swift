@@ -349,7 +349,7 @@ func writeWAV(_ track: Track, to url: URL) {
 writeMixerParts(to: URL(fileURLWithPath: CommandLine.arguments[1]))
 #else
 /// Every video, music made on its own before it goes into a video, and the keyboard tool's soundtrack.
-let pieces: [any Video] = videos + [ChristmasMusic(), KeyboardScore()]
+let pieces: [any Video] = videos + [ChristmasMusic(), KeyboardScore(), SilentMusic(), SilentFilmMusic()]
 guard CommandLine.arguments.count == 3, let video = pieces.first(where: { $0.name == CommandLine.arguments[2] })
 else {
     let names = pieces.map(\.name).joined(separator: "|")
