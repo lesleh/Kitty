@@ -45,7 +45,7 @@ enum SilentPiano {
         let sample = instrument.notes.min { abs($0.note - note) < abs($1.note - note) }!
         let level = 0.3 / (hard ? loudPeaks : softPeaks)[sample.note]!
         // Low strings drift less, or the bass turns to mud.
-        let cents = note < 55 ? 3.0 : 8.0
+        let cents = note < 55 ? 3.0 : 5.0
         let release = 0.09
         for (detune, share) in [(-cents, 0.55), (cents, 0.45)] {
             let speed = pow(2, (Double(note - sample.note) + detune / 100) / 12) * sample.rate
@@ -192,16 +192,19 @@ func silentFilmPiano(_ parts: Set<Part>) -> Track {
             let at = start + Double(half) * 2 * beat
             play([s.bass[bar][half]], at: at, length: 0.42, gain: full ? 0.62 : 0.52, part: .bass)
             guard at + beat < c.closeUp else { continue }
-            play(s.chords[bar], at: at + beat, length: 0.2, gain: full ? 0.32 : 0.26, hard: full, part: .chords)
+            play(s.chords[bar], at: at + beat, length: 0.2, gain: full ? 0.44 : 0.4, hard: full, part: .chords)
         }
         for note in Score.tune(bar: bar) {
             let step = Int(((note.at - Double(bar) * 4 * beat) / (beat / 2)).rounded())
             let at = start + Double(step) * beat / 2
             guard at < c.closeUp else { continue }
             let gain = (full ? 0.82 : 1.0) * (step % 4 == 0 ? 1.1 : 0.92)
-            play(
-                full ? [note.note, note.note + 12] : [note.note + 12], at: at + (step % 2 == 1 ? s.lilt : 0),
-                length: min(note.length * 0.9, 0.5), gain: gain, part: .melody)
+            // Where it is written, not an octave up as in the plain tune, which is thin and tinny on a phone. The
+            // montage adds the octave above, under it.
+            let late = at + (step % 2 == 1 ? s.lilt : 0)
+            let length = min(note.length * 0.9, 0.5)
+            play([note.note], at: late, length: length, gain: gain, part: .melody)
+            if full { play([note.note + 12], at: late, length: length, gain: gain * 0.5, part: .melody) }
         }
     }
     tremolo(from: c.closeUp, to: c.reveal, gain: 0.6...1.0)
@@ -251,11 +254,14 @@ func silentFilmPiano(_ parts: Set<Part>) -> Track {
     let opening = reverb(before, wet: 0.14, length: long, room: 0.72, damping: 0.5)
     let ending = reverb(after, wet: 0.14, length: long, room: 0.72, damping: 0.5)
     let result = Track(seconds: c.end)
+    // Phone speakers have no bass to balance the top, so some of the top comes off.
+    var warm = LowPass()
     for i in result.samples.indices {
         let t = Double(i) / sampleRate
         let gate = max(0, min(1, 1 - (t - c.reveal) / 0.03))
         let out = min(1, (c.end - t) / 0.4)
-        result.samples[i] = Float(0.6 * out) * (opening.samples[i] * Float(gate) + ending.samples[i])
+        let sound = Double(opening.samples[i] * Float(gate) + ending.samples[i])
+        result.samples[i] = Float(0.6 * out * (0.4 * sound + 0.6 * warm(sound, cutoff: 1600)))
     }
     return result
 }
@@ -270,9 +276,9 @@ func projector() -> Track {
     var frame = 0
     while at < end - 0.001 {
         let racing = at >= SilentCue.rewind && at < SilentCue.rewind + 1
-        var lp = LowPass()
+        var lp = LowPassChain(2)
         track.add(at: at, length: 0.022, gain: (frame % 2 == 0 ? 1 : 0.75) * (racing ? 1.3 : 1)) { u in
-            lp(noise.next(), cutoff: racing ? 3600 : 2200) * min(1, u / 0.002) * exp(-u * 190)
+            lp(noise.next(), cutoff: racing ? 1300 : 800) * min(1, u / 0.002) * exp(-u * 190)
         }
         at += racing ? 1.0 / 48 : 1.0 / 24
         frame += 1
@@ -282,7 +288,8 @@ func projector() -> Track {
     for _ in 0..<100 {
         let when = (noise.next() + 1) / 2 * (end - 0.01)
         let size = pow(abs(noise.next()), 3)
-        track.add(at: when, length: 0.004, gain: 1.6 * size) { u in noise.next() * exp(-u * 1500) }
+        var lp = LowPassChain(2)
+        track.add(at: when, length: 0.006, gain: 1.6 * size) { u in lp(noise.next() * exp(-u * 900), cutoff: 1500) }
     }
     return track
 }
@@ -292,9 +299,9 @@ func clockwork() -> Track {
     let track = Track(seconds: SilentCue.end)
     var noise = Noise(state: Seed.hat)
     for (i, at) in SilentCue.clicks.enumerated() {
-        let pitch = i % 2 == 0 ? 2900.0 : 2450.0
+        let pitch = i % 2 == 0 ? 1500.0 : 1250.0
         track.add(at: at, length: 0.03, gain: 0.1) { u in
-            (sin(2 * .pi * pitch * u) * exp(-u * 260) + 0.7 * noise.next() * exp(-u * 700)) * min(1, u / 0.0005)
+            (sin(2 * .pi * pitch * u) * exp(-u * 260) + 0.25 * noise.next() * exp(-u * 700)) * min(1, u / 0.0005)
         }
     }
     return track

@@ -47,6 +47,8 @@ The user chose the length on 26 December 2026: "don't rush it, this is art". Mos
 
 `silentFilmPiano` in `sound/silent.swift` follows this timeline, and `SilentCue` there holds the times. `silent-music.sh` makes it. The piano is mostly clean, with a faint crackle and a quiet projector that keeps ticking through the silence at 15 seconds and races during the rewind. The user chose this on 26 December 2026.
 
+It must sound warm on a phone, whose speaker has no bass. The user found the first mix tinny, so the tune is played where it is written rather than an octave up, the chords are louder, and the projector, crackle and key clicks are soft and low.
+
 ## Film wear
 
 Screen dirt: specks, hairs and the odd scratch, light enough that the pixel art stays clear.
