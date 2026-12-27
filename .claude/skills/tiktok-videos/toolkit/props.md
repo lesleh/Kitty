@@ -1,0 +1,127 @@
+# Props, characters and set pieces
+
+## Heart bar
+
+A pixel progress bar topped by a heart, stuck at one pixel, wobbling when patted, filling on the drop, then draining.
+
+![Blowup at 0.1 s: the first pat](heart-bar.jpg)
+
+- Where: `2026-12-07-blowup.swift:181` `drawHeartBar`, `:93` `blowupFill`, `:266` `barWobble`, `:274` `withBar`
+- Used in: blowup throughout
+- Status: tied to blowup
+- To share: `drawHeartBar` is nearly generic; the fill curve is blowup's
+
+## Prop that tips about a pivot
+
+A tree leans more with each climb, rocks, falls flat and springs back with an overshoot, carrying the cat and its ornaments with it.
+
+![Timber at 14.5 s: the tree tipping](tree-tip.jpg)
+
+- Where: `2026-12-14-timber.swift:107` `onTree`, `:125` `timberAngle`, `:106` `timberKeys`, `:116` `timberFall`
+- Used in: timber throughout
+- Status: tied to timber
+- To share: `onTree` needs a pivot parameter; `timberKeys` repeats the shared `path` and `Key`
+
+## Ball of yarn with physics
+
+A pixel yarn ball is lobbed, bounces off the screen edge, rolls with turning threads, and can be dangled by the cursor; its bounces set off the sounds.
+
+![Yarn at 0.8 s: the ball after the first lob](yarn-ball.jpg)
+
+- Where: `2026-12-02-yarn.swift:52` `YarnPhysics`, `:64` `YarnBall`, `:161` `flyYarn`, `:233` `drawYarn`, `:269` `eyes(onBall:)`
+- Used in: yarn throughout
+- Status: tied to yarn
+- To share: `flyYarn` needs its controls and length passed in
+
+## Mouse and its hole
+
+A pixel mouse runs, sits up, trembles and runs over the cat, clipped as it enters a hole that irises shut.
+
+![Mouse at 12.1 s: the mouse running over the cat](mouse-hole.jpg)
+
+- Where: `2026-12-04-mouse.swift:200` `MouseDrawing`, `:209` `running`, `:214` `frozen`, `:281` `holeFrame`, `:289` `drawMouse`, `:302` `drawHole`
+- Used in: mouse throughout; panic borrows the mouse; silent has its own top-hatted mouse, in 'Silent film costumes'
+- Status: tied to mouse, borrowed by panic
+- To share: `drawMouse` and `running` are generic; the hole reads mouse's cues
+
+## Door that swings and slams
+
+A pixel wooden door stands on the Dock with code in the doorway and green light spilling out; it swings, slams and creaks.
+
+![Made at 1.2 s: the door open on the code](door.jpg)
+
+- Where: `stages/door.py:35` `door`; `2026-12-09-made.swift:123` `madeDoorKeys`, `:132` `madeDoorOpening`, `:332` `drawSpill`, `:314` `drawDoorwayCode`, `:367` `madeDoorShot`
+- Used in: made at 0.5, 1.5, 2.5, 34 and 38.5 s
+- Status: tied to made
+- To share: `door.py` is standalone; the spill and doorway use made's spots
+
+## Giant eye close-up
+
+One huge eye fills the frame, blinks and narrows, with the sleeping calico reflected in the pupil.
+
+![Catman at 1 s: the eye](eye-closeup.jpg)
+
+- Where: `2026-12-10-catman.swift:689` `catmanEyeShot`, `:717` `catmanReflection`; `stages/catman.py:618` `draw_eye`, `:593` `fur`
+- Used in: catman at 0 to 3 s and 26 to 30 s
+- Status: tied to catman
+- To share: the eye generator takes openness and pupil, but only for ginger and calico
+
+## Fight behind a sleeping cat
+
+The sleeper stays sharp in front while behind her, out of focus, a cartoon dust cloud with limbs jolts at random.
+
+![Catman at 41.8 s: the fight behind her](fight-behind.jpg)
+
+- Where: `2026-12-10-catman.swift:1057` `catmanFightShot`; `stages/catman.py:517` `fight`
+- Used in: catman at 38 to 45 s
+- Status: tied to catman
+- To share: the cloud sprite could take any 2 cats; the shot needs the night renderer
+
+## Signal in the sky and a big title
+
+A beam throws a glowing circle with a silhouette onto the clouds, then a huge outlined pixel title slams in with an overshoot.
+
+![Catman at 64.2 s: the title](cat-signal.jpg)
+
+- Where: `2026-12-10-catman.swift:1284` `catmanSignalShot`, `:1323` `catmanDrawSignal`, `:1358` `catmanTitle`, `:1384` `catmanNapLine`; `stages/catman.py:788` `signal`
+- Used in: catman at 57 to 70 s
+- Status: tied to catman
+- To share: `catmanTitle` is a reusable big outlined title given text and a position
+
+## Exclamation pop
+
+A pixel "!" pops over a cat that wakes with a start.
+
+![Typing at 14.6 s: the "!" as she drops onto him](surprise-pop.jpg)
+
+- Where: `2026-12-14-typing.swift:283` `TypingSurprise`
+- Used in: typing at 14.5 s
+- Status: tied to typing
+- To share: the position is fixed; make it a parameter
+
+## Real photo with pixel Zs
+
+A photo of the real cats fills the frame with a slow push-in, and the app's pixel Zs rise from each real head. No grab: the photo is not in the repo.
+
+- Where: `2026-12-08-playfight.swift:72` `PlayfightPhoto`, with `drawZs` at `:113`
+- Used in: playfight at 0 to 4 s and 19 to 20 s
+- Status: tied to playfight
+- To share: `drawZs` is generic apart from 2 sprite names; the photo, its focus point and the wall stretch must become parameters
+
+## Phone footage that flattens into the render
+
+Phone footage of the real Mac warps to straight-on while it cross-fades into the same take, rendered. No grab: the footage is not in the repo.
+
+- Where: `2026-12-05-morph.swift:392` `drawMorphFootage`, `:133` to `:187` the homography maths, `:192` `Pixels`; `morph/track.swift`
+- Used in: morph at 2 to 2.5 s and 18.5 to 19 s
+- Status: tied to morph
+- To share: a large job tied to one filmed take; the homography maths is generic
+
+## Cat on a real keyboard
+
+The cat stands on the keys of a real MacBook in a photo or phone video, lit by the room and leaning like the screen, as if he hopped out of it. It finds the keyboard by reading its key labels, so it works from any camera position, and it follows a moving camera frame by frame. No grab: the photos are not in the repo.
+
+- Where: `keyboard.sh` and `keyboard/`: `calibrate.swift` reads the labels, `track.swift` follows the camera, `geometry.swift` holds the camera and the card the cat is drawn on, `render.swift` the light and shadows, `act.swift` the app's pat, jump and pounce on the beat; `sound/keyboard.swift` scores a clip with the theme and the act's `pounce` and `pop` effects, from the cues the render writes
+- Used in: no posted video yet
+- Status: shared, a standalone tool; a video's script can run it on its footage and use the output as a background
+- To share: already shared; it draws one cat, so a video with several needs `draw` called once for each

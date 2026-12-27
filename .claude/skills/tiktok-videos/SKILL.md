@@ -12,15 +12,15 @@ The app is called Critters in every video. The repo and the app are still called
 Read these when the work needs them:
 
 - [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a caption or reading stats.
-- [toolkit.md](toolkit.md): every reusable camera move, transition, effect, overlay, sprite trick and sound from the posted videos, with where each lives, a frame grab, recipes for whole sequences, and the parts most worth sharing. Read it before you plan or build a video, so the new one reuses what exists.
+- [toolkit.md](toolkit.md): the index of every part of the videos worth using again, grouped by the job it does, such as building tension or getting a laugh. Read all of it before you plan or build a video, so the new one reuses what exists. Each line names the file in `toolkit/` with the full entry: open only the ones for the parts you choose.
 - [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
 
 ## Plan a new video
 
-1. Read [strategy.md](strategy.md), and the parts of [toolkit.md](toolkit.md) the idea could use.
+1. Read [strategy.md](strategy.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
 2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
 3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
-4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
+4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat. Under the table, list the toolkit parts it reuses and the beat each is for, and what has to be made new. If it reuses none, say why none fit.
 5. Plan the shots, cuts, light and sound with the `cinematic-videos` skill.
 6. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
 
@@ -74,4 +74,5 @@ The render is done when every step passes and you have looked at every frame of 
 - Copy the video and its `-no-music` copy to `~/Desktop`.
 - A video the user has posted must stay on the Desktop as it is. Give the new one a new name, such as `kitty-tiktok-v3.mp4`, or rename the old one to `-v1` first.
 - When the sound changed, refresh `~/Desktop/kitty-tiktok-parts` from `build/video/parts`.
+- Add the video's reusable parts to the toolkit with the `update-toolkit` skill.
 - Commit the change and tell the user which files on the Desktop are new.

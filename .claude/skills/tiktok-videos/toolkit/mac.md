@@ -1,0 +1,89 @@
+# The Mac: Dock, windows and messages
+
+## Dock with a new app icon
+
+The real Dock opens a gap with the Critters icon, its running dot and a hover label.
+
+![Install at 19.7 s: the icon with its Critters label](dock-new-icon.jpg)
+
+- Where: `2026-12-03-install.swift:76` `InstallDock`, `:123` `drawInstallDock`, `:139` `drawCrittersIcon`, `:171` `drawDockLabel`, `:200` `installDesktop`
+- Used in: install throughout; lonely, typing and dino borrow it
+- Status: tied to install, borrowed by 3 videos
+- To share: depends on positions measured in `desktop.webp` and on the `ictool` icon step, which `2026-12-10-lonely.sh` and `2026-12-10-catman.sh` copy; a good start for a shared `picture/dock.swift`
+
+## Dock that shrinks when an app quits
+
+A Dock rebuilt from crops of the screenshot loses its Messages icon and closes up, then grows back.
+
+![Grounded at 9.2 s: Messages gone and the Dock closed up](dock-shrink.jpg)
+
+- Where: `2026-12-07-grounded.swift:72` `GroundedDock`
+- Used in: grounded at 9 to 9.4 s and 18 to 18.4 s; catman borrows its crops
+- Status: tied to grounded, borrowed by catman
+- To share: split the crops, which can be shared, from grounded's timing
+
+## Dock icon that bounces
+
+An icon cut from the screenshot, with plain Dock pasted over its spot, hops like macOS asking for attention, or squashes and springs.
+
+![Lonely at 12.2 s: the Critters icon at the top of a hop](icon-bounce.jpg)
+
+- Where: `2026-12-10-lonely.swift:301` `lonelyIconLift`, `:308` `lonelyIconSquash`; `2026-12-14-typing.swift:302` `typingMessagesIcon` to `:347` `typingDrawIcon`; `2026-12-16-dino.swift:99` `dinoIconLift`, `:109` `dinoMusicIcon`; `2026-12-07-blowup.swift:214` `messagesBounce`; `2026-12-09-made.swift:345` `drawHammer`
+- Used in: lonely at 12 to 14 s; typing at 12 to 14 s and 19.5 s; dino on every stomp; blowup at 12 to 14 s; made at 36 to 38.5 s
+- Status: tied to each video (5 versions)
+- To share: one `dockIcon(rect)` with a lift and a squash, in the shared Dock file above
+
+## Notification badge
+
+A red badge on a Dock icon counts up 1, 3, 8 and on to 99+.
+
+![Blowup at 13.3 s: Messages at 36](icon-badge.jpg)
+
+- Where: `2026-12-07-blowup.swift:222` `drawMessages`, `:202` `messagesFrame`
+- Used in: blowup at 12 to 14 s
+- Status: tied to blowup
+- To share: pass in the counts and the bounce times
+
+## Right-click menu
+
+A light macOS context menu pops at the click, with a blue highlight on the chosen row.
+
+![Install at 13.8 s: Settings highlighted](context-menu.jpg)
+
+- Where: `2026-12-03-install.swift:222` `drawInstallMenu`, `:216` `installMenuItems`; text by `:149` `installLine` and `:161` `drawInstallLine`
+- Used in: install at 13.5 to 13.95 s
+- Status: tied to install
+- To share: make the items and the highlight parameters
+
+## Settings window
+
+A macOS window springs open with a grid of cat portraits, the chosen one outlined in blue.
+
+![Install at 14.2 s: the window springing open](settings-window.jpg)
+
+- Where: `2026-12-03-install.swift:267` `InstallWindow`, `:294` `drawInstallSettings`, `:371` `installChoicePoint`
+- Used in: install at 14 to 14.45 s
+- Status: tied to install
+- To share: the window frame could become `drawMacWindow(frame:title:)`; the cells are the app's
+
+## Message bubbles and typing dots
+
+An iMessage typing bubble pops in with 3 pulsing dots, blue texts grow from their tails, and "Read" fades in under the last.
+
+![Typing at 8 s: "u up" and "I'm bored"](message-bubbles.jpg)
+
+- Where: `2026-12-14-typing.swift:192` `typingBubble`, `:211` `typingText`, `:223` `TypingDots`, `:243` `TypingTexts`, `:271` `TypingBrb`
+- Used in: typing at 0 to 9.75 s and 18.75 s
+- Status: tied to typing
+- To share: easy; it uses install's `installLine`
+
+## Code editor that types itself
+
+A dark macOS window with coloured bars for code, typed in at 24 characters a second, with a caret blinking on the beat.
+
+![Playfight at 7.2 s: the editor over the Dock](code-editor.jpg)
+
+- Where: `2026-12-08-playfight.swift:312` `PlayfightWork.draw`
+- Used in: playfight at 4 to 19 s
+- Status: tied to playfight
+- To share: take a start time instead of `PlayfightCue.cut`; for real, readable code use 'Real source code on screen' in [explain.md](explain.md)
