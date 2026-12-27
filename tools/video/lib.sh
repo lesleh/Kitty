@@ -43,6 +43,12 @@ loudness_of() {
   ffmpeg -hide_banner -i "$1" -af ebur128 -f null - 2>&1 | awk '$1 == "I:" { value = $2 } END { print value }'
 }
 
+# Whether nothing in a file is ever louder than -90 dB.
+is_silent() {
+  ffmpeg -hide_banner -i "$1" -af volumedetect -f null - 2>&1 |
+    awk '/max_volume/ { found = 1; quiet = ($5 == "-inf" || $5 <= -90) } END { exit !(found && quiet) }'
+}
+
 # The gain for the music under a video's effects. A script whose score is the point of its video sets
 # music_gain=0.5, the level every video used before 19 December 2026. Otherwise the music sits music_under dB
 # (default 8) under the effects, so it stays in the background however busy they are.
@@ -84,6 +90,11 @@ make_sound() {
     -filter_complex "[0]volume=${gain}[m];[m][1]amix=inputs=2:normalize=0" "$out/mix$suffix.wav"
   normalise "$out/mix$suffix.wav" "$out/mix$suffix-norm.wav"
   for part in drums bass chords melody transitions; do
+    # A score can leave a part out, as the silent film's piano has no drums, and silence cannot be normalised.
+    if is_silent "$out/stems/$part.wav"; then
+      rm -f "$out/parts/$part.wav"
+      continue
+    fi
     normalise "$out/stems/$part.wav" "$out/parts/$part.wav"
   done
   # Silence has no loudness to set, so a video with no effects gets no effects files.

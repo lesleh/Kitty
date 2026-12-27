@@ -56,6 +56,7 @@ let videos: [any Video] = [
     KnockVideo(),
     TeardownVideo(),
     HandsomeVideo(),
+    SilentVideo(),
     DuelVideo(),
 ]
 
