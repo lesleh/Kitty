@@ -83,7 +83,7 @@ Each hit punches the zoom in and shakes the frame, with an arcade "x1", "x2" pop
 
 ### Camera that pulls back with height
 
-The camera widens to the whole screen as the cat goes up, and closes in again as he comes down, keeping clear of the caption.
+The camera widens to the whole screen as the cat goes up, and closes in again as he comes down, keeping clear of the on-screen line.
 
 ![Grounded at 12.7 s: pulled back with the cat high on the screen](toolkit/height-camera.jpg)
 
@@ -861,25 +861,25 @@ A 40-second ruler slides in with beat and bar ticks, named cue markers pop up on
 
 ### The video inside itself
 
-The video's own frame at the playhead's time is drawn into a bordered thumbnail, captions and all, which scrubs and then grows to full screen.
+The video's own frame at the playhead's time is drawn into a bordered thumbnail, on-screen lines and all, which scrubs and then grows to full screen.
 
 ![Made at 9 s: the thumbnail scrubbing](toolkit/live-preview.jpg)
 
 - Where: `2026-12-09-made.swift:470` `drawPreview`, `:543` `lerp` for rectangles
 - Used in: made at 8 to 12.8 s
 - Status: tied to made
-- To share: take the scene and the captions as parameters
+- To share: take the scene and the on-screen lines as parameters
 
 ### Frame split into its layers
 
-The full frame tilts back into a slab, then splits into 5 stacked, labelled layers: desktop, door, cats, glow and caption.
+The full frame tilts back into a slab, then splits into 5 stacked, labelled layers: desktop, door, cats, glow and on-screen line.
 
 ![Made at 14.5 s: the layers bursting apart](toolkit/layer-stack.jpg)
 
 - Where: `2026-12-09-made.swift:579` `slab`, `:587` `stackParts`, `:592` `drawStack`
 - Used in: made at 13 to 16 s
 - Status: tied to made; it draws through the shared `drawWorld` with `WorldPart` sets
-- To share: `slab` is generic; `drawStack` needs a shot and captions passed in
+- To share: `slab` is generic; `drawStack` needs a shot and on-screen lines passed in
 
 ### Frame rebuilt from a paste log
 
@@ -1293,7 +1293,7 @@ The cat stands on the keys of a real MacBook in a photo or phone video, lit by t
 - Status: shared, a standalone tool; a video's script can run it on its footage and use the output as a background
 - To share: already shared; it draws one cat, so a video with several needs `draw` called once for each
 
-## Captions and on-screen text
+## On-screen lines
 
 ### Title captions
 
@@ -1319,7 +1319,7 @@ Pixel captions jolt on each hit, slam in oversized for an impact, and pulse on t
 
 ### Word colours and the heart glyph
 
-Chosen words take their own colour, and a pixel heart glyph can sit in a caption.
+Chosen words take their own colour, and a pixel heart glyph can sit in an on-screen line.
 
 ![Pixels at 5.3 s: red, green and blue, each in its colour](toolkit/caption-colours.jpg)
 
@@ -1328,20 +1328,20 @@ Chosen words take their own colour, and a pixel heart glyph can sit in a caption
 - Status: shared in `picture/captions.swift`
 - To share: already shared
 
-### Empty caption to clear the screen
+### Empty on-screen line to clear the screen
 
-An empty caption takes the box away for a big moment or a busy overlay.
+An empty on-screen line takes the box away for a big moment or a busy overlay.
 
-![Grounded at 13.6 s: no caption during the fall](toolkit/gravity-fall.jpg)
+![Grounded at 13.6 s: no on-screen line during the fall](toolkit/gravity-fall.jpg)
 
 - Where: `2026-12-07-grounded.swift:440`, `2026-12-07-blowup.swift:543`, `2026-12-03-install.swift:695` and `:701`
 - Used in: grounded at 13 and 18.5 s; blowup at 12 s; install at 13.5 s
 - Status: shared in `picture/captions.swift`
 - To share: already shared
 
-### Captions built a syllable at a time
+### On-screen lines built a syllable at a time
 
-The caption builds "DI", "DINO", "DINOSAUR" on each syllable of a sound, every line an impact.
+The on-screen line builds "DI", "DINO", "DINOSAUR" on each syllable of a sound, every line an impact.
 
 ![Dino at 0.8 s: DINOSAUR](toolkit/syllable-caption.jpg)
 
@@ -1624,7 +1624,7 @@ Every cue is a frame number measured from a sound added at posting, so the mouth
 - Where: `2026-12-16-dino.swift:31` `DinoCue`, `:132` `dinoMouth`
 - Used in: dino, all 251 frames
 - Status: tied to dino
-- To share: the frame ranges for the mouth and the caption are a generic pattern
+- To share: the frame ranges for the mouth and the on-screen line are a generic pattern
 
 ### Loop seams
 
@@ -1718,7 +1718,7 @@ Timing: climb from 12; double take at 12.5 and 12.75; taps at 13 to 13.375; infl
 
 Parts: pause sign then a VHS rewind, juice ladder, grid over the sprite, bounding boxes, flight arcs and target marks, scan line, whine and burst sounds.
 
-It opens 0.1 s after a burst so frame 0 is not white, freezes, and rewinds. The same burst then plays 4 times, a bar each, with one more level of juice and sound each time and a caption naming what was added. On the second drop every overlay plays at once, and the cat swells again so the loop starts on the burst.
+It opens 0.1 s after a burst so frame 0 is not white, freezes, and rewinds. The same burst then plays 4 times, a bar each, with one more level of juice and sound each time and an on-screen line naming what was added. On the second drop every overlay plays at once, and the cat swells again so the loop starts on the burst.
 
 Timing: pause at 0.5; rewind at 1; grid at 4; bursts at 22.5, 24.5, 26.5 and 28.5; hush at 33; burst at 34; whole at 37; swells again at 39.5.
 
