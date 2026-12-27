@@ -73,6 +73,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Exclamation pop** (borrow): a cat wakes with a start. `props.md`
 - **Tied up with string** (borrow): run rings round a cat who does not care. `cat.md`
 - **Notification badge** (borrow): a count that gets out of hand. `mac.md`
+- **Terrible photo** (borrow): the worst possible picture of a cat, taken with care. `props.md`
 
 ## Show a feeling
 
@@ -147,6 +148,9 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Settings window** (borrow): pick a cat. `mac.md`
 - **Permission dialog** (call): a cat asks for something, or nags until the pile of them buries the cursor. `mac.md`
 - **Small window** (call): a frame on the desktop to put any scene in. `mac.md`
+- **Listing window** (borrow): someone is trying to sell, post or give something away. `mac.md`
+- **Battery window with a cable** (borrow): the Mac is about to die, or a cat is about to kill it. `mac.md`
+- **Edge of the screen** (borrow): the end of his world, to walk into. `mac.md`
 - **Message bubbles and typing dots** (borrow): cats texting, or waiting for a reply. `mac.md`
 - **Code editor that types itself** (borrow): someone is coding, with no need to read it. `mac.md`
 - **Selection box** (call): the cursor selects a cat like a file or a layer. `explain.md`
@@ -204,6 +208,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Door that swings and slams** (borrow): a way in, a way out, or a shock. `props.md`
 - **Sliding glass door to a garden** (borrow): somewhere he wants to be, until he can. `props.md`
 - **Prop that tips about a pivot** (borrow): climb it until it falls over. `props.md`
+- **Bowl of cat food** (borrow): something he should want, and does not. `props.md`
 
 ## Put words on screen
 
@@ -248,3 +253,4 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Tiny train reveal (silent)** (copy): a huge threat that turns out to be tiny. `recipes.md`
 - **Epic, then the truth (duel)** (copy): build up a grand fight, then cut to how small it really is. Has a moon, blossom and silhouettes. `recipes.md`
 - **Begs for it, then does not want it (letmeout)** (copy): nag, get it, walk away. `recipes.md`
+- **The voice complains, he proves it (huss)** (copy): act out a ranting TikTok sound, with one goal for it to ruin. `recipes.md`

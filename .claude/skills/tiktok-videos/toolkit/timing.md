@@ -28,9 +28,9 @@ Every cue is a frame number measured from a sound added at posting, so the mouth
 
 ![Dino at 3.8 s: rawr](lip-sync.jpg)
 
-- Where: `2026-12-16-dino.swift:31` `DinoCue`, `:132` `dinoMouth`
-- Used in: dino, all 251 frames
-- Status: tied to dino
+- Where: `2026-12-16-dino.swift:31` `DinoCue`, `:132` `dinoMouth`; `2026-12-27-huss.swift:31` `HussCue`, `:74` `hussMouth`
+- Used in: dino, all 251 frames; huss, all 441
+- Status: tied to dino and huss
 - To share: the frame ranges for the mouth and the on-screen line are a generic pattern
 
 ## Loop seams

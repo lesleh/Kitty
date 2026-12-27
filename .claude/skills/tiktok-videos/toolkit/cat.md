@@ -258,10 +258,12 @@ The cats are dark blue except inside a warm pool of light; lightning lifts every
 Only the eyes shine while the body is nearly black.
 
 ![Catman at 3.3 s: eyes in the dark](glowing-eyes.jpg)
+![Huss at 14.3 s: the Mac is dead](eyes-in-black.jpg)
 
 - Where: `stages/catman.py:457` `glow()` and `:467` `eyes_only()`, drawn unlit by `Figure.glow` in `2026-12-10-catman.swift`
-- Used in: catman at 3 to 12 s, 16.5 to 20 s and 48 to 56 s
-- Status: tied to catman
+- Also: `2026-12-27-huss.swift:701` `hussDead` draws the app's own eyes on a plain black frame with a green glow, and blinks them, with no sprites of its own
+- Used in: catman at 3 to 12 s, 16.5 to 20 s and 48 to 56 s; huss from 14.2 s to the end
+- Status: tied to catman; the plain version is tied to huss
 - To share: `glow()` is a generic sprite filter; `picture/film.swift` has no unlit layer yet, so a video outside catman needs one
 
 ## Cartoon getaway
