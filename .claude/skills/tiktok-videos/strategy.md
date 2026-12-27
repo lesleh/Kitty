@@ -112,7 +112,8 @@ The post caption goes out under the user's name, so load the `my-voice` skill be
 - Deadpan beats a joke with a setup. For the dangle video the user turned down 3 rounds of self-deprecating one-liners as lame, then chose "35 frames and a double pendulum. For a desktop pet.": a plain fact about the work, then a flat line on how much it is for what it is.
 - Do not claim the user composed the music, and do not credit anyone else either. The music video's on-screen lines say how the theme is built and leave out who made it. "Even the music's made in code" is true.
 - In a reveal video, keep the answer out of the post caption and the tags.
-- Start from these tags: `#cattok #orangecat #macos #indiedev`. Add `#desktoppet`, `#chiptune` or a breed tag when they fit.
+- Start from these tags: `#cattok #orangecat #macos #indiedev`. Swap in `#8bit`, `#desktoppet`, `#chiptune` or a breed tag when they fit better.
+- Use 5 tags at most, so adding one to a full set means dropping one. Consider `#8bit` for every video: the user asked for it when it was missing from the duel video's tags.
 - Never use `#buildinpublic`. The user says it is not a tag people use.
 - Use `#cattok` for cat videos. The user says `#catsoftiktok` is not the tag people use.
 - Never use `#pixelart`. The user feels that tag belongs to artists, and art drawn by scripts can get a hostile reception there.
