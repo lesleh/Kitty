@@ -1,7 +1,7 @@
 // The duel video, made 2026-12-27: the play fight video, remade as a kung fu film. The calico slaps ginger off the
 // router, the one warm spot on the Dock, and they duel for it by moonlight. She floats over his head and knocks him
 // into the Trash, he climbs out, they charge, and their paws meet on the drop with a shockwave that makes the Dock's
-// icons jump. Then it smash cuts to what is really on the screen: 2 tiny cats, one soft pat, and someone trying to work.
+// icons jump. Then it smash cuts to what is really on the screen: 2 tiny cats, one soft pat, and someone at work.
 // Ginger sits on the router, and her paw lifts into frame 0's slap.
 //
 // The work window comes from 2026-12-08-playfight.swift, and the letterbox bars from 2026-12-20-hunt.swift.
