@@ -12,6 +12,7 @@ The app is called Critters in every video. The repo and the app are still called
 Read these when the work needs them:
 
 - [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, post captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a post caption or reading stats.
+- [characters.md](characters.md): who Benjie and Hazel are, how each one thinks, moves and reacts, and how they play off each other. Read it before planning a video with either cat in it.
 - [toolkit.md](toolkit.md): the index of every part of the videos worth using again, grouped by the job it does, such as building tension or getting a laugh. Read all of it before you plan or build a video, so the new one reuses what exists. Each line names the file in `toolkit/` with the full entry: open only the ones for the parts you choose.
 - [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
 
@@ -31,7 +32,9 @@ A video has text in 2 places, and "caption" alone could mean either. Use these t
 
 ## Plan a new video
 
-1. Read [strategy.md](strategy.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
+To come up with an idea, or to develop or test one, use the `writers-room` skill first. These steps start from an idea the user has chosen.
+
+1. Read [strategy.md](strategy.md), [characters.md](characters.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
 2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
 3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
 4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the on-screen line for each beat. Under the table, list the toolkit parts it reuses and the beat each is for, and what has to be made new. If it reuses none, say why none fit.
