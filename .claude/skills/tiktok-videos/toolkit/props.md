@@ -125,3 +125,14 @@ The cat stands on the keys of a real MacBook in a photo or phone video, lit by t
 - Used in: no posted video yet
 - Status: shared, a standalone tool; a video's script can run it on its footage and use the output as a background
 - To share: already shared; it draws one cat, so a video with several needs `draw` called once for each
+
+## Sliding glass door to a garden
+
+A window stands on the Dock like a patio door, with a chunky pixel garden behind a pane that the cursor drags open by its handle.
+
+![Letmeout at 9.5 s: the door pulled open](sliding-door.jpg)
+
+- Where: `2026-12-27-letmeout.swift:106` `drawOutside`, `:101` `outsideHandle`, `:85` `drawGarden` with `gardenRows` and `gardenColours`
+- Used in: letmeout throughout; it opens at 9 to 9.45 s and shuts at 17.9 to 18.5 s
+- Status: tied to letmeout
+- To share: `drawOutside` works from any video, but always at `outsideWindow`. Pass in the window, and the rows for what is behind the glass. The garden is 26 by 31 pixels

@@ -76,3 +76,14 @@ Strings of coloured lights twinkle, chase on the beat after the drop and dim for
 - Used in: christmas and timber, with the chase from 8 s and the dim at 15 to 16 s
 - Status: tied to christmas and timber (copied)
 - To share: both hard-code the rows of their tree sprite; take the rows as input
+
+## Chunky golden light
+
+See-through golden rays burst out of a point in flat square blocks and jerk round on the beat, like a prize in an old game.
+
+![Letmeout at 16.5 s: glory, for an empty doorway](pixel-light.jpg)
+
+- Where: `2026-12-27-letmeout.swift:161` `drawPixelLight`
+- Used in: letmeout at 9 to 18.5 s
+- Status: tied to letmeout's file, but ready to call: it takes the point, how far the rays reach, from 0 to 1, and the time
+- To share: move it to `picture/layers.swift`. Each colour is filled as one shape, because separate see-through blocks show seams. It is drawn twice, once lit and once tinted, so the yellow does not turn green over the water

@@ -64,7 +64,7 @@ A macOS window springs open with a grid of cat portraits, the chosen one outline
 - Where: `2026-12-03-install.swift:267` `InstallWindow`, `:294` `drawInstallSettings`, `:371` `installChoicePoint`
 - Used in: install at 14 to 14.45 s
 - Status: tied to install
-- To share: the window frame could become `drawMacWindow(frame:title:)`; the cells are the app's
+- To share: a small window frame is shared, as `MacWindow` below; the cells are the app's
 
 ## Message bubbles and typing dots
 
@@ -87,3 +87,27 @@ A dark macOS window with coloured bars for code, typed in at 24 characters a sec
 - Used in: playfight at 4 to 19 s
 - Status: tied to playfight
 - To share: take a start time instead of `PlayfightCue.cut`; for real, readable code use 'Real source code on screen' in [explain.md](explain.md)
+
+## Permission dialog
+
+The box a Mac asks permission with: a cat's face as the app's icon, 2 lines of text and 2 buttons. It pops up with a wooden bonk, and a pile of them stands in for nagging.
+
+![Letmeout at 0 s: the first dialog](permission-dialog.jpg)
+
+![Letmeout at 7.4 s: the pile](dialog-pile.jpg)
+
+- Where: `picture/mac.swift:80` `PermissionDialog`, whose `button(_:)` gives the cursor a place to click; the bonk is `alertBonk`, in [sound.md](sound.md); the pile is in `2026-12-27-letmeout.swift:196` `letMeOutScene`, with times from `LetMeOutCue.asks`
+- Used in: letmeout at 0 to 8 s
+- Status: the dialog is shared in `picture/mac.swift`; the pile is tied to letmeout
+- To share: already shared. It takes the coat, the lines and the button names. For the pile, copy the few lines that place each dialog with `hash`
+
+## Small window
+
+A small macOS window with its shadow, 3 buttons and a title, for a video to draw anything in.
+
+![Letmeout at 9.5 s: the window called Outside](sliding-door.jpg)
+
+- Where: `picture/mac.swift:42` `MacWindow`
+- Used in: letmeout throughout
+- Status: shared in `picture/mac.swift`
+- To share: already shared. Its title bar suits a window about 110 points wide, so a bigger one looks thin at the top
