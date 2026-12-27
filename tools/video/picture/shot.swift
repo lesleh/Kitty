@@ -83,3 +83,37 @@ struct Shot {
         add(Drawing(depth: depth, body: body))
     }
 }
+
+extension Camera {
+    /// The height on the desktop, in points, in the middle of the frame, before `cameraView` keeps it on screen.
+    var middleHeight: Double { middle ?? ground - (feet - height / 2) / (width / screen.width * zoom) }
+
+    /// A camera `u` of the way from `a` to `b`, held at each end. Ease `u` before passing it. If only one of them is
+    /// framed by its `middle`, both are blended by their middles, so there is no jump.
+    static func blend(_ a: Camera, _ b: Camera, _ u: Double) -> Camera {
+        let u = clamp01(u)
+        let byMiddle = a.middle != nil || b.middle != nil
+        return Camera(
+            x: lerp(a.x, b.x, u), zoom: lerp(a.zoom, b.zoom, u), feet: lerp(a.feet, b.feet, u),
+            below: lerp(a.below, b.below, u), middle: byMiddle ? lerp(a.middleHeight, b.middleHeight, u) : nil)
+    }
+}
+
+/// The hush before a hit, and the hit: the lights go down `from` a time while the camera pushes in and the shake
+/// grows, then at `hit` there is a white flash, a shake and a punch, and the lights come back. It adds to what the
+/// shot already has, so set the shot's own camera first. Leave `from` and `hit` alone to follow the music.
+func hushThenHit(
+    _ t: Double, from: Double = Music.breakdown, hit: Double = Music.drop, night: Double = 0.5, dim: Double = 0.2,
+    push: Double = 0.4, tremble: Double = 8, impact: Double = 26, into shot: inout Shot
+) {
+    if t >= from && t < hit {
+        shot.night = max(shot.night, night * (dim > 0 ? clamp01((t - from) / dim) : 1))
+        shot.camera.zoom += ramp(t, from, hit, 0, push, easeIn)
+        shot.shake += ramp(t, from, hit, 0, tremble, easeIn)
+    } else if t >= hit {
+        shot.night = max(shot.night, night * (1 - clamp01((t - hit) / 0.15)))
+        shot.flash = max(shot.flash, flash(t, hit, 0.7, decay: 8))
+        shot.camera.zoom += punch(t, hit, 0.2)
+        shot.shake += shake(t, hit, impact)
+    }
+}

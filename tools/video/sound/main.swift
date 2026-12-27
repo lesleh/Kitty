@@ -301,6 +301,23 @@ final class Effects {
     func sparkle(_ at: Double) {
         for (i, note) in [84, 89, 93, 96].enumerated() { blip(at + Double(i) * 0.06, note, gain: 0.1) }
     }
+    /// A drumroll into a hit: ticks that get closer together and louder until just before `to`.
+    func drumroll(from: Double = Music.breakdown, to: Double = Music.drop) {
+        var at = from
+        while at < to - 0.03 {
+            let u = (at - from) / (to - from)
+            tick(at, gain: 0.12 + 0.3 * u)
+            at += 0.12 - 0.08 * u
+        }
+    }
+    /// The picture rewinding: a fast warble that falls away. Best under about 0.6 seconds, where its pitch runs out.
+    func rewindWarble(_ at: Double, length: Double = 0.5) {
+        var phase = 0.0
+        track.add(at: at, length: length, gain: 0.12) { u in
+            phase += (1600 - 2400 * u + 200 * sin(2 * .pi * 18 * u)) / sampleRate
+            return square(phase) * min(1, u * 30)
+        }
+    }
 }
 
 /// Sound effects in time with a video's pictures.
