@@ -61,6 +61,9 @@ enum DuelCue {
     static let clash = Music.drop
     static let impactEnds = 14.07
     static let shockwave = 14.25
+    /// They lose their poses and tumble, and the wave gets to the Dock.
+    static let thrown = 14.6
+    static let icons = 14.7
     /// The smash cut to the real desktop.
     static let reality = 16.0
     static let glance = 17.0
@@ -98,7 +101,7 @@ func duelCamera(_ x: Double, _ zoom: Double, feet: Double = 1350) -> Camera {
 }
 
 /// Frame 0's framing, which the ending pushes in to.
-let duelFrame0 = duelCamera(168, 2.2, feet: 1420)
+let duelFrame0 = duelCamera(178, 2.0, feet: 1400)
 /// The whole Dock, from the dark wide shot and the real desktop.
 let duelWide = duelCamera(236, 1)
 
@@ -179,10 +182,11 @@ func duelSwat(_ t: Double, _ hits: [Double], right: Bool) -> Pose? {
     return nil
 }
 
-/// A cat rocked back by a hit, eyes shut, for a moment after it lands. `push` is which way it was knocked.
+/// A cat rocked back by a hit, wide-eyed, for a moment after it lands. `push` is which way it was knocked. Shut eyes
+/// are lost where the fur meets the muzzle, which leaves a blank face.
 func duelRocked(_ t: Double, _ hits: [Double], push: Int) -> Pose? {
     guard let hit = hits.last(where: { t >= $0 && t < $0 + 0.24 }) else { return nil }
-    return Pose(eyes: .named("closed"), offsetX: t - hit < 0.12 ? 2 * push : push)
+    return Pose(eyes: .named("hunting"), offsetX: t - hit < 0.12 ? 2 * push : push)
 }
 
 /// Ginger with his ears flat back.
@@ -459,7 +463,7 @@ func duelColdOpen(_ t: Double) -> Shot {
 
     let framings = [
         0.0: duelFrame0, 0.5: duelCamera(192, 3.3, feet: 1440), 1.0: duelCamera(150, 1.6, feet: 1330),
-        1.5: duelCamera(118, 2.9, feet: 1470),
+        1.5: duelCamera(142, 2.6, feet: 1450),
     ]
     var camera = framings[cut]!
     if cut > 0 { camera.zoom *= duelSnap(t, cut) }
@@ -495,7 +499,7 @@ func duelWideShot(_ t: Double) -> Shot {
         DuelCat(coat: .calico, x: 178, pose: pose(-1, 0), shade: 0.45 * dark, warm: 0.4 * dark),
     ]
     var shot = DuelSet(
-        camera: camera, night: duelNight * dark, moon: dark > 0 ? (CGPoint(x: 236, y: 372), 132) : nil,
+        camera: camera, night: duelNight * dark, moon: dark > 0 ? (CGPoint(x: 236, y: 388), 126) : nil,
         glow: lerp(0.3, 0.75, dark), cats: cats
     ).shot(t)
     if dark > 0 { shot.draw(.front) { ctx in drawDuelPetals(t, ctx: ctx) } }
@@ -577,10 +581,9 @@ func duelBehindYou(_ t: Double) -> Shot {
         t < 6.7
         ? Pose(animation: "crouch", frame: 0)
         : t < cue.raise ? Pose(eyes: .gaze(1, 0)) : Pose(animation: "swat-right", frame: 1, offsetX: -1)
-    let blink = t >= 6.75 && t < 6.85
     let ginger: Pose =
         t < cue.turns
-        ? Pose(eyes: blink ? .named("closed") : .gaze(1, 0))
+        ? Pose(eyes: .gaze(1, 0))
         : t < 7.25 ? Pose(eyes: .gaze(-1, 0)) : Pose(eyes: .named("hunting"), offsetX: Int(t * 30) % 2)
     var shot = DuelSet(
         camera: duelCamera(112, ramp(t, cue.landing, cue.blow, 2.25, 2.6), feet: 1440),
@@ -598,11 +601,11 @@ func duelIntoTrash(_ t: Double) -> Shot {
     let cue = DuelCue.self
     let u = pow(clamp01((t - cue.flight) / (cue.slam - cue.flight)), 1.4)
     var ginger = DuelCat(
-        coat: .ginger, x: duelGingerTurned, pose: Pose(eyes: .named("closed"), offsetX: 2), shade: 0.2, warm: 0.3,
+        coat: .ginger, x: duelGingerTurned, pose: Pose(eyes: .named("hunting"), offsetX: 2), shade: 0.2, warm: 0.3,
         clipped: true)
     if t >= cue.flight {
         ginger.x = lerp(duelGingerTurned, duelTrashX, u)
-        ginger.pose = Pose(animation: "fall", eyes: .named("closed"), lift: 150 * u * (1 - u) - 34 * u * u)
+        ginger.pose = Pose(animation: "fall", eyes: .named("hunting"), lift: 150 * u * (1 - u) - 34 * u * u)
         ginger.spin = 2 * .pi * u
     }
     if t >= cue.slam {
@@ -655,7 +658,7 @@ func duelCharge(_ t: Double) -> Shot {
     let since = t - cut
     let his = index % 2 == 0
     let runs = his ? -1.0 : 1.0
-    let zoom = [1.7, 2.0, 2.3, 2.7, 3.1, 3.5, 3.9][index]
+    let zoom = [1.9, 2.2, 2.5, 2.9, 3.3, 3.7, 4.1][index]
     let x = his ? 196 - 130 * since : 40 + 130 * since
     let step = Int(t / 0.085)
     let pose = Pose(animation: "run", frame: step % 2, flipped: his, lift: step % 2 == 1 ? 1 : 0)
@@ -691,9 +694,10 @@ func duelLeap(_ t: Double) -> (calico: Double, ginger: Double, lift: Double) {
         let u = clamp01((t - cue.hush) / (cue.clash - cue.hush))
         return (lerp(10, 92, u), lerp(334, 252, u), lerp(36, 50, sin(.pi / 2 * u)))
     }
-    // They hang in the shockwave, drifting apart.
-    let away = easeOut(clamp01((t - cue.shockwave) / 1.6))
-    return (108 - 62 * away, 236 + 62 * away, 50 + 6 * away)
+    // The shockwave throws them apart, and they are still falling when it cuts.
+    let away = easeOut(clamp01((t - cue.shockwave) / 1.75))
+    let fall = clamp01((t - cue.thrown) / (cue.reality - cue.thrown))
+    return (108 - 84 * away, 236 + 74 * away, 50 + 12 * away - 34 * fall * fall)
 }
 
 let duelBigMoon = (middle: CGPoint(x: 236, y: 474), radius: 148.0)
@@ -703,7 +707,8 @@ func duelHush(_ t: Double) -> Shot {
     let place = duelLeap(t)
     let cats = [
         DuelCat(coat: .calico, x: place.calico, pose: Pose(animation: "leap", lift: place.lift), shade: 0.94),
-        DuelCat(coat: .ginger, x: place.ginger, pose: Pose(animation: "leap", flipped: true, lift: place.lift), shade: 0.94),
+        DuelCat(
+            coat: .ginger, x: place.ginger, pose: Pose(animation: "leap", flipped: true, lift: place.lift), shade: 0.94),
     ]
     var camera = duelCamera(236, ramp(t, DuelCue.hush, DuelCue.clash, 1.2, 1.32, { $0 }))
     camera.middle = 480
@@ -724,29 +729,37 @@ func duelClash(_ t: Double) -> Shot {
     let place = duelLeap(t)
     let centre = CGPoint(x: 236, y: ground - 50 * spritePixel - 54)
     let since = t - cue.shockwave
-    let swat = { (right: Bool) in
-        Pose(animation: right ? "swat-right" : "swat-left", frame: since < 0.5 ? 2 : 3, lift: place.lift.rounded())
+    let tumbling = t >= cue.thrown
+    let pose = { (right: Bool) in
+        tumbling
+            ? Pose(animation: "fall", frame: Int(t / 0.12) % 2, eyes: .named("hunting"), lift: place.lift)
+            : Pose(animation: right ? "swat-right" : "swat-left", frame: 2, lift: place.lift.rounded())
     }
+    let spin = 1.9 * easeOut(clamp01((t - cue.thrown) / 2))
     let fade = clamp01(since / 1.2)
     let cats = [
-        DuelCat(coat: .calico, x: place.calico, pose: swat(true), shade: impact ? 1 : 0.25, warm: 0.5 - 0.3 * fade, light: centre),
-        DuelCat(coat: .ginger, x: place.ginger, pose: swat(false), shade: impact ? 1 : 0.25, warm: 0.5 - 0.3 * fade, light: centre),
+        DuelCat(
+            coat: .calico, x: place.calico, pose: pose(true), shade: impact ? 1 : 0.25,
+            warm: impact ? 0 : 0.5 - 0.3 * fade, light: centre, spin: -spin),
+        DuelCat(
+            coat: .ginger, x: place.ginger, pose: pose(false), shade: impact ? 1 : 0.25,
+            warm: impact ? 0 : 0.5 - 0.3 * fade, light: centre, spin: spin),
     ]
-    let back = easeOut(clamp01((t - cue.shockwave) / 1.3))
+    let back = easeOut(clamp01((t - cue.shockwave) / 0.9))
     var camera = duelCamera(236, lerp(2.1, 1, back) * (1 + punch(t, cue.clash, 0.2)))
     camera.middle = lerp(510, 584, back)
 
     // The wave reaches each icon in turn.
     let icons = duelIcons.indices.map { i in
-        let start = cue.shockwave + 0.05 + abs(duelIcons[i].midX - 236) / 1100
+        let start = cue.icons + abs(duelIcons[i].midX - 236) / 1100
         return (
-            i, bounce(t - start, size: 46, decay: 2.6, speed: 8),
+            i, bounce(t - start, size: 64, decay: 2.2, speed: 7),
             wobble(t - start, size: 0.32 * (i % 2 == 0 ? 1 : -1), decay: 3, speed: 13)
         )
     }
     var shot = DuelSet(
         camera: camera, night: 0.7, moon: duelBigMoon, glow: 0.5,
-        routerLift: bounce(since - 0.1, size: 30, decay: 3, speed: 9), icons: impact ? [] : icons, cats: cats
+        routerLift: bounce(t - cue.icons - 0.05, size: 44, decay: 2.4, speed: 7.5), icons: impact ? [] : icons, cats: cats
     ).shot(t)
     if impact {
         shot.draw(.desktop) { ctx in
@@ -830,10 +843,12 @@ func duelReality(_ t: Double) -> Shot {
         var layers = shot.layers
         let work = Drawing(depth: .desktop) { ctx in
             ctx.saveGState()
+            // It sits behind the Dock, clear of the caption.
+            ctx.clip(to: CGRect(x: -600, y: -600, width: 2200, height: ground + 600))
             let target = CGPoint(x: 169, y: 795)
             ctx.translateBy(x: target.x, y: target.y)
             ctx.scaleBy(x: 1 - away, y: 1 - away)
-            ctx.translateBy(x: -target.x, y: -target.y + 344)
+            ctx.translateBy(x: -target.x, y: -target.y + 376)
             PlayfightWork.draw(t - cue.reality + PlayfightCue.cut + 3, ctx: ctx)
             ctx.restoreGState()
         }
@@ -1000,7 +1015,7 @@ extension Effects {
         huntThump(cue.clash, gain: 1)
         duelGong(cue.clash, gain: 0.6, length: 1.98)
         whoosh(cue.shockwave, length: 1.1, gain: 0.45)
-        for i in 0..<4 { pop(cue.shockwave + 0.42 + Double(i) * 0.07, 0.6 + 0.1 * Double(i)) }
+        for i in 0..<4 { pop(cue.icons + 0.46 + Double(i) * 0.06, 0.6 + 0.1 * Double(i)) }
         // The truth: one soft pat, and typing that does not keep time.
         tick(cue.reality, gain: 0.3)
         var at = cue.reality + 0.35
