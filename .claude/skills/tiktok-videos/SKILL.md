@@ -11,16 +11,30 @@ The app is called Critters in every video. The repo and the app are still called
 
 Read these when the work needs them:
 
-- [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a caption or reading stats.
+- [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, post captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a post caption or reading stats.
 - [toolkit.md](toolkit.md): every reusable camera move, transition, effect, overlay, sprite trick and sound from the posted videos, with where each lives, a frame grab, recipes for whole sequences, and the parts most worth sharing. Read it before you plan or build a video, so the new one reuses what exists.
 - [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
+
+## Words to use
+
+A video has text in 2 places, and "caption" alone could mean either. Use these terms with the user, in plans and in these files:
+
+| Term | What it is |
+|---|---|
+| **Post caption** | The text on the TikTok post, under the username, with the tags. It is not in the video file, so changing it needs no render |
+| **On-screen line** | Words drawn in the video itself. Each has a time, and changing one means rendering again |
+| **Hook** | The first on-screen line, up from frame 0 |
+
+- When the user says "caption" and nothing else, they mean the post caption, as TikTok does. The user meant that on the duel video, and the line went into the video by mistake.
+- When you talk about an on-screen line, say when it appears, such as "the on-screen line at 8 seconds".
+- In the code, `captions`, `PixelCaptions` and the pixel, title and impact captions named after them are all on-screen lines. Keep those names in code, and say "on-screen line" to the user.
 
 ## Plan a new video
 
 1. Read [strategy.md](strategy.md), and the parts of [toolkit.md](toolkit.md) the idea could use.
 2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
 3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
-4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the caption for each beat.
+4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the on-screen line for each beat.
 5. Plan the shots, cuts, light and sound with the `cinematic-videos` skill.
 6. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
 
@@ -30,7 +44,7 @@ The plan is done when every second from 0 to 20 has a beat in the table, frame 0
 
 A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touches one more. Follow how the `mouse` video does it:
 
-- `<date>-<video>.swift`: the whole video. At the top, a type that conforms to `Video` and points at the rest, then a cue enum with every moment the picture and sound share. Under `#if PICTURE`, its scenes, a `<video>Scene(_:)` that picks between them, and its captions. Under `#if SOUND`, an `Effects` extension with a `<video>()` method that adds its sound effects
+- `<date>-<video>.swift`: the whole video. At the top, a type that conforms to `Video` and points at the rest, then a cue enum with every moment the picture and sound share. Under `#if PICTURE`, its scenes, a `<video>Scene(_:)` that picks between them, and its on-screen lines. Under `#if SOUND`, an `Effects` extension with a `<video>()` method that adds its sound effects
 - `shared.swift`: the video's type in `videos`
 - `<date>-<video>.sh`: a new script that makes only this video, named for the day it is made as `YYYY-MM-DD`, such as `2026-12-02-yarn.sh`. Copy another video's script: it sources `lib.sh` and calls `make_video <video>`. A video that needs sprites of its own defines `draw_sprites`, as `2026-12-02-sphynx.sh` does
 
@@ -42,11 +56,11 @@ Use the helpers in `picture/motion.swift` before writing movement maths by hand.
 
 Put every cue on the beat grid: 120 bpm, so a beat every 0.5 seconds and a bar every 2 seconds. Use `Music.breakdown` (13 seconds) for the hush before the payoff and `Music.drop` (14 seconds) for the payoff itself.
 
-Captions use 2 marks. `*word*` draws the word in the highlight colour. A line that starts with `~` is drawn smaller, under the main line.
+On-screen lines use 2 marks. `*word*` draws the word in the highlight colour. A line that starts with `~` is drawn smaller, under the main line.
 
-New videos use the pixel captions in `picture/captions.swift` by default. The user made them the default on 4 December 2026, after the yarn, install, mouse and panic videos. Leave the older videos' white boxes as they are. To opt a video in, give its `Video` type a `pixelCaptions`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when a caption needs a new one. A caption that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
+New videos use the pixel captions in `picture/captions.swift` by default. The user made them the default on 4 December 2026, after the yarn, install, mouse and panic videos. Leave the older videos' white boxes as they are. To opt a video in, give its `Video` type a `pixelCaptions`, with its hits and any impact captions. The pixel font has only the characters in `pixelGlyphs`, so add a glyph when an on-screen line needs a new one. An on-screen line that changes within a second of the last one can hide its highlight, which lands a beat after its line: mark it as an impact, so the highlight lands with it.
 
-New videos use the title look, which is `PixelCaptions`' default. The user chose it on 19 December 2026 because the boxes looked dull, and made it the default the same day. The older videos pass `style: .box`, so they keep the boxes. It drops the box, draws the plain words small and the highlighted words big in pixel bands of the highlight colour, and uses the bold font in `titleGlyphs` in `picture/title-captions.swift`. Put the punchline word between `*` marks, as it becomes the big word. A character with no bold glyph falls back to its thin regular glyph, so draw a bold one when a caption needs it. Leave older videos on the boxes.
+New videos use the title look, which is `PixelCaptions`' default. The user chose it on 19 December 2026 because the boxes looked dull, and made it the default the same day. The older videos pass `style: .box`, so they keep the boxes. It drops the box, draws the plain words small and the highlighted words big in pixel bands of the highlight colour, and uses the bold font in `titleGlyphs` in `picture/title-captions.swift`. Put the punchline word between `*` marks, as it becomes the big word. A character with no bold glyph falls back to its thin regular glyph, so draw a bold one when an on-screen line needs it. Leave older videos on the boxes.
 
 Sprites only a video needs come from a Python script that writes them into the build folder, as `stages/main.py` does. Keep them out of `Kitty/Assets.xcassets`, so the app does not change.
 
@@ -61,7 +75,7 @@ The desktop behind every video is `tools/video/desktop.webp`, and every video's 
 You cannot hear the audio or watch the video. Check by measuring and by looking at frames, then tell the user what only listening can confirm.
 
 1. Render only the video you are working on, even after a change to shared code. Do not render the other videos to compare them: they are already posted, and the user counts it as wasted time. Building any video compiles every video's file, so a change that breaks another still fails the build. If a shared change can alter what other videos draw or play, such as a change to the music, say so and ask before rendering them.
-2. Make a contact sheet of the new video with `tools/video/sheet.sh build/video/kitty-tiktok-<video>.mp4`. It shows a frame every third of a second, 6 to a row, so each row is one bar. It shades the areas TikTok's buttons and text cover, as the 'Safe areas' section in [strategy.md](strategy.md) describes. Look at every frame. No caption may cover the cat, a heart or an icon. Captions, the cat's face and the payoff must stay inside the yellow outline. In the opening the Dock must show above TikTok's username and caption, which the `opening` camera in `picture/shot.swift` does.
+2. Make a contact sheet of the new video with `tools/video/sheet.sh build/video/kitty-tiktok-<video>.mp4`. It shows a frame every third of a second, 6 to a row, so each row is one bar. It shades the areas TikTok's buttons and text cover, as the 'Safe areas' section in [strategy.md](strategy.md) describes. Look at every frame. No on-screen line may cover the cat, a heart or an icon. On-screen lines, the cat's face and the payoff must stay inside the yellow outline. In the opening the Dock must show above TikTok's username and post caption, which the `opening` camera in `picture/shot.swift` does.
 3. Make a sheet of the last 8 frames and the first 4 frames. The loop must flow straight through, with nothing jumping.
 4. Measure the loudness with `ffmpeg -i <video> -af ebur128=peak=true -f null -`. The integrated loudness must be about -18 LUFS, the `loudness` in `lib.sh`, and the peak must stay under 0 dBFS.
 5. Lint the scripts: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift-format lint --strict --recursive tools/video`. `./scripts/check.sh` does not cover `tools/video`.
