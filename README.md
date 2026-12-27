@@ -211,6 +211,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-25-handsome.sh` | Benjie answers an advert for someone tall, dark and handsome, cut to a TikTok sound that is added in TikTok's editor. He is under 40 pixels tall, Catman turns up for "dark" and gets shoved out, and he ends asleep on an email. Sound effects only |
 | `2026-12-26-silent.sh` | The Tiny Train, a 27.5-second sepia silent film with title cards and a live piano. The mouse ties the calico to the track and sends a runaway train at her, which turns out to be tiny, and Benjie takes the credit. It needs the VSCO 2 samples, and its plan is in `plans/silent.md` |
 | `2026-12-27-duel.sh` | The play fight video, remade as a kung fu film. The calico slaps ginger off the router, the one warm spot on the Dock, and they duel for it by moonlight. She floats over his head across the moon and knocks him into the Trash, he climbs out with paper on his head, and they charge in shots that get shorter and closer. Their paws meet on the drop, and the shockwave throws them apart and makes the Dock's icons jump. Then it smash cuts to what is really on the screen: 2 tiny cats, one soft pat and someone working. He sits on the router, and her paw goes up for frame 0. 20 seconds |
+| `2026-12-27-letmeout.sh` | Benjie wants to go Outside. He paws at a glass door on the Dock and yowls, and each yowl is a permission dialog with a wooden bonk, faster and faster until they bury the cursor. It clicks Allow and slides the door open, and golden pixel light and a chiptune fanfare pour out. He walks up, stares at the viewer, and wanders off on the drop. The cursor shuts the door, and he runs back to ask again on frame 0. No captions. 20 seconds |
 
 | File | What it does |
 |---|---|
@@ -228,6 +229,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `picture/old-film.swift` | A worn silent film: sepia, grain, flicker, scratches and a weave, on a strip across the frame |
 | `picture/rain.swift` | Rain on a window or past the lens, which loops with no jump at any length |
 | `picture/dock.swift` | A Dock drawn from scratch with 12 of the Mac's default apps, a divider and the Trash, on frosted glass. Gaps close when an app leaves, as macOS does. It covers the screenshot's own Dock, for videos that need more icons. Also cuts single icons out of the screenshot's Dock, to hop, squash or tip |
+| `picture/mac.swift` | Parts of macOS drawn from scratch: text in the system font, a small window for a video to draw in, and the dialog an app asks permission with |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `sound/orchestra.swift` | Plays recorded instruments from sample libraries, VSCO 2 Community Edition by default, at any pitch, and puts them in a hall with a reverb |
 | `sound/band.swift` | The theme played by a pop band of recorded instruments, with the same notes, form, hush and drop as the chiptune, so any video can use it |
