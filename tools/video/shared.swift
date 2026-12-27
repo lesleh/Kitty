@@ -60,6 +60,7 @@ let videos: [any Video] = [
     DuelVideo(),
     LetMeOutVideo(),
     HussVideo(),
+    MissingVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.
