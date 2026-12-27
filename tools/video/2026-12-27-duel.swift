@@ -623,6 +623,7 @@ func duelIntoTrash(_ t: Double) -> Shot {
     shot.draw(.front) { ctx in
         drawDuelSpark(at: CGPoint(x: 104, y: 694), age: t - cue.blow, size: 72, ctx: ctx)
         drawDuelPaper(t, ctx: ctx)
+        if t >= cue.peek { drawDuelHat(lift: ginger.pose.lift, ctx: ctx) }
     }
     if t >= cue.slam {
         for seed in 0..<3 {
@@ -634,19 +635,31 @@ func duelIntoTrash(_ t: Double) -> Shot {
         shot, t: t, mountains: CGPoint(x: 260 + 60 * u, y: duelMountains.y), zoom: 2.7, blur: t < cue.slam ? 12 : 6)
 }
 
-/// 9 to 10 s. He rises out of the Trash, ears flat, with paper on his head.
+/// The paper left on his head, which rides up out of the Trash with him.
+func drawDuelHat(lift: Double, ctx: CGContext) {
+    ctx.saveGState()
+    ctx.clip(to: CGRect(x: -200, y: -200, width: 1200, height: ground + 200))
+    drawSprite("duel-paper", x: duelTrashX + 40, y: ground - (32 + lift) * spritePixel, ctx: ctx)
+    ctx.restoreGState()
+}
+
+/// 9 to 10 s. He rises out of the Trash, ears flat, with paper on his head. The camera pushes in from the last shot
+/// with no cut, and stops while his head is still clear of the caption.
 func duelRises(_ t: Double) -> Shot {
     let cue = DuelCue.self
     let lift = ramp(t, cue.rises, 9.5, -13, -7).rounded()
     let eyes: Eyes = t < 9.2 ? .named("closed") : .named("fed-up")
+    let push = easeInOut(clamp01((t - cue.rises) / 0.8))
     var shot = DuelSet(
-        camera: duelCamera(262, ramp(t, cue.rises, cue.charge, 2.7, 3.2), feet: 1330), router: false,
-        cats: [DuelCat(coat: .ginger, x: duelTrashX, pose: duelFlatEars(eyes, lift: lift), shade: 0.15, clipped: true)]
+        camera: duelCamera(262, lerp(1.6, 2.25, push), feet: lerp(1350, 1370, push)),
+        cats: [DuelCat(coat: .ginger, x: duelTrashX, pose: duelFlatEars(eyes, lift: lift), shade: 0.2, clipped: true)]
     ).shot(t)
     shot.draw(.front) { ctx in
-        drawSprite("duel-paper", x: duelTrashX + 40, y: ground - 32 * spritePixel - lift * spritePixel, ctx: ctx)
+        drawDuelPaper(t, ctx: ctx)
+        drawDuelHat(lift: lift, ctx: ctx)
     }
-    return duelByMoonlight(shot, t: t, mountains: CGPoint(x: 330, y: 220), zoom: 4.4, blur: 10)
+    return duelByMoonlight(
+        shot, t: t, mountains: CGPoint(x: 320, y: duelMountains.y), zoom: lerp(2.7, 3.6, push), blur: 6)
 }
 
 // MARK: - 10 to 14 s, the charge and the leap
@@ -890,8 +903,9 @@ func duelScene(_ t: Double) -> Shot {
 let duelCaptions: [(Double, String)] = [
     (0, "there's *one* warm spot"),
     (DuelCue.exchange, ""),
-    (DuelCue.slam, "she took out the *trash*"),
-    (DuelCue.charge, ""),
+    // Long, so it stays up while he bolts back to the router.
+    (DuelCue.slam, "I'm gonna have\nto buy a *second* WiFi router"),
+    (DuelCue.cuts[1], ""),
     (DuelCue.reality, "what I *actually* see"),
     (18.5, ""),
 ]
