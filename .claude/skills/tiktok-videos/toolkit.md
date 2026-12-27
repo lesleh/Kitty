@@ -1842,6 +1842,22 @@ The real photo carries the hook with a punch and shake on frame 0. A whoosh into
 
 Timing: hook at 0; cut at 4 (flash 0.5, shake 18); pull back to the editor at 6; stare at 13; chase at 14 to 17; yawns at 17.25 and 17.75; photo at 19.
 
+### Epic, then the truth (duel)
+
+![Duel at 6 s: she floats over him, across the moon](toolkit/duel-moon.jpg)
+
+Parts, all in `2026-12-27-duel.swift`:
+
+- `duelBackdrop` puts any part of the wallpaper behind a shot at any zoom, so the mountains stand low behind the Dock
+- `DuelCat` darkens a cat to a silhouette, lights it from a point, cuts it off at the Dock's edge or spins it
+- `drawDuelMoon`, `drawDuelPetals` and `drawDuelSpark` draw a pixel moon, blossom that can slow down or be blown away, and a hit's starburst
+- `drawDuelIcons` lifts and tips the Dock's own icons, with bare glass left in their places
+- `duelSnap` snaps the zoom in on a cut
+
+The film look, bars, moon and gong build up a fight, and a hard cut at 16 s drops all of them at once for a locked-off desktop and one tick of sound. The look comes back over the last 0.6 s, so frame 0 is already in the film.
+
+Timing: slaps at 0, 0.5, 1 and 1.5; dark at 2.25; blows at 4, 4.5 and 5; the leap from 5.6 to 6.5; the Trash at 8; cuts at 10, 11, 11.5, 12 and every quarter second to 13; hush at 13; clash at 14; truth at 16; he sits at 18.
+
 ### Theme built part by part (music)
 
 ![Music at 40.1 s: the drop, every part](toolkit/music-together.jpg)
