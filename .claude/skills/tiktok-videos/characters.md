@@ -23,6 +23,7 @@ In the renderer: gallops, pounces, swats on every beat and wide `hunting` eyes. 
 
 The core, from the user: stoic and mostly calm, but she does like to play fight sometimes.
 
+- **She is deaf:** the real Hazel is, as the user said on 27 December 2026. Noise never wakes her or makes her react. Vibrations and moving air do wake her, so keep heavy landings and wind away from her while she sleeps, unless waking her is the point.
 - **What she wants:** the warm spot, and to be left alone in it.
 - **How she thinks:** she raised him, so nothing he does surprises her. She is calm, not grumpy or cruel: most things are not worth the energy.
 - **How she parents:** she lets him find out for himself. She sees the mistake coming, does not stop him, and is there afterwards. She steps in only when it matters, and then it takes her one move.
