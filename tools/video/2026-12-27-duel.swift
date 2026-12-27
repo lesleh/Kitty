@@ -890,7 +890,7 @@ func duelScene(_ t: Double) -> Shot {
 let duelCaptions: [(Double, String)] = [
     (0, "there's *one* warm spot"),
     (DuelCue.exchange, ""),
-    (DuelCue.slam, "he had it *coming*"),
+    (DuelCue.slam, "she took out the *trash*"),
     (DuelCue.charge, ""),
     (DuelCue.reality, "what I *actually* see"),
     (18.5, ""),
