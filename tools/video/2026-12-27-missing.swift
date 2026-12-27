@@ -62,7 +62,7 @@ enum MissingCue {
 let missingLines: [(Double, String)] = [
     (0, "my cat made a\n*missing poster*"), (2, "he waited\n*three seconds*"), (MissingCue.smallPrint, ""),
     (MissingCue.helped[0], "he just\n*won't stop*"), (MissingCue.caught, ""),
-    (MissingCue.fall, "he's so\n*embarrassing*"), (MissingCue.lastLine, "if found,\n*please comment*"),
+    (MissingCue.fall, "he's so\n*embarrassing*"), (MissingCue.lastLine, "if found, my\n*DMs are open*"),
 ]
 
 // MARK: - The posters
@@ -143,10 +143,6 @@ struct MissingPoster {
         ctx.interpolationQuality = .none
         drawImage(sprite("missing-photo"), in: photo, ctx: ctx)
         ctx.restoreGState()
-        let tag = SystemText("PLACEHOLDER", size: 5, weight: .bold, colour: CGColor(gray: 1, alpha: 1))
-        ctx.setFillColor(CGColor(gray: 0, alpha: 0.6))
-        ctx.fill(CGRect(x: photo.maxX - tag.width - 5, y: photo.minY, width: tag.width + 5, height: 8))
-        tag.draw(at: CGPoint(x: photo.maxX - tag.width - 2.5, y: photo.minY + 5.8), ctx: ctx)
         line("last seen: never", 164, 17, black, .heavy)
         let print = missingPrint(t)
         for (i, text) in ["REWARD: " + print.reward, print.more].enumerated() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the placeholder catgirl on the missing video's poster: head and shoulders, in a jumper.
+"""Draws the catgirl on the missing video's poster: head and shoulders, in a jumper.
 
     python3 tools/video/stages/missing.py <out-dir>
 
