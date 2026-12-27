@@ -105,7 +105,7 @@ Plain SF text for macOS mock-ups such as menus, labels and windows.
 
 ![Install at 13.8 s: menu text](context-menu.jpg)
 
-- Where: `2026-12-03-install.swift:149` `installLine`, `:161` `drawInstallLine`; `2026-12-03-music.swift:154` `drawRollText`
-- Used in: install; music; typing borrows `installLine`
-- Status: tied to install and music
-- To share: merge them into `picture/film.swift`, next to the serif `georgiaLine`
+- Where: `picture/mac.swift:15` `SystemText`; the originals are `2026-12-03-install.swift:149` `installLine`, `:161` `drawInstallLine` and `2026-12-03-music.swift:154` `drawRollText`
+- Used in: letmeout; install; music; typing borrows `installLine`
+- Status: shared in `picture/mac.swift`; the older videos keep their own copies
+- To share: already shared

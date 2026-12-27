@@ -272,6 +272,18 @@ final class Effects {
         track.add(at: at, length: 0.1, gain: gain) { u in lp(pulse(u * f, freq: f), cutoff: 3500) * exp(-u * 30) }
     }
 
+    /// What a Mac might play when a dialog pops up: a struck wooden bar with a low thump. It is not one of Apple's.
+    func alertBonk(_ at: Double, _ note: Int, gain: Double) {
+        let f = midi(note)
+        func ring(_ ratio: Double, _ level: Double, _ decay: Double, _ u: Double) -> Double {
+            level * sin(2 * .pi * f * ratio * u) * exp(-u * decay)
+        }
+        track.add(at: at, length: 0.34, gain: gain) { u in
+            min(1, u * 1000) * (ring(1, 0.8, 13, u) + ring(2.76, 0.4, 34, u) + ring(5.4, 0.2, 70, u))
+        }
+        track.add(at: at, length: 0.16, gain: gain * 0.35) { u in sin(2 * .pi * (95 * u - 90 * u * u)) * exp(-u * 26) }
+    }
+
     // The purr: a rumble pulsing about 24 times a second.
     func purr(_ at: Double) {
         var purrFilter = LowPass()

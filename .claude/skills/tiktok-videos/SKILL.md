@@ -12,6 +12,7 @@ The app is called Critters in every video. The repo and the app are still called
 Read these when the work needs them:
 
 - [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, post captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a post caption or reading stats.
+- [characters.md](characters.md): who Benjie and Hazel are, how each one thinks, moves and reacts, and how they play off each other. Read it before planning a video with either cat in it.
 - [toolkit.md](toolkit.md): the index of every part of the videos worth using again, grouped by the job it does, such as building tension or getting a laugh. Read all of it before you plan or build a video, so the new one reuses what exists. Each line names the file in `toolkit/` with the full entry: open only the ones for the parts you choose.
 - [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
 
@@ -31,7 +32,9 @@ A video has text in 2 places, and "caption" alone could mean either. Use these t
 
 ## Plan a new video
 
-1. Read [strategy.md](strategy.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
+To come up with an idea, or to develop or test one, use the `writers-room` skill first. These steps start from an idea the user has chosen.
+
+1. Read [strategy.md](strategy.md), [characters.md](characters.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
 2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
 3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
 4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the on-screen line for each beat. Under the table, list the toolkit parts it reuses and the beat each is for, and what has to be made new. If it reuses none, say why none fit.
@@ -50,7 +53,7 @@ A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touc
 
 A scene returns a `Shot`: the main cat, the cursor and the camera, plus a list of layers. Add dust, confetti and other shared extras with `shot.add(_:)`, and the video's own drawing with `shot.draw(_:_:)` at a `Depth`. A video can define its own layer types in its file, as the yarn video does with `YarnBall`.
 
-Code every video shares goes in `shared.swift`, `sound/main.swift` or the file in `picture/` for its topic, and steps every video shares go in `lib.sh`, not in a video's files. In `picture/`, movement and timing go in `motion.swift`, layers any video can add in `layers.swift`, the cat in `cat.swift`, the `Shot` and `Camera` in `shot.swift`, rain in `rain.swift`, the worn sepia look in `old-film.swift`, and drawing a whole frame in `frame.swift`. `main.swift` holds only the arguments and the loop that writes the frames. Change an older video's file only when the user asks for a change to that video. When a new video needs a part the toolkit marks **borrow** or **copy**, write a shared version first, with its times and places passed in, and use that. Leave the original where it is, compare a frame of each to check they match, and mark the part **call** with the `update-toolkit` skill. Render only the video you are working on.
+Code every video shares goes in `shared.swift`, `sound/main.swift` or the file in `picture/` for its topic, and steps every video shares go in `lib.sh`, not in a video's files. In `picture/`, movement and timing go in `motion.swift`, layers any video can add in `layers.swift`, the cat in `cat.swift`, the `Shot` and `Camera` in `shot.swift`, rain in `rain.swift`, the worn sepia look in `old-film.swift`, macOS windows, dialogs and system text in `mac.swift`, and drawing a whole frame in `frame.swift`. `main.swift` holds only the arguments and the loop that writes the frames. Change an older video's file only when the user asks for a change to that video. When a new video needs a part the toolkit marks **borrow** or **copy**, write a shared version first, with its times and places passed in, and use that. Leave the original where it is, compare a frame of each to check they match, and mark the part **call** with the `update-toolkit` skill. Render only the video you are working on.
 
 Use the helpers in `picture/motion.swift` before writing movement maths by hand. `thrown` moves anything along an arc, `wobble` and `bounce` give shakes and bounces that die away, and `keyframes` moves a value through timed keys. `punch`, `shake` and `flash` mark a hit. Something that goes through several moves in turn, such as riding a tree, flying off it, sitting and flying back, is a `Timeline`: each step starts from where the last one left off, as the timber video's ginger, baubles and star do.
 

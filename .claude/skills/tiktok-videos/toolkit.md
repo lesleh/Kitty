@@ -128,6 +128,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Warm pool of light and a rim light** (borrow): one safe, warm spot in the dark. `cat.md`
 - **Broadcast replay look** (borrow): sports coverage of something silly. `looks.md`
 - **Stage lights** (borrow): a gig. `looks.md`
+- **Chunky golden light** (call): far too much glory for something small. `looks.md`
 - **Tree lights and a glowing star** (borrow): Christmas, with lights on the beat. `looks.md`
 - **Looping snow** (borrow): snowfall that loops with no jump. `particles.md`
 - **Flakes past the lens** (borrow): depth in a snowy close-up. `particles.md`
@@ -144,6 +145,8 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Dock icon that bounces** (call): an app wants attention. `mac.md`
 - **Right-click menu** (borrow): show a feature the way people would find it. `mac.md`
 - **Settings window** (borrow): pick a cat. `mac.md`
+- **Permission dialog** (call): a cat asks for something, or nags until the pile of them buries the cursor. `mac.md`
+- **Small window** (call): a frame on the desktop to put any scene in. `mac.md`
 - **Message bubbles and typing dots** (borrow): cats texting, or waiting for a reply. `mac.md`
 - **Code editor that types itself** (borrow): someone is coding, with no need to read it. `mac.md`
 - **Selection box** (call): the cursor selects a cat like a file or a layer. `explain.md`
@@ -179,7 +182,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Row of keys lit by the notes** (borrow): show which notes are playing. `music-visuals.md`
 - **Waveform of the real soundtrack** (borrow): show that sound is numbers. `music-visuals.md`
 - **Standing wave for each note** (borrow): show how instruments differ. `music-visuals.md`
-- **Music tricks** (borrow): chase music, rewinds, a sad or slow theme, silence, a villain's tremolo, a piano that follows the picture. `sound.md`
+- **Music tricks** (borrow): chase music, rewinds, a sad or slow theme, silence, a villain's tremolo, a piano that follows the picture, a fanfare that comes out of a doorway. `sound.md`
 - **Sound effects table** (call): every swipe, thud, squeak, creak, rain, drumroll and projector, and where it is. `sound.md`
 
 ## Dress or pose the cats
@@ -199,6 +202,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Ball of yarn with physics** (borrow): a toy that bounces, rolls and dangles. `props.md`
 - **Mouse and its hole** (borrow): something to chase that gets away. `props.md`
 - **Door that swings and slams** (borrow): a way in, a way out, or a shock. `props.md`
+- **Sliding glass door to a garden** (borrow): somewhere he wants to be, until he can. `props.md`
 - **Prop that tips about a pivot** (borrow): climb it until it falls over. `props.md`
 
 ## Put words on screen
@@ -212,7 +216,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Silent film title cards** (call): narration on a card of its own. `on-screen-lines.md`
 - **Pixel tags** (copy): small labels such as "before" and "after". `on-screen-lines.md`
 - **Label slammed across the bars** (copy): one shouted label, such as "PLOT TWIST!". `on-screen-lines.md`
-- **System font text** (borrow): text that looks like macOS. `on-screen-lines.md`
+- **System font text** (call): text that looks like macOS. `on-screen-lines.md`
 
 ## Make it loop, or make it quickly
 
@@ -243,3 +247,4 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Theme built part by part (music)** (copy): hear each part alone, then all together. `recipes.md`
 - **Tiny train reveal (silent)** (copy): a huge threat that turns out to be tiny. `recipes.md`
 - **Epic, then the truth (duel)** (copy): build up a grand fight, then cut to how small it really is. Has a moon, blossom and silhouettes. `recipes.md`
+- **Begs for it, then does not want it (letmeout)** (copy): nag, get it, walk away. `recipes.md`

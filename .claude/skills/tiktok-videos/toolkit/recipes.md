@@ -207,3 +207,13 @@ Parts, all in `2026-12-27-duel.swift`:
 The film look, bars, moon and gong build up a fight, and a hard cut at 16 s drops all of them at once for a locked-off desktop and one tick of sound. The look comes back over the last 0.6 s, so frame 0 is already in the film.
 
 Timing: slaps at 0, 0.5, 1 and 1.5; dark at 2.25; blows at 4, 4.5 and 5; the leap from 5.6 to 6.5; the Trash at 8; cuts at 10, 11, 11.5, 12 and every quarter second to 13; hush at 13; clash at 14; truth at 16; he sits at 18.
+
+## Begs for it, then does not want it (letmeout)
+
+![Letmeout at 16.5 s: the door is open and he has gone](pixel-light.jpg)
+
+Parts: permission dialog, sliding glass door, small window, chunky golden light, a fanfare that belongs to a place, swat on the beat, loop seams.
+
+He asks once a second, then faster and faster until the dialogs bury the cursor. Everything stops dead on Allow. The door opens on far too much glory, he walks up to it, stares at the viewer, and leaves on the drop, so the biggest music plays to an empty doorway. The cursor waits, looks both ways and shuts the door, and he runs back in time to ask again on frame 0. It goes round once, because the loop is the second round. There are no on-screen lines, as the dialog says it all.
+
+Timing: asks at 0, 1, 2 and 3, every half-second to 5, every quarter to 7, every eighth to 8; Allow at 8; the door opens at 9; he walks at 10; the stare at 12; he leaves at 14.15; the cursor looks round at 17; the door shuts at 17.9 to 18.5; he is back at 19.3.
