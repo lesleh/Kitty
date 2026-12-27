@@ -31,7 +31,7 @@ Every cue is a frame number measured from a sound added at posting, so the mouth
 - Where: `2026-12-16-dino.swift:31` `DinoCue`, `:132` `dinoMouth`
 - Used in: dino, all 251 frames
 - Status: tied to dino
-- To share: the frame ranges for the mouth and the caption are a generic pattern
+- To share: the frame ranges for the mouth and the on-screen line are a generic pattern
 
 ## Loop seams
 

@@ -46,25 +46,25 @@ A 40-second ruler slides in with beat and bar ticks, named cue markers pop up on
 
 ## The video inside itself
 
-The video's own frame at the playhead's time is drawn into a bordered thumbnail, captions and all, which scrubs and then grows to full screen.
+The video's own frame at the playhead's time is drawn into a bordered thumbnail, on-screen lines and all, which scrubs and then grows to full screen.
 
 ![Made at 9 s: the thumbnail scrubbing](live-preview.jpg)
 
 - Where: `2026-12-09-made.swift:470` `drawPreview`, `:543` `lerp` for rectangles
 - Used in: made at 8 to 12.8 s
 - Status: tied to made
-- To share: take the scene and the captions as parameters
+- To share: take the scene and the on-screen lines as parameters
 
 ## Frame split into its layers
 
-The full frame tilts back into a slab, then splits into 5 stacked, labelled layers: desktop, door, cats, glow and caption.
+The full frame tilts back into a slab, then splits into 5 stacked, labelled layers: desktop, door, cats, glow and on-screen line.
 
 ![Made at 14.5 s: the layers bursting apart](layer-stack.jpg)
 
 - Where: `2026-12-09-made.swift:579` `slab`, `:587` `stackParts`, `:592` `drawStack`
 - Used in: made at 13 to 16 s
 - Status: tied to made; it draws through the shared `drawWorld` with `WorldPart` sets
-- To share: `slab` is generic; `drawStack` needs a shot and captions passed in
+- To share: `slab` is generic; `drawStack` needs a shot and on-screen lines passed in
 
 ## Frame rebuilt from a paste log
 

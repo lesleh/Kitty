@@ -130,4 +130,4 @@ For this project [inference]:
 
 - use height for depth: the wallpaper, the Dock, the cats and the foreground stack up the frame
 - prefer push ins, tilts and focus pulls to long sideways pans
-- keep the cat in the middle band, clear of the caption and the buttons
+- keep the cat in the middle band, clear of the post caption and the buttons

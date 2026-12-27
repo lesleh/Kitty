@@ -203,16 +203,16 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 
 ## Put words on screen
 
-- **Title captions** (call): the default captions for new videos. `captions.md`
-- **Impact captions and hits** (call): captions that slam and jolt on a hit. `captions.md`
-- **Word colours and the heart glyph** (call): match a word to the thing it names. `captions.md`
-- **Empty caption to clear the screen** (call): get the words out of the way of a big moment. `captions.md`
-- **Captions built a syllable at a time** (copy): sing along with a sound. `captions.md`
-- **Serif subtitles** (call): a serious documentary voice. `captions.md`
-- **Silent film title cards** (call): narration on a card of its own. `captions.md`
-- **Pixel tags** (copy): small labels such as "before" and "after". `captions.md`
-- **Label slammed across the bars** (copy): one shouted label, such as "PLOT TWIST!". `captions.md`
-- **System font text** (borrow): text that looks like macOS. `captions.md`
+- **Title captions** (call): the default look for on-screen lines. `on-screen-lines.md`
+- **Impact captions and hits** (call): lines that slam and jolt on a hit. `on-screen-lines.md`
+- **Word colours and the heart glyph** (call): match a word to the thing it names. `on-screen-lines.md`
+- **Empty on-screen line to clear the screen** (call): get the words out of the way of a big moment. `on-screen-lines.md`
+- **On-screen lines built a syllable at a time** (copy): sing along with a sound. `on-screen-lines.md`
+- **Serif subtitles** (call): a serious documentary voice. `on-screen-lines.md`
+- **Silent film title cards** (call): narration on a card of its own. `on-screen-lines.md`
+- **Pixel tags** (copy): small labels such as "before" and "after". `on-screen-lines.md`
+- **Label slammed across the bars** (copy): one shouted label, such as "PLOT TWIST!". `on-screen-lines.md`
+- **System font text** (borrow): text that looks like macOS. `on-screen-lines.md`
 
 ## Make it loop, or make it quickly
 
@@ -242,3 +242,4 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Photo, then pixels, then the photo (playfight)** (copy): real cats, their pixel versions, then the real ones. `recipes.md`
 - **Theme built part by part (music)** (copy): hear each part alone, then all together. `recipes.md`
 - **Tiny train reveal (silent)** (copy): a huge threat that turns out to be tiny. `recipes.md`
+- **Epic, then the truth (duel)** (copy): build up a grand fight, then cut to how small it really is. Has a moon, blossom and silhouettes. `recipes.md`

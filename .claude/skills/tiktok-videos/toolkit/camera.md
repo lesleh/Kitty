@@ -46,7 +46,7 @@ Each hit punches the zoom in and shakes the frame, with an arcade "x1", "x2" pop
 
 ## Camera that pulls back with height
 
-The camera widens to the whole screen as the cat goes up, and closes in again as he comes down, keeping clear of the caption.
+The camera widens to the whole screen as the cat goes up, and closes in again as he comes down, keeping clear of the on-screen line.
 
 ![Grounded at 12.7 s: pulled back with the cat high on the screen](height-camera.jpg)
 

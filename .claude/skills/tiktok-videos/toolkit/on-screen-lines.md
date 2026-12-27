@@ -1,4 +1,4 @@
-# Captions and on-screen text
+# On-screen lines
 
 ## Title captions
 
@@ -24,7 +24,7 @@ Pixel captions jolt on each hit, slam in oversized for an impact, and pulse on t
 
 ## Word colours and the heart glyph
 
-Chosen words take their own colour, and a pixel heart glyph can sit in a caption.
+Chosen words take their own colour, and a pixel heart glyph can sit in an on-screen line.
 
 ![Pixels at 5.3 s: red, green and blue, each in its colour](caption-colours.jpg)
 
@@ -33,20 +33,20 @@ Chosen words take their own colour, and a pixel heart glyph can sit in a caption
 - Status: shared in `picture/captions.swift`
 - To share: already shared
 
-## Empty caption to clear the screen
+## Empty on-screen line to clear the screen
 
-An empty caption takes the box away for a big moment or a busy overlay.
+An empty on-screen line takes the box away for a big moment or a busy overlay.
 
-![Grounded at 13.6 s: no caption during the fall](gravity-fall.jpg)
+![Grounded at 13.6 s: no on-screen line during the fall](gravity-fall.jpg)
 
 - Where: `2026-12-07-grounded.swift:440`, `2026-12-07-blowup.swift:543`, `2026-12-03-install.swift:695` and `:701`
 - Used in: grounded at 13 and 18.5 s; blowup at 12 s; install at 13.5 s
 - Status: shared in `picture/captions.swift`
 - To share: already shared
 
-## Captions built a syllable at a time
+## On-screen lines built a syllable at a time
 
-The caption builds "DI", "DINO", "DINOSAUR" on each syllable of a sound, every line an impact.
+The on-screen line builds "DI", "DINO", "DINOSAUR" on each syllable of a sound, every line an impact.
 
 ![Dino at 0.8 s: DINOSAUR](syllable-caption.jpg)
 

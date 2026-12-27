@@ -48,7 +48,7 @@ Timing: climb from 12; double take at 12.5 and 12.75; taps at 13 to 13.375; infl
 
 Parts: pause sign then a VHS rewind, juice ladder, grid over the sprite, bounding boxes, flight arcs and target marks, scan line, whine and burst sounds.
 
-It opens 0.1 s after a burst so frame 0 is not white, freezes, and rewinds. The same burst then plays 4 times, a bar each, with one more level of juice and sound each time and a caption naming what was added. On the second drop every overlay plays at once, and the cat swells again so the loop starts on the burst.
+It opens 0.1 s after a burst so frame 0 is not white, freezes, and rewinds. The same burst then plays 4 times, a bar each, with one more level of juice and sound each time and an on-screen line naming what was added. On the second drop every overlay plays at once, and the cat swells again so the loop starts on the burst.
 
 Timing: pause at 0.5; rewind at 1; grid at 4; bursts at 22.5, 24.5, 26.5 and 28.5; hush at 33; burst at 34; whole at 37; swells again at 39.5.
 
@@ -191,3 +191,19 @@ Parts: something tiny shot to look huge, rewind, silent film title cards, tied u
 It opens on the danger, rewinds to "Earlier that day", and builds back to the same shot. The train is only seen close up and never beside a cat, so nothing gives its size away. The cuts get shorter and closer, then the picture snaps out to a wide shot and the piano stops dead, leaving only the projector and the key's clicks. The longest hold comes after the bump, where the joke is. It works with no sound and no cards, and it ends instead of looping.
 
 Timing: danger at 0; rewind at 2; card at 2.5; tied up from 3.5; card at 6; hero from 7.5; fast cuts at 11.5; the opening shot again at 13.5; snap out and silence at 15; bump at 15.5; the mouse flees at 18; Benjie leaps in too late at 19.5; her look at 21.7; the credit card at 22.5, with its second line at 23.5; iris at 25; end at 27.5.
+
+## Epic, then the truth (duel)
+
+![Duel at 6 s: she floats over him, across the moon](duel-moon.jpg)
+
+Parts, all in `2026-12-27-duel.swift`:
+
+- `duelBackdrop` puts any part of the wallpaper behind a shot at any zoom, so the mountains stand low behind the Dock
+- `DuelCat` darkens a cat to a silhouette, lights it from a point, cuts it off at the Dock's edge or spins it
+- `drawDuelMoon`, `drawDuelPetals` and `drawDuelSpark` draw a pixel moon, blossom that can slow down or be blown away, and a hit's starburst
+- `drawDuelIcons` lifts and tips the Dock's own icons, with bare glass left in their places
+- `duelSnap` snaps the zoom in on a cut
+
+The film look, bars, moon and gong build up a fight, and a hard cut at 16 s drops all of them at once for a locked-off desktop and one tick of sound. The look comes back over the last 0.6 s, so frame 0 is already in the film.
+
+Timing: slaps at 0, 0.5, 1 and 1.5; dark at 2.25; blows at 4, 4.5 and 5; the leap from 5.6 to 6.5; the Trash at 8; cuts at 10, 11, 11.5, 12 and every quarter second to 13; hush at 13; clash at 14; truth at 16; he sits at 18.
