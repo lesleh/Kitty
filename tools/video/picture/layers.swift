@@ -158,3 +158,69 @@ func drawDust(_ burst: Dust, ctx: CGContext) {
         ctx.fill(CGRect(x: x - 2, y: min(y, ground - 4), width: spritePixel, height: spritePixel))
     }
 }
+
+// MARK: - Glints, glows and puffs
+
+/// A 4-pointed glint, as on polished brass, that swells and goes in 0.45 seconds. `pixel` is the size of its squares.
+struct Glint: Layer {
+    let at: CGPoint
+    let age: Double
+    var pixel = spritePixel
+    var depth = Depth.front
+
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { draw(ctx: ctx) }
+    func draw(ctx: CGContext) {
+        guard age >= 0, age < 0.45 else { return }
+        let arm = sin(.pi * age / 0.45) * 5 * pixel
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        ctx.fill(CGRect(x: at.x - arm, y: at.y - pixel / 2, width: arm * 2, height: pixel))
+        ctx.fill(CGRect(x: at.x - pixel / 2, y: at.y - arm, width: pixel, height: arm * 2))
+        ctx.fill(CGRect(x: at.x - pixel, y: at.y - pixel, width: 2 * pixel, height: 2 * pixel))
+    }
+}
+
+/// A soft white light that whites out what is near it, such as a lamp coming closer.
+struct Glow: Layer {
+    let at: CGPoint
+    let radius: Double
+    /// From 0, for none, to 1, where the middle is pure white.
+    let strength: Double
+    var depth = Depth.front
+
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { draw(ctx: ctx) }
+    func draw(ctx: CGContext) {
+        guard strength > 0 else { return }
+        let glow = CGGradient(
+            colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+            colors: [
+                CGColor(gray: 1, alpha: min(1, strength)), CGColor(gray: 1, alpha: min(1, strength) * 0.4),
+                CGColor(gray: 1, alpha: 0),
+            ] as CFArray, locations: [0, 0.35, 1])!
+        ctx.saveGState()
+        ctx.setBlendMode(.screen)
+        ctx.drawRadialGradient(glow, startCenter: at, startRadius: 0, endCenter: at, endRadius: radius, options: [])
+        ctx.restoreGState()
+    }
+}
+
+/// Soft square puffs that drift up and away from a landing or a quick exit in half a second. `at` is on the ground,
+/// and `direction` is 1 for right and -1 for left.
+struct Puffs: Layer {
+    let at: CGPoint
+    let age: Double
+    let direction: Double
+    var pixel = spritePixel
+    var depth = Depth.front
+
+    func draw(in shot: Shot, t: Double, ctx: CGContext) { draw(ctx: ctx) }
+    func draw(ctx: CGContext) {
+        guard age >= 0, age < 0.5 else { return }
+        ctx.setFillColor(CGColor(gray: 0.95, alpha: 0.8 * (1 - age / 0.5)))
+        for i in 0..<4 {
+            let far = easeOut(age / 0.5) * (4 + 3 * hash(i + 3)) * pixel
+            let size = pixel * (i % 2 == 0 ? 2 : 1)
+            let y = at.y - Double(i) * pixel * 0.8 - far * 0.35 - size
+            ctx.fill(CGRect(x: at.x + direction * far, y: y, width: size, height: size))
+        }
+    }
+}

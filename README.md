@@ -218,14 +218,16 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `picture/main.swift` | Reads the arguments and writes every frame of the chosen video to standard output |
 | `picture/frame.swift` | Draws one frame from a video's scene: the desktop and the scene's world through its camera, then the vignette, the flash and the captions |
 | `picture/shot.swift` | A shot, which is everything in one frame: the main cat, the cursor, the camera, and a list of layers at depths |
-| `picture/layers.swift` | The layers any video can add to a shot: pops, click ripples, speed lines, dust, confetti and the cursor |
+| `picture/layers.swift` | The layers any video can add to a shot: pops, click ripples, speed lines, dust, confetti, glints, glows, puffs and the cursor |
 | `picture/cat.swift` | The cats' coats and poses, and drawing a cat as the app does |
 | `picture/motion.swift` | How things move over time: easing, ramps, keyframes, clips, hops, beat punches, shake, flashes, throws, wobbles, bounces and timelines, in which each step starts from where the last one left off |
 | `picture/sprites.swift` | Loads sprites from the app's asset catalog or a video's stages folder, and draws them as pixel art |
 | `picture/settings.swift` | The frame size, the desktop's scale, the Dock positions and the accent colours |
 | `picture/captions.swift` | The pixel captions: a pixel font in a pixel dialogue box. Each line drops in on the beat, the highlighted words stamp in last, and the video's hits knock the caption. New videos use them by default, starting with the yarn video. The cursor, coats, sphynx and music videos keep the plain white boxes at the end of the file |
-| `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look` |
-| `picture/dock.swift` | A Dock drawn from scratch with 12 of the Mac's default apps, a divider and the Trash, on frosted glass. Gaps close when an app leaves, as macOS does. It covers the screenshot's own Dock, for videos that need more icons |
+| `picture/film.swift` | Films a shot the way a camera would, with depth of field, a colour grade, bloom and grain, for a scene that sets a `Look`. Also the black bars |
+| `picture/old-film.swift` | A worn silent film: sepia, grain, flicker, scratches and a weave, on a strip across the frame |
+| `picture/rain.swift` | Rain on a window or past the lens, which loops with no jump at any length |
+| `picture/dock.swift` | A Dock drawn from scratch with 12 of the Mac's default apps, a divider and the Trash, on frosted glass. Gaps close when an app leaves, as macOS does. It covers the screenshot's own Dock, for videos that need more icons. Also cuts single icons out of the screenshot's Dock, to hop, squash or tip |
 | `sound/main.swift` | Writes the music and a video's sound effects as numbers, sample by sample, with one file for each instrument |
 | `sound/orchestra.swift` | Plays recorded instruments from sample libraries, VSCO 2 Community Edition by default, at any pitch, and puts them in a hall with a reverb |
 | `sound/band.swift` | The theme played by a pop band of recorded instruments, with the same notes, form, hush and drop as the chiptune, so any video can use it |

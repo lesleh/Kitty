@@ -323,3 +323,25 @@ func drawLowerThird(_ name: String, _ detail: String, age: Double, until: Double
     drawLine(detailLine, at: CGPoint(x: left, y: top + 58), ctx: ctx)
     ctx.restoreGState()
 }
+
+// MARK: - Bars
+
+/// Black bars across the top and bottom of the frame, `size` video pixels each.
+struct LetterboxBars: Layer {
+    let size: Double
+    var depth: Depth { .screen }
+
+    func draw(in shot: Shot, t: Double, ctx: CGContext) {
+        guard size > 0.5 else { return }
+        ctx.setFillColor(CGColor(gray: 0, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: width, height: size))
+        ctx.fill(CGRect(x: 0, y: height - size, width: width, height: size))
+    }
+
+    /// The bars' size at `t`: they slide in over `closing` seconds after `from`, and out over `opening` after `until`.
+    static func size(
+        _ t: Double, from: Double, until: Double, full: Double = 200, closing: Double = 0.5, opening: Double = 0.3
+    ) -> Double {
+        full * (ramp(t, from, from + closing, 0, 1) - ramp(t, until, until + opening, 0, 1))
+    }
+}

@@ -146,3 +146,65 @@ enum MacDock {
         ctx.restoreGState()
     }
 }
+
+/// An icon cut out of the screenshot's own Dock, so it can hop, squash or tip. Plain Dock is drawn over its place, so
+/// draw it at the `.desktop` depth. For a Dock with more apps, or one that closes up, use `MacDock`.
+struct ScreenshotIcon {
+    /// Where the icon is on the desktop, in points.
+    let place: CGRect
+    /// Whether to draw the running app's dot again, which the plain Dock covers.
+    var running = true
+    private let image: CGImage?
+
+    static let music = ScreenshotIcon(place: CGRect(x: 78, y: 771, width: 50, height: 50), running: false)
+    static let messages = ScreenshotIcon(place: CGRect(x: 144, y: 771, width: 50, height: 50))
+
+    private static let top = 754.0
+    private static let height = 83.5
+    /// Plain Dock, from the gap between Messages and the divider.
+    private static let plain = cut(CGRect(x: 198, y: top, width: 4, height: height))
+
+    private static func cut(_ r: CGRect) -> CGImage? {
+        desktop.cropping(
+            to: CGRect(
+                x: r.minX * pixelsPerPoint, y: r.minY * pixelsPerPoint, width: r.width * pixelsPerPoint,
+                height: r.height * pixelsPerPoint))
+    }
+
+    init(place: CGRect, running: Bool = true) {
+        self.place = place
+        self.running = running
+        image = Self.cut(place)
+    }
+
+    /// Draws the icon `lift` points up. `squash` makes it wider and shorter, about its bottom edge, or taller when it
+    /// is negative. `tilt` tips it, in radians.
+    func draw(lift: Double = 0, squash: Double = 0, tilt: Double = 0, ctx: CGContext) {
+        guard let image, let plain = Self.plain else { return }
+        ctx.saveGState()
+        ctx.interpolationQuality = .high
+        drawImage(
+            plain, in: CGRect(x: place.minX - 4, y: Self.top, width: place.width + 8, height: Self.height), ctx: ctx)
+        ctx.translateBy(x: place.midX, y: place.maxY - lift)
+        ctx.rotate(by: tilt)
+        ctx.scaleBy(x: 1 + squash, y: 1 - squash)
+        drawImage(
+            image, in: CGRect(x: -place.width / 2, y: -place.height, width: place.width, height: place.height), ctx: ctx
+        )
+        ctx.restoreGState()
+        guard running else { return }
+        ctx.setFillColor(CGColor(gray: 0.08, alpha: 0.9))
+        ctx.fillEllipse(in: CGRect(x: place.midX - 1.6, y: 829.15, width: 3.2, height: 3.2))
+    }
+
+    /// The lift of an app that wants attention, `since` seconds after it starts: 3 hops in a second.
+    static func attention(_ since: Double) -> Double {
+        since >= 0 && since < 1 ? 16 * abs(sin(.pi * since * 3)) : 0
+    }
+
+    /// The squash of an icon that something bursts out of, `since` seconds after: it springs up, then settles. A
+    /// negative `size` is a gulp, for something diving in.
+    static func spring(_ since: Double, size: Double = 0.22) -> Double {
+        since >= 0 ? -size * exp(-since * 9) * cos(since * 28) : 0
+    }
+}
