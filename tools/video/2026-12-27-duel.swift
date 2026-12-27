@@ -1,7 +1,7 @@
 // The duel video, made 2026-12-27: the play fight video, remade as a kung fu film. The calico slaps ginger off the
-// router, the one warm spot on the Dock, and they duel for it by moonlight. She floats over his head and knocks him into
-// the Trash, he climbs out, they charge, and their paws meet on the drop with a shockwave that makes the Dock's icons
-// jump. Then it smash cuts to what is really on the screen: 2 tiny cats, one soft pat, and someone trying to work.
+// router, the one warm spot on the Dock, and they duel for it by moonlight. She floats over his head and knocks him
+// into the Trash, he climbs out, they charge, and their paws meet on the drop with a shockwave that makes the Dock's
+// icons jump. Then it smash cuts to what is really on the screen: 2 tiny cats, one soft pat, and someone trying to work.
 // Ginger sits on the router, and her paw lifts into frame 0's slap.
 //
 // The work window comes from 2026-12-08-playfight.swift, and the letterbox bars from 2026-12-20-hunt.swift.
@@ -207,7 +207,8 @@ func drawDuelMoon(at middle: CGPoint, radius: Double, ctx: CGContext) {
     let halo = CGGradient(
         colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
         colors: [
-            CGColor(srgbRed: 0.7, green: 0.82, blue: 1, alpha: 0.45), CGColor(srgbRed: 0.6, green: 0.75, blue: 1, alpha: 0),
+            CGColor(srgbRed: 0.7, green: 0.82, blue: 1, alpha: 0.45),
+            CGColor(srgbRed: 0.6, green: 0.75, blue: 1, alpha: 0),
         ] as CFArray, locations: [0, 1])!
     ctx.drawRadialGradient(
         halo, startCenter: middle, startRadius: radius * 0.9, endCenter: middle, endRadius: radius * 1.7, options: [])
@@ -708,7 +709,8 @@ func duelHush(_ t: Double) -> Shot {
     let cats = [
         DuelCat(coat: .calico, x: place.calico, pose: Pose(animation: "leap", lift: place.lift), shade: 0.94),
         DuelCat(
-            coat: .ginger, x: place.ginger, pose: Pose(animation: "leap", flipped: true, lift: place.lift), shade: 0.94),
+            coat: .ginger, x: place.ginger, pose: Pose(animation: "leap", flipped: true, lift: place.lift),
+            shade: 0.94),
     ]
     var camera = duelCamera(236, ramp(t, DuelCue.hush, DuelCue.clash, 1.2, 1.32, { $0 }))
     camera.middle = 480
@@ -759,7 +761,8 @@ func duelClash(_ t: Double) -> Shot {
     }
     var shot = DuelSet(
         camera: camera, night: 0.7, moon: duelBigMoon, glow: 0.5,
-        routerLift: bounce(t - cue.icons - 0.05, size: 44, decay: 2.4, speed: 7.5), icons: impact ? [] : icons, cats: cats
+        routerLift: bounce(t - cue.icons - 0.05, size: 44, decay: 2.4, speed: 7.5),
+        icons: impact ? [] : icons, cats: cats
     ).shot(t)
     if impact {
         shot.draw(.desktop) { ctx in
