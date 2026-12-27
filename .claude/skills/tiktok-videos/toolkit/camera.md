@@ -6,10 +6,10 @@ The camera glides between set framings, easing zoom, x, feet and below together.
 
 ![Install at 14.4 s: diving from the Settings window down to the cat](camera-blend.jpg)
 
-- Where: `2026-12-02-yarn.swift:372` `yarnCamera`, `2026-12-03-install.swift:101` `installBlend`, `2026-12-04-mouse.swift:316` `mouseCamera`, `2026-12-10-lonely.swift:80` `lonelyBlend`, `2026-12-14-typing.swift:102` `typingBlend`, `2026-12-10-band.swift:280` `bandCamera`, `2026-12-11-phase.swift:208` `phaseCamera`
+- Where: `picture/shot.swift:93` `Camera.blend`; the originals are `2026-12-02-yarn.swift:372` `yarnCamera`, `2026-12-03-install.swift:101` `installBlend`, `2026-12-04-mouse.swift:316` `mouseCamera`, `2026-12-10-lonely.swift:80` `lonelyBlend`, `2026-12-14-typing.swift:102` `typingBlend`, `2026-12-10-band.swift:280` `bandCamera`, `2026-12-11-phase.swift:208` `phaseCamera`
 - Used in: yarn at 0.3 to 0.9 s, 5.5 s and 12.6 to 14 s; install at 4 s, 6 to 9.5 s and 14.3 s; mouse at 1 s and 12.8 to 14 s; and through most of lonely, typing, band and phase
-- Status: tied to each video, copied 7 times
-- To share: no dependencies; one `Camera.blend(_:_:_:)` in `picture/shot.swift` replaces every copy
+- Status: shared in `picture/shot.swift`; the older videos keep their own copies
+- To share: already shared; ease `u` before you pass it. Made's `blendCamera`, in 'Dive through a doorway', is better for a big change of zoom
 
 ## Dive through a doorway
 

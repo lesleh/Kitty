@@ -28,10 +28,10 @@ A 4-pointed glint on polished brass, a soft light that whites out what is near i
 
 ![Silent at 9.7 s: the glint on Benjie's monocle](glint.jpg)
 
-- Where: `2026-12-26-silent.swift:178` `silentGlint`, `:150` `silentGlow`, `:165` `silentPuffs`
+- Where: `picture/layers.swift:165` `Glint`, `picture/layers.swift:183` `Glow` and `picture/layers.swift:208` `Puffs`; the originals are `2026-12-26-silent.swift:178` `silentGlint`, `:150` `silentGlow`, `:165` `silentPuffs`
 - Used in: silent: glint at 9.6 s and 21 s; glow at 0 to 2 s and 7.5 to 15 s; puffs at 5.8 s, 18.7 s and 20 s
-- Status: tied to silent
-- To share: `silentGlow` is ready to move; the other 2 need `SilentStage.pixel` and `SilentStage.ground` as parameters
+- Status: shared in `picture/layers.swift`; silent keeps its own copies
+- To share: already shared; add them to a shot, or call `draw(ctx:)` in a context of your own
 
 ## Looping snow
 
@@ -72,10 +72,10 @@ Slanted streaks and big beads slide down the screen with trails, over the graded
 
 ![Lonely at 4 s: the empty Dock in the rain](rain-glass.jpg)
 
-- Where: `2026-12-10-lonely.swift:113` `LonelyRain`, `:154` `lonelyRainAmount`
+- Where: `picture/rain.swift:6` `Rain` with `style: .glass`; the originals are `2026-12-10-lonely.swift:113` `LonelyRain`, `:154` `lonelyRainAmount`
 - Used in: lonely at 0 to 14 s (frozen in the hush) and 19.5 to 20 s; typing
-- Status: tied to lonely, borrowed by typing
-- To share: the loop periods divide the global `duration`, so it needs a period parameter for 40 or 70 second videos
+- Status: shared in `picture/rain.swift`; the older videos keep their own copies
+- To share: already shared; pass `loop` for a video that is not 20 seconds, and a `time` that stands still to freeze the rain
 
 ## Rain past the lens with depth
 
@@ -83,10 +83,10 @@ Slanted streaks and big beads slide down the screen with trails, over the graded
 
 ![Catman at 48.2 s: heavy rain at the reveal](rain-lens.jpg)
 
-- Where: `2026-12-10-catman.swift:490` `drawCatmanRain`
+- Where: `picture/rain.swift:6` `Rain` with `style: .lens`; the originals are `2026-12-10-catman.swift:490` `drawCatmanRain`
 - Used in: catman throughout
-- Status: tied to catman
-- To share: a plain function of the amount and `t`; merge it with `LonelyRain` into one rain layer
+- Status: shared in `picture/rain.swift`; catman keeps its own copy
+- To share: already shared; its drops' speeds are rounded so it loops with no jump, which catman's does not
 
 ## Personal rain cloud
 

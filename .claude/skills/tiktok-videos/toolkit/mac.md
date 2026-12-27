@@ -28,10 +28,10 @@ An icon cut from the screenshot, with plain Dock pasted over its spot, hops like
 
 ![Lonely at 12.2 s: the Critters icon at the top of a hop](icon-bounce.jpg)
 
-- Where: `2026-12-10-lonely.swift:301` `lonelyIconLift`, `:308` `lonelyIconSquash`; `2026-12-14-typing.swift:302` `typingMessagesIcon` to `:347` `typingDrawIcon`; `2026-12-16-dino.swift:99` `dinoIconLift`, `:109` `dinoMusicIcon`; `2026-12-07-blowup.swift:214` `messagesBounce`; `2026-12-09-made.swift:345` `drawHammer`
+- Where: `picture/dock.swift:152` `ScreenshotIcon`, with `picture/dock.swift:201` `ScreenshotIcon.attention` for the hops and `picture/dock.swift:207` `ScreenshotIcon.spring` for the squash; the originals are `2026-12-10-lonely.swift:301` `lonelyIconLift`, `:308` `lonelyIconSquash`; `2026-12-14-typing.swift:302` `typingMessagesIcon` to `:347` `typingDrawIcon`; `2026-12-16-dino.swift:99` `dinoIconLift`, `:109` `dinoMusicIcon`; `2026-12-07-blowup.swift:214` `messagesBounce`; `2026-12-09-made.swift:345` `drawHammer`
 - Used in: lonely at 12 to 14 s; typing at 12 to 14 s and 19.5 s; dino on every stomp; blowup at 12 to 14 s; made at 36 to 38.5 s
-- Status: tied to each video (5 versions)
-- To share: one `dockIcon(rect)` with a lift and a squash, in the shared Dock file above
+- Status: shared in `picture/dock.swift`; the older videos keep their own copies
+- To share: already shared for Music, Messages or any icon in the screenshot, given its place. The Critters icon still needs install's `drawCrittersIcon`
 
 ## Notification badge
 

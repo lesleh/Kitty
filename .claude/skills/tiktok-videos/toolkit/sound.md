@@ -8,11 +8,11 @@ Sounds have no picture, so these entries have no grabs. Every `Effects` method i
 |---|---|---|---|
 | `swipe`, `click`, `pop`, `tick`, `whoosh`, `blip` | a paw swish, a mouse click, a rising bubble, a short tick, a noise sweep, a chiptune note | `sound/main.swift:239` to `:269`, shared | nearly every video |
 | `purr`, `pounce`, `zoomies`, `sigh`, `sparkle` | a pulsing rumble; wiggle ticks, a leap and a thud; a whoosh and paw ticks; a sleepy fall; 4 rising blips | `sound/main.swift:276` to `:301`, shared | 3 to 15 videos each |
-| `thud` | a body hitting the Dock, 130 to 40 Hz | `2026-12-04-mouse.swift:551`; copies in `glitchThud` and inline in about 8 videos | 12 videos |
-| `squeak`, `patter`, `skid`, `hiss`, `growl` | a mouse chirp, tiny feet, a skid, a cat hiss, a low growl | `2026-12-04-mouse.swift:527` to `:565` | mouse, panic, catman |
+| `thud` | a body hitting the Dock, 130 to 40 Hz | `2026-12-04-mouse.swift:549`, ready to call from any video; copies in `glitchThud` and inline in about 8 videos | 12 videos |
+| `squeak`, `patter`, `skid`, `hiss`, `growl` | a mouse chirp, tiny feet, a skid, a cat hiss, a low growl | `2026-12-04-mouse.swift:525` to `:563`, ready to call from any video | mouse, panic, catman |
 | `sting` | dun, dun, DUN over timpani | `2026-12-04-mouse.swift:574` | mouse, panic, typing |
-| drumroll | ticks speeding up into the drop | inline in `2026-12-02-sphynx.swift:272`, `2026-12-02-yarn.swift:519`, `2026-12-04-glowup.swift:450`, `2026-12-05-dangle.swift:506`, `2026-12-06-replay.swift:477` | 5 videos |
-| rewind warble | a falling square wave under a rewind | inline in glowup `:473`, dangle `:492`, grounded `:486` | 3 videos |
+| `drumroll` | ticks speeding up into the drop | `sound/main.swift:305`, shared; the originals are inline in `2026-12-02-sphynx.swift:272`, `2026-12-02-yarn.swift:519`, `2026-12-04-glowup.swift:450`, `2026-12-05-dangle.swift:506`, `2026-12-06-replay.swift:477` | 5 videos |
+| `rewindWarble` | a falling square wave under a rewind | `sound/main.swift:314`, shared; the originals are inline in `2026-12-04-glowup.swift:473`, `2026-12-05-dangle.swift:492` and `2026-12-07-grounded.swift:486` | 3 videos |
 | crunch, zip, sad horn | a crunch with pixel patter; a falling zip; a 2-note party horn | `2026-12-04-glowup.swift:435`, `:426`, `:460`; `2026-12-07-blowup.swift:604` | glowup, blowup |
 | `slowSwipe`, `bonk`, `clunk`, `fallWhistle` | a slowed swipe, a bonk, a wooden clunk, a falling slide whistle | `2026-12-06-replay.swift:446`, `2026-12-07-blowup.swift:564`, `2026-12-05-dangle.swift:479`, `2026-12-07-grounded.swift:469` | one video each |
 | `vfxWhine`, `vfxBoom` | a rising, wobbling whine into a burst, with more parts at higher levels | `2026-12-08-vfx.swift:546`, `:556` | vfx |

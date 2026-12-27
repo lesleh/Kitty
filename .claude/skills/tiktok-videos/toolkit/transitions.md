@@ -6,10 +6,10 @@ The lights go down through the breakdown while the zoom eases in and the shake b
 
 ![Sphynx at 13.7 s: the silhouette in the dark, pushing in](breakdown-dim.jpg)
 
-- Where: inline in about 12 videos, for example `2026-12-02-sphynx.swift:145` `lastChance` and `:163` `reveal`, `2026-12-02-yarn.swift:441`, `2026-12-04-mouse.swift:366`, `2026-12-03-music.swift:353`, and the glowup, dangle, replay, grounded, blowup and playfight scenes
+- Where: `picture/shot.swift:105` `hushThenHit`; the originals are inline in about 12 videos, for example `2026-12-02-sphynx.swift:145` `lastChance` and `:163` `reveal`, `2026-12-02-yarn.swift:441`, `2026-12-04-mouse.swift:366`, `2026-12-03-music.swift:353`, and the glowup, dangle, replay, grounded, blowup and playfight scenes
 - Used in: nearly every video at `Music.breakdown` (13 s) and `Music.drop` (14 s)
-- Status: tied to each video, built from the shared `Shot.night`, `flash`, `shake` and `punch`
-- To share: a `breakdown(t, shot:, night:, zoom:, shake:)` helper; the usual numbers are night 0.4 to 0.55 from 13 s, then on 14 s a flash of `0.7 * exp(-8 * since)`, night clearing over 0.15 s, shake 26 and punch 0.2 to 0.25
+- Status: shared in `picture/shot.swift`; the older videos keep their own copies
+- To share: already shared; set the shot's own camera first, as it adds to it. The videos' usual night is 0.4 to 0.55. For the sound, use `Effects.drumroll`
 
 ## Flash-forward cold open
 
@@ -31,7 +31,7 @@ The last few seconds play backwards fast under white lines rolling up the frame,
 - Where: `2026-12-04-glowup.swift:222` `drawRewind(age:ctx:)`; the scene is drawn at `cue - since * k` in `2026-12-05-dangle.swift:219` `dangleRewinding` (k = 8) and `2026-12-07-grounded.swift:379` `groundedRewinding` (k = 5); the warble is copied in glowup at `:473`, dangle at `:492` and grounded at `:486`; `2026-12-26-silent.swift:486` `silentRewind` plays its opening backwards at 4 times the speed with no lines, then cuts to a title card
 - Used in: glowup at 19.5 to 20 s (back to the old pose for the loop); dangle at 4 to 4.5 s; grounded at 2.5 to 3 s; silent at 2 to 2.5 s
 - Status: tied to glowup, borrowed by dangle and grounded
-- To share: move `drawRewind` to `picture/film.swift` and add an `Effects.rewindWarble(at:length:)`; rename it first, because vfx has a different `drawRewind(_:paused:ctx:)`
+- To share: the warble is shared, as `Effects.rewindWarble`; move `drawRewind` to `picture/film.swift`, and rename it first, because vfx has a different `drawRewind(_:paused:ctx:)`
 
 ## Pause sign, then a VHS rewind
 
@@ -116,10 +116,10 @@ Black bars slide in for a sad close-up or a slow-motion stretch, and snap away o
 
 ![Timber at 15.5 s: bars in and the colour drained](letterbox-drain.jpg)
 
-- Where: `2026-12-10-lonely.swift:160` `LonelyBars`; `2026-12-14-timber.swift:702` `TimberLetterbox` (with the grade change at `:806` to `:810`); `2026-12-14-typing.swift:134` `typingBars`; `2026-12-10-catman.swift:362` `catmanBars` (fixed, 300 px)
+- Where: `picture/film.swift:330` `LetterboxBars`, with `picture/film.swift:342` `LetterboxBars.size` to slide them in and out; the originals are `2026-12-10-lonely.swift:160` `LonelyBars`; `2026-12-14-timber.swift:702` `TimberLetterbox` (with the grade change at `:806` to `:810`); `2026-12-14-typing.swift:134` `typingBars`; `2026-12-10-catman.swift:362` `catmanBars` (fixed, 300 px)
 - Used in: lonely at 9 to 14 s; timber at 13 to 16 s; typing at 10.5 to 14 s; catman throughout
-- Status: tied to lonely, timber and catman (4 versions)
-- To share: one bars layer with an amount, in `picture/film.swift`
+- Status: shared in `picture/film.swift`; the older videos keep their own copies
+- To share: already shared
 
 ## Fast cuts on a heartbeat
 

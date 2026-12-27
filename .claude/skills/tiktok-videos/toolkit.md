@@ -32,7 +32,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 
 ## Build tension or suspense
 
-- **Hush before the drop** (copy): lights down, a slow push in and a growing shake before the payoff. `transitions.md`
+- **Hush before the drop** (call): lights down, a slow push in and a growing shake before the payoff. `transitions.md`
 - **Fast cuts on a heartbeat** (copy): shots that get shorter and closer until something has to give. `transitions.md`
 - **Slow motion by remapping the clock** (call): stretch the moment before the payoff while the music keeps time. `transitions.md`
 - **Beat grid that speeds up** (borrow): hits come faster and faster, for panic or a chase. `timing.md`
@@ -85,7 +85,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Yawn, then doze** (borrow): bored, content or a gentle ending. `cat.md`
 - **Colour grade that changes mood** (call): cold and lonely to warm and happy in a moment. `transitions.md`
 - **One thing in colour** (call): the only thing that matters to him, in a grey world. `looks.md`
-- **Letterbox bars** (borrow): tell people to take this bit seriously, even as a joke. `transitions.md`
+- **Letterbox bars** (call): tell people to take this bit seriously, even as a joke. `transitions.md`
 
 ## Change scene, or go back in time
 
@@ -101,7 +101,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 
 ## Move the camera or the cat
 
-- **Blend between named framings** (copy): the everyday camera move between set shots. `camera.md`
+- **Blend between named framings** (call): the everyday camera move between set shots. `camera.md`
 - **Camera that pulls back with height** (call): follow a cat that goes up the screen. `camera.md`
 - **Leap arc** (call): any jump or pounce. `cat.md`
 - **Fall under gravity with a growing shadow** (borrow): a long drop and a hard landing. `cat.md`
@@ -123,7 +123,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 ## Set a look, light or weather
 
 - **Film look** (call): blur, bloom and grain, so the desktop looks filmed. `looks.md`
-- **Old sepia film** (borrow): a silent film, or anything long ago. `looks.md`
+- **Old sepia film** (call): a silent film, or anything long ago. `looks.md`
 - **Night renderer** (borrow): a dark, stormy city film. `looks.md`
 - **Warm pool of light and a rim light** (borrow): one safe, warm spot in the dark. `cat.md`
 - **Broadcast replay look** (borrow): sports coverage of something silly. `looks.md`
@@ -131,17 +131,17 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Tree lights and a glowing star** (borrow): Christmas, with lights on the beat. `looks.md`
 - **Looping snow** (borrow): snowfall that loops with no jump. `particles.md`
 - **Flakes past the lens** (borrow): depth in a snowy close-up. `particles.md`
-- **Rain on the glass** (borrow): gloomy, seen through a window. `particles.md`
+- **Rain on the glass** (call): gloomy, seen through a window. `particles.md`
 - **Rain past the lens with depth** (call): heavy rain in the scene itself. `particles.md`
 - **Lightning** (borrow): storms, scares and sudden reveals. `particles.md`
-- **Glint, glow and puffs** (borrow): a smug sparkle, a glare or a landing. `particles.md`
+- **Glint, glow and puffs** (call): a smug sparkle, a glare or a landing. `particles.md`
 - **Code rain** (borrow): a computer world takes over. `particles.md`
 
 ## Set the story on the Mac
 
 - **Dock with a new app icon** (borrow): show Critters being installed. `mac.md`
 - **Dock that shrinks when an app quits** (borrow): an app goes away, and the cat's floor with it. `mac.md`
-- **Dock icon that bounces** (borrow): an app wants attention. `mac.md`
+- **Dock icon that bounces** (call): an app wants attention. `mac.md`
 - **Right-click menu** (borrow): show a feature the way people would find it. `mac.md`
 - **Settings window** (borrow): pick a cat. `mac.md`
 - **Message bubbles and typing dots** (borrow): cats texting, or waiting for a reply. `mac.md`

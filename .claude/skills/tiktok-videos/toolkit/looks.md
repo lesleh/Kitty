@@ -28,10 +28,10 @@ The picture is a 4:3 strip on black, turned sepia with grain, flicker and dark c
 
 ![Silent at 9 s: Benjie polishing his monocle in sepia](old-film.jpg)
 
-- Where: `2026-12-26-silent.swift:557` `silentSepia` (the colour, grain and flicker), `:526` `silentDirt`, `:600` `silentScene` (the strip, the weave and the order they go in)
+- Where: `picture/old-film.swift:97` `Shot.oldFilm`, from `picture/old-film.swift:40` `OldFilm.sepia` and `picture/old-film.swift:10` `OldFilm.dirt`; the originals are `2026-12-26-silent.swift:557` `silentSepia` (the colour, grain and flicker), `:526` `silentDirt`, `:600` `silentScene` (the strip, the weave and the order they go in)
 - Used in: silent throughout
-- Status: tied to silent
-- To share: `silentSepia` works on any bitmap context and is ready to move to `picture/film.swift`; `silentDirt` needs the frame's size as a parameter in place of `SilentStage.size`. Both change 24 times a second, whatever the frame rate
+- Status: shared in `picture/old-film.swift`; silent keeps its own copy
+- To share: already shared; draw the picture in colour in the closure, and pass `still: true` for a title card. It changes 24 times a second, whatever the frame rate
 
 ## Night renderer
 
