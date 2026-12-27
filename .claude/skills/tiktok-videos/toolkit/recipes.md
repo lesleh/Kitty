@@ -217,3 +217,13 @@ Parts: permission dialog, sliding glass door, small window, chunky golden light,
 He asks once a second, then faster and faster until the dialogs bury the cursor. Everything stops dead on Allow. The door opens on far too much glory, he walks up to it, stares at the viewer, and leaves on the drop, so the biggest music plays to an empty doorway. The cursor waits, looks both ways and shuts the door, and he runs back in time to ask again on frame 0. It goes round once, because the loop is the second round. There are no on-screen lines, as the dialog says it all.
 
 Timing: asks at 0, 1, 2 and 3, every half-second to 5, every quarter to 7, every eighth to 8; Allow at 8; the door opens at 9; he walks at 10; the stare at 12; he leaves at 14.15; the cursor looks round at 17; the door shuts at 17.9 to 18.5; he is back at 19.3.
+
+## The voice complains, he proves it (huss)
+
+![Huss at 5 s: hate it](listing-window.jpg)
+
+Parts: listing window, terrible photo, edge of the screen, bowl of cat food, battery window with a cable, glowing eyes on black, frame-exact cues for a TikTok sound.
+
+A TikTok sound is a man ranting about his cat. The cursor is the man, trying to post a "Free cat" listing, so the complaints also get in the way of one goal. Each huss at the end does one thing to the Mac, and only one, as 2 things at once were missed in review. The last one kills the Mac just after he clicks Post, and frame 0 is the listing empty again. There are no on-screen lines, as the voice has the words.
+
+Timing: husses at 0, 2.53, 5.53, 7.9, 8.3, 8.7, 13.4, 13.8 and 14.2; the photo from 2.53 to 4; shoves from 4.77; the walk at 5.9 and the bonk at 7.33; the bowl at 9.2; the cable at 10.8; Post at 12.57; dead at 14.2; end at 14.7.

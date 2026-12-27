@@ -111,3 +111,36 @@ A small macOS window with its shadow, 3 buttons and a title, for a video to draw
 - Used in: letmeout throughout
 - Status: shared in `picture/mac.swift`
 - To share: already shared. Its title bar suits a window about 110 points wide, so a bigger one looks thin at the top
+
+## Listing window
+
+A classified-ad window with a big title, a photo slot that starts empty, and a blue Post button that turns to "Posting...". It tips, drops and jolts.
+
+![Huss at 5 s: Benjie sits on it while the cursor shoves him](listing-window.jpg)
+
+- Where: `2026-12-27-huss.swift:95` `HussListing`, `:361` `hussJolt`; the tip and the drop are in `:454` `hussOnListing`
+- Used in: huss at 0 to 2.5 s, 4 to 5.9 s, 7.9 to 10.8 s and 12.1 to 13.4 s
+- Status: tied to huss, but ready to call: its place and posting time are parameters
+- To share: pass in the title, the window's name and the photo, which it reads from `hussPhoto`
+
+## Battery window with a cable
+
+The charge in big figures, with a cable plugged into the window's edge that goes anywhere, such as through a cat's mouth.
+
+![Huss at 11.5 s: 2%, charging, for now](battery-cable.jpg)
+
+- Where: `2026-12-27-huss.swift:194` `HussBattery`, `:247` `drawHussCable`, `:272` `drawHussPlug`, `:280` `drawHussSparks`; the chewing is `:593` `hussChew` and the snapped ends are in `:653` `hussBite`
+- Used in: huss at 10.8 to 14.2 s
+- Status: tied to huss, but the window, cable, plug and sparks are ready to call: none of them reads huss's cues
+- To share: move them to `picture/mac.swift`, with the battery's colour set by its charge, as it is always red
+
+## Edge of the screen
+
+The desktop moves over to show the Mac's black bezel on the left, so something can walk into the end of the screen.
+
+![Huss at 7.2 s: about to walk into it](screen-edge.jpg)
+
+- Where: `2026-12-27-huss.swift:512` `hussWalk`
+- Used in: huss at 5.9 to 7.9 s
+- Status: tied to huss
+- To share: a function that takes the bezel's width and draws the desktop, moved over, at the `.desktop` depth. Everything else in the shot has to move by the same amount

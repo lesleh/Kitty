@@ -136,3 +136,25 @@ A window stands on the Dock like a patio door, with a chunky pixel garden behind
 - Used in: letmeout throughout; it opens at 9 to 9.45 s and shuts at 17.9 to 18.5 s
 - Status: tied to letmeout
 - To share: `drawOutside` works from any video, but always at `outsideWindow`. Pass in the window, and the rows for what is behind the glass. The garden is 26 by 31 pixels
+
+## Terrible photo
+
+A photo of a cat mid-yell: blurred, tipped over, half out of the frame, with each eye looking somewhere else. The cursor lines it up with a camera's corner marks first.
+
+![Huss at 3 s: the photo](bad-photo.jpg)
+
+- Where: `2026-12-27-huss.swift:155` `hussPhoto`, `:432` `hussPhotoShot`; the corner marks are `:413` `drawViewfinder`
+- Used in: huss, the marks at 0.2 to 2.5 s and the photo at 2.5 to 4 s, then in the listing
+- Status: tied to huss; `drawViewfinder` is ready to call
+- To share: pass in the coat, the pose, the angle and the way it blurs
+
+## Bowl of cat food
+
+A red pixel bowl with a heart on it, heaped with food.
+
+![Huss at 10 s: he is not going to eat it](food-bowl.jpg)
+
+- Where: `2026-12-27-huss.swift:295` `drawHussBowl`
+- Used in: huss at 9.2 to 10.8 s
+- Status: tied to huss, but ready to call: it takes the bowl's middle, and stands on the Dock
+- To share: move it to `picture/layers.swift`
