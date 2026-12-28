@@ -81,6 +81,20 @@ def png_bytes(pixels):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"sRGB", b"\x00") + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
+def row_of(frames, scale=6, gap=6):
+    """Like sheet, but each frame takes only its own width, and they all stand on the same ground."""
+    height = max(len(f) for f in frames)
+    clear = (0, 0, 0, 0)
+    out = []
+    for y in range(height):
+        row = []
+        for frame in frames:
+            up = y - (height - len(frame))
+            row += (list(frame[up]) if up >= 0 else [clear] * len(frame[0])) + [clear] * gap
+        out += [[p for p in row[:-gap] for _ in range(scale)]] * scale
+    return out
+
+
 def sheet(frames, scale=6, gap=6):
     """Lays frames of (r, g, b, a) pixels side by side, `scale` screen pixels per sprite pixel."""
     width = max(len(f[0]) for f in frames)

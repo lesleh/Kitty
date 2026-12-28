@@ -18,7 +18,7 @@ struct Cat: Species {
             actions: [
                 Idle(),
                 Held(looks: Self.dangling, tuning: tuning.dangle),
-                Fall(animation: Animation.fall, flail: tuning.flail, eyes: .open(Gaze(x: 0, y: 1))),
+                Fall(animation: Animation.fall, flail: tuning.flail, eyes: .named(Eyes.scared)),
                 Land(animation: Animation.crouch, for: tuning.landFor),
                 StayOnDock(speed: tuning.walkSpeed, steps: tuning.steps, animation: Animation.walk),
                 React(
@@ -73,7 +73,7 @@ struct Cat: Species {
                 Blink(
                     clip: tuning.blink, timeBetween: tuning.timeBetweenBlinks, closedEyes: Eyes.closed, random: random),
                 HuntingEyes(within: tuning.huntWithin),
-                Sulk(for: tuning.sulkFor, eyes: Eyes.fedUp, replaces: [Eyes.hunting]),
+                Sulk(for: tuning.sulkFor, eyes: Eyes.fedUp, mouth: Mouth.flat, replaces: [Eyes.hunting]),
                 TailSwish(clip: tuning.swish, timeBetween: tuning.timeBetweenSwishes, random: random),
                 EarTwitch(clip: tuning.earTwitch, timeBetween: tuning.timeBetweenEarTwitches, random: random),
                 Blep(duration: tuning.blepFor, timeBetween: tuning.timeBetweenBleps, random: random),

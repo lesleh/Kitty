@@ -15,7 +15,7 @@
 #   --pose sit-0        a sprite frame, or an animation such as sit, whose frames play in turn
 #   --act pat           a timed scene from the app, for a video: pat (a hop and a heart), jump or pounce
 #   --coat ginger       ginger, calico, black, brown-tabby or sphynx
-#   --eyes auto         open, happy, closed or none. auto draws open eyes on poses drawn without them.
+#   --eyes auto         open, happy, closed or none. auto draws the app's eyes on poses drawn without them.
 #   --lift 0            keys above the keyboard, for a hop
 #   --tilt 19           degrees the screen leans back from upright. The cat leans the same way.
 #   --facing screen     screen keeps the cat parallel to the screen, camera turns it to face the camera

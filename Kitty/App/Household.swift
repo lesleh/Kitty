@@ -97,7 +97,7 @@ final class Household {
     private func startingCentre(for pet: Pet) -> CGFloat {
         let width = PetView.windowSize(for: pet.art).width
         #if DEBUG
-            if film != nil { return FilmTake.origin(on: shelf).x + width / 2 }
+            if film != nil { return FilmTake.origin(on: shelf, width: width).x + width / 2 }
         #endif
         let centres = shelf.centres(width: width)
         let wanted = (SavedPlacement.load(for: pet, on: shelf) ?? centres.upperBound).clamped(to: centres)

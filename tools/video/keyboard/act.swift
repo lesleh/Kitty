@@ -131,12 +131,15 @@ enum Act: String {
     }
 }
 
-/// The heart the app draws above a happy cat, on a frame of its own: 7 by 6 pixels, 8 rows above the cat's frame.
-func heartSprite(repo: String, size: Int) -> Picture {
+/// The heart the app draws above a happy cat, on a frame of its own the size of the cat's square one.
+func heartSprite(repo: String, coat: String, cat: Picture) -> Picture {
     let path = "\(repo)/Kitty/Assets.xcassets/Cat/cat-effect-heart-0.imageset/cat-effect-heart-0.png"
     guard let heart = Picture.load(path, channels: 4) else { fail("No heart sprite") }
-    var out = Picture(width: size, height: size, channels: 4)
-    stamp(heart, on: &out, x: 13, y: 2)
+    let frame = "\(repo)/Kitty/Assets.xcassets/Cat/cat-\(coat)-sit-0.imageset/cat-\(coat)-sit-0.png"
+    guard let sitting = Picture.load(frame, channels: 4) else { fail("No sprite cat-\(coat)-sit-0") }
+    var out = Picture(width: cat.width, height: cat.height, channels: 4)
+    let at = FaceLayout.of(coat).heartAt
+    stamp(heart, on: &out, x: at.0, y: at.1 + cat.height - sitting.height)
     return out
 }
 

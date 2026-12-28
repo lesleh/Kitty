@@ -61,6 +61,8 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 
 | Script | What it draws |
 |---|---|
+| `cat/benjie.py` | Benjie, the ginger cat: his glossy eyes and mouths, on the bodies the scripts below draw |
+| `cat/hazel.py` | Hazel, the calico cat: a bigger cat with a body of her own in every pose |
 | `cat/sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
 | `cat/walking.py` | The cat side on: its four-frame walk cycle, its gallop, the wind-up to a pounce, the leap and the stretch |
 | `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out |
@@ -79,13 +81,15 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `pixels.py` | Grid helpers and PNG output |
 | `build.py` | Writes the images and the Swift file for every species, and the app icon |
 
-The poses draw ginger fur. Every other coat is the same poses recoloured: for example, the calico is white with an orange patch on one ear, a black patch on the other, a black saddle and a black tail. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
+The ginger and the calico are cats of their own, Benjie and Hazel, listed in `OWN_CAT` in `cat/export.py`. Hazel is an adult and Benjie is a kitten, so her frames are bigger: 48 by 36 pixels, where every other cat's are 32 by 32. Her window in the app is bigger to match. All of one cat's frames must be the same size, with its middle in the middle of the frame and its head in the same place in every pose that the app draws eyes on. Each has both eyes in 1 image, so the app draws it once.
 
-The black cat, the brown tabby and the Sphynx repaint the whole cat instead, muzzle included, using the colour maps in `REPAINTS` in `cat/coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `cat/coat.py`. The Sphynx turns the stripes into wrinkles.
+The pose scripts draw the shared cat, in ginger fur. Every other coat is those poses recoloured. They can still draw the older ginger and calico cats, which the videos made before 29 December 2026 use. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
+
+The black cat, the brown tabby and the Sphynx repaint the whole cat, muzzle included, using the colour maps in `REPAINTS` in `cat/coat.py`. These coats get their own mouths, because the shared mouths have a cream muzzle. The brown tabby also adds stripes by body part, from `STRIPES` in `cat/coat.py`. The Sphynx turns the stripes into wrinkles.
 
 The Sphynx also has a different shape: bigger ears and a thinner tail, from `SHAPES` in `cat/coat.py`. Each pose draws its ears and tail through `coats.ear` and `coats.tail`, which apply the shape. Bigger ears are too big for the hand-placed pink inside the usual ears, so their pink is worked out from each ear's shape.
 
-Each coat has its own eye colour: green for the ginger, amber for the calico, yellow-gold for the black cat, hazel for the brown tabby and aqua for the Sphynx. The poses draw green irises, and `EYES` in `cat/coat.py` maps them to each coat's colours. A coat gets its own eye images only where its eyes look different, so eyes with no iris showing, such as closed ones, stay shared.
+Each cat has its own eye colour: green for Benjie, amber for Hazel, yellow-gold for the black cat, hazel for the brown tabby and aqua for the Sphynx. The shared poses draw green irises, and `EYES` in `cat/coat.py` maps them to each coat's colours. A coat gets its own eye images only where its eyes look different, so eyes with no iris showing, such as closed ones, stay shared.
 
 The scripts draw with letters, one for each colour. `cat/palette.py` lists the colour of each letter. A `.` is transparent, and `_` marks the ground shadow, which the app draws itself so that the shadow stays on the ground when the cat hops.
 
@@ -151,7 +155,7 @@ The reasons for this design are in [ADR-001](docs/decisions/ADR-001-pet-behaviou
 
 A new coat for the cat is mostly art:
 
-1. Either add the coat's patches in each pose script in `tools/art/cat`, as the calico does, or add a colour map for the whole cat to `REPAINTS` in `tools/art/cat/coat.py`, as the black cat does. For a cat of a different shape, such as the Sphynx, add its ears and tail to `SHAPES`.
+1. Either add the coat's patches in each pose script in `tools/art/cat`, as `patches` in each one does for the older calico, or add a colour map for the whole cat to `REPAINTS` in `tools/art/cat/coat.py`, as the black cat does. For a cat of a different shape, such as the Sphynx, add its ears and tail to `SHAPES`. For a cat drawn from scratch, give it a script with `animations()` and `face()`, as Hazel has, and add it to `OWN_CAT`.
 2. Add the coat's name to `COATS` in `tools/art/cat/coat.py`, with its eye colours in `EYES`, and a line about it to `COAT_DOCS` in `tools/art/cat/export.py`. New eye colours need their own letters in `tools/art/cat/palette.py`.
 3. Run `python3 tools/art/build.py`.
 4. Add a case to `Pet` in `Kitty/Pets/Pet.swift`, with the cat as its species and the new coat as its art.
@@ -169,6 +173,8 @@ A new species needs its own art and behaviours:
 ## Making the TikTok videos
 
 `tools/video` makes vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music, a 20-second theme, and most are 20 seconds long. The mouse and panic videos play the theme's first and last bars around music of their own, and the vfx video plays the theme twice.
+
+Benjie and Hazel were redrawn on 28 December 2026. A video whose script is dated up to that day keeps them as they used to look, from `old-cats/`, so it comes out as it was posted. Later videos get the app's cats. To choose for one video, set `old_cats=true` or `old_cats=false` in its script.
 
 Each video has its own script and its own Swift file, named for the day it was made, such as `2026-12-02-yarn.sh` and `2026-12-02-yarn.swift`. The script makes only that video.
 
@@ -262,6 +268,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music, including the Christmas special's chords |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
+| `old-cats/` | The ginger and calico cats' images as they were before 29 December 2026, for the videos made with them |
 | `sheet.sh` | Makes a contact sheet of a finished video, a frame every third of a second, with the areas TikTok's buttons and text cover shaded red, to check nothing important sits under them |
 | `keyboard.sh` | Puts the cat onto the keys of a real MacBook in a photo or phone video. Builds `keyboard/` and moves the frames in and out with ffmpeg |
 | `keyboard/` | Finds the keyboard from its key labels, follows the camera through a video, and draws the cat lit by the room, with a shadow from the screen's light |

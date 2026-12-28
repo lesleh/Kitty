@@ -22,7 +22,7 @@ final class Playtime {
         /// The chance a game is slapping paws rather than a chase.
         var slapChance: Double = 0.5
         /// How far apart the pets' centres are while they slap paws: close enough for a swat to reach.
-        var apart: CGFloat = 104
+        var apart: CGFloat = 112
         /// Pets further apart than this chase rather than walk all the way over to slap paws.
         var meetWithin: CGFloat = 400
         /// The pets' walking speed, in points a second, for working out when both have arrived.

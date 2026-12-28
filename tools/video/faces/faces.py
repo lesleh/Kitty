@@ -5,8 +5,8 @@
     python3 tools/video/faces/faces.py <out-dir> --videos    and every animation as a looping 1080 by 1920 video
 
 FACES holds every drawing by name. ANIMATIONS lists each animation as (face, seconds) steps, and each one's last
-step leads back into its first. The app does not use these yet, so they stay out of its asset catalog. The videos
-need ffmpeg.
+step leads back into its first. The eyes and mouths the app needs are in tools/art/cat/benjie.py. The videos need
+ffmpeg.
 """
 import subprocess
 import sys
@@ -16,15 +16,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art"))
 
 from cat import sitting  # noqa: E402
+from cat.benjie import BIG, DASH, LAUGH, OH, OPEN, SHUT, SMALL_MOUTH, SMILE, TALL, TONGUE_2, clean_face  # noqa: E402
+from cat.benjie import SMILING as HAPPY  # noqa: E402
 from cat.palette import COLOURS  # noqa: E402
 from pixels import grid, png_bytes, stamp, to_rgba  # noqa: E402
 
-PALETTE = dict(COLOURS) | {
-    "1": (196, 232, 140, 255),  # light at the bottom of the iris
-    "4": (244, 150, 120, 255),  # blush
-    "5": (176, 100, 84, 255),  # soft mouth line
-    "~": (170, 215, 255, 255),  # tear
-}
+PALETTE = COLOURS
 BACKGROUND = (142, 202, 214)
 FPS = 60
 
@@ -43,43 +40,10 @@ def mirrored(rows):
 
 
 # Eyes. The glints stay on the left of both eyes, so most pairs are the same drawing twice and not mirrored.
-OPEN = grid("""
-.XXXX.
-XWWkkX
-XWkkkX
-XkkkWX
-.G11G.
-""")
 HALF_SHUT = grid("""
 ......
 nnnnnn
 XXXXXX
-XkkkWX
-.G11G.
-""")
-SHUT = grid("""
-......
-XXXXXX
-.S..S.
-""")
-HAPPY = grid("""
-.XXXX.
-X....X
-""")
-BIG = grid("""
-.XXXX.
-XWWkkX
-XWWkkX
-XkkkkX
-XkkkWX
-.G11G.
-""")
-TALL = grid("""
-.XXXX.
-XWWkkX
-XWkkkX
-XkkkkX
-XkkkkX
 XkkkWX
 .G11G.
 """)
@@ -193,22 +157,6 @@ XkkkWX
 """)
 
 # Mouths, each with the nose.
-SMILE = grid("""
-...PP...
-.5....5.
-..5555..
-""")
-SMALL_MOUTH = grid("""
-...PP...
-..5..5..
-...55...
-""")
-LAUGH = grid("""
-...PP...
-.mmmmmm.
-..mPPm..
-...mm...
-""")
 SMIRK = grid("""
 ...PP..5
 ......5.
@@ -219,20 +167,10 @@ FROWN = grid("""
 ..5555..
 .5....5.
 """)
-DASH = grid("""
-...PP...
-........
-...55...
-""")
 POUT = grid("""
 ...PP...
 ...55...
 ..5..5..
-""")
-OH = grid("""
-...PP...
-...mm...
-...mm...
 """)
 WOBBLE = grid("""
 ...PP...
@@ -243,13 +181,6 @@ TONGUE_1 = grid("""
 ...PP...
 .5....5.
 ..5555..
-....Pp..
-""")
-TONGUE_2 = grid("""
-...PP...
-.5....5.
-..5555..
-....Pp..
 ....Pp..
 """)
 TONGUE_3 = grid("""
@@ -311,16 +242,7 @@ def face(left=(OPEN, 10), right=None, mouth=SMILE, ears=None, right_x=18, **pose
         sitting.EARS_BACK, sitting.TAIL_PATHS = usual_ears, usual_tails
 
     dx, dy = pose.get("lean", 0), pose.get("drop", 0)
-    # a clean muzzle, then plainer forehead stripes than the app's
-    for y in range(15 + dy, 19 + dy):
-        for x in range(12 + dx, 20 + dx):
-            if g[y][x] not in "XS":
-                g[y][x] = "C"
-    for x, y in ((15, 6), (16, 6), (13, 7), (18, 7), (15, 8), (16, 8)):
-        g[y + dy][x + dx] = "o"
-    for x, y in ((15, 6), (16, 6), (15, 7), (16, 7), (12, 6), (12, 7), (19, 6), (19, 7)):
-        if g[y + dy][x + dx] not in "XSP":
-            g[y + dy][x + dx] = "n"
+    clean_face(g, dx, dy)
     stamp(g, left[0], 8 + dx, left[1] + dy)
     stamp(g, right[0], right_x + dx, right[1] + dy)
     stamp(g, mouth, 12 + dx, 15 + dy)

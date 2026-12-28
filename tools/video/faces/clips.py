@@ -56,7 +56,7 @@ def cursor(scale=4):
     return [[pixel(i, j) for i in range(15 * scale)] for j in range(23 * scale)]
 
 
-def film(path, shots, width, height, scale):
+def film(path, shots, width, height, scale, palette=f.PALETTE):
     """Writes a clip from one (sprite name, x, y, cursor point or None) for each frame. A name ending in "<" is
     flipped to face left."""
     ffmpeg = subprocess.Popen([
@@ -73,7 +73,7 @@ def film(path, shots, width, height, scale):
     for name, x, y, pointer in shots:
         if name not in sprites:
             g = SPRITES[name.rstrip("<")]
-            sprites[name] = to_rgba([r[::-1] for r in g] if name.endswith("<") else g, f.PALETTE)
+            sprites[name] = to_rgba([r[::-1] for r in g] if name.endswith("<") else g, palette)
         x, y = round(x), round(y)
         rows = [empty] * height
         for j, colours in enumerate(sprites[name]):

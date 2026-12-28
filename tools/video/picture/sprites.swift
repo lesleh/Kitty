@@ -13,11 +13,16 @@ func loadImage(_ url: URL) -> CGImage {
 
 var spriteCache: [String: CGImage] = [:]
 
-/// A sprite from the app's asset catalog, by its asset name.
+/// A sprite by its asset name: the video's own if it has one, or else the app's, from its asset catalog. The older
+/// videos get Benjie and Hazel as they used to look.
 func sprite(_ name: String) -> CGImage {
     if let image = spriteCache[name] { return image }
     if let stage = stages?.appendingPathComponent("\(name).png"), FileManager.default.fileExists(atPath: stage.path) {
         spriteCache[name] = loadImage(stage)
+        return spriteCache[name]!
+    }
+    if usesOldCats, isRedrawn(name) {
+        spriteCache[name] = loadImage(oldCats.appendingPathComponent("\(name).png"))
         return spriteCache[name]!
     }
     let group = name.hasPrefix("toy-") ? "Toys" : name.hasPrefix("mouse-") ? "Mouse" : "Cat"

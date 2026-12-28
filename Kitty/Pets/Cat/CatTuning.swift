@@ -114,8 +114,9 @@ struct CatTuning {
         }
     }
     var shortestWalk: CGFloat = 80
-    /// How far apart two cats' centres stay while sitting: a sitting cat is 25 sprite pixels wide.
-    var keepApart: CGFloat = 100
+    /// How far apart two cats' centres stay while sitting: Hazel's tail reaches 18 sprite pixels from her middle, and
+    /// the other cats' bodies 9.
+    var keepApart: CGFloat = 108
     /// How far either side of home the cat will walk.
     var wanderRadius: CGFloat = 150
 

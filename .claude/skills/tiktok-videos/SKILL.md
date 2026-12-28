@@ -67,6 +67,8 @@ New videos use the title look, which is `PixelCaptions`' default. The user chose
 
 Sprites only a video needs come from a Python script that writes them into the build folder, as `stages/main.py` does. Keep them out of `Kitty/Assets.xcassets`, so the app does not change.
 
+Benjie and Hazel, the ginger and calico cats, were redrawn on 28 December 2026, and a new video gets the new ones. For a sprite of either, start from `cat/benjie.py` or `cat/hazel.py` in `tools/art`, not from `sitting.py` or from an older video's stage script, which draw the old cats. More faces for both are in `tools/video/faces`. Hazel's frames are 48 by 36 pixels, but `catX` is still the left edge of a 32-pixel frame around her, so she stands where any other cat would. Pass `coat: .calico` to `eyes(lookingAt:)`, as her eyes are higher. A video dated up to 28 December 2026 keeps the old cats: `lib.sh` works it out from the script's name.
+
 Mock-ups the user asks to "just see", such as a possible new coat, go in the session scratchpad. Keep them out of the repo unless the user asks for them to be made real.
 
 ### The screenshot
