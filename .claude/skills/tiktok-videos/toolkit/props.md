@@ -158,3 +158,25 @@ A red pixel bowl with a heart on it, heaped with food.
 - Used in: huss at 9.2 to 10.8 s
 - Status: tied to huss, but ready to call: it takes the bowl's middle, and stands on the Dock
 - To share: move it to `picture/layers.swift`
+
+## Scissors cursor
+
+The cursor as a pair of scissors, smooth and black with a white edge like the Mac's arrow, with blades that open and shut.
+
+![Anvil at 5.1 s: the second cut, about to close](scissors-cursor.jpg)
+
+- Where: `picture/layers.swift:109` `drawScissors`; `drawCursor`, above it, takes a `scale` to match the arrow to them
+- Used in: anvil from 0 to 11.7 s, when they pop back into the arrow
+- Status: shared in `picture/layers.swift`
+- To share: already shared. Pass the pivot, how far open the blades are and how long they are. A paw that shuts them has to be drawn after them
+
+## Anvil on a rope
+
+A pixel anvil hangs from a rope that nicks, sags, swings and snaps. The top end whips away and the loose end flops over the anvil once it lands.
+
+![Anvil at 11.65 s: down, with him on it](anvil-landed.jpg)
+
+- Where: `stages/anvil.py` `anvil`, `loose`; `2026-12-28-anvil.swift:376` `ropeRows`, `2026-12-28-anvil.swift:389` `drawRope`, `2026-12-28-anvil.swift:139` `anvilNotch`, `2026-12-28-anvil.swift:497` `drawAnvilAndRope`
+- Used in: anvil, all of it: nicked at 2 s, cut at 10.1 s, down at 11.1 s
+- Status: tied to anvil
+- To share: `ropeRows` and `drawRope` need only their column passed in, which is fixed at 56. The rest reads `AnvilCue`

@@ -87,3 +87,14 @@ See-through golden rays burst out of a point in flat square blocks and jerk roun
 - Used in: letmeout at 9 to 18.5 s
 - Status: tied to letmeout's file, but ready to call: it takes the point, how far the rays reach, from 0 to 1, and the time
 - To share: move it to `picture/layers.swift`. Each colour is filled as one shape, because separate see-through blocks show seams. It is drawn twice, once lit and once tinted, so the yellow does not turn green over the water
+
+## Beam from above
+
+Night falls on the desktop but for one stepped beam of light on whoever is in trouble, in blocks the size of the cat's pixels.
+
+![Anvil at 1 s: the hostage](light-beam.jpg)
+
+- Where: `2026-12-28-anvil.swift:413` `drawAnvilBeam`
+- Used in: anvil at 0 to 6.1 s. The cut to plain daylight as he jumps is the joke
+- Status: tied to anvil
+- To share: pass in where its middle is, which is fixed at 60 sprite pixels across. It only darkens the desktop, so the cats stay bright

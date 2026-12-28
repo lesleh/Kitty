@@ -7,6 +7,7 @@ No box: the plain words small and bold, the highlighted word big in pixel bands 
 ![Date test at 14.6 s: catfished in the title look](title-captions.jpg)
 
 - Where: `picture/title-captions.swift` `TitleRow` (rows and sizes), `PixelCaptions.drawTitle`, and the bold font `titleGlyphs`
+- Also: `places` moves a line, by its start time, down and left or right, such as low and clear of TikTok's buttons while the action is up high. Anvil does at 6.7 s
 - Used in: no posted video yet; opt in with `PixelCaptions(..., style: .title)`
 - Status: shared in `picture/title-captions.swift`
 - To share: already shared; the bold font covers both cases, digits and `! ' + , . = ?`, and other characters fall back to the thin regular font

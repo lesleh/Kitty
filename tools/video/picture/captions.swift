@@ -177,6 +177,9 @@ struct PixelCaptions {
     let colours: [String: CGColor]
     /// The box look, or the title look of `title-captions.swift`.
     let style: PixelCaptionStyle
+    /// Title captions that sit somewhere else, by when they start: where their top is, and how far right of the middle
+    /// they are, in video pixels. The rest go at `top`, in the middle.
+    let places: [Double: (top: Double, shift: Double)]
     /// The title look's rows for each caption, worked out once.
     let titleRows: [[TitleRow]]
 
@@ -191,7 +194,7 @@ struct PixelCaptions {
     init(
         _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
         pulseFrom: Double = Music.drop, fadeIn: Double = 0.05, colours: [String: CGColor] = [:],
-        style: PixelCaptionStyle = .title
+        style: PixelCaptionStyle = .title, places: [Double: (top: Double, shift: Double)] = [:]
     ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
         self.style = style
@@ -201,6 +204,7 @@ struct PixelCaptions {
         self.pulseFrom = pulseFrom
         self.fadeIn = fadeIn
         self.colours = colours
+        self.places = places
     }
 
     /// When a line's box arrives: an eighth note after the line above.

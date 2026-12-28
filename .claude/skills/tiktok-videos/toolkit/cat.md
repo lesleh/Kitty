@@ -287,3 +287,15 @@ Two pure white frames reveal a hero shot from a low angle; the sleeper rolls ove
 - Used in: catman at 48 to 56.9 s
 - Status: tied to catman
 - To share: the white frames and the roll-over squash are small ideas to copy
+
+## Climb and swat on a rope
+
+Side on, he leaps to the edge of the frame, bounces off it onto a rope, climbs it hand over hand and swats from it. His poses are blended, so he is smooth at 60 frames a second. He goes behind and in front of the rope at once.
+
+![Anvil at 7.9 s: halfway up](rope-climb.jpg)
+
+- Where: `stages/anvil.py` `flight`, `climb`, `climbing`; `2026-12-28-anvil.swift:260` `anvilOnRope`, `2026-12-28-anvil.swift:197` `anvilClimbTop`, with the chase camera in `2026-12-28-anvil.swift:219` `anvilRopeLens`
+- Also: `fall`, `wash` and `look` in `stages/anvil.py` blend the app's own falling, washing and swatting frames the same way
+- Used in: anvil at 6.1 to 10.2 s
+- Status: tied to anvil
+- To share: the sprites are named for the time in each clip, so a new timing needs new times in `ARM` and `climb`. Ginger only. Mirror them to climb the other side

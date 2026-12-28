@@ -98,3 +98,14 @@ A fast pan from one cat to the other with motion blur, between 2 close-ups.
 - Used in: timber at 11 s
 - Status: tied to timber
 - To share: depends on timber's shot list; copy the pattern
+
+## Stand-off in 2 strips
+
+A western stare-down: 2 close-ups of the same moment, one over the other with a black bar between, each creeping sideways.
+
+![Anvil at 9.55 s: the scissors and Benjie](stand-off.jpg)
+
+- Where: `2026-12-28-anvil.swift:585` `drawStandOff`
+- Used in: anvil at 9.28 to 9.7 s, with only the tune playing under it
+- Status: tied to anvil
+- To share: pass in the 2 cameras. It draws the shot's whole world twice with `drawWorld`, and keeps the lower face above TikTok's caption

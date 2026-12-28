@@ -310,6 +310,23 @@ final class Effects {
             at: at, length: 0.7, gain: 0.12, glide(from: 520, to: 260, over: 0.7) >>> { s, u in s * sin(.pi * u / 0.7) }
         )
     }
+    /// Wood or rope straining: a run of small knocks, closer together then further apart.
+    func strain(_ at: Double, length: Double, gain: Double) {
+        var knocks: [Double] = []
+        var next = 0.0
+        while next < length {
+            knocks.append(next)
+            next += 0.025 + 0.02 * sin(.pi * next / length)
+        }
+        track.add(at: at, length: length + 0.05, gain: gain) { u in
+            var sum = 0.0
+            for knock in knocks where u >= knock && u - knock < 0.03 {
+                let s = u - knock
+                sum += sin(2 * .pi * 230 * s) * exp(-s * 90) + 0.5 * sin(2 * .pi * 410 * s) * exp(-s * 140)
+            }
+            return sum * sin(.pi * min(1, u / length))
+        }
+    }
     func sparkle(_ at: Double) {
         for (i, note) in [84, 89, 93, 96].enumerated() { blip(at + Double(i) * 0.06, note, gain: 0.1) }
     }

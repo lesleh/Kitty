@@ -221,7 +221,8 @@ extension PixelCaptions {
         let phase = Int(kick) % 2
         let hop = hopping ? exp(-(t - kick * 0.5) * 18) : 0
 
-        var y = Self.top
+        let place = places[start] ?? (top: Self.top, shift: 0)
+        var y = place.top
         for (i, row) in rows.enumerated() {
             defer { y += row.height + TitleRow.gap }
             let ra = impact ? age : age - row.start
@@ -240,7 +241,9 @@ extension PixelCaptions {
 
             ctx.saveGState()
             ctx.setAlpha(alpha)
-            ctx.translateBy(x: (Double(videoWidth) / 2 + jolt).rounded(), y: (y + row.height / 2 + knock * 4).rounded())
+            ctx.translateBy(
+                x: (Double(videoWidth) / 2 + place.shift + jolt).rounded(),
+                y: (y + row.height / 2 + knock * 4).rounded())
             ctx.scaleBy(x: scale * (exit.map { 1 + 0.15 * $0 } ?? 1), y: scaleY)
             let origin = CGPoint(x: (-width / 2).rounded(), y: (-row.height / 2).rounded())
 

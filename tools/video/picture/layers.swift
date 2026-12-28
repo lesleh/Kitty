@@ -80,15 +80,15 @@ func drawPop(_ pop: Pop, ctx: CGContext) {
     ctx.restoreGState()
 }
 
-/// The macOS arrow pointer, tip at `point`, in screen points.
-func drawCursor(at point: CGPoint, press: Double, ctx: CGContext) {
+/// The macOS arrow pointer, tip at `point`, in screen points. `scale` makes it bigger, about its tip.
+func drawCursor(at point: CGPoint, press: Double, scale: Double = 1, ctx: CGContext) {
     let outline: [(Double, Double)] = [(0, 0), (0, 17), (4, 13.2), (6.6, 19.3), (9.2, 18.2), (6.6, 12.2), (12, 12.2)]
     let arrow = CGMutablePath()
     arrow.addLines(between: outline.map { CGPoint(x: $0.0, y: $0.1) })
     arrow.closeSubpath()
     ctx.saveGState()
     ctx.translateBy(x: point.x, y: point.y)
-    let squeeze = 1 - 0.15 * press
+    let squeeze = scale * (1 - 0.15 * press)
     ctx.scaleBy(x: squeeze, y: squeeze)
     ctx.setShadow(offset: CGSize(width: 0, height: -4), blur: 10, color: CGColor(gray: 0, alpha: 0.45))
     ctx.beginTransparencyLayer(auxiliaryInfo: nil)
@@ -100,6 +100,42 @@ func drawCursor(at point: CGPoint, press: Double, ctx: CGContext) {
     ctx.setFillColor(CGColor(gray: 0, alpha: 1))
     ctx.addPath(arrow)
     ctx.fillPath()
+    ctx.endTransparencyLayer()
+    ctx.restoreGState()
+}
+
+/// A scissors cursor in the arrow's style: 2 plain blades to the left and 2 rings to the right. `point` is the pivot,
+/// each blade is `angle` degrees from the middle, and `reach` is the blades' length in points.
+func drawScissors(at point: CGPoint, angle: Double, reach: Double = 27.4, ctx: CGContext) {
+    ctx.saveGState()
+    ctx.translateBy(x: point.x, y: point.y)
+    // The shape is drawn with blades 13.7 long.
+    ctx.scaleBy(x: reach / 13.7, y: reach / 13.7)
+    ctx.setShadow(offset: CGSize(width: 0, height: -4), blur: 10, color: CGColor(gray: 0, alpha: 0.45))
+    ctx.beginTransparencyLayer(auxiliaryInfo: nil)
+    ctx.setLineJoin(.round)
+    for (edge, colour) in [(1.1, CGColor(gray: 1, alpha: 1)), (0, CGColor(gray: 0, alpha: 1))] {
+        ctx.setFillColor(colour)
+        ctx.setStrokeColor(colour)
+        for side in [1.0, -1] {
+            ctx.saveGState()
+            ctx.rotate(by: -side * angle * .pi / 180)
+            ctx.addLines(between: [CGPoint(x: 2, y: 1.2), CGPoint(x: 2, y: -1.2), CGPoint(x: -13.7, y: 0)])
+            ctx.closePath()
+            ctx.setLineWidth(2 * edge + 0.5)
+            ctx.drawPath(using: .fillStroke)
+            ctx.restoreGState()
+            ctx.saveGState()
+            // The rings never fully close, or they would merge.
+            ctx.rotate(by: -side * max(angle, 21) * .pi / 180)
+            ctx.setLineWidth(2 * edge + 2.3)
+            ctx.move(to: .zero)
+            ctx.addLine(to: CGPoint(x: 7.5, y: 0))
+            ctx.strokePath()
+            ctx.strokeEllipse(in: CGRect(x: 7.6, y: -3.4, width: 6.8, height: 6.8))
+            ctx.restoreGState()
+        }
+    }
     ctx.endTransparencyLayer()
     ctx.restoreGState()
 }

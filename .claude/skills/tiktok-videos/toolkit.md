@@ -39,6 +39,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Tempo counter** (borrow): shows the speed climbing, then "0 bpm" when it all stops. `music-visuals.md`
 - **Point of view along the Dock** (borrow): see through the cat's eyes, for stalking or creeping. `camera.md`
 - **Tilt that stops dead** (copy): tilt up from a calm face to a threat, and stop with a jolt. `camera.md`
+- **Stand-off in 2 strips** (borrow): two enemies stare each other down, or a cat and a cursor. `camera.md`
 - **Glowing eyes in the dark** (borrow): something is watching. `cat.md`
 - **Silhouette that changes shape** (borrow): a mystery cat, with a clue on each beat. `sprites.md`
 
@@ -70,6 +71,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Balloon inflate in steps** (borrow): the cat swells up, absurdly, before a burst. `cat.md`
 - **Fight behind a sleeping cat** (borrow): chaos out of focus while someone sleeps through it. `props.md`
 - **Cursor that dodges swats** (copy): tease the cats with something they cannot hit. `cat.md`
+- **Scissors cursor** (call): the viewer's own cursor is the villain. `props.md`
 - **Exclamation pop** (borrow): a cat wakes with a start. `props.md`
 - **Tied up with string** (borrow): run rings round a cat who does not care. `cat.md`
 - **Notification badge** (borrow): a count that gets out of hand. `mac.md`
@@ -105,6 +107,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Blend between named framings** (call): the everyday camera move between set shots. `camera.md`
 - **Camera that pulls back with height** (call): follow a cat that goes up the screen. `camera.md`
 - **Leap arc** (call): any jump or pounce. `cat.md`
+- **Climb and swat on a rope** (borrow): he goes up something, or bounces off the edge of the frame. `cat.md`
 - **Fall under gravity with a growing shadow** (borrow): a long drop and a hard landing. `cat.md`
 - **Dangle from the cursor with the app's physics** (borrow): pick a cat up and swing him. `cat.md`
 - **Afterimage trail** (borrow): make one fast or slow move easy to follow. `cat.md`
@@ -130,6 +133,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Broadcast replay look** (borrow): sports coverage of something silly. `looks.md`
 - **Stage lights** (borrow): a gig. `looks.md`
 - **Chunky golden light** (call): far too much glory for something small. `looks.md`
+- **Beam from above** (borrow): someone is in trouble, or on trial. `looks.md`
 - **Tree lights and a glowing star** (borrow): Christmas, with lights on the beat. `looks.md`
 - **Looping snow** (borrow): snowfall that loops with no jump. `particles.md`
 - **Flakes past the lens** (borrow): depth in a snowy close-up. `particles.md`
@@ -208,6 +212,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Door that swings and slams** (borrow): a way in, a way out, or a shock. `props.md`
 - **Sliding glass door to a garden** (borrow): somewhere he wants to be, until he can. `props.md`
 - **Prop that tips about a pivot** (borrow): climb it until it falls over. `props.md`
+- **Anvil on a rope** (borrow): something heavy that is going to fall on someone. `props.md`
 - **Bowl of cat food** (borrow): something he should want, and does not. `props.md`
 
 ## Put words on screen
@@ -254,3 +259,4 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Epic, then the truth (duel)** (copy): build up a grand fight, then cut to how small it really is. Has a moon, blossom and silhouettes. `recipes.md`
 - **Begs for it, then does not want it (letmeout)** (copy): nag, get it, walk away. `recipes.md`
 - **The voice complains, he proves it (huss)** (copy): act out a ranting TikTok sound, with one goal for it to ruin. `recipes.md`
+- **The threat he does not notice (anvil)** (copy): play the danger straight, then show he was never worried. `recipes.md`

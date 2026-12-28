@@ -227,3 +227,15 @@ Parts: listing window, terrible photo, edge of the screen, bowl of cat food, bat
 A TikTok sound is a man ranting about his cat. The cursor is the man, trying to post a "Free cat" listing, so the complaints also get in the way of one goal. Each huss at the end does one thing to the Mac, and only one, as 2 things at once were missed in review. The last one kills the Mac just after he clicks Post, and frame 0 is the listing empty again. There are no on-screen lines, as the voice has the words.
 
 Timing: husses at 0, 2.53, 5.53, 7.9, 8.3, 8.7, 13.4, 13.8 and 14.2; the photo from 2.53 to 4; shoves from 4.77; the walk at 5.9 and the bonk at 7.33; the bowl at 9.2; the cable at 10.8; Post at 12.57; dead at 14.2; end at 14.7.
+
+## The threat he does not notice (anvil)
+
+![Anvil at 11.65 s: down, with him on it](anvil-landed.jpg)
+
+Parts: scissors cursor, anvil on a rope, beam from above, climb and swat on a rope, stand-off in 2 strips, Dock icon that bounces, title captions.
+
+"follow me or the cat gets it". The first 6 seconds play the threat straight: dark, with the theme's own tune over dread chords, faster after each cut. A quarter of a second of silence, a wiggle, and it is the plain desktop and the cheerful theme, as nothing was ever wrong as far as he knows. He beats the scissors at their own job, and washes on the anvil. The words change sides too, from the threat to "sir, you're the hostage" to "please?".
+
+Rules the user set: the rope starts whole, one snip only ever gets halfway, and cutting through takes 2. It ends rather than loops.
+
+Timing: snips in the air at 0.25 and 1; the first cut at 2; faster at 3.6; the hold at 4.88, cutting between blades and eyes; silence at 5.85; the jump at 6.1; off the edge at 6.6; on the rope at 7.1; misses at 8.6 and 9.1; the stand-off at 9.28; hits at 9.85 and 10.1; a second of hanging still; the clang at 11.1; the wash at 12.1; the last look at 14.1; end at 16.8.
