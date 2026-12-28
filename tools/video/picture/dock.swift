@@ -154,10 +154,29 @@ struct ScreenshotIcon {
     let place: CGRect
     /// Whether to draw the running app's dot again, which the plain Dock covers.
     var running = true
+    /// The icon's own outline, measured from the corner of `place`, so no Dock round it moves with it.
+    var outline: CGPath? = nil
     private let image: CGImage?
 
     static let music = ScreenshotIcon(place: CGRect(x: 78, y: 771, width: 50, height: 50), running: false)
     static let messages = ScreenshotIcon(place: CGRect(x: 144, y: 771, width: 50, height: 50))
+    /// All 4 icons, left to right, cut to their outlines: Xcode, Music, Messages and the Trash.
+    static let all = [
+        ScreenshotIcon(place: CGRect(x: 11, y: 770, width: 52, height: 52), outline: tile),
+        ScreenshotIcon(place: CGRect(x: 77, y: 770, width: 52, height: 52), running: false, outline: tile),
+        ScreenshotIcon(place: CGRect(x: 143, y: 770, width: 52, height: 52), outline: tile),
+        ScreenshotIcon(place: CGRect(x: 239, y: 767, width: 52, height: 57), running: false, outline: bin),
+    ]
+    private static let tile = CGPath(
+        roundedRect: CGRect(x: 1, y: 1, width: 50, height: 50), cornerWidth: 11, cornerHeight: 11, transform: nil)
+    /// The Trash, wider at the top.
+    private static let bin: CGPath = {
+        let path = CGMutablePath()
+        path.addLines(
+            between: [(2, 6), (10, 1), (46, 1), (49, 6), (44, 53), (9, 53)].map { CGPoint(x: $0.0, y: $0.1) })
+        path.closeSubpath()
+        return path
+    }()
 
     private static let top = 754.0
     private static let height = 83.5
@@ -171,9 +190,10 @@ struct ScreenshotIcon {
                 height: r.height * pixelsPerPoint))
     }
 
-    init(place: CGRect, running: Bool = true) {
+    init(place: CGRect, running: Bool = true, outline: CGPath? = nil) {
         self.place = place
         self.running = running
+        self.outline = outline
         image = Self.cut(place)
     }
 
@@ -188,6 +208,11 @@ struct ScreenshotIcon {
         ctx.translateBy(x: place.midX, y: place.maxY - lift)
         ctx.rotate(by: tilt)
         ctx.scaleBy(x: 1 + squash, y: 1 - squash)
+        if let outline {
+            var corner = CGAffineTransform(translationX: -place.width / 2, y: -place.height)
+            ctx.addPath(outline.copy(using: &corner)!)
+            ctx.clip()
+        }
         drawImage(
             image, in: CGRect(x: -place.width / 2, y: -place.height, width: place.width, height: place.height), ctx: ctx
         )
@@ -200,6 +225,12 @@ struct ScreenshotIcon {
     /// The lift of an app that wants attention, `since` seconds after it starts: 3 hops in a second.
     static func attention(_ since: Double) -> Double {
         since >= 0 && since < 1 ? 16 * abs(sin(.pi * since * 3)) : 0
+    }
+
+    /// The lift of an icon knocked into the air, `since` seconds after: up to `height` points, then a small second hop.
+    static func jolt(_ since: Double, height: Double = 27) -> Double {
+        func hop(_ u: Double) -> Double { u > 0 && u < 1 ? 4 * u * (1 - u) : 0 }
+        return height * (hop(since / 0.34) + 0.26 * hop((since - 0.34) / 0.18))
     }
 
     /// The squash of an icon that something bursts out of, `since` seconds after: it springs up, then settles. A

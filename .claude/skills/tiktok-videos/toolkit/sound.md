@@ -17,6 +17,8 @@ Sounds have no picture, so these entries have no grabs. Every `Effects` method i
 | crunch, zip, sad horn | a crunch with pixel patter; a falling zip; a 2-note party horn | `2026-12-04-glowup.swift:435`, `:426`, `:460`; `2026-12-07-blowup.swift:604` | glowup, blowup |
 | `slowSwipe`, `bonk`, `clunk`, `fallWhistle` | a slowed swipe, a bonk, a wooden clunk, a falling slide whistle | `2026-12-06-replay.swift:446`, `2026-12-07-blowup.swift:564`, `2026-12-05-dangle.swift:479`, `2026-12-07-grounded.swift:469` | one video each |
 | `vfxWhine`, `vfxBoom` | a rising, wobbling whine into a burst, with more parts at higher levels | `2026-12-08-vfx.swift:546`, `:556` | vfx |
+| `strain` | wood or rope creaking under a weight | `sound/main.swift:314`, shared; the original is `timberCreak` | anvil |
+| `snip`, `pawPat`, `boing`, `anvilClang` | scissors locking shut; a soft pat of a paw; a rubbery slide up; an anvil landing, tuned to a note | `2026-12-28-anvil.swift:848` to `:876`; each takes its own time | anvil |
 | `creak`, `slam` | wooden clicks that speed up and slow; a thud, a knock and a latch | `2026-12-09-made.swift:1058`, `:1063` | made |
 | `timberCreak`, `timberCrack`, `timberCrash`, `timberSpring` | creaking wood, a crack, a heavy crash, a cartoon spring | `2026-12-14-timber.swift:858` to `:897` | timber |
 | `drip`, `rain`, `rumble` | rising drips, band-passed rain, low thunder | `2026-12-10-lonely.swift:647`, `:652`, `:666`; `catmanRain` and `catmanThunder` at `2026-12-10-catman.swift:1728` and `:1740` | lonely, typing, catman |
@@ -44,3 +46,4 @@ The music can do more than play the theme. These are the ways videos have change
 - the theme crunched, reversed, tape-stopped and slowed to match the picture: `2026-12-17-glitch.swift:730` `glitchMusicRead`, `:750` `glitchMusic`
 - a chiptune fanfare that belongs to a place on screen: it bursts in as a door opens, and is muffled and cut off as the door shuts, while the theme drops under it: `2026-12-27-letmeout.swift:340` `letMeOutGlory`, `:433` `letMeOutScore`. The script sets `music_gain=1` to keep that balance
 - no music, so a TikTok sound can be added at posting: set `music=false` in the `.sh`, as `2026-12-16-dino.sh` does
+- the theme's own tune over dread chords, faster each bar, then a held chord, silence and the plain theme, with only the tune for a stand-off: `2026-12-28-anvil.swift:814` `anvilScore`, `:715` `addDarkTune`, `:772` `addDrama`
