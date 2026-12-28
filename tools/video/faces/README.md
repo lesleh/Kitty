@@ -2,6 +2,8 @@
 
 Drawn on 28 December 2026. The app and the posted videos still use the old face.
 
+There are 2 sets here: his moods and goofy animations, in `faces.py`, and all 76 of the app's poses with the new face, in `poses.py`.
+
 ## Draw them
 
 ```bash
@@ -33,14 +35,31 @@ The moods are `normal`, `happy`, `want`, `brain-cell`, `sly`, `startled`, `offen
 
 `previews/posted-photo.png` was posted to TikTok on 28 December 2026 with the text "be honest. is he cute".
 
+## All his poses
+
+```bash
+python3 tools/video/faces/poses.py build/poses    # every pose, look, sleeping face and in-between as a 32-pixel sprite
+python3 tools/video/faces/clips.py build/poses    # silent clips to judge the movement by
+```
+
+`POSES` in `poses.py` is named after the app's images and keeps their frame order. Every drawing has its eyes in place, but the app lays the eyes over `sit`, `knead`, `dangle` and `fall` itself, so it needs those 4 without eyes. What the user decided:
+
+- **Looking around:** the black slides left or right inside the eye, and the whole eye moves up or down a pixel. Only his eyes move, not his head. Straight ahead must keep the green strip along the bottom.
+- **Side-on:** turned a little away, with the big eyes. A smaller set was drawn and turned down.
+- **Hunting:** enormous pupils, with a mad grin when he crouches, swats, pounces or runs. The user called the hunting, fed-up and yawning faces a temporary choice, so expect changes.
+- **Asleep:** properly asleep is the normal one. One eye open, tongue out and mouth open are extras.
+- The body stays as it was for now. The faces come first.
+
+When the app takes these: a sulk needs the flat mouth as well as the fed-up eyes, or he smiles through it. The start of the yawn is a drawing the app does not have. Falling uses the scared eyes, where the app has open eyes looking down.
+
 ## Not done yet
 
-- his walk, run, crouch, pounce, swat, groom and sleep in the new style
-- eyes that follow the cursor, which the app needs
-- a face of her own for Hazel. The half-closed eyes of option D were the idea
-- in-betweens for `happy`, `sly`, `offended`, `angry`, `miffed` and `heartbroken`
+- putting him in the app, or in the video renderer
+- in-betweens for changes of body, such as sitting to walking, and a skid after a run
+- Hazel, who needs drawings of her own. The half-closed eyes of option D were the idea
 
 ## The other folders
 
+- `previews/poses/`: the sheets and clips of all his poses, with their in-betweens
 - `previews/`: the sheets and clips the user saw. `miffed-and-angry.png` shows `miffed-left`, `miffed-right` and `angry`, in that order. `want-then-startled-on-dock.mp4` is the scare on the desktop
 - `explorations/`: what was tried on the way. The user called the cartoon faces ugly, and pulled back from the close-up head to redraw the face at its own size. The button eyes were drawn after a mix-up over which option was C. The 3 scripts there each take a folder that already exists
