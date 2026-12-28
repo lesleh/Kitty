@@ -39,7 +39,7 @@ In the renderer: sit, sleep and groom, with small eye moves and the `fed-up` eye
 
 - He is the noise and she is the silence. Contrast them in the same shot: he takes ten moves to fail, and she takes one to succeed.
 - He asks, and she just does it.
-- He is a grown cat who still acts like her kitten. He looks to her when something goes wrong, and wants her to see when something goes right. She was not watching, or acts as if she was not.
+- He is 5 months old and she is an adult, as the user said on 28 December 2026. He looks to her when something goes wrong, and wants her to see when something goes right. She was not watching, or acts as if she was not.
 - Her reaction is often the punchline. Cut to it or hold on it, and do not explain it with an on-screen line.
 - She does not have to be in every video. Leave her out when a scene needs one joke or an empty frame.
 
