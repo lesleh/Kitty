@@ -21,6 +21,7 @@ from pixels import grid, png_bytes, stamp, to_rgba  # noqa: E402
 
 PALETTE = dict(COLOURS) | {
     "1": (196, 232, 140, 255),  # light at the bottom of the iris
+    "4": (244, 150, 120, 255),  # blush
     "5": (176, 100, 84, 255),  # soft mouth line
     "~": (170, 215, 255, 255),  # tear
 }
@@ -168,6 +169,29 @@ XX....
 XX....
 """)
 
+# Flat lids, with the pupils over to the right. Mirrored, he looks left.
+SIDEWAYS = grid("""
+XXXXXX
+XGkWkX
+XGkkkX
+XGkkkX
+.1GGG.
+""")
+CROSS_FROWN_LEFT = grid("""
+XXXX..
+XWWkXX
+XWkkkX
+XkkkWX
+.G11G.
+""")
+CROSS_FROWN_RIGHT = grid("""
+..XXXX
+XXWWkX
+XWkkkX
+XkkkWX
+.G11G.
+""")
+
 # Mouths, each with the nose.
 SMILE = grid("""
 ...PP...
@@ -194,6 +218,16 @@ FROWN = grid("""
 ...PP...
 ..5555..
 .5....5.
+""")
+DASH = grid("""
+...PP...
+........
+...55...
+""")
+POUT = grid("""
+...PP...
+...55...
+..5..5..
 """)
 OH = grid("""
 ...PP...
@@ -293,6 +327,19 @@ def face(left=(OPEN, 10), right=None, mouth=SMILE, ears=None, right_x=18, **pose
     return g
 
 
+def puffed(g):
+    """Puffs out and blushes the cheeks of a face that sits straight, with no lean or drop."""
+    for y in (15, 16):
+        for side in (-1, 1):
+            x = 16
+            while g[y][x] != "X":
+                x += side
+            g[y][x], g[y][x + side] = "o", "X"
+    for x in (8, 9, 22, 23):
+        g[15][x] = "4"
+    return g
+
+
 half, shut, tall, big = (HALF_SHUT, 10), (SHUT, 12), (TALL, 8), (BIG, 9)
 crossed = dict(left=(CROSS_LEFT, 10), right=(CROSS_RIGHT, 10))
 # Head tipped to one side with an ear flopped: the brain cell look.
@@ -315,6 +362,10 @@ FACES = {
     "worried": face(tall, mouth=WOBBLE, ears_back=True, drop=-2, lean=-2, tail="puff"),
     "offended": face((ANGRY_LEFT, 10), (ANGRY_RIGHT, 10), FROWN, ears_back=True),
     "heartbroken": face((SAD_LEFT, 9), (SAD_RIGHT, 9), FROWN, ears_back=True, drop=1, tail="down"),
+    # a little annoyed, at the cursor or the other cat, to the right or left of him on screen
+    "miffed-right": puffed(face((SIDEWAYS, 10), mouth=DASH, ears="half")),
+    "miffed-left": puffed(face((mirrored(SIDEWAYS), 10), mouth=DASH, ears="half")),
+    "angry": puffed(face((CROSS_FROWN_LEFT, 10), (CROSS_FROWN_RIGHT, 10), POUT, ears="half")),
     # blinking
     "blink-half": face(half),
     "blink": face(shut),
