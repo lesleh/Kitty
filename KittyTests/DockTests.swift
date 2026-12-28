@@ -15,7 +15,7 @@ struct DockTests {
         #expect(sim.onScreenX.contains(sim.x))
     }
 
-    @Test func itFallsLookingDownWithItsLegsPaddling() {
+    @Test func itFallsLookingScaredWithItsLegsPaddling() {
         let sim = PetSim()
         sim.pickUp()
         sim.carry(by: CGVector(dx: 0, dy: 400), over: 1)
@@ -23,7 +23,7 @@ struct DockTests {
         var frames: Set<Int> = []
         sim.run(0.5, cursor: .farAway) { frames.insert($0.isFalling ? $0.pose.frame : -1) }
         #expect(frames == [0, 1])
-        #expect(sim.eyes == .open(x: 0, y: 1))
+        #expect(sim.pose.eyes == .named(Cat.Eyes.scared))
     }
 
     @Test func pickingItUpMidFallCatchesIt() {

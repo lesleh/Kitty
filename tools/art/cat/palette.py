@@ -48,6 +48,11 @@ COLOURS = {
     "l": (255, 236, 226, 255),  # sphynx: pale muzzle and paws
     "t": (128, 214, 192, 255),  # sphynx: aqua iris
     "y": (62, 150, 140, 255),  # sphynx: aqua iris shadow
+    "1": (196, 232, 140, 255),  # ginger: light at the bottom of the iris
+    "2": (252, 216, 112, 255),  # calico: light at the bottom of the iris
+    "4": (244, 150, 120, 255),  # blush
+    "5": (176, 100, 84, 255),  # soft mouth line
+    "~": (170, 215, 255, 255),  # tear
     "k": (26, 19, 38, 255),  # pupil
     "W": (255, 255, 255, 255),  # eye glint and claws
     "w": (255, 255, 255, 153),  # motion blur behind a swat

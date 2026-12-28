@@ -63,6 +63,11 @@ final class PetController {
             brain = newPet.species.makeBrain(now: .now, random: Randomness())
         }
         pet = newPet
+        // Cats come in different sizes, so the window grows or shrinks about its middle.
+        let size = PetView.windowSize(for: pet.art)
+        let centre = centreX.clamped(to: shelf.centres(width: size.width))
+        let origin = CGPoint(x: (centre - size.width / 2).rounded(), y: panel.frame.minY)
+        panel.setFrame(CGRect(origin: origin, size: size), display: false)
         showBrain()
     }
 

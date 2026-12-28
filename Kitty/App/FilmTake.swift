@@ -75,7 +75,7 @@
     }
 
     /// A scripted take for filming the real app with a phone, in debug builds only. Launched with `-film YES`, the
-    /// cat sits still in `FilmTake.origin(on:)` until the take starts. Then the cursor follows `FilmScript.take`,
+    /// cat sits still in `FilmTake.origin(on:width:)` until the take starts. Then the cursor follows `FilmScript.take`,
     /// the cat's random choices are fixed, and it does not walk off, run or wash, so every take plays the same way.
     /// Every tick is logged, so a video can draw the take as it was filmed.
     final class FilmTake {
@@ -84,14 +84,12 @@
         /// Seconds from launch to the take, given by `-filmLeadIn`. The cat sits still until then.
         static var leadIn: TimeInterval { max(UserDefaults.standard.double(forKey: "filmLeadIn"), 2) }
 
-        /// How far the left edge of the cat's window starts a take from the Dock's right end: as far right as the
-        /// cat can sit, beside the Trash, as `home` puts it in `tools/video/desktop.webp`. Measured from the
-        /// Dock's end, the start stays by the Trash however many apps are open.
-        static let fromDockEnd: CGFloat = 128
-
-        /// Where the cat's window starts a take: on top of the Dock, by the Trash.
-        static func origin(on shelf: Shelf) -> CGPoint {
-            CGPoint(x: shelf.span.upperBound - fromDockEnd, y: shelf.ground)
+        /// Where the cat's window, `width` wide, starts a take: on top of the Dock, as far right as the cat can sit,
+        /// beside the Trash. A 128-point cat is where `home` puts it in `tools/video/desktop.webp`. Measured from
+        /// the Dock's end, the start stays by the Trash however many apps are open. The script was planned for a
+        /// cat of that size: the calico is wider, so she and the cursor end up 32 points further left.
+        static func origin(on shelf: Shelf, width: CGFloat) -> CGPoint {
+            CGPoint(x: shelf.span.upperBound - width, y: shelf.ground)
         }
 
         /// The cat's tuning for a take: it stays where its pounces put it.

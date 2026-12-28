@@ -18,8 +18,10 @@ struct GrudgeTests {
         sim.run(1, cursor: .farAwayStill)
         #expect(sim.pose.animation == .sit)
         #expect(sim.eyes == .fedUp)
+        #expect(sim.pose.mouth == Cat.Mouth.flat)
         sim.run(4, cursor: .farAwayStill)
         #expect(sim.eyes != .fedUp)
+        #expect(sim.pose.mouth != Cat.Mouth.flat)
     }
 
     @Test func itSulksEvenWithTheCursorClose() {

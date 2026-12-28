@@ -5,7 +5,7 @@ final class Fall: Action {
     /// The falling frames in the pet's art, played on a loop. A pet without them sits.
     let animation: AnimationName
     let flail: Clip
-    /// Where the eyes look while falling: down, at where it will land.
+    /// The eyes while falling.
     let eyes: Pose.Eyes
     private var startedAt: Date?
 

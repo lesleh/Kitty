@@ -2,7 +2,17 @@
 
 import desktopUrl from '../../../video/desktop.webp?url';
 
-const catalog = import.meta.glob('../../../../Kitty/Assets.xcassets/*/*.imageset/*.png', {
+const catalog = import.meta.glob(
+  [
+    '../../../../Kitty/Assets.xcassets/*/*.imageset/*.png',
+    '!../../../../Kitty/Assets.xcassets/Cat/cat-ginger-*/*.png',
+    '!../../../../Kitty/Assets.xcassets/Cat/cat-calico-*/*.png',
+  ],
+  { eager: true, query: '?url', import: 'default' },
+) as Record<string, string>;
+
+/** Benjie and Hazel, the ginger and calico cats, as they looked in the ported videos, before the app's were redrawn. */
+const oldCats = import.meta.glob('../../../video/old-cats/*.png', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -10,7 +20,7 @@ const catalog = import.meta.glob('../../../../Kitty/Assets.xcassets/*/*.imageset
 
 /** Each sprite's URL, by its asset name, such as "cat-ginger-sit-0". */
 const spriteUrls = new Map(
-  Object.entries(catalog).map(([file, url]) => [file.split('/').at(-2)!.replace(/\.imageset$/, ''), url]),
+  Object.entries({ ...catalog, ...oldCats }).map(([file, url]) => [file.split('/').at(-1)!.replace(/\.png$/, ''), url]),
 );
 
 export type Image = ImageBitmap;
@@ -42,7 +52,7 @@ export function hasSprite(name: string): boolean {
   return spriteUrls.has(name);
 }
 
-/** A sprite from the app's asset catalog, by its asset name. */
+/** A sprite by its asset name. */
 export function sprite(name: string): Image {
   const image = sprites.get(name);
   if (!image) throw new Error(`The asset catalog has no image called ${name}, or it has not loaded`);

@@ -52,8 +52,8 @@ struct TwoCatsTests {
         #expect(slaps.count >= 4)
         #expect(slaps.enumerated().allSatisfy { $0.element.cat == $0.offset % 2 })
         #expect(slaps.allSatisfy { $0.animation == ($0.cat == 0 ? Cat.Animation.swatRight : Cat.Animation.swatLeft) })
-        // 104 points apart, and the swatting cat leans back 4 for the wind-up.
-        #expect(distanceWhileSlapping.allSatisfy { abs($0 - 108) < 1 })
+        // 112 points apart, and the swatting cat leans back 4 for the wind-up.
+        #expect(distanceWhileSlapping.allSatisfy { abs($0 - 116) < 1 })
         #expect(!sim.brains[0].isPlayingTogether && !sim.brains[1].isPlayingTogether)
     }
 
@@ -92,7 +92,7 @@ struct TwoCatsTests {
             Issue.record("Expected the first player on the right and the second on the left")
             return
         }
-        #expect(rightStands == 1656 && leftStands == 1552)
+        #expect(rightStands == 1656 && leftStands == 1544)
         #expect(leftSlaps.count == 3 && rightSlaps.count == 3)
         #expect(zip(leftSlaps, rightSlaps).allSatisfy { $0 < $1 })
     }

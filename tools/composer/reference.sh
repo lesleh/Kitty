@@ -24,6 +24,8 @@ fi
 swiftc -O -D PICTURE -D REFERENCE "$here/shared.swift" "$here"/20*.swift "$here"/picture/*.swift \
   "$root/Kitty/Engine/Dangle.swift" "$root/Kitty/Engine/Clamped.swift" -o "$base/picture"
 
+# The composer ports videos from before Benjie and Hazel were redrawn, so they look as they did then.
+export OLD_CATS=1
 rm -f "$out"/frames/*.png
 args=("$root" "$here/desktop.webp" "$video" "$base/stages")
 FPS=30 GRAIN=0 DUMP="$out/scene.jsonl" PNG="$out/frames" "$base/picture" "${args[@]}"

@@ -224,10 +224,9 @@ func correlation(_ a: [Float], _ b: [Float]) -> Double {
 
 /// The cat's sitting sprite as grey values, without its eyes, which the app draws on top and which change.
 func sitSprite(repo: String) -> [(column: Int, row: Int, value: Float)] {
-    let folder = URL(fileURLWithPath: repo).appendingPathComponent(
-        "Kitty/Assets.xcassets/Cat/cat-calico-sit-0.imageset")
-    let file = try! FileManager.default.contentsOfDirectory(atPath: folder.path).first { $0.hasSuffix(".png") }!
-    let source = CGImageSourceCreateWithURL(folder.appendingPathComponent(file) as CFURL, nil)!
+    // The footage was filmed before the calico was redrawn.
+    let file = URL(fileURLWithPath: repo).appendingPathComponent("tools/video/old-cats/cat-calico-sit-0.png")
+    let source = CGImageSourceCreateWithURL(file as CFURL, nil)!
     let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
     var rgba = [UInt8](repeating: 0, count: 32 * 32 * 4)
     let context = CGContext(

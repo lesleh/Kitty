@@ -280,8 +280,10 @@ case "render":
             if beat.heart {
                 if heart == nil {
                     // Stands where the sitting cat does, so it stays put while he hops.
-                    let sit = footRow(catSprite(repo: repo, coat: style.coat, frame: "sit-0", eyes: "none"))
-                    heart = prepare(heartSprite(repo: repo, size: 32), light!, foot: sit + heartRowsAbove)
+                    let sitting = catSprite(repo: repo, coat: style.coat, frame: "sit-0", eyes: "none")
+                    heart = prepare(
+                        heartSprite(repo: repo, coat: style.coat, cat: sitting), light!,
+                        foot: footRow(sitting) + heartRowsAbove)
                 }
                 var still = style
                 still.at.u += beat.shift

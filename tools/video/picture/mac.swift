@@ -128,14 +128,17 @@ struct PermissionDialog {
         ctx.setFillColor(hexColour(0x4FA8E8))
         ctx.fill(icon)
         ctx.interpolationQuality = .none
-        let face = CGRect(x: icon.minX - 9, y: icon.minY - 1, width: 64, height: 64)
+        let layout = coat.layout
+        let face = CGRect(
+            x: icon.minX + 23 - Double(layout.width), y: icon.minY - 1, width: Double(layout.width) * 2,
+            height: Double(layout.height) * 2)
         drawImage(sprite("cat-\(coat.rawValue)-sit-0"), in: face, ctx: ctx)
         let eye = sprite(coat.face("eyes-hunting"))
-        for x in [9.0, 18.0] {
+        for (x, y) in layout.eyesAt {
             drawImage(
                 eye,
                 in: CGRect(
-                    x: face.minX + x * 2, y: face.minY + 20, width: Double(eye.width) * 2,
+                    x: face.minX + Double(x) * 2, y: face.minY + Double(y) * 2, width: Double(eye.width) * 2,
                     height: Double(eye.height) * 2),
                 ctx: ctx)
         }

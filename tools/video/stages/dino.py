@@ -82,7 +82,7 @@ def costume(g):
 
 
 def sprites():
-    frames = export.animations("ginger")
+    frames = export.recoloured("ginger")
     drawn = {}
     for animation in ("sit", "knead"):
         for i, g in enumerate(frames[animation]):

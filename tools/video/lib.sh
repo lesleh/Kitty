@@ -14,6 +14,10 @@
 # 2x Retina capture of the bottom-left of a desktop, Dock included, at least 9:16 wide, and needs the Dock
 # positions in picture/settings.swift measured again. out-dir is build/video by default.
 #
+# Benjie and Hazel, the ginger and calico cats, were redrawn on 28 December 2026. A script dated up to then gets them as
+# they used to look, from old-cats/, so its video comes out as it was posted. Any other script gets the app's cats. A
+# script can set old_cats=true or old_cats=false to choose.
+#
 # FPS sets the frame rate, 60 by default. The videos made up to 20 December 2026 were made at 30, and FPS=30
 # makes them as they were first made, such as FPS=30 tools/video/2026-12-07-blowup.sh.
 
@@ -60,6 +64,13 @@ music_gain_for() {
   fi
   python3 -c 'import sys; m, e, under = map(float, sys.argv[1:]); print(10 ** ((e - under - m) / 20))' \
     "$(loudness_of "$music")" "$(loudness_of "$effects")" "${music_under:-8}"
+}
+
+# Whether a video has Benjie and Hazel as they used to look. See the comment at the top of this file.
+uses_old_cats() {
+  local script
+  script=$(basename "$0")
+  ${old_cats:-$([[ ${script:0:10} < 2026-12-29 ]] && echo true || echo false)}
 }
 
 # The ending of a video's files: none for the cursor video, -<video> for the others.
@@ -118,7 +129,7 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
@@ -157,7 +168,11 @@ make_video() {
   # The app's own swing physics, for the dangle video.
   swiftc -O -D PICTURE "$here/shared.swift" "$here"/20*.swift "$here"/picture/*.swift \
     "$root/Kitty/Engine/Dangle.swift" "$root/Kitty/Engine/Clamped.swift" -o "$out/picture"
-  FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
+  local old=0
+  if uses_old_cats; then
+    old=1
+  fi
+  OLD_CATS=$old FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r "$fps" -i - \
       -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p "$out/picture$suffix.mp4"
   if ! $audio; then

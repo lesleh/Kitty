@@ -15,7 +15,7 @@ struct Look {
     var eyes = "auto"
     /// Where the middle of the feet stand, in key units. The default is between G and H, a little up.
     var at = (u: 6.75, v: 2.6)
-    /// Height of the sprite's 32-pixel frame, in key units. The app draws it about 1.35 keys tall on screen.
+    /// Height of 32 sprite pixels, in key units. The app draws it about 1.35 keys tall on screen.
     var size = 2.6
     var lift = 0.0
     /// How far back the screen leans from upright, in degrees.
@@ -29,8 +29,35 @@ struct Look {
 
 // MARK: - Sprites
 
-/// Poses drawn without eyes, for the app to draw them on.
-let posesWithoutEyes: Set<String> = ["sit", "knead", "fall"]
+/// The eyes the app draws on the poses drawn without any.
+let eyesByPose = ["sit": "open", "knead": "happy", "fall": "scared", "dangle": "fed-up"]
+
+/// Where a coat's face and heart go on its frames, in sprite pixels, from CatArt.swift.
+struct FaceLayout {
+    /// Where the eye image goes: twice where it is 1 eye, once where it is both.
+    var eyesAt = [(9, 10), (18, 10)]
+    var mouthAt = (13, 15)
+    /// Measured from the top of the effects rows.
+    var heartAt = (13, 2)
+
+    static func of(_ coat: String) -> FaceLayout {
+        switch coat {
+        case "ginger": FaceLayout(eyesAt: [(8, 8)], mouthAt: (12, 15))
+        case "calico": FaceLayout(eyesAt: [(16, 8)], mouthAt: (21, 15), heartAt: (21, 3))
+        default: FaceLayout()
+        }
+    }
+}
+
+/// A square picture with `sprite` in the middle of its bottom edge. Hazel's frames are wider than they are tall, and
+/// the card a sprite is drawn on is square.
+func squared(_ sprite: Picture) -> Picture {
+    let side = max(sprite.width, sprite.height)
+    guard sprite.width != sprite.height else { return sprite }
+    var out = Picture(width: side, height: side, channels: 4)
+    stamp(sprite, on: &out, x: (side - sprite.width) / 2, y: side - sprite.height)
+    return out
+}
 
 /// Draws `piece` over `sprite` with its top-left at (x, y).
 func stamp(_ piece: Picture, on sprite: inout Picture, x ox: Int, y oy: Int) {
@@ -54,18 +81,19 @@ func catSprite(
     }
     guard var sprite = art("cat-\(coat)-\(frame)") else { fail("No sprite cat-\(coat)-\(frame)") }
     let family = String(frame.split(separator: "-").dropLast().joined(separator: "-"))
-    let wanted = eyes == "auto" ? (posesWithoutEyes.contains(family) ? "open" : "none") : eyes
+    let wanted = eyes == "auto" ? eyesByPose[family] ?? "none" : eyes
+    let layout = FaceLayout.of(coat)
     if wanted != "none" {
         let name = wanted == "open" ? "eyes-open-middle-middle" : "eyes-\(wanted)"
         guard let eye = art("cat-\(coat)-\(name)") ?? art("cat-\(name)") else { fail("No eyes cat-\(name)") }
-        // Where the app draws each eye, from the top-left of the frame.
-        for (ex, ey) in [(9, 10), (18, 10)] { stamp(eye, on: &sprite, x: ex, y: ey) }
+        for (ex, ey) in layout.eyesAt { stamp(eye, on: &sprite, x: ex, y: ey) }
     }
     if let mouth {
         let name = "mouth-\(mouth)"
         guard let piece = art("cat-\(coat)-\(name)") ?? art("cat-\(name)") else { fail("No mouth cat-\(name)") }
-        stamp(piece, on: &sprite, x: 13, y: 15)
+        stamp(piece, on: &sprite, x: layout.mouthAt.0, y: layout.mouthAt.1)
     }
+    sprite = squared(sprite)
     guard flipped else { return sprite }
     var out = sprite
     for y in 0..<sprite.height {
@@ -263,7 +291,7 @@ func draw(
 ) {
     let size = prepared.sprite.width / upscale
     let card = Card(
-        pose: pose, at: look.at, height: look.size, spriteSize: size, footRow: Double(prepared.foot),
+        pose: pose, at: look.at, height: look.size * Double(size) / 32, spriteSize: size, footRow: Double(prepared.foot),
         lift: look.lift, tilt: look.tilt, facing: look.facing)
     let n = Double(size)
 

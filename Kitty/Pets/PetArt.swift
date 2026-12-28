@@ -28,7 +28,7 @@ struct PetArt {
         let eyes: [FaceName: Sprite]
         /// Mouths by name, each drawn over the closed mouth in a frame.
         let mouths: [FaceName: Sprite]
-        /// Top-left corner of each eye, from the top-left of a frame.
+        /// Where the eye sprite goes, from the top-left of a frame: once for each eye, or once if the sprite has both.
         let eyesAt: [Point]
         /// Top-left corner of every mouth, from the top-left of a frame.
         let mouthAt: Point
