@@ -68,9 +68,10 @@ She is an adult and he is 5 months old, so she has a build of her own and is not
 - **Mouths:** her meow, yawn and tongue were drawn for the app after the user approved the rest, so they have not picked them.
 - The user has not said whether her patches match the real Hazel's.
 
+The app icon is Benjie with his hunting face and the cursor's arrow in his mouth. The user picked it on 28 December 2026 over happy closed eyes, the glossy eyes straight ahead, and a sideways look.
+
 ## Not done yet
 
-- the app icon, which still has the old Benjie
 - the black, brown tabby and Sphynx cats, which are still in the old style
 - the in-betweens and extra moods in the app
 - in-betweens for changes of body, such as sitting to walking, and a skid after a run

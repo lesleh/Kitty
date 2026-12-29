@@ -4,7 +4,7 @@
 //
 // The cues are for the picture and the sound. The rest is built into one of them: the picture with
 // -D PICTURE and the sound with -D SOUND. 2026-12-03-install.sh builds them, and renders the app's icon
-// for the picture from Kitty/AppIcon.icon.
+// for the picture from the icon as it was then, old-cats/AppIcon.icon.
 
 import Foundation
 
