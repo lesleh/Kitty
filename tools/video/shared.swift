@@ -61,6 +61,7 @@ let videos: [any Video] = [
     LetMeOutVideo(),
     HussVideo(),
     AnvilVideo(),
+    WannaSeeVideo(),
 ]
 
 /// The theme's length in seconds, and every video's but the music video's and the vfx video's.

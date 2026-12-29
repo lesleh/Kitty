@@ -231,7 +231,7 @@ extension PixelCaptions {
             var scale = bounce
             var alpha = fadeIn > 0 ? clamp01(ra / fadeIn) : 1
             if impact && row.kind == .big {
-                scale *= ra < 0.1 ? 1.45 : lerp(1.45, 1, easeOutBack(clamp01((ra - 0.1) / 0.2)))
+                scale *= ra < 0.1 ? slam : lerp(slam, 1, easeOutBack(clamp01((ra - 0.1) / 0.2)))
             }
             var scaleY = scale
             if let exit {

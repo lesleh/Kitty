@@ -180,6 +180,10 @@ struct PixelCaptions {
     /// Title captions that sit somewhere else, by when they start: where their top is, and how far right of the middle
     /// they are, in video pixels. The rest go at `top`, in the middle.
     let places: [Double: (top: Double, shift: Double)]
+    /// Title captions starting at these times replace the one before in a single frame, with no squash, for a hard cut.
+    let cuts: [Double]
+    /// How many times its size an impact title's big word starts at. A wide one needs less, to stay on the screen.
+    let slam: Double
     /// The title look's rows for each caption, worked out once.
     let titleRows: [[TitleRow]]
 
@@ -194,7 +198,8 @@ struct PixelCaptions {
     init(
         _ captions: [(Double, String)], hits: [(at: Double, big: Bool)], impacts: [Double] = [],
         pulseFrom: Double = Music.drop, fadeIn: Double = 0.05, colours: [String: CGColor] = [:],
-        style: PixelCaptionStyle = .title, places: [Double: (top: Double, shift: Double)] = [:]
+        style: PixelCaptionStyle = .title, places: [Double: (top: Double, shift: Double)] = [:],
+        cuts: [Double] = [], slam: Double = 1.45
     ) {
         self.captions = captions.map { ($0.0, $0.1.split(separator: "\n").map(PixelCaptionLine.init)) }
         self.style = style
@@ -205,6 +210,8 @@ struct PixelCaptions {
         self.fadeIn = fadeIn
         self.colours = colours
         self.places = places
+        self.cuts = cuts
+        self.slam = slam
     }
 
     /// When a line's box arrives: an eighth note after the line above.
@@ -234,7 +241,7 @@ struct PixelCaptions {
         // The first caption is all there from frame 0, which TikTok uses as the cover by default.
         let age = caption.start == 0 ? .infinity : t - caption.start
         if style == .title {
-            if index > 0 && t - caption.start < 0.15 {
+            if index > 0 && t - caption.start < 0.15 && !cuts.contains(caption.start) {
                 drawTitle(index - 1, age: .infinity, exit: (t - caption.start) / 0.15, t: t, ctx: ctx)
             }
             drawTitle(index, age: age, exit: nil, t: t, ctx: ctx)
