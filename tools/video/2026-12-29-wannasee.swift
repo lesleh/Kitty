@@ -1,5 +1,8 @@
 // Wanna see: "my cat got a makeover". The lights come up on a photo of the old Benjie. The new one runs in late, knocks
 // it off the screen, gets one glorious close-up, and has a wash.
+//
+// WARNING: made for Benjie's body before the one he has now, so his sprites are wrong if it is rendered again. Do not copy
+// from it without updating his sprites, positions and frame counts.
 
 import Foundation
 

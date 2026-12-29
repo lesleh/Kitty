@@ -2,6 +2,8 @@
 
 Sprites only a video needs come from a Python script that its `.sh` runs in `draw_sprites`, as the skill says. These are the tricks those scripts and the scenes use.
 
+**Do not use these scripts' cats in a new video as they are.** They draw Benjie and Hazel as they looked before they were redrawn at the end of December 2026. Take the trick, and draw it again on the current cats, from `tools/art/cat/benjie.py`, `benjie_side.py` or `hazel.py`.
+
 ## Sprite to a list of pixels
 
 Reads a sprite's opaque pixels with their colours, so each pixel can move on its own. It is what the crumble, the burst and the pixels video are built on.

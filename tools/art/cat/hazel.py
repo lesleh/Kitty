@@ -544,7 +544,7 @@ def both_eyes(eyes):
     return g
 
 
-def face():
+def face_parts():
     """Her eyes and mouths for the app, by its names."""
     return {
         "eyes-open": {(x, y): both_eyes(gaze(x, y)) for x in (-1, 0, 1) for y in (-1, 0, 1)},

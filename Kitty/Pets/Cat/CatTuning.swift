@@ -114,9 +114,9 @@ struct CatTuning {
         }
     }
     var shortestWalk: CGFloat = 80
-    /// How far apart two cats' centres stay while sitting: Hazel's tail reaches 18 sprite pixels from her middle, and
+    /// How far apart two cats' centres stay while sitting: Benjie's tail reaches 19 sprite pixels from his middle, and
     /// the other cats' bodies 9.
-    var keepApart: CGFloat = 108
+    var keepApart: CGFloat = 112
     /// How far either side of home the cat will walk.
     var wanderRadius: CGFloat = 150
 
@@ -157,4 +157,12 @@ struct CatTuning {
     var swatLunge: [CGFloat] = [-4, -4, 8, 8, 0]
     /// Rest between the end of one swat and the start of the next.
     var swatCooldown: TimeInterval = 0.8
+
+    /// Benjie walks and runs in more frames than the other cats.
+    static let benjie: CatTuning = {
+        var tuning = CatTuning()
+        tuning.steps = Clip(frameCount: 8, every: 0.125, loops: true)
+        tuning.zoomiesSteps = Clip(frameCount: 6, every: 0.055, loops: true)
+        return tuning
+    }()
 }

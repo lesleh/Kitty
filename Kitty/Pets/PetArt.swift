@@ -43,6 +43,11 @@ struct PetArt {
     /// Where the cursor holds the pet when it is picked up, from the top-left of a frame. Nil holds it wherever
     /// it was grabbed.
     var holdAt: Point? = nil
+    /// Animations whose frames have the eyes drawn in, because the head is not where it is when the pet sits. The
+    /// app draws no eyes over them.
+    var ownEyes: Set<AnimationName> = []
+    /// Empty rows above the sitting pet, which only taller poses need. Previews leave them out.
+    var headroom = 0
 
     /// The frames for an animation. Every pet must have `sit`, which stands in for anything missing.
     func frames(_ name: AnimationName) -> [Sprite] {

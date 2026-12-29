@@ -13,6 +13,12 @@ struct Cat: Species {
         animation: Animation.dangle, leans: 2, swings: 3, leanStep: 12 * .pi / 180, swingStep: 20 * .pi / 180,
         eyes: Eyes.fedUp)
 
+    /// A cat's brain counts the frames of its walk and run, and not every cat has the same number.
+    func canShareBrain(with other: any Species) -> Bool {
+        guard let other = other as? Cat else { return false }
+        return tuning.steps == other.tuning.steps && tuning.zoomiesSteps == other.tuning.zoomiesSteps
+    }
+
     func makeBrain(now: Date = .now, random: Randomness = Randomness()) -> Brain {
         Brain(
             actions: [

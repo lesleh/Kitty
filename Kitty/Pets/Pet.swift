@@ -61,7 +61,8 @@ enum Pet: String, CaseIterable, Identifiable {
 
     var species: any Species {
         switch self {
-        case .gingerCat, .calicoCat, .blackCat, .brownTabbyCat, .sphynxCat: Cat()
+        case .gingerCat: Cat(tuning: .benjie)
+        case .calicoCat, .blackCat, .brownTabbyCat, .sphynxCat: Cat()
         }
     }
 

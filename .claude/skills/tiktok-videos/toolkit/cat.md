@@ -171,7 +171,7 @@ The paw's strike frame hits exactly on a beat; the cursor drifts beside the cat,
 
 ![Dangle at 16.5 s: she swats the cursor](swat-on-hit.jpg)
 
-- Where: `picture/cat.swift:68` `swatClip` and `:70` `swatHitsAfter` (shared); `2026-12-06-replay.swift:103` `replaySwatFrame` (the best version, with a hit stop); inline in `2026-12-04-panic.swift:107`, `2026-12-05-dangle.swift:418` and `2026-12-07-grounded.swift:327`, and in `2026-12-07-blowup.swift:288` `barSwat`; the cursor's path after a swat is at `2026-12-05-dangle.swift:78` `afterPutDown` and `2026-12-07-grounded.swift:299`
+- Where: `picture/cat.swift:142` `swatClip` and `:144` `swatHitsAfter` (shared); `2026-12-06-replay.swift:103` `replaySwatFrame` (the best version, with a hit stop); inline in `2026-12-04-panic.swift:107`, `2026-12-05-dangle.swift:418` and `2026-12-07-grounded.swift:327`, and in `2026-12-07-blowup.swift:288` `barSwat`; the cursor's path after a swat is at `2026-12-05-dangle.swift:78` `afterPutDown` and `2026-12-07-grounded.swift:299`
 - Used in: panic at 8 to 12 s; dangle at 16.5 s; grounded at 16.5 s; replay throughout; blowup at 0 to 1.5 s and 20 s
 - Status: shared clip; the timing helper is tied to replay
 - To share: move `replaySwatFrame` beside `swatClip`; the cursor path could become `swatCursorKeys(at:catX:)`

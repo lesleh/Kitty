@@ -26,7 +26,7 @@ BACKGROUND_DARK = [(31, 51, 77), (10, 18, 33)]
 # centres the cat's body rather than the whole sprite.
 CAT_AT = (1, 1)
 # Where the arrow goes on the sitting cat's sprite: its shaft through the mouth, its head past the cheek.
-ARROW_AT = (12, 15)
+ARROW_AT = (12, 13)
 
 
 def arrow(head=3, shaft=1, length=7):
@@ -51,14 +51,15 @@ def arrow(head=3, shaft=1, length=7):
 def layers():
     """The icon's layers as grids, front first: the corners of the mouth, the arrow and the cat."""
     # Only his nose shows above the arrow, so he has no mouth.
-    cat = benjie.front({"tail": "up", "ears_back": True}, benjie.HUNTING, benjie.rows("...PP..."))
-    cat = [["." if c == "_" else FULL_ORANGE.get(c, c) for c in row] for row in cat]
+    cat = benjie.face(benjie.HUNTING, mouth=benjie.rows("...PP..."), ears="back", tail="up")
     cx, cy = CAT_AT
-    cat_layer = stamp(blank(GRID, GRID), cat, cx, cy)
+    cat_layer = blank(GRID, GRID)
+    for (x, y), c in cat.items():
+        cat_layer[y + cy][x + cx] = FULL_ORANGE.get(c, c)
     arrow_layer = stamp(blank(GRID, GRID), arrow(), ARROW_AT[0] + cx, ARROW_AT[1] + cy)
     # The corners of the mouth close over the shaft, so it sits in the mouth rather than in front of it.
     lips = blank(GRID, GRID)
-    for y in (17, 18, 19):
+    for y in (16, 17, 18):
         lips[y + cy][11 + cx] = "X"
         lips[y + cy][12 + cx] = "C"
     return [("lips", lips), ("arrow", arrow_layer), ("cat", cat_layer)]

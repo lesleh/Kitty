@@ -57,9 +57,9 @@ final class PetController {
         CGPoint(x: panel.frame.midX, y: panel.frame.minY + PetView.eyeHeight(for: pet.art))
     }
 
-    /// Turns this pet into another where it sits. A pet of another species gets a new brain.
+    /// Turns this pet into another where it sits. It gets a new brain if its own does not suit the new pet.
     func become(_ newPet: Pet) {
-        if type(of: newPet.species) != type(of: pet.species) {
+        if !pet.species.canShareBrain(with: newPet.species) {
             brain = newPet.species.makeBrain(now: .now, random: Randomness())
         }
         pet = newPet

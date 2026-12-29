@@ -18,6 +18,11 @@
 # they used to look, from old-cats/, so its video comes out as it was posted. Any other script gets the app's cats. A
 # script can set old_cats=true or old_cats=false to choose.
 #
+# WARNING: videos dated up to 29 December 2026 may have the wrong sprites. Benjie got a new body that day, with bigger
+# frames and more of them, and those videos were made for the old one. Do not base a new video on one of them without
+# updating its sprites, positions and frame counts. Those scripts print a warning. A new script dated 29 December 2026
+# that is made for the new body sets new_benjie=true to turn it off.
+#
 # FPS sets the frame rate, 60 by default. The videos made up to 20 December 2026 were made at 30, and FPS=30
 # makes them as they were first made, such as FPS=30 tools/video/2026-12-07-blowup.sh.
 
@@ -71,6 +76,20 @@ uses_old_cats() {
   local script
   script=$(basename "$0")
   ${old_cats:-$([[ ${script:0:10} < 2026-12-29 ]] && echo true || echo false)}
+}
+
+# Says so when a video was made for Benjie's old body. See the warning at the top of this file.
+warn_about_old_sprites() {
+  local script
+  script=$(basename "$0")
+  if ${new_benjie:-$([[ ${script:0:10} > 2026-12-29 ]] && echo true || echo false)}; then
+    return
+  fi
+  cat >&2 <<EOF
+WARNING: $script was made before Benjie's new body, so its sprites may be wrong.
+Do not use it for a new video without updating its sprites, positions and frame counts.
+See "Older videos may have the wrong sprites" in the README.
+EOF
 }
 
 # The ending of a video's files: none for the cursor video, -<video> for the others.
@@ -129,11 +148,12 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
   if ! $sound_only; then
+    warn_about_old_sprites
     screenshot=${1:-$screenshot}
     shift || true
   fi

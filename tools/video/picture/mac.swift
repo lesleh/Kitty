@@ -130,8 +130,8 @@ struct PermissionDialog {
         ctx.interpolationQuality = .none
         let layout = coat.layout
         let face = CGRect(
-            x: icon.minX + 23 - Double(layout.width), y: icon.minY - 1, width: Double(layout.width) * 2,
-            height: Double(layout.height) * 2)
+            x: icon.minX + 23 - Double(layout.width), y: icon.minY - 1 - Double(layout.headroom) * 2,
+            width: Double(layout.width) * 2, height: Double(layout.height) * 2)
         drawImage(sprite("cat-\(coat.rawValue)-sit-0"), in: face, ctx: ctx)
         let eye = sprite(coat.face("eyes-hunting"))
         for (x, y) in layout.eyesAt {

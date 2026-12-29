@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Draws a pose with a pet's art into a bitmap, one pixel to each sprite pixel.
 enum PoseRenderer {
-    /// `top` is the bitmap row of the frame's top edge. `lift` raises the pet by that many pixels for a hop,
+    /// `top` is the bitmap row of the frame's top edge, below 0 to leave out the frame's top rows. `lift` raises the pet by that many pixels for a hop,
     /// leaving its ground shadow and any effects where they are.
     static func image(of pose: Pose, art: PetArt, top: Int, lift: Int) -> CGImage {
         let size = art.frameSize
@@ -19,7 +19,7 @@ enum PoseRenderer {
         bitmap.draw(frame, x: x, y: y, flipped: pose.isFlipped)
 
         let face = art.face
-        if let eyes = pose.eyes {
+        if let eyes = pose.eyes, !art.ownEyes.contains(pose.animation) {
             for eye in face.eyesAt {
                 drawEyes(eyes, face: face, x: x + eye.x, y: y + eye.y, in: bitmap)
             }
@@ -37,7 +37,7 @@ enum PoseRenderer {
 
     /// The pet sitting and looking straight ahead, for previews such as the Settings window.
     static func portrait(of art: PetArt) -> CGImage {
-        image(of: Pose(animation: .sit, eyes: .open(Gaze())), art: art, top: 0, lift: 0)
+        image(of: Pose(animation: .sit, eyes: .open(Gaze())), art: art, top: -art.headroom, lift: 0)
     }
 
     private static func drawEyes(_ eyes: Pose.Eyes, face: PetArt.Face, x: Int, y: Int, in bitmap: SpriteBitmap) {

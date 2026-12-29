@@ -12,18 +12,21 @@ from pathlib import Path
 
 import faces as f
 import poses as p
+from cat.benjie import DASH, FRAME, OH, SCARED, SCRUFF, face, framed
 from pixels import to_rgba
 
 FPS = 60
 BACKGROUND = (116, 146, 158)
 BLINK = [("half", .05), ("shut", .08), ("half", .05)]
 SPRITES = {
-    "ahead": f.face(), "half": f.face(f.half), "shut": f.face(f.shut), "shut-flat": f.face(f.shut, mouth=f.DASH),
-    "scared": p.front({}, p.SCARED, f.OH),
+    "ahead": framed(face()), "half": framed(face(f.half)), "shut": framed(face(f.shut)),
+    "shut-flat": framed(face(f.shut, mouth=DASH)), "scared": framed(face(SCARED, mouth=OH)),
 }
 SPRITES |= {f"{name}{i}": g for name, frames in p.POSES.items() for i, g in enumerate(frames)}
 SPRITES |= {f"look {name}": g for name, g in p.GAZE.items()} | p.EXTRAS
 SPRITES |= {f"{name}>{i}": g for name, steps in p.MOODS.items() for i, g in enumerate(steps)}
+WIDTH, HEIGHT = FRAME
+MARGIN = 12  # the columns to the left of his frame's middle 32, which is about where he is when he sits
 HUNTING, SULKING = "hunting>1", "fed-up>1"
 
 
@@ -118,14 +121,15 @@ def gaze(path):
         # The app's own slices: sin(22.5 degrees) either side of each direction.
         x, y = ((d > .38) - (d < -.38) if out >= 120 else 0 for d in (dx, dy))
         name = f"look {p.NAMES[0][x]}-{p.NAMES[1][y]}"
-        shots.append((name, 220, 220, (540 + out * dx, 220 + 13 * scale + out * dy)))
+        shots.append((name, 540 - WIDTH * scale // 2, 20, (540 + out * dx, 20 + 24 * scale + out * dy)))
     film(path, shots, 1080, 1080, scale)
 
 
 def hunt(path):
     """He spots the cursor, crouches, wiggles (longer than in the app), leaps and lands."""
     scale, width, height = 13, 1080, 640
-    ground, start, end = height - 60 - 32 * scale, 40, width - 32 * scale - 130
+    ground, start = height - 60 - HEIGHT * scale, 40 - MARGIN * scale
+    end = width - (32 + MARGIN) * scale - 130
     parked = 950, height - 60 - 9 * scale
     shots = hold([("ahead", .5), ("look right-middle", .9), ("half", .05), (HUNTING, .55), ("pounce0", .2),
                   ("pounce1", .13), ("pounce2", .3)] + [(f"pounce{3 + i % 4}", .1) for i in range(14)], start, ground)
@@ -146,8 +150,8 @@ def hunt(path):
 
 def facing_you(path):
     """An ear flick, a yawn, swats, a wash, kneading, then he is picked up, dropped and sulks."""
-    scale, width, height, lift = 20, 800, 1160, 400
-    x, ground = (width - 32 * scale) // 2, height - 50 - 32 * scale
+    scale, width, height, lift = 20, 900, 1300, 400
+    x, ground = (width - WIDTH * scale) // 2, height - 50 - HEIGHT * scale
     shots = hold([("sit0", .6), ("sit3", .12), ("sit0", .4), *BLINK, ("sit0", .3), ("yawn>0", .25), ("yawn>1", .9),
                   ("yawn>0", .2), *BLINK, ("sit0", .3), (HUNTING, .5)], x, ground)
     for side, rest in (("left", .5), ("right", .4), ("left", .3)):
@@ -157,12 +161,13 @@ def facing_you(path):
     shots += hold([*BLINK, ("sit0", .4)] + [(f"groom{i}", .22) for i in (0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2)]
                   + [("sit0", .4)] + [(f"knead{i % 2}", .3) for i in range(6)] + [("sit0", .4)], x, ground)
 
-    def scruff(y):
-        return x + 16.5 * scale, y + 6 * scale
+    def scruff(y, below=0):
+        return x + (SCRUFF[0] + .5) * scale, y + (SCRUFF[1] + below) * scale
 
+    reach = 10  # his head is this much lower when he sits than when he hangs
     for n in range(27):
         away = (1 - n / 27) ** 2
-        at = scruff(ground)
+        at = scruff(ground, reach)
         shots.append(("sit0" if n < 14 else "scared", x, ground, (at[0] + 300 * away, at[1] - 500 * away)))
     for n in range(round(3.4 * FPS)):  # a swing that dies away: the app works its own out from the cursor
         t = n / FPS
@@ -170,7 +175,7 @@ def facing_you(path):
         size = min(1, t / .3) * math.exp(-t / 2)
         lean = max(-2, min(2, round(2.4 * size * math.sin(t * 5.2))))
         swing = max(-3, min(3, round(3.6 * size * math.sin(t * 5.2 - .6))))
-        shots.append((f"dangle{(lean + 2) * 7 + swing + 3}", x, y, scruff(y)))
+        shots.append((f"dangle{(lean + 2) * 7 + swing + 3}", x, y, scruff(y, reach * max(0, 1 - t / .12))))
     let_go = scruff(ground - lift)
     n = 0
     while (y := ground - lift + 1440 * (n / FPS) ** 2) < ground:
@@ -184,26 +189,27 @@ def facing_you(path):
 def side_on(path):
     """A walk, a stretch, the zoomies, and a walk back."""
     scale, width, height = 12, 1080, 520
-    ground, off = height - 50 - 32 * scale, width + 400
+    ground, off = height - 50 - HEIGHT * scale, width + 400
     shots = []
 
     def go(name, frames, every, x0, x1, speed):
         """speed is in sprite pixels a second: 10 walking and 42.5 running, as in the app."""
         length = abs(x1 - x0) / (speed * scale)
+        x0, x1 = x0 - MARGIN * scale, x1 - MARGIN * scale
         flip = "<" if x1 < x0 else ""
         shots.extend((f"{name}{int(n / FPS / every) % frames}{flip}", round(x0 + (x1 - x0) * n / FPS / length),
                       ground, None) for n in range(round(length * FPS)))
 
-    go("walk", 4, .15, 60, 480, 10)
-    shots += hold([("ahead", .3), ("stretch0", 1.6), *BLINK, ("ahead", .7), (HUNTING, .6)], 480, ground)
-    go("run", 2, .07, 480, width + 20, 42.5)
+    go("walk", 8, .125, 60, 480, 10)
+    shots += hold([("ahead", .3), ("stretch0", 1.6), *BLINK, ("ahead", .7), (HUNTING, .6)], 480 - MARGIN * scale, ground)
+    go("run", 6, .055, 480, width + 20, 42.5)
     shots += hold([("run0", .25)], off, ground)
-    go("run", 2, .07, width + 20, -400, 42.5)
+    go("run", 6, .055, width + 20, -400, 42.5)
     shots += hold([("run0", .25)], off, ground)
-    go("run", 2, .07, -400, 340, 42.5)
-    shots += hold([(HUNTING, .5), *BLINK, ("ahead", .3)], 340, ground)
-    go("walk", 4, .15, 340, 180, 10)
-    shots += hold([("ahead", .7)], 180, ground)
+    go("run", 6, .055, -400, 340, 42.5)
+    shots += hold([(HUNTING, .5), *BLINK, ("ahead", .3)], 340 - MARGIN * scale, ground)
+    go("walk", 8, .125, 340, 180, 10)
+    shots += hold([("ahead", .7)], 180 - MARGIN * scale, ground)
     film(path, shots, width, height, scale)
 
 
@@ -214,7 +220,7 @@ def moods(path):
     for mood, drawings in p.MOODS.items():
         into = [(f"{mood}>{i}", .07) for i in range(len(drawings) - 1)]
         steps += [("ahead", .55), *into, (f"{mood}>{len(into)}", 1.1), *into[::-1]]
-    film(path, hold(steps + [("ahead", .5), *BLINK, ("ahead", .6)], 48, 48), 800, 800, 22)
+    film(path, hold(steps + [("ahead", .5), *BLINK, ("ahead", .6)], 400 - WIDTH * 11, 752 - HEIGHT * 22), 800, 800, 22)
 
 
 CLIPS = {"gaze": gaze, "hunt": hunt, "facing-you": facing_you, "side-on": side_on, "moods": moods}
