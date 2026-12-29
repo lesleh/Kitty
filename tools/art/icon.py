@@ -1,10 +1,10 @@
-"""The app icon: the cat caught with the cursor's arrow in its mouth, as an Icon Composer document.
+"""The app icon: Benjie, mid-hunt, caught with the cursor's arrow in its mouth, as an Icon Composer document.
 
 macOS 26 and later draw it with Liquid Glass. For older versions of macOS, Xcode flattens it into images.
 """
 import json
 
-from cat import sitting
+from cat import benjie
 from cat.palette import COLOURS
 from pixels import blank, outlined, stamp
 
@@ -13,7 +13,7 @@ GRID = 34
 CANVAS = 1024
 
 PALETTE = dict(COLOURS)
-PALETTE.update({"1": (214, 222, 236, 255)})  # arrow shade; the arrow itself is white, "W"
+PALETTE.update({"!": (214, 222, 236, 255)})  # arrow shade; the arrow itself is white, "W"
 
 # The ginger coat's pale fur swapped for the app's full orange, so the cat stands out at small sizes.
 FULL_ORANGE = {"h": "H", "o": "O", "n": "M"}
@@ -44,13 +44,14 @@ def arrow(head=3, shaft=1, length=7):
     for y in range(len(g)):
         for x in range(len(g[0])):
             if g[y][x] == "W" and (y + 1 == len(g) or g[y + 1][x] == "."):
-                g[y][x] = "1"
+                g[y][x] = "!"
     return outlined(g)
 
 
 def layers():
     """The icon's layers as grids, front first: the corners of the mouth, the arrow and the cat."""
-    cat = sitting.finish(*sitting.body("up", {}), {}, [sitting.EYE_HAPPY] * 2)
+    # Only his nose shows above the arrow, so he has no mouth.
+    cat = benjie.front({"tail": "up", "ears_back": True}, benjie.HUNTING, benjie.rows("...PP..."))
     cat = [["." if c == "_" else FULL_ORANGE.get(c, c) for c in row] for row in cat]
     cx, cy = CAT_AT
     cat_layer = stamp(blank(GRID, GRID), cat, cx, cy)

@@ -268,7 +268,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music, including the Christmas special's chords |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
-| `old-cats/` | The ginger and calico cats' images as they were before 29 December 2026, for the videos made with them |
+| `old-cats/` | The ginger and calico cats' images, and the app icon, as they were before 29 December 2026, for the videos made with them |
 | `sheet.sh` | Makes a contact sheet of a finished video, a frame every third of a second, with the areas TikTok's buttons and text cover shaded red, to check nothing important sits under them |
 | `keyboard.sh` | Puts the cat onto the keys of a real MacBook in a photo or phone video. Builds `keyboard/` and moves the frames in and out with ffmpeg |
 | `keyboard/` | Finds the keyboard from its key labels, follows the camera through a video, and draws the cat lit by the room, with a shadow from the screen's light |
@@ -298,7 +298,7 @@ tools/video/keyboard.sh ~/Desktop/keyboard.mov --pose sit --at 8.25,2.6
 
 Run it with `--help` for the options: where the cat stands, his size, pose and coat, and the lens when the keys cannot show it. The key labels must be readable in the first frame.
 
-The install video draws the app's real icon. Its script renders `Kitty/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
+The install video draws the app's real icon, as it was before Benjie was redrawn. Its script renders `tools/video/old-cats/AppIcon.icon` to an image with `ictool`, which comes with Xcode's Icon Composer, so it needs Xcode.
 
 The desktop is `tools/video/desktop.webp`, a Retina screenshot of the bottom-left of a desktop with the Dock in view. Every posted video uses it. The Dock positions in `tools/video/picture/settings.swift`, and the icon positions in `InstallDock` in the install video's file, are measured from it, so a different screenshot needs them measured again.
 

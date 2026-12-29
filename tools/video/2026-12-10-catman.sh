@@ -9,7 +9,7 @@ source "$(dirname "$0")/lib.sh"
 draw_sprites() {
   local developer=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
   mkdir -p "$1"
-  "$developer/../Applications/Icon Composer.app/Contents/Executables/ictool" "$root/Kitty/AppIcon.icon" \
+  "$developer/../Applications/Icon Composer.app/Contents/Executables/ictool" "$here/old-cats/AppIcon.icon" \
     --export-image --output-file "$1/critters-icon.png" --platform macOS --rendition Default \
     --width 512 --height 512 --scale 1 >/dev/null
   python3 "$here/stages/catman.py" "$1"
