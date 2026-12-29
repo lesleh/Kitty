@@ -10,8 +10,9 @@ Each line gives the part's name, how ready it is, what it is good for, and its f
 
 ## Before you borrow
 
-Every `20*.swift` file is compiled into every video, so a video can call any top-level function, type or `Effects` method from another video's file. That makes borrowing cheap, but it has 3 risks:
+Every `20*.swift` file is compiled into every video, so a video can call any top-level function, type or `Effects` method from another video's file. That makes borrowing cheap, but it has 4 risks:
 
+- **the sprites may be wrong**: everything from a video dated up to 29 December 2026 was made for the old Benjie, and most of it for the old Hazel. Update costumes, extra poses, walk and run frame counts, and anything placed on a head or face, as 'Older videos have the wrong sprites' in [SKILL.md](SKILL.md) says. The frame grabs show the old cats too
 - the other video's helper often reads that video's own cue enum or Dock positions, so check what it reads before you call it
 - a borrowed sprite only exists if your `.sh` runs the same `draw_sprites` step, such as `stages/lonely.py` or the `ictool` icon export
 - names are global, so a new function called `arc`, `thud`, `spot`, `move` or `drawRuler` can clash with one that already exists

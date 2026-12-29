@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Draws Benjie's new faces: the glossy-eyed style, its moods, the in-betweens and the goofy animations.
 
-    python3 tools/video/faces/faces.py <out-dir>             every face as a 32-pixel sprite
+    python3 tools/video/faces/faces.py <out-dir>             every face as a sprite, at the app's size
     python3 tools/video/faces/faces.py <out-dir> --videos    and every animation as a looping 1080 by 1920 video
 
 FACES holds every drawing by name. ANIMATIONS lists each animation as (face, seconds) steps, and each one's last
-step leads back into its first. The eyes and mouths the app needs are in tools/art/cat/benjie.py. The videos need
-ffmpeg.
+step leads back into its first. His body, and the eyes and mouths the app needs, are in tools/art/cat/benjie.py. The
+videos need ffmpeg.
 """
 import subprocess
 import sys
@@ -15,24 +15,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art"))
 
-from cat import sitting  # noqa: E402
-from cat.benjie import BIG, DASH, LAUGH, OH, OPEN, SHUT, SMALL_MOUTH, SMILE, TALL, TONGUE_2, clean_face  # noqa: E402
-from cat.benjie import SMILING as HAPPY  # noqa: E402
+from cat.benjie import (BIG, DASH, FRAME, OH, OPEN, SHUT, SMALL_MOUTH, SMILE, TALL, TONGUE_2, face, framed,  # noqa: E402
+                        laughing)
 from cat.palette import COLOURS  # noqa: E402
-from pixels import grid, png_bytes, stamp, to_rgba  # noqa: E402
+from pixels import grid, png_bytes, to_rgba  # noqa: E402
 
 PALETTE = COLOURS
 BACKGROUND = (142, 202, 214)
 FPS = 60
-
-# Ears between upright and pinned back, and pricked up.
-EARS_HALF = [(7.1, 10.1), (5.6, 2.8), (13.2, 6.8)]
-EARS_PERKED = [(7.4, 10), (8.0, 0.4), (13.8, 6.2)]
-# The tail half puffed up, and puffed like a bottle brush.
-TAILS = {
-    "half": ([(21, 28.4), (25.7, 28.6), (28, 25.6), (28.4, 21), (27.4, 17.6)], [1.8, 2.0, 2.4, 2.5, 1.8]),
-    "puff": ([(21, 28.4), (25.4, 28.4), (27.4, 25), (27.6, 20), (27.2, 15.5)], [1.8, 2.2, 3.0, 3.3, 2.2]),
-}
+SCALE = 28  # screen pixels to a sprite pixel in the videos
 
 
 def mirrored(rows):
@@ -220,70 +211,38 @@ SNEEZE = grid("""
 ...PP...
 .mmmmmm.
 .mPPPPm.
+.mPPPPm.
 ..mmmm..
 """)
 
 
-def face(left=(OPEN, 10), right=None, mouth=SMILE, ears=None, right_x=18, **pose):
-    """The sitting cat with a new face. An eye is (drawing, its top row); right is the same as left if left out.
-
-    ears is "half" or "perked". pose takes what sitting.body does: lean, drop, tail, ears_back and ear_flick.
-    """
-    right = right or left
-    if ears:
-        pose["ears_back"] = True
-    shape = {"half": EARS_HALF, "perked": EARS_PERKED}.get(ears, sitting.EARS_BACK)
-    usual_ears, usual_tails = sitting.EARS_BACK, sitting.TAIL_PATHS
-    sitting.EARS_BACK, sitting.TAIL_PATHS = shape, usual_tails | TAILS
-    try:
-        c, g, drawn_ears = sitting.body(pose.get("tail", "rest"), pose)
-        g = sitting.finish(c, g, drawn_ears, pose, None)
-    finally:
-        sitting.EARS_BACK, sitting.TAIL_PATHS = usual_ears, usual_tails
-
-    dx, dy = pose.get("lean", 0), pose.get("drop", 0)
-    clean_face(g, dx, dy)
-    stamp(g, left[0], 8 + dx, left[1] + dy)
-    stamp(g, right[0], right_x + dx, right[1] + dy)
-    stamp(g, mouth, 12 + dx, 15 + dy)
-    return g
-
-
 def puffed(g):
-    """Puffs out and blushes the cheeks of a face that sits straight, with no lean or drop."""
-    for y in (15, 16):
-        for side in (-1, 1):
-            x = 16
-            while g[y][x] != "X":
-                x += side
-            g[y][x], g[y][x + side] = "o", "X"
-    for x in (8, 9, 22, 23):
-        g[15][x] = "4"
-    return g
+    """Blushes the cheeks of a face that sits straight, with no lean or drop."""
+    return g | {(x, 14): "4" for x in (4, 5, 18, 19)}
 
 
 half, shut, tall, big = (HALF_SHUT, 10), (SHUT, 12), (TALL, 8), (BIG, 9)
 crossed = dict(left=(CROSS_LEFT, 10), right=(CROSS_RIGHT, 10))
 # Head tipped to one side with an ear flopped: the brain cell look.
-dazed = dict(left=(OPEN, 9), right=(SMALL, 11), right_x=19, ear_flick=True)
+dazed = dict(left=(OPEN, 9), right=(SMALL, 11), right_x=15, folded=True)
 # The same tilt with crossed eyes, the version the user chose on 28 December 2026.
-tilted = dict(left=(CROSS_LEFT, 9), right=(CROSS_RIGHT, 11), ear_flick=True, lean=-1)
-tilted_small = dict(left=(CROSS_LEFT, 9), right=(CROSS_SMALL, 11), right_x=19, ear_flick=True, lean=-1)
+tilted = dict(left=(CROSS_LEFT, 9), right=(CROSS_RIGHT, 11), folded=True, lean=-1)
+tilted_small = dict(left=(CROSS_LEFT, 9), right=(CROSS_SMALL, 11), right_x=15, folded=True, lean=-1)
 wanting = dict(left=big, mouth=SMALL_MOUTH, ears="perked", drop=2)
 
-FACES = {
+FACES = {name: framed(g) for name, g in {
     # the moods
     "normal": face(),
-    "happy": face((HAPPY, 12), mouth=LAUGH),
+    "happy": laughing(),
     "want-still": face(big, mouth=SMALL_MOUTH),
     "brain-cell": face(**dazed, mouth=TONGUE_2, lean=-1),
     "sly": face((SLY, 10), mouth=SMIRK),
-    "startled": face(tall, mouth=OH, ears_back=True, drop=-2, tail="puff"),
+    "startled": face(tall, mouth=OH, ears="back", drop=-2, tail="puff"),
     # 2 other scared faces: narrow pupils, and leaning away with a wobbly mouth
-    "startled-slits": face((SLIT_LEFT, 9), (SLIT_RIGHT, 9), OH, ears_back=True, drop=-2, tail="puff"),
-    "worried": face(tall, mouth=WOBBLE, ears_back=True, drop=-2, lean=-2, tail="puff"),
-    "offended": face((ANGRY_LEFT, 10), (ANGRY_RIGHT, 10), FROWN, ears_back=True),
-    "heartbroken": face((SAD_LEFT, 9), (SAD_RIGHT, 9), FROWN, ears_back=True, drop=1, tail="down"),
+    "startled-slits": face((SLIT_LEFT, 9), (SLIT_RIGHT, 9), OH, ears="back", drop=-2, tail="puff"),
+    "worried": face(tall, mouth=WOBBLE, ears="back", drop=-2, lean=-2, tail="puff"),
+    "offended": face((ANGRY_LEFT, 10), (ANGRY_RIGHT, 10), FROWN, ears="back"),
+    "heartbroken": face((SAD_LEFT, 9), (SAD_RIGHT, 9), FROWN, ears="back", drop=1, tail="down"),
     # a little annoyed, at the cursor or the other cat, to the right or left of him on screen
     "miffed-right": puffed(face((SIDEWAYS, 10), mouth=DASH, ears="half")),
     "miffed-left": puffed(face((mirrored(SIDEWAYS), 10), mouth=DASH, ears="half")),
@@ -292,7 +251,7 @@ FACES = {
     "blink-half": face(half),
     "blink": face(shut),
     "blink-tongue": face(shut, mouth=TONGUE_1),
-    "blink-tongue-flop": face(shut, mouth=TONGUE_1, ear_flick=True),
+    "blink-tongue-flop": face(shut, mouth=TONGUE_1, folded=True),
     "blink-tongue-long": face(shut, mouth=TONGUE_2),
     "left-half": face(half, (OPEN, 10)),
     "left-shut": face(shut, (OPEN, 10)),
@@ -309,12 +268,12 @@ FACES = {
     "want-right": face(**wanting, lean=1, tail="down"),
     # into and out of startled
     "startled-squash": face(shut, mouth=SMALL_MOUTH, ears="half", drop=3),
-    "startled-stretch": face(tall, mouth=OH, ears_back=True, drop=-3, tail="half"),
-    "startled-land": face(tall, mouth=OH, ears_back=True, drop=1, tail="puff"),
+    "startled-stretch": face(tall, mouth=OH, ears="back", drop=-3, tail="half"),
+    "startled-land": face(tall, mouth=OH, ears="back", drop=1, tail="puff"),
     "startled-out": face(mouth=SMALL_MOUTH, ears="half", drop=-1, tail="half"),
     # the brain cell logging off
-    "ear-flop": face(ear_flick=True),
-    "ear-flop-half": face((OPEN, 10), half, ear_flick=True),
+    "ear-flop": face(folded=True),
+    "ear-flop-half": face((OPEN, 10), half, folded=True),
     "dazed": face(**dazed, lean=-1),
     "dazed-tongue-short": face(**dazed, mouth=TONGUE_1, lean=-1),
     "dazed-tongue-long": face(**dazed, mouth=TONGUE_3, lean=-1),
@@ -323,7 +282,7 @@ FACES = {
     "dazed-right": face(**dazed, mouth=TONGUE_2, lean=1),
     # something on his nose
     "crossed": face(**crossed),
-    "crossed-flop": face(**crossed, ear_flick=True),
+    "crossed-flop": face(**crossed, folded=True),
     "crossed-lick-low": face(**crossed, mouth=LICK_LOW),
     "crossed-lick-high": face(**crossed, mouth=LICK_HIGH, drop=-1),
     "crossed-tongue": face(**crossed, mouth=TONGUE_2),
@@ -335,7 +294,8 @@ FACES = {
     "sneeze-ah": face(half, mouth=ABOUT_TO_SNEEZE, drop=-1),
     "sneeze-aah": face(shut, mouth=ABOUT_TO_SNEEZE, ears="half", drop=-2),
     "sneeze-aaah": face(shut, mouth=ABOUT_TO_SNEEZE, ears="half", drop=-3),
-    "sneeze-choo": face((SQUEEZED, 10), (mirrored(SQUEEZED), 10), SNEEZE, ears_back=True, drop=3, tail="puff"),
+    "sneeze-choo": face((SQUEEZED, 10), (mirrored(SQUEEZED), 10), SNEEZE, ears="back", drop=2, tail="puff",
+                         jaw=2),
     "sneeze-after": face(shut, mouth=TONGUE_1, ears="half", drop=2, tail="half"),
     # the blep: tilted and cross-eyed
     "tilted": face(**tilted),
@@ -348,7 +308,7 @@ FACES = {
     "tilted-small": face(**tilted_small),
     "tilted-small-lick-high": face(**tilted_small, mouth=LICK_HIGH),
     "tilted-small-tongue": face(**tilted_small, mouth=TONGUE_2),
-}
+}.items()}
 
 BLINK = [("blink-half", .05), ("blink", .08), ("blink-half", .05)]
 TILTED_LICK = [("tilted-lick-low", .1), ("tilted-lick-high", .3), ("tilted-lick-low", .1)]
@@ -423,7 +383,8 @@ def starts(animation, wanted):
 
 def moves(animation):
     """The x and y of the cat in the video, as ffmpeg expressions, with the hop and the shiver."""
-    x, y = "36", "384"
+    # The middle of his frame, and the ground, stay where they are on screen however big his frames are.
+    x, y = str(484 - FRAME[0] * SCALE // 2), str(1280 - FRAME[1] * SCALE)
     if hop := starts(animation, HOP[0]):
         u = f"((t-{hop[0]:.4f})/{hop[1]})"
         y += f"-if(between({u},0,1),{HOP[1]}*4*{u}*(1-{u}),0)"
@@ -433,7 +394,7 @@ def moves(animation):
 
 
 def render(name, out):
-    """Writes one animation as a video. The cat is 28 screen pixels to a sprite pixel, clear of TikTok's buttons."""
+    """Writes one animation as a video. He is clear of TikTok's buttons."""
     colour = "0x%02X%02X%02X" % BACKGROUND
     x, y = moves(ANIMATIONS[name])
     with tempfile.TemporaryDirectory() as folder:
@@ -444,7 +405,7 @@ def render(name, out):
             "ffmpeg", "-v", "error", "-y",
             "-f", "lavfi", "-i", f"color={colour}:s=1080x1920:r={FPS}:d={len(shown) / FPS}",
             "-framerate", str(FPS), "-i", f"{folder}/%04d.png",
-            "-filter_complex", f"[1]scale=896:896:flags=neighbor[c];[0][c]overlay=x='{x}':y='{y}',format=yuv420p",
+            "-filter_complex", f"[1]scale={FRAME[0] * SCALE}:{FRAME[1] * SCALE}:flags=neighbor[c];[0][c]overlay=x='{x}':y='{y}',format=yuv420p",
             "-frames:v", str(len(shown)), "-c:v", "libx264", "-crf", "14", "-movflags", "+faststart",
             str(out / f"{name}.mp4")], check=True)
 

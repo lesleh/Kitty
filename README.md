@@ -57,11 +57,12 @@ open build/Build/Products/Release/Kitty.app
 
 ## Changing the art
 
-The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from simple shapes (ellipses, triangles and thick lines), then outlined and shaded automatically, then finished with hand-placed pixels such as eyes, stripes and the muzzle.
+The art is drawn by Python scripts in `tools/art`. Most poses are blocked out from simple shapes (ellipses, triangles and thick lines), then outlined and shaded automatically, then finished with hand-placed pixels such as eyes, stripes and the muzzle. Benjie's are made by moving the parts of 2 drawings, one sitting and one side on.
 
 | Script | What it draws |
 |---|---|
-| `cat/benjie.py` | Benjie, the ginger cat: his glossy eyes and mouths, on the bodies the scripts below draw |
+| `cat/benjie.py` | Benjie, the ginger cat: his face, and every pose where he faces you, sleeps or is off the ground |
+| `cat/benjie_side.py` | Benjie side on: his 8-frame walk, his 6-frame gallop, the leap, the stretch and the crouch before a pounce |
 | `cat/hazel.py` | Hazel, the calico cat: a bigger cat with a body of her own in every pose |
 | `cat/sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
 | `cat/walking.py` | The cat side on: its four-frame walk cycle, its gallop, the wind-up to a pounce, the leap and the stretch |
@@ -81,7 +82,9 @@ The art is drawn by Python scripts in `tools/art`. Each pose is blocked out from
 | `pixels.py` | Grid helpers and PNG output |
 | `build.py` | Writes the images and the Swift file for every species, and the app icon |
 
-The ginger and the calico are cats of their own, Benjie and Hazel, listed in `OWN_CAT` in `cat/export.py`. Hazel is an adult and Benjie is a kitten, so her frames are bigger: 48 by 36 pixels, where every other cat's are 32 by 32. Her window in the app is bigger to match. All of one cat's frames must be the same size, with its middle in the middle of the frame and its head in the same place in every pose that the app draws eyes on. Each has both eyes in 1 image, so the app draws it once.
+The ginger and the calico are cats of their own, Benjie and Hazel, listed in `OWN_CAT` in `cat/export.py`. Their frames are bigger than the other cats' 32 by 32 pixels: 48 by 36 for Hazel, and 56 by 42 for Benjie, whose gallop is long and who hangs at full stretch when he is held. Their windows in the app are bigger to match. All of one cat's frames must be the same size, with its middle in the middle of the frame and its head in the same place in every pose that the app draws eyes on. Benjie's head is higher when he is held or falling, so those frames have his eyes drawn in, and `OWN_EYES` in `cat/export.py` tells the app not to draw them again. Each has both eyes in 1 image, so the app draws it once.
+
+Benjie walks and runs in more frames than the other cats, so he has his own timings, `CatTuning.benjie`. If you change how many frames he has, change them there too. A test checks that they match.
 
 The pose scripts draw the shared cat, in ginger fur. Every other coat is those poses recoloured. They can still draw the older ginger and calico cats, which the videos made before 29 December 2026 use. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
 
@@ -174,7 +177,23 @@ A new species needs its own art and behaviours:
 
 `tools/video` makes vertical videos of the cats for TikTok and other short-video apps. It draws the cats from the app's own sprites, sitting on the Dock of a desktop screenshot, with captions, music and sound effects. It needs ffmpeg. All the videos use the same music, a 20-second theme, and most are 20 seconds long. The mouse and panic videos play the theme's first and last bars around music of their own, and the vfx video plays the theme twice.
 
-Benjie and Hazel were redrawn on 28 December 2026. A video whose script is dated up to that day keeps them as they used to look, from `old-cats/`, so it comes out as it was posted. Later videos get the app's cats. To choose for one video, set `old_cats=true` or `old_cats=false` in its script.
+### Older videos may have the wrong sprites
+
+> [!WARNING]
+> Do not use a video dated up to 29 December 2026 as the base for a new one without updating its sprites. Benjie got a new body that day, and those videos were made for his old one.
+
+What goes wrong if you copy from one:
+
+- **Size:** Benjie's frames are now 56 by 42 pixels, and Hazel's are 48 by 36. Older code often assumes 32 by 32, so a close-up is off-centre and anything placed on his head or face misses.
+- **Movement:** he now has 8 walk frames and 6 run frames. Older code counts 4 and 2, so his legs skip. Use `walkFrames` and `runFrames` in `Coat.layout`.
+- **Costumes and extra poses:** the older scripts in `stages/` draw them on the old bodies. Draw them again from `tools/art/cat/benjie.py`, `benjie_side.py` or `hazel.py`.
+
+What you get if you render an older video again:
+
+- **Dated up to 28 December 2026:** Benjie and Hazel as they used to look, from `old-cats/`, so it comes out as it was posted. To choose for one video, set `old_cats=true` or `old_cats=false` in its script.
+- **`2026-12-29-wannasee.sh`:** the wrong sprites. It was made for a Benjie who lasted a day, with the new face on the old body, and he is not kept. His close-up is now off-centre. Keep the finished file.
+
+Rendering any of these prints a warning. A new script dated 29 December 2026 that is made for the new body sets `new_benjie=true` to turn it off.
 
 Each video has its own script and its own Swift file, named for the day it was made, such as `2026-12-02-yarn.sh` and `2026-12-02-yarn.swift`. The script makes only that video.
 
@@ -220,7 +239,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-27-letmeout.sh` | Benjie wants to go Outside. He paws at a glass door on the Dock and yowls, and each yowl is a permission dialog with a wooden bonk, faster and faster until they bury the cursor. It clicks Allow and slides the door open, and golden pixel light and a chiptune fanfare pour out. He walks up, stares at the viewer, and wanders off on the drop. The cursor shuts the door, and he runs back to ask again on frame 0. No captions. 20 seconds |
 | `2026-12-27-huss.sh` | A man tries to give Benjie away. The cursor fills in a "Free cat" listing, and Benjie spoils the photo, brings the window down, walks into the edge of the screen, ignores his food and bites through the charger, so the Mac dies just after Post is clicked. Cut to a TikTok sound that is added at post time, so the file has only quiet sound effects. No captions. 441 frames at 30 frames a second, 14.7 seconds |
 | `2026-12-28-anvil.sh` | "follow me or the cat gets it". The cursor is a pair of scissors, and Benjie is under an anvil on a rope, in the dark, to the theme played as a threat. He is too daft to notice. He bounces off the edge of the screen onto the rope, climbs it, bats the scissors shut himself, rides the anvil down onto the Dock and has a wash on it. It ends rather than loops. 16.8 seconds |
-| `2026-12-29-wannasee.sh` | "my cat got a makeover, wanna see?". Spotlights build on Benjie's silhouette, then the lights come up on an old photo of him. The new Benjie runs in late, knocks it off the screen, gets one glorious close-up and has a wash. It ends on his goofy face rather than looping. 17.6 seconds |
+| `2026-12-29-wannasee.sh` | "my cat got a makeover, wanna see?". Spotlights build on Benjie's silhouette, then the lights come up on an old photo of him. The new Benjie runs in late, knocks it off the screen, gets one glorious close-up and has a wash. It ends on his goofy face rather than looping. 17.6 seconds Its sprites are now wrong if you render it again: see the warning above |
 
 | File | What it does |
 |---|---|
@@ -270,7 +289,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `morph/take.jsonl` | The log of the take the morph video's footage shows, from `scripts/film.sh` |
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music, including the Christmas special's chords |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
-| `old-cats/` | The ginger and calico cats' images, and the app icon, as they were before 29 December 2026, for the videos made with them |
+| `old-cats/` | The ginger and calico cats' images, and the app icon, as they were before 28 December 2026, only for rendering the videos made with them again. Do not use them in a new video |
 | `sheet.sh` | Makes a contact sheet of a finished video, a frame every third of a second, with the areas TikTok's buttons and text cover shaded red, to check nothing important sits under them |
 | `keyboard.sh` | Puts the cat onto the keys of a real MacBook in a photo or phone video. Builds `keyboard/` and moves the frames in and out with ffmpeg |
 | `keyboard/` | Finds the keyboard from its key labels, follows the camera through a video, and draws the cat lit by the room, with a shadow from the screen's light |

@@ -3,67 +3,75 @@
 /// The cat's art. The images are in the asset catalog, under Cat; this file says
 /// which image is which. Each coat is a `PetArt`, and they all have the same heart and Zs.
 enum CatArt {
-    /// Benjie, the ginger and white tabby: pale ginger, with a white muzzle, chest, belly and legs.
+    /// Benjie, the ginger and white tabby kitten: pale ginger, with a white muzzle, chest, belly and paws.
     static let ginger = PetArt(
         animations: [
             "sit": [
-                Sprite("cat-ginger-sit-0", shadow: 6..<30),
-                Sprite("cat-ginger-sit-1", shadow: 6..<30),
-                Sprite("cat-ginger-sit-2", shadow: 6..<30),
-                Sprite("cat-ginger-sit-3", shadow: 6..<30),
+                Sprite("cat-ginger-sit-0", shadow: 22..<48),
+                Sprite("cat-ginger-sit-1", shadow: 22..<48),
+                Sprite("cat-ginger-sit-2", shadow: 22..<40),
+                Sprite("cat-ginger-sit-3", shadow: 22..<48),
             ],
             "swat.left": [
-                Sprite("cat-ginger-swat-left-0", shadow: 6..<30),
-                Sprite("cat-ginger-swat-left-1", shadow: 6..<30),
-                Sprite("cat-ginger-swat-left-2", shadow: 6..<30),
-                Sprite("cat-ginger-swat-left-3", shadow: 6..<30),
-                Sprite("cat-ginger-swat-left-4", shadow: 6..<30),
+                Sprite("cat-ginger-swat-left-0", shadow: 22..<48),
+                Sprite("cat-ginger-swat-left-1", shadow: 22..<48),
+                Sprite("cat-ginger-swat-left-2", shadow: 22..<48),
+                Sprite("cat-ginger-swat-left-3", shadow: 22..<48),
+                Sprite("cat-ginger-swat-left-4", shadow: 22..<48),
             ],
             "swat.right": [
-                Sprite("cat-ginger-swat-right-0", shadow: 6..<30),
-                Sprite("cat-ginger-swat-right-1", shadow: 6..<30),
-                Sprite("cat-ginger-swat-right-2", shadow: 6..<30),
-                Sprite("cat-ginger-swat-right-3", shadow: 6..<30),
-                Sprite("cat-ginger-swat-right-4", shadow: 6..<30),
+                Sprite("cat-ginger-swat-right-0", shadow: 22..<40),
+                Sprite("cat-ginger-swat-right-1", shadow: 22..<40),
+                Sprite("cat-ginger-swat-right-2", shadow: 22..<40),
+                Sprite("cat-ginger-swat-right-3", shadow: 22..<40),
+                Sprite("cat-ginger-swat-right-4", shadow: 22..<40),
             ],
             "sleep": [
-                Sprite("cat-ginger-sleep-0", shadow: 2..<31),
-                Sprite("cat-ginger-sleep-1", shadow: 2..<31),
+                Sprite("cat-ginger-sleep-0", shadow: 11..<47),
+                Sprite("cat-ginger-sleep-1", shadow: 11..<47),
             ],
             "walk": [
-                Sprite("cat-ginger-walk-0", shadow: 3..<27),
-                Sprite("cat-ginger-walk-1", shadow: 3..<27),
-                Sprite("cat-ginger-walk-2", shadow: 3..<27),
-                Sprite("cat-ginger-walk-3", shadow: 3..<27),
+                Sprite("cat-ginger-walk-0", shadow: 14..<42),
+                Sprite("cat-ginger-walk-1", shadow: 14..<42),
+                Sprite("cat-ginger-walk-2", shadow: 14..<42),
+                Sprite("cat-ginger-walk-3", shadow: 14..<42),
+                Sprite("cat-ginger-walk-4", shadow: 19..<42),
+                Sprite("cat-ginger-walk-5", shadow: 17..<42),
+                Sprite("cat-ginger-walk-6", shadow: 14..<42),
+                Sprite("cat-ginger-walk-7", shadow: 14..<42),
             ],
             "groom": [
-                Sprite("cat-ginger-groom-0", shadow: 6..<30),
-                Sprite("cat-ginger-groom-1", shadow: 6..<30),
-                Sprite("cat-ginger-groom-2", shadow: 6..<30),
-                Sprite("cat-ginger-groom-3", shadow: 6..<30),
+                Sprite("cat-ginger-groom-0", shadow: 22..<48),
+                Sprite("cat-ginger-groom-1", shadow: 22..<48),
+                Sprite("cat-ginger-groom-2", shadow: 22..<48),
+                Sprite("cat-ginger-groom-3", shadow: 22..<48),
             ],
             "knead": [
-                Sprite("cat-ginger-knead-0", shadow: 6..<30),
-                Sprite("cat-ginger-knead-1", shadow: 6..<30),
+                Sprite("cat-ginger-knead-0", shadow: 22..<48),
+                Sprite("cat-ginger-knead-1", shadow: 22..<48),
             ],
             "crouch": [
-                Sprite("cat-ginger-crouch-0", shadow: 6..<30),
-                Sprite("cat-ginger-crouch-1", shadow: 6..<30),
+                Sprite("cat-ginger-crouch-0", shadow: 22..<48),
+                Sprite("cat-ginger-crouch-1", shadow: 22..<48),
             ],
-            "stretch": [Sprite("cat-ginger-stretch-0", shadow: 3..<29)],
+            "stretch": [Sprite("cat-ginger-stretch-0", shadow: 11..<46)],
             "pounce": [
-                Sprite("cat-ginger-pounce-0", shadow: 3..<29),
-                Sprite("cat-ginger-pounce-1", shadow: 3..<29),
-                Sprite("cat-ginger-pounce-2", shadow: 3..<29),
-                Sprite("cat-ginger-pounce-3", shadow: 3..<29),
-                Sprite("cat-ginger-pounce-4", shadow: 3..<29),
-                Sprite("cat-ginger-pounce-5", shadow: 3..<29),
-                Sprite("cat-ginger-pounce-6", shadow: 3..<29),
+                Sprite("cat-ginger-pounce-0", shadow: 14..<45),
+                Sprite("cat-ginger-pounce-1", shadow: 14..<45),
+                Sprite("cat-ginger-pounce-2", shadow: 14..<45),
+                Sprite("cat-ginger-pounce-3", shadow: 14..<45),
+                Sprite("cat-ginger-pounce-4", shadow: 14..<45),
+                Sprite("cat-ginger-pounce-5", shadow: 14..<45),
+                Sprite("cat-ginger-pounce-6", shadow: 14..<45),
             ],
-            "leap": [Sprite("cat-ginger-leap-0", shadow: 3..<29)],
+            "leap": [Sprite("cat-ginger-leap-0", shadow: 14..<45)],
             "run": [
-                Sprite("cat-ginger-run-0", shadow: 3..<29),
-                Sprite("cat-ginger-run-1", shadow: 3..<29),
+                Sprite("cat-ginger-run-0", shadow: 14..<45),
+                Sprite("cat-ginger-run-1", shadow: 14..<45),
+                Sprite("cat-ginger-run-2", shadow: 14..<45),
+                Sprite("cat-ginger-run-3", shadow: 14..<45),
+                Sprite("cat-ginger-run-4", shadow: 14..<45),
+                Sprite("cat-ginger-run-5", shadow: 20..<45),
             ],
             "dangle": [
                 Sprite("cat-ginger-dangle-0"),
@@ -108,12 +116,14 @@ enum CatArt {
             ],
         ],
         face: gingerFace,
-        effects: effects,
+        effects: gingerEffects,
         effectsRows: 10,
-        holdAt: PetArt.Point(x: 16, y: 6)
+        holdAt: PetArt.Point(x: 27, y: 3),
+        ownEyes: ["dangle", "fall"],
+        headroom: 10
     )
 
-    /// Hazel, the calico: white, with orange and black patches. She is bigger than the others.
+    /// Hazel, the calico: white, with orange and black patches. She is the biggest of the cats.
     static let calico = PetArt(
         animations: [
             "sit": [
@@ -609,8 +619,8 @@ enum CatArt {
             "tongue": Sprite("cat-ginger-mouth-tongue"),
             "flat": Sprite("cat-ginger-mouth-flat"),
         ],
-        eyesAt: [PetArt.Point(x: 8, y: 8)],
-        mouthAt: PetArt.Point(x: 12, y: 15)
+        eyesAt: [PetArt.Point(x: 20, y: 19)],
+        mouthAt: PetArt.Point(x: 20, y: 23)
     )
 
     /// The eyes and mouths for the calico coat.
@@ -740,6 +750,16 @@ enum CatArt {
         "sleep": [
             PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 15, y: 13)),
             PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 20, y: 5)),
+        ],
+    ]
+
+    /// The heart, Zs and purr, where they go around the ginger cat. Zs sit above the sleeping cat's head.
+    static let gingerEffects: [EffectName: [PetArt.Placed]] = [
+        "heart": [PetArt.Placed(Sprite("cat-effect-heart-0"), at: PetArt.Point(x: 24, y: 11))],
+        "purr": [PetArt.Placed(Sprite("cat-effect-purr-0"), at: PetArt.Point(x: 36, y: 17))],
+        "sleep": [
+            PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 25, y: 24)),
+            PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 31, y: 15)),
         ],
     ]
 

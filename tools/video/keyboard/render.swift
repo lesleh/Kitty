@@ -39,17 +39,20 @@ struct FaceLayout {
     var mouthAt = (13, 15)
     /// Measured from the top of the effects rows.
     var heartAt = (13, 2)
+    /// Poses in `eyesByPose` that this coat has eyes on already.
+    var drawnEyes: Set<String> = []
 
     static func of(_ coat: String) -> FaceLayout {
         switch coat {
-        case "ginger": FaceLayout(eyesAt: [(8, 8)], mouthAt: (12, 15))
+        case "ginger":
+            FaceLayout(eyesAt: [(20, 19)], mouthAt: (20, 23), heartAt: (24, 11), drawnEyes: ["dangle", "fall"])
         case "calico": FaceLayout(eyesAt: [(16, 8)], mouthAt: (21, 15), heartAt: (21, 3))
         default: FaceLayout()
         }
     }
 }
 
-/// A square picture with `sprite` in the middle of its bottom edge. Hazel's frames are wider than they are tall, and
+/// A square picture with `sprite` in the middle of its bottom edge. Benjie's and Hazel's frames are wider than they are tall, and
 /// the card a sprite is drawn on is square.
 func squared(_ sprite: Picture) -> Picture {
     let side = max(sprite.width, sprite.height)
@@ -83,7 +86,7 @@ func catSprite(
     let family = String(frame.split(separator: "-").dropLast().joined(separator: "-"))
     let wanted = eyes == "auto" ? eyesByPose[family] ?? "none" : eyes
     let layout = FaceLayout.of(coat)
-    if wanted != "none" {
+    if wanted != "none", !layout.drawnEyes.contains(family) {
         let name = wanted == "open" ? "eyes-open-middle-middle" : "eyes-\(wanted)"
         guard let eye = art("cat-\(coat)-\(name)") ?? art("cat-\(name)") else { fail("No eyes cat-\(name)") }
         for (ex, ey) in layout.eyesAt { stamp(eye, on: &sprite, x: ex, y: ey) }

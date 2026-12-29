@@ -12,10 +12,10 @@ VIDEO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(VIDEO.parent / "art"))
 sys.path.insert(0, str(VIDEO / "faces"))
 
-from cat.benjie import SMALL_MOUTH, SMILE  # noqa: E402
+from cat.benjie import NO_EYES, SMALL_MOUTH, SMILE, face, framed, read  # noqa: E402
 from cat.palette import COLOURS  # noqa: E402
-from faces import FACES, face  # noqa: E402
-from pixels import blank, grid, png_bytes, stamp, to_rgba  # noqa: E402
+from faces import FACES  # noqa: E402
+from pixels import grid, png_bytes, to_rgba  # noqa: E402
 
 # The glints swap sizes between the 2, so his eyes shimmer.
 GLAMOUR = [grid("""
@@ -40,10 +40,7 @@ XGkkkkGX
 
 
 def glamour(eye, mouth):
-    g = face((blank(1, 1), 1), mouth=mouth, ears="perked")
-    stamp(g, eye, 7, 7)
-    stamp(g, eye, 17, 7)
-    return g
+    return framed(face(NO_EYES, mouth=mouth, ears="perked") | read(eye, 3, 6) | read(eye, 13, 6))
 
 
 def main():

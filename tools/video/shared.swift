@@ -31,7 +31,8 @@ extension Video {
     var length: Double { duration }
 }
 
-/// Every video, in the order they were made.
+/// Every video, in the order they were made. Those dated up to 29 December 2026 may have the wrong sprites, so do not copy
+/// from one without updating them: see the warning in lib.sh.
 let videos: [any Video] = [
     CursorVideo(), CoatsVideo(), SphynxVideo(), YarnVideo(), InstallVideo(), MusicVideo(), MouseVideo(),
     PanicVideo(), GlowupVideo(), DangleVideo(), MorphVideo(), ReplayVideo(),

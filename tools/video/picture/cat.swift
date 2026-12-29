@@ -4,7 +4,8 @@ import CoreGraphics
 import Foundation
 
 /// Whether Benjie and Hazel, the ginger and calico cats, look as they did before they were redrawn on 28 December 2026.
-/// lib.sh sets it for the videos made before then, so they can be made again as they were posted.
+/// lib.sh sets it for the videos made before then, so they can be made again as they were posted. Benjie got a new body
+/// a day later, and nothing keeps the one in between.
 let usesOldCats = ProcessInfo.processInfo.environment["OLD_CATS"] == "1"
 let oldCats = repo.appendingPathComponent("tools/video/old-cats")
 
@@ -42,7 +43,8 @@ enum Eyes {
     case named(String)
 }
 
-/// Animations whose body sprites have their own eyes, so an eyes layer on them would draw a second pair.
+/// Animations whose body sprites have their own eyes, so an eyes layer on them would draw a second pair. A cat can have
+/// more, in its layout.
 let animationsWithEyes: Set<String> = [
     "crouch", "walk", "swat-left", "swat-right", "leap", "groom", "sleep", "stretch", "pounce", "run",
 ]
@@ -72,6 +74,13 @@ struct CatLayout {
     var mouthAt = (13, 15)
     /// How far the middle of its eyes is above the ground.
     var eyeHeight = 19
+    /// Empty rows above its head when it sits, which only taller poses need.
+    var headroom = 0
+    /// How many frames its walk and run have.
+    var walkFrames = 4
+    var runFrames = 2
+    /// The animations whose sprites have their own eyes.
+    var withEyes = animationsWithEyes
     /// The columns of each animation's bottom row that get a ground shadow.
     var shadows: [String: Range<Int>] = [
         "sit": 6..<30, "swat-left": 6..<30, "swat-right": 6..<30, "groom": 6..<30, "knead": 6..<30,
@@ -85,9 +94,21 @@ struct CatLayout {
     ]
 
     static let benjie: CatLayout = {
-        var layout = CatLayout(eyesAt: [(8, 8)], mouthAt: (12, 15))
-        for animation in ["pounce", "run"] { layout.shadows[animation] = 3..<29 }
-        return layout
+        let facing = 22..<48
+        let running = 14..<45
+        return CatLayout(
+            width: 56, height: 42, eyesAt: [(20, 19)], mouthAt: (20, 23), eyeHeight: 18, headroom: 10, walkFrames: 8,
+            runFrames: 6, withEyes: animationsWithEyes.union(["dangle", "fall"]),
+            shadows: [
+                "sit": facing, "swat-left": facing, "swat-right": facing, "groom": facing, "knead": facing,
+                "crouch": facing, "sleep": 11..<47, "walk": 14..<42, "stretch": 11..<46, "leap": running,
+                "pounce": running, "run": running,
+            ],
+            effects: [
+                "heart": [("cat-effect-heart-0", 24, 11)],
+                "purr": [("cat-effect-purr-0", 36, 17)],
+                "sleep": [("cat-effect-sleep-0", 25, 24), ("cat-effect-sleep-1", 31, 15)],
+            ])
     }()
 
     static let hazel: CatLayout = {
@@ -127,7 +148,7 @@ let swish = [1, 0, 2, 0]
 let questionMarkPixels = [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."]
 
 /// A cat, drawn as the app's PoseRenderer draws it. `catX` is the left edge of a 32-pixel frame around it, so a cat
-/// with wider frames, such as Hazel, has the same middle as the others.
+/// with wider frames, such as Benjie or Hazel, has the same middle as the others.
 /// A mystery cat is drawn as a dark shape, with its eyes and, unless `questionMark` is false, a question mark
 /// over its head.
 func drawCat(
@@ -167,8 +188,8 @@ func drawCat(
         for (row, line) in questionMarkPixels.enumerated() where questionMark {
             for (column, pixel) in line.enumerated() where pixel == "#" {
                 let square = CGRect(
-                    x: catX + (13.5 + Double(column)) * p, y: frameTop - 9 * p + Double(row) * p + bob, width: p,
-                    height: p)
+                    x: catX + (13.5 + Double(column)) * p,
+                    y: frameTop + Double(layout.headroom - 9 + row) * p + bob, width: p, height: p)
                 ctx.setFillColor(CGColor(gray: 0, alpha: 0.5))
                 ctx.fill(square.offsetBy(dx: p / 2, dy: p / 2))
                 ctx.setFillColor(CGColor(gray: 1, alpha: 1))
@@ -179,7 +200,7 @@ func drawCat(
         drawSprite(body, x: bodyX, y: bodyY, flipped: pose.flipped, ctx: ctx)
     }
 
-    if let eyes = pose.eyes, !animationsWithEyes.contains(pose.animation) {
+    if let eyes = pose.eyes, !layout.withEyes.contains(pose.animation) {
         let name =
             switch eyes {
             case .named(let name): coat.face("eyes-\(name)")

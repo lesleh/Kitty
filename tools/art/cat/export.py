@@ -11,8 +11,8 @@ SPECIES_TYPE = "Cat"
 SWIFT_TYPE = "CatArt"
 COATS = coats.COATS
 COAT_DOCS = {
-    "ginger": "Benjie, the ginger and white tabby: pale ginger, with a white muzzle, chest, belly and legs.",
-    "calico": "Hazel, the calico: white, with orange and black patches. She is bigger than the others.",
+    "ginger": "Benjie, the ginger and white tabby kitten: pale ginger, with a white muzzle, chest, belly and paws.",
+    "calico": "Hazel, the calico: white, with orange and black patches. She is the biggest of the cats.",
     "black": "The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.",
     "brown-tabby": "The brown tabby: tawny fur with bold near-black stripes, and a buff muzzle, chest and paws.",
     "sphynx": "The Sphynx: hairless pink skin with wrinkles, big ears and a thin tail.",
@@ -32,15 +32,19 @@ EFFECTS = {
     "sleep": [(effects.SMALL_Z, (15, 13)), (effects.BIG_Z, (20, 5))],
 }
 # Coats whose effects go somewhere else, because the cat is a different size.
-OWN_EFFECTS = {"calico": {
-    "heart": [(effects.HEART, hazel.HEART_AT)],
-    "purr": [(effects.PURR, hazel.PURR_AT)],
-    "sleep": [(effects.SMALL_Z, hazel.ZS_AT[0]), (effects.BIG_Z, hazel.ZS_AT[1])],
-}}
+OWN_EFFECTS = {coat: {
+    "heart": [(effects.HEART, cat.HEART_AT)],
+    "purr": [(effects.PURR, cat.PURR_AT)],
+    "sleep": [(effects.SMALL_Z, cat.ZS_AT[0]), (effects.BIG_Z, cat.ZS_AT[1])],
+} for coat, cat in OWN_CAT.items()}
 # Rows above the cat in its window, for the effects. The app gets it from the art.
 EFFECTS_ROWS = 10
 # Where the cursor holds the cat when it is picked up, in frame pixels: the scruff the dangling frames hang from.
-HOLD_AT = {coat: hazel.SCRUFF if coat == "calico" else dangling.SCRUFF for coat in COATS}
+HOLD_AT = {coat: OWN_CAT.get(coat, dangling).SCRUFF for coat in COATS}
+# Animations that have the eyes drawn in already, for coats whose head is not where it is when they sit.
+OWN_EYES = {"ginger": benjie.OWN_EYES}
+# Empty rows above the sitting cat that a preview leaves out, so Benjie's is as tall as the shared cats'.
+HEADROOM = {"ginger": benjie.FRAME[1] - 32}
 
 
 def animations(coat):
@@ -76,7 +80,7 @@ def face(coat=None):
     """The eyes and mouths drawn over the sitting frames, by name, in a coat's own colours.
     With no coat, the shared green eyes and cream-muzzled mouths."""
     if coat in OWN_CAT:
-        return OWN_CAT[coat].face()
+        return OWN_CAT[coat].face_parts()
     colours = coats.REPAINTS.get(coat) if coat in OWN_MOUTHS else None
 
     def own(sprite):
@@ -108,6 +112,11 @@ def showcase():
     def framed(g):
         return blank(len(g[0]), EFFECTS_ROWS) + [row[:] for row in g]
 
+    def trimmed(g):
+        """Without the empty columns that other poses need, and as tall as Hazel."""
+        used = [x for x in range(len(g[0])) if any(row[x] != "." for row in g)]
+        return [row[max(0, used[0] - 2):used[-1] + 3] for row in g[-hazel.FRAME[1] - EFFECTS_ROWS:]]
+
     def facing(coat, eyes, mouth=None):
         """The sitting cat with the eyes and mouth the app would draw on it."""
         g, parts = animations(coat)["sit"][0], face(coat)
@@ -119,9 +128,10 @@ def showcase():
 
     ginger = animations("ginger")
     happy = facing("ginger", "happy", "open")
-    stamp(happy, effects.HEART, 13, 2)
+    stamp(happy, effects.HEART, *benjie.HEART_AT)
     asleep = framed(ginger["sleep"][0])
-    for z, (x, y) in EFFECTS["sleep"]:
+    for z, (x, y) in OWN_EFFECTS["ginger"]["sleep"]:
         stamp(asleep, z, x, y)
-    return [facing("ginger", (-1, 0)), framed(ginger["swat.left"][2]), happy, asleep, framed(ginger["walk"][0]),
-            facing("calico", (1, 0)), facing("black", (-1, 0)), facing("brown-tabby", (0, 0)), facing("sphynx", (1, 0))]
+    return [trimmed(g) for g in (
+        facing("ginger", (-1, 0)), framed(ginger["swat.left"][2]), happy, asleep, framed(ginger["walk"][0]),
+        facing("calico", (1, 0)), facing("black", (-1, 0)), facing("brown-tabby", (0, 0)), facing("sphynx", (1, 0)))]

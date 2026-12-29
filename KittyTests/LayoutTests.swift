@@ -6,12 +6,22 @@ import Testing
 @MainActor
 struct LayoutTests {
     @Test(arguments: Pet.allCases)
-    func onlyTheCalicoIsBiggerThanTheRest(pet: Pet) {
-        let isCalico = pet == .calicoCat
-        #expect(
-            PetView.windowSize(for: pet.art)
-                == (isCalico ? CGSize(width: 192, height: 184) : CGSize(width: 128, height: 168)))
-        #expect(PetView.eyeHeight(for: pet.art) == (isCalico ? 96 : 76))
+    func theGingerAndTheCalicoHaveWindowsOfTheirOwnSize(pet: Pet) {
+        let (size, eyeHeight): (CGSize, CGFloat) =
+            switch pet {
+            case .gingerCat: (CGSize(width: 224, height: 208), 72)
+            case .calicoCat: (CGSize(width: 192, height: 184), 96)
+            default: (CGSize(width: 128, height: 168), 76)
+            }
+        #expect(PetView.windowSize(for: pet.art) == size)
+        #expect(PetView.eyeHeight(for: pet.art) == eyeHeight)
+    }
+
+    /// Settings shows two pets to a row, and Benjie's frames have room above him for when he is held.
+    @Test func thePortraitLeavesOutTheEmptyRowsAboveThePet() {
+        let ginger = PoseRenderer.portrait(of: CatArt.ginger)
+        #expect(ginger.width == CatArt.ginger.frameSize.width)
+        #expect(ginger.height == PoseRenderer.portrait(of: CatArt.black).height)
     }
 
     /// The eyes stay under the hand and the cat stays in the middle of its window, whatever its size.
@@ -26,7 +36,7 @@ struct LayoutTests {
         let shelf = Shelf(ground: 90, span: 300...1500)
         let controller = PetController(pet: .gingerCat, centre: 800, shelf: shelf, screenTop: 1000) { _ in }
         defer { controller.hide() }
-        for pet in [Pet.calicoCat, .blackCat] {
+        for pet in [Pet.calicoCat, .blackCat, .gingerCat] {
             controller.become(pet)
             #expect(controller.frame.size == PetView.windowSize(for: pet.art))
             #expect(controller.centreX == 800)
@@ -36,7 +46,7 @@ struct LayoutTests {
 
     @Test func aBiggerPetSwappedInAtTheEndOfTheDockStaysOnIt() {
         let shelf = Shelf(ground: 90, span: 300...1500)
-        let controller = PetController(pet: .gingerCat, centre: 1436, shelf: shelf, screenTop: 1000) { _ in }
+        let controller = PetController(pet: .blackCat, centre: 1436, shelf: shelf, screenTop: 1000) { _ in }
         defer { controller.hide() }
         controller.become(.calicoCat)
         #expect(controller.frame.maxX == 1500)
