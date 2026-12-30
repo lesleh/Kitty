@@ -240,6 +240,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `2026-12-27-huss.sh` | A man tries to give Benjie away. The cursor fills in a "Free cat" listing, and Benjie spoils the photo, brings the window down, walks into the edge of the screen, ignores his food and bites through the charger, so the Mac dies just after Post is clicked. Cut to a TikTok sound that is added at post time, so the file has only quiet sound effects. No captions. 441 frames at 30 frames a second, 14.7 seconds |
 | `2026-12-28-anvil.sh` | "follow me or the cat gets it". The cursor is a pair of scissors, and Benjie is under an anvil on a rope, in the dark, to the theme played as a threat. He is too daft to notice. He bounces off the edge of the screen onto the rope, climbs it, bats the scissors shut himself, rides the anvil down onto the Dock and has a wash on it. It ends rather than loops. 16.8 seconds |
 | `2026-12-29-wannasee.sh` | "my cat got a makeover, wanna see?". Spotlights build on Benjie's silhouette, then the lights come up on an old photo of him. The new Benjie runs in late, knocks it off the screen, gets one glorious close-up and has a wash. It ends on his goofy face rather than looping. 17.6 seconds Its sprites are now wrong if you render it again: see the warning above |
+| `2026-12-30-newyear.sh` | "my cat is done with 2026". Benjie shoves the 6 off a giant 2026 and sits where it was, so the countdown ends and nothing happens. Hazel pushes in a 7, and the firework is his own laughing face. 4 seconds later he starts on the 7 |
 
 | File | What it does |
 |---|---|
@@ -283,6 +284,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `stages/duel.py` | Draws the router, with its lights blinking or red, and a ball of paper from the Trash for the duel video. Only for the video, like `stages/main.py` |
 | `stages/anvil.py` | Draws the anvil, the loose end of its rope, and ginger leaping, climbing, swatting, falling and washing, with the poses in between so he is smooth at 60 frames a second. Only for the video, like `stages/main.py` |
 | `stages/wannasee.py` | Draws Benjie with his biggest, shiniest eyes for the close-up, and copies his goofy faces and the old Benjie for the photo. Only for the video, like `stages/main.py` |
+| `stages/newyear.py` | Draws Benjie's head laughing and between laughs, which the New Year video's firework is made of. Only for the video, like `stages/main.py` |
 | `stages/planet.py` | Draws the pixel grass, ginger low in the grass with his ears flattening, the wiggle, a gallop, a skid and the eye close-ups for the planet video. Reuses the catman video's prowl and eyes. The mouse is the app's own. Only for the video, like `stages/main.py` |
 | `stages/dock-icons.swift` | Writes the icons for `picture/dock.swift` from the apps on this Mac. They are Apple's, so they go in the build folder and are never committed |
 | `morph/track.swift` | Finds how the phone saw the screen in each frame of the morph video's footage, from the cat, the cursor, the Dock icons and the bottom edge of the screen |
