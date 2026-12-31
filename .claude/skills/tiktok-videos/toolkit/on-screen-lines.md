@@ -110,3 +110,14 @@ Plain SF text for macOS mock-ups such as menus, labels and windows.
 - Used in: letmeout; install; music; typing borrows `installLine`
 - Status: shared in `picture/mac.swift`; the older videos keep their own copies
 - To share: already shared
+
+## Big countdown
+
+3, 2, 1 in the title style, each number slamming in bigger than the last while the desktop gets darker.
+
+![Newyear at 4.3 s: 3](big-countdown.jpg)
+
+- Where: `2026-12-30-newyear.swift:310` `drawNewYearCount`, `:213` `newYearDark`
+- Used in: newyear at 4 to 7 s
+- Status: tied to newyear
+- To share: takes its times from `NewYearCue.count`; keep it small enough not to cover the cat's face

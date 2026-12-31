@@ -28,6 +28,7 @@ Sounds have no picture, so these entries have no grabs. Every `Effects` method i
 | projector ticks | a tick for every frame that crosses the middle of the strip | `2026-12-09-made.swift:1107` | made |
 | `projector` | a running film projector: 24 soft ticks a second over a motor hum, racing for the rewind, with a faint crackle. It returns a whole `Track`, not an `Effects` method, and reads `SilentCue` for its length and the rewind | `sound/silent.swift:271` | silent |
 | `clockwork` | a wind-up key clicking, then running down and stopping. It returns a `Track`, and reads its times from `SilentCue.clicks`, which also turn the key in the picture | `sound/silent.swift:298` | silent |
+| `newYearThump`, `newYearFirework` | something very heavy landing, with a knock for phone speakers; a soft boom and crackle, with no sharp bang, as people watch with their cats | `2026-12-30-newyear.swift:515`, `:526`; each takes its own time | newyear |
 
 ## Music tricks
 
@@ -47,3 +48,4 @@ The music can do more than play the theme. These are the ways videos have change
 - a chiptune fanfare that belongs to a place on screen: it bursts in as a door opens, and is muffled and cut off as the door shuts, while the theme drops under it: `2026-12-27-letmeout.swift:340` `letMeOutGlory`, `:433` `letMeOutScore`. The script sets `music_gain=1` to keep that balance
 - no music, so a TikTok sound can be added at posting: set `music=false` in the `.sh`, as `2026-12-16-dino.sh` does
 - the theme's own tune over dread chords, faster each bar, then a held chord, silence and the plain theme, with only the tune for a stand-off: `2026-12-28-anvil.swift:814` `anvilScore`, `:715` `addDarkTune`, `:772` `addDrama`
+- a shorter theme with no join to hear: play it from the start, stop dead for a second, and come back at its own drop, so the cut is hidden in the silence: `2026-12-30-newyear.swift:501` `newYearMusic`. A cut in the middle of the tune, where a chord played twice, sounded wrong to the user

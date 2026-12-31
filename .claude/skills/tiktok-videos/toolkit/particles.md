@@ -186,3 +186,25 @@ A 9 by 8 pixel heart pops over the head, beats twice, then drops and shrinks int
 - Used in: pixels at 13 to 14 s
 - Status: tied to pixels
 - To share: easy; it uses `pixelPlum` from `picture/captions.swift`
+
+## Thing falls apart into its own pixels
+
+A big pixel object hits the Dock and becomes hundreds of loose pixels, which scatter, bounce with smaller and smaller hops, and go out one by one. The user turned down a first version in big blocks, as they read as bricks.
+
+![Newyear at 2.27 s: the 6 in pixels](number-to-pixels.jpg)
+
+- Where: `2026-12-30-newyear.swift:146` `drawNewYearPixels`
+- Used in: newyear at 2 to 3 s
+- Status: tied to newyear
+- To share: takes its start from `YearNumber`'s blocks and `newYearLean`, and bounces off the side of the number at `newYearLast`; the bounce itself only needs a floor. `opaquePixels` could give it any sprite
+
+## Firework that opens into a face
+
+A burst opens out into a cat's face made of glowing sparks, which laughs, twinkles, then scatters and falls. Small ordinary fireworks go with it.
+
+![Newyear at 8.9 s: his own face in the sky](face-firework.jpg)
+
+- Where: `2026-12-30-newyear.swift:235` `drawNewYearFace`, `:222` `newYearHeads`; `:294` `drawNewYearBurst` for the ordinary ones, which any video can call
+- Used in: newyear at 8 to 10.9 s, with small ones at 10.5, 11.5, 12.5 and 13.6 s
+- Status: tied to newyear
+- To share: reads `NewYearCue` for its times, and needs the 2 heads from `stages/newyear.py`. It draws in video pixels, behind the Dock
