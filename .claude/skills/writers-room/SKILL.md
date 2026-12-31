@@ -40,7 +40,7 @@ After the scene, step out of it and tell the user plainly what you recommend and
 2. **Let the user choose, and correct you.** What the user has seen cats do beats anything the room wrote. When they correct the behaviour, rebuild the idea around it rather than adding it on.
 3. **Develop it.** Put it on the Mac: find the version that only works on a desktop. Check each beat against `characters.md`. Write the beats as a table of time and picture. A complete joke lands by 8 seconds, and the ending tops it.
 4. **Review it** with the 2 reviewers below, once the beats are settled and before anything is built.
-5. **Hand over.** Write the plan with the `tiktok-videos` skill's 'Plan a new video' steps.
+5. **Hand over.** Write the plan with the `tiktok-videos` skill's 'Choose and plan' steps.
 6. **Keep the rest.** Offer to file the ideas not chosen as GitHub issues titled "TikTok video: <name>", each with the idea, the beats and any catches. The repo is public, so wait for a yes.
 
 The room is done when the user has agreed the beats, and has seen what the reviewers said.
@@ -55,7 +55,7 @@ Start 3, so that none can copy another. Each gets `characters.md`, the list of v
 
 ### Reviewers, once for each idea that is going ahead
 
-- **The stranger** gets only the timeline table and the post caption, if there is one. This checks the story. The opening gets its own check on real pictures, in the `tiktok-videos` skill's 'Test the opening'. Tell it that it is scrolling TikTok and has never seen these videos, and not to open any files. Ask what it thinks is happening at each beat, what the joke is, where it would scroll away, and whether it would send it to anyone. If it says yes, ask who, and what it would write with it. "Someone who likes cats" counts as no.
+- **The stranger** gets only the timeline table and the post caption, if there is one. This checks the story. The opening gets its own check on real pictures, in the `tiktok-videos` skill's 'Test the opening' step. Tell it that it is scrolling TikTok and has never seen these videos, and not to open any files. Ask what it thinks is happening at each beat, what the joke is, where it would scroll away, and whether it would send it to anyone. If it says yes, ask who, and what it would write with it. "Someone who likes cats" counts as no.
 - **The sceptic** gets the plan, `strategy.md`, `toolkit.md` and the files in `data/`. Ask it to find what is wrong: claims the stats do not support, repeats of an older video, beats that are hard to build, and beats where a cat is out of character. It must give the evidence for each point.
 
 Tell the user what each one said, including anything you disagree with, and what you would change. The user decides. An agent can say if a joke is clear, not if it is funny.
