@@ -9,6 +9,8 @@ What film-makers know about shots, cuts, light and sound, applied to the code-re
 
 Where this skill and the `tiktok-videos` skill's strategy.md disagree, strategy.md wins. It records the user's own results and taste. Film theory is general advice.
 
+The first 3 seconds belong to strategy.md's opening test. The videos that opened most like films, `catman` and `timber`, held 26% and 36% at 3 seconds, against a normal of 41%. A dark opening can work when the on-screen line says what is going on, as in `wannasee`.
+
 ## Citations
 
 Every rule carries a citation key in square brackets, such as `[murch-blink, 'The Rule of Six', from p. 17]`. [sources.md](sources.md) lists every key with the full reference and how much of the source was read. 2 other markers appear:

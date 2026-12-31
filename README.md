@@ -292,6 +292,7 @@ Each video has its own script and its own Swift file, named for the day it was m
 | `shared.swift` | What the picture and sound of every video share: the list of videos, their lengths, and the shape and notes of the music, including the Christmas special's chords |
 | `lib.sh` | The steps every video's script shares: builds the sound, mixes it and sets its loudness, then draws the picture and puts it together with its sound |
 | `old-cats/` | The ginger and calico cats' images, and the app icon, as they were before 28 December 2026, only for rendering the videos made with them again. Do not use them in a new video |
+| `opening.sh` | Puts the first 3 seconds of one or more videos on a sheet, a row each, to judge an opening. Get one without making the whole video by passing `--opening` to its script |
 | `sheet.sh` | Makes a contact sheet of a finished video, a frame every third of a second, with the areas TikTok's buttons and text cover shaded red, to check nothing important sits under them |
 | `keyboard.sh` | Puts the cat onto the keys of a real MacBook in a photo or phone video. Builds `keyboard/` and moves the frames in and out with ffmpeg |
 | `keyboard/` | Finds the keyboard from its key labels, follows the camera through a video, and draws the cat lit by the room, with a shadow from the screen's light |

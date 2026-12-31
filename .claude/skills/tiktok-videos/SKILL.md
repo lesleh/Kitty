@@ -5,13 +5,15 @@ description: TikTok videos of the Critters cats made by tools/video. Use when pl
 
 # TikTok videos
 
-The videos are vertical clips, 20 seconds long except the 46-second music video, of the cats on a macOS Dock, rendered by `tools/video`. The README section 'Making the TikTok videos' lists the videos, the files and the commands. This skill holds what the code does not: what has worked on TikTok, the user's preferences, and the checks a render must pass.
+The videos are vertical clips, most of them 12 to 20 seconds long, of the cats on a macOS Dock, rendered by `tools/video`. The README section 'Making the TikTok videos' lists the videos, the files and the commands. This skill holds what the code does not: what has worked on TikTok, the user's preferences, and the checks a render must pass.
 
 The app is called Critters in every video. The repo and the app are still called Kitty.
 
 Read these when the work needs them:
 
-- [strategy.md](strategy.md): what the stats showed, hooks that hold viewers, post captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a post caption or reading stats.
+- [strategy.md](strategy.md): what the stats showed, the 3 tests every video passes, post captions and tags, posting rules, and ideas not yet made. Read it before planning a video, writing a post caption or reading stats.
+- [experiments.md](experiments.md): what is being tested now, and what past tests settled. Read it before planning a video and when reading stats.
+- [history.md](history.md): the diary of every video, with what the user asked for and turned down. Read only the entry for a video you remake or borrow from.
 - [characters.md](characters.md): who Benjie and Hazel are, how each one thinks, moves and reacts, and how they play off each other. Read it before planning a video with either cat in it.
 - [toolkit.md](toolkit.md): the index of every part of the videos worth using again, grouped by the job it does, such as building tension or getting a laugh. Read all of it before you plan or build a video, so the new one reuses what exists. Each line names the file in `toolkit/` with the full entry: open only the ones for the parts you choose.
 - [music.md](music.md): how the shared theme is built, the limits any change must keep, and the sound bugs already fixed. Read it before changing anything in `sound/main.swift` or the sound steps in `lib.sh`.
@@ -34,14 +36,29 @@ A video has text in 2 places, and "caption" alone could mean either. Use these t
 
 To come up with an idea, or to develop or test one, use the `writers-room` skill first. These steps start from an idea the user has chosen.
 
-1. Read [strategy.md](strategy.md), [characters.md](characters.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
-2. Offer the user one idea from 'Untested ideas for getting past about 200 views' in [strategy.md](strategy.md) to test in this video, and name it in the plan. The user can decline.
-3. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
-4. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the on-screen line for each beat. Under the table, list the toolkit parts it reuses and the beat each is for, and what has to be made new. If it reuses none, say why none fit.
-5. Plan the shots, cuts, light and sound with the `cinematic-videos` skill.
-6. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so offer one and keep the rest easy to change.
+1. Update the Buffer stats, as `SCRAPING.md` says, and fill in any result in [experiments.md](experiments.md) that is at least 3 days old. Then read [strategy.md](strategy.md), [characters.md](characters.md), and all of the index in [toolkit.md](toolkit.md). Then read the full entries for the parts the idea could use.
+2. Put the idea through the 3 tests in [strategy.md](strategy.md), and write the answers at the top of the plan. If it fails the send test, say so and offer the nearest version that passes. The user can build it anyway: these are for fun.
+3. Say which experiment in [experiments.md](experiments.md) this video is part of, if any. The user can decline.
+4. Give the video its own format. A known story with a new cat in it reads as a clone of the first video, and the user rejected one for that reason.
+5. Write the plan to `.ai-plans/<video>.md`: the idea in 2 sentences, then a timeline table with the time, the picture and the on-screen line for each beat. Under the table, list the toolkit parts it reuses and the beat each is for, and what has to be made new. If it reuses none, say why none fit.
+6. Plan the shots, cuts, light and sound with the `cinematic-videos` skill. Its slow moves and unexplained mystery shots stay out of the first 3 seconds.
+7. Write 3 openings for the same story, each a different picture and line, not 3 wordings of one.
+8. Show the plan and wait for the user to approve it before you build. The user often replaces the hook, so keep the rest easy to change.
 
-The plan is done when every second from 0 to 20 has a beat in the table, frame 0 has action, the drop at 14 seconds has the payoff, and the last beat leads into frame 0.
+The plan is done when it answers the 3 tests, has 3 openings, has a beat for every second, lands a complete joke by 8 seconds and tops it at the end.
+
+## Test the opening
+
+Do this before you build the rest. It costs about a minute for each opening, against hours for a whole video.
+
+1. Build only the first 3 seconds of each opening in the video's file.
+2. Make each one with `tools/video/<date>-<video>.sh --opening`, and rename the file between openings. It is silent.
+3. Put them on one sheet with `tools/video/opening.sh <sheet.png> <opening>...`, next to the opening of a video that held viewers, such as `knock`.
+4. Give the sheet to an agent that has not seen the conversation. Give it only the picture, with the rows numbered and not named. Say it is scrolling TikTok and each row is one video. For each row, ask what is going on, what it expects to happen next, and which row it would stop on.
+5. An opening fails if the agent cannot say what is going on, or expects nothing. Fix it or drop it.
+6. Show the user the sheet, say what the agent said, and recommend one. The user chooses. If 2 are good, offer both as a pair for experiment 1.
+
+An agent can say if an opening is clear. It cannot say if it is funny, or how many people will stay.
 
 ## Build it
 
@@ -102,6 +119,7 @@ The render is done when every step passes and you have looked at every frame of 
 
 ## Deliver it
 
+- Add the video's row to the table in [history.md](history.md), and its line in [experiments.md](experiments.md) if it is part of one.
 - Copy the video and its `-no-music` copy to `~/Desktop`.
 - A video the user has posted must stay on the Desktop as it is. Give the new one a new name, such as `kitty-tiktok-v3.mp4`, or rename the old one to `-v1` first.
 - When the sound changed, refresh `~/Desktop/kitty-tiktok-parts` from `build/video/parts`.

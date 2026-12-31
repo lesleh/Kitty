@@ -1,6 +1,32 @@
-# Scraping the TikTok stats
+# The TikTok stats
 
-A daily run reads every post's stats from TikTok Studio and appends them to 2 files in `data/`. The run is meant for a scheduled agent with a signed-in browser. It takes about one minute for 39 posts.
+The stats come from 2 places. Buffer is the one kept up to date. TikTok Studio has more detail, but reading it needs a signed-in browser, so its files stop on 18 December 2026.
+
+| | `data/buffer.csv` | `data/stats.csv` and `data/retention.csv` |
+|---|---|---|
+| From | Buffer, through Claude | TikTok Studio, with a scraper |
+| Views, likes, comments, shares, average watch | Yes | Yes |
+| When viewers leave: 3 s, 8 s, the end | No | Yes |
+| Covers | Posts since 14 December 2026 | Posts up to 17 December 2026 |
+
+`tools/stats/report.py` prints both. Their average watch times are measured differently, so never compare one with the other.
+
+## Update the Buffer stats
+
+It needs a Claude session with the Buffer connector. No browser or TikTok sign-in.
+
+1. Call Buffer's `get_account` for the organisation ID.
+2. Call `list_posts` with `includeMetrics: true`, `status: ["sent"]` and `first: 100`. A result this long is saved to a file, and the tool says where. If it comes back in the chat instead, save it to a scratch file as it is.
+3. Run `python3 tools/stats/buffer.py <that file>`. If it says there is another page, get that too.
+4. Run `tools/stats/report.py`.
+
+The file is append-only and holds a row for each time a post's numbers changed, so the last row for each `buffer_id` is the current one. Do this at least once a week. Buffer may not keep old posts for ever, and what is in the repo is safe.
+
+`video_id` is TikTok's ID and matches `stats.csv`. It is empty for a post that Buffer itself published, if Buffer gives no TikTok link. `kind` is `image` for photo posts, whose watch time means something else.
+
+# Scraping TikTok Studio
+
+The daily run is off. The user chose Buffer on 31 December 2026, as signing in to TikTok on a Mac with no screen was a problem. `daily.mjs` has never completed a run: only its start, its sign-in check and its publishing have been tested.
 
 ## The data files
 
@@ -51,19 +77,21 @@ The whole retention curve: one row per post per second per run. It joins to `sta
 
 A post with no views, or with no curve from TikTok, has no rows here.
 
+### Reading them quickly
+
+`tools/stats/report.py` prints the latest posts against the account's normal, and warns when the daily run has stopped. `--compare <id> <id>` says if 2 posts differ by more than chance.
+
 ## Run it
 
-You need the built-in browser pane, signed in to TikTok as the account owner. Claude in Chrome is not available in this organisation, so the run cannot use the user's Chrome session.
+`tools/stats/daily.mjs` does the whole run. It opens Chrome with a profile of its own, runs `tools/stats/scrape.js` in TikTok Studio, checks the result, and hands the rows to `publish.sh`. It publishes nothing if a post is missing or was refused.
 
-1. Open `https://www.tiktok.com/tiktokstudio/content` in the browser pane.
-2. Check the page shows "Posts" with a number at the top left. If it shows a sign-in page instead, stop and ask the user to sign in in the pane. Do not enter the password yourself.
-3. Show the browser pane, so the page runs as a foreground page.
-4. Run the whole of `tools/stats/scrape.js` in the page with the JavaScript tool. It returns `'started'` at once.
-5. Read `window.tiktokStats` until `done` is true. Wait inside the call with a loop of up to 40 one-second waits, as each call has a 45-second limit. Expect to read it once or twice.
-6. Check the result. `error` must be missing, `count` must equal `expected`, and `skipped` must be empty. If any check fails, stop and report it: do not append part of a run.
-7. Write `window.tiktokStats.stats` to a scratch file, with a final newline. Do the same for `window.tiktokStats.retention`.
-8. Check each scratch file with `shasum -a 256`. Each hash must match the one in `window.tiktokStats.sha256`. A mismatch means the copy changed on the way, so get the text again.
-9. Run `tools/stats/publish.sh <stats file> <retention file>`. It prints `merged <PR URL>` when it finishes.
+| Command | What it does |
+|---|---|
+| `tools/stats/install.sh` | Turns it on: sets this Mac to run it daily at 09:17. Run it again after changing `daily.mjs`, as it installs a copy |
+| `tools/stats/install.sh --remove` | Stops the daily run |
+| `tools/stats/daily.mjs --sign-in` | Opens its Chrome to sign in to TikTok. Quit that Chrome with Cmd-Q afterwards |
+| `tools/stats/daily.mjs --dry-run` | Scrapes, then stops after the commit, with nothing pushed |
+| `launchctl kickstart gui/$UID/com.leslie.kitty-stats` | Runs it now, as the daily run does |
 
 `publish.sh` does the rest without asking:
 
@@ -72,11 +100,15 @@ You need the built-in browser pane, signed in to TikTok as the account owner. Cl
 - it commits as `chore: add TikTok stats for <date>`, pushes, opens a PR to `main` and merges it
 - it deletes the branch and the worktree
 
-It never changes the checkout it runs from. To check a run without publishing it, add `--dry-run` before the file names: the script stops after the commit and prints it.
+It never changes the checkout it runs from, so pull `main` to see the new rows.
 
-### The scheduled run
+### When it stops working
 
-A daily scheduled task in the Claude desktop app runs these steps. The app must be open, and the computer awake, at the time it is due. If the app is closed, the run starts the next time the app opens.
+A failed run shows a notification, and `~/Library/Logs/kitty-stats.log` says why. The likeliest reason is that TikTok signed the browser out: sign in again with `--sign-in`.
+
+The user has to be logged in to the Mac for it to run, but the screen can be locked. If the Mac was asleep at 09:17, it runs when it wakes. Missed days lose only their snapshots: the next run reads every post.
+
+The sign-in is kept in `~/Library/Application Support/Kitty Stats/chrome-profile`. Anyone who can read that folder could use the TikTok account, so never copy it into the repo.
 
 ## How the script gets each field
 
@@ -122,7 +154,7 @@ You need this only to check a number by eye. Select **View analytics** on a post
 - The data endpoint is internal and has no documentation. If TikTok changes it, `skipped` fills up or the columns go empty. Check a few numbers against the analytics page before you trust a run that looks odd.
 - Posts with no views report 100% For You and zeros everywhere else. Ignore the traffic sources when `views` is 0.
 - The analytics page says "Updated on" with the day before. The counts in the endpoint can be ahead of the page by a few hours.
-- A hidden browser pane runs the page as a background page. Timers slow down, and the post list can stop drawing rows. If `count` is lower than `expected`, show the pane and run the script again.
+- A hidden page slows its timers, and the post list can stop drawing rows. `daily.mjs` starts Chrome with options that prevent it. If it still finds too few posts, unlock the screen and run it again.
 - The header reads "Posts 0" while the page loads. The script waits for a number above 0, and stops with an error if none appears in 15 seconds.
 - The post count includes private posts. They have rows like any other post, and most have no views.
 - Do not edit, sort or deduplicate the data files by hand. Fix a bad run by appending a correct run for the same day. The later rows win when you read the files.
