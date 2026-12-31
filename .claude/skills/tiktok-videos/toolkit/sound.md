@@ -15,6 +15,7 @@ Sounds have no picture, so these entries have no grabs. Every `Effects` method i
 | `drumroll` | ticks speeding up into the drop | `sound/main.swift:317`, shared; the originals are inline in `2026-12-02-sphynx.swift:272`, `2026-12-02-yarn.swift:519`, `2026-12-04-glowup.swift:450`, `2026-12-05-dangle.swift:506`, `2026-12-06-replay.swift:477` | 5 videos |
 | `rewindWarble` | a falling square wave under a rewind | `sound/main.swift:326`, shared; the originals are inline in `2026-12-04-glowup.swift:473`, `2026-12-05-dangle.swift:492` and `2026-12-07-grounded.swift:486` | 3 videos |
 | crunch, zip, sad horn | a crunch with pixel patter; a falling zip; a 2-note party horn | `2026-12-04-glowup.swift:435`, `:426`, `:460`; `2026-12-07-blowup.swift:604` | glowup, blowup |
+| `puffCrunch`, `rustle` | a cheese puff between the teeth, from tiny to huge by `size`; a foil bag being moved about | `2026-12-30-broccoli.swift:494`, `:514` | broccoli |
 | `slowSwipe`, `bonk`, `clunk`, `fallWhistle` | a slowed swipe, a bonk, a wooden clunk, a falling slide whistle | `2026-12-06-replay.swift:446`, `2026-12-07-blowup.swift:564`, `2026-12-05-dangle.swift:479`, `2026-12-07-grounded.swift:469` | one video each |
 | `vfxWhine`, `vfxBoom` | a rising, wobbling whine into a burst, with more parts at higher levels | `2026-12-08-vfx.swift:546`, `:556` | vfx |
 | `strain` | wood or rope creaking under a weight | `sound/main.swift:314`, shared; the original is `timberCreak` | anvil |

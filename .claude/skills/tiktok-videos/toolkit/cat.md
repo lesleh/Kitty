@@ -299,3 +299,25 @@ Side on, he leaps to the edge of the frame, bounces off it onto a rope, climbs i
 - Used in: anvil at 6.1 to 10.2 s
 - Status: tied to anvil
 - To share: the sprites are named for the time in each clip, so a new timing needs new times in `ARM` and `climb`. Ginger only. Mirror them to climb the other side
+
+## Giant shadow that shrinks to the cat
+
+A huge shadow of a cat slides in from the side, the scene dims, and 2 eyes open in it. Then it shrinks to a small, bored cat.
+
+![Broccoli at 13.9 s: Hazel's shadow over Benjie](giant-shadow.jpg)
+
+- Where: `2026-12-30-broccoli.swift:159` `drawBroccoliShadow`, moved by `2026-12-30-broccoli.swift:360` `broccoliHazel`; `stages/broccoli.py` `shadow` fills the holes in a sprite and smooths it to 4 times the detail, so it has no huge pixels
+- Used in: broccoli at 13.2 to 14.24 s
+- Status: tied to broccoli
+- To share: `drawBroccoliShadow` needs the `broccoli-hazel-shadow` and `broccoli-hazel-eyes` sprites, and its eyes are 12 rows down. Pass it the sprite names and the row
+
+## Jump into a container, and out again
+
+Benjie crouches, leaps over the top side on, tips over and goes in head first, with his back legs and tail sticking out. He comes out the same way, sitting.
+
+![Broccoli at 5.6 s: over the top of the bag](jump-in-bag.jpg)
+
+- Where: `goIn` and `comeOut` inside `2026-12-30-broccoli.swift:396` `broccoliBenjie`; `stages/broccoli.py` `leaping` and `diving`, made from his gallop
+- Used in: broccoli at 5.5 to 6.54 s and 14.75 to 18.89 s
+- Status: tied to broccoli
+- To share: needs the container's middle and height, and where he starts. The container is drawn at `.front` while he is inside, and at `.desktop` before and after
