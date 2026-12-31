@@ -44,6 +44,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Glowing eyes in the dark** (borrow): something is watching. `cat.md`
 - **Big countdown** (borrow): 3, 2, 1 to a moment, or to nothing. `on-screen-lines.md`
 - **Silhouette that changes shape** (borrow): a mystery cat, with a clue on each beat. `sprites.md`
+- **Giant shadow that shrinks to the cat** (borrow): someone terrifying has caught him, and it is only his mum. `cat.md`
 
 ## Land the drop or a hit
 
@@ -80,6 +81,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Tied up with string** (borrow): run rings round a cat who does not care. `cat.md`
 - **Notification badge** (borrow): a count that gets out of hand. `mac.md`
 - **Terrible photo** (borrow): the worst possible picture of a cat, taken with care. `props.md`
+- **Jump into a container, and out again** (borrow): he hides, badly, with his legs sticking out. `cat.md`
 
 ## Show a feeling
 
@@ -117,6 +119,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Afterimage trail** (borrow): make one fast or slow move easy to follow. `cat.md`
 - **Dust trail behind a run** (copy): zoomies. `particles.md`
 - **Chase worked out a tick at a time** (borrow): one cat runs after another without them sliding or bumping. `timing.md`
+- **One take, with no cuts** (borrow): tell a whole story in one shot, when cuts would feel jumpy or lose the place. `camera.md`
 
 ## Take a cat apart, or build one
 

@@ -85,6 +85,7 @@ See-through golden rays burst out of a point in flat square blocks and jerk roun
 
 - Where: `2026-12-27-letmeout.swift:161` `drawPixelLight`
 - Used in: letmeout at 9 to 18.5 s
+- Also: `2026-12-30-broccoli.swift:186` `drawBroccoliGlory` turns smoothly, fades out with distance and stops at the Dock, in broccoli at 4.55 to 5.9 s
 - Status: tied to letmeout's file, but ready to call: it takes the point, how far the rays reach, from 0 to 1, and the time
 - To share: move it to `picture/layers.swift`. Each colour is filled as one shape, because separate see-through blocks show seams. It is drawn twice, once lit and once tinted, so the yellow does not turn green over the water
 

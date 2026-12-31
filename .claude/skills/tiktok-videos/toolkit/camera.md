@@ -109,3 +109,14 @@ A western stare-down: 2 close-ups of the same moment, one over the other with a 
 - Used in: anvil at 9.28 to 9.7 s, with only the tune playing under it
 - Status: tied to anvil
 - To share: pass in the 2 cameras. It draws the shot's whole world twice with `drawWorld`, and keeps the lower face above TikTok's caption
+
+## One take, with no cuts
+
+The whole video is one shot of one place. The camera follows what a cat looks at, or drifts off him so something can change where the viewer cannot see it, and ends on the first picture.
+
+![Broccoli at 12.7 s: from her open eye back down to him, and she is gone when the camera pulls out](one-take.jpg)
+
+- Where: `2026-12-30-broccoli.swift:224` `broccoliCamera`, a list of moves, each with its start, end and `Camera`, folded with `Camera.blend`
+- Used in: broccoli throughout, with moves of 0.35 to 0.7 s and holds between them
+- Status: tied to broccoli
+- To share: the fold is 1 line and needs only a list of moves. Give everything one fixed place first, because a cut can hide a prop that moves and one take cannot
