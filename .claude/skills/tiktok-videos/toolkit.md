@@ -42,6 +42,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Tilt that stops dead** (copy): tilt up from a calm face to a threat, and stop with a jolt. `camera.md`
 - **Stand-off in 2 strips** (borrow): two enemies stare each other down, or a cat and a cursor. `camera.md`
 - **Glowing eyes in the dark** (borrow): something is watching. `cat.md`
+- **Big countdown** (borrow): 3, 2, 1 to a moment, or to nothing. `on-screen-lines.md`
 - **Silhouette that changes shape** (borrow): a mystery cat, with a clue on each beat. `sprites.md`
 
 ## Land the drop or a hit
@@ -55,6 +56,8 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Props flung by a blast** (borrow): a blast sends the things around it flying. `particles.md`
 - **Things flung off and bouncing** (borrow): loose parts scatter, bounce to rest and fly home. `particles.md`
 - **Snow burst on impact** (borrow): something heavy hits a snowy Dock. `particles.md`
+- **Thing falls apart into its own pixels** (borrow): break a big object without it looking like bricks. `particles.md`
+- **Firework that opens into a face** (borrow): the biggest celebration, starring him. `particles.md`
 - **Glyph burst** (borrow): shatter something into letters. `particles.md`
 - **Hero reveal and roll over** (copy): white frames, then a low-angle hero shot. `cat.md`
 - **Coat swap on the beat** (copy): a quick change of cat, for a reveal, a list or a makeover. `cat.md`
@@ -214,6 +217,7 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Sliding glass door to a garden** (borrow): somewhere he wants to be, until he can. `props.md`
 - **Prop that tips about a pivot** (borrow): climb it until it falls over. `props.md`
 - **Anvil on a rope** (borrow): something heavy that is going to fall on someone. `props.md`
+- **Giant pixel number** (call): a year, a score or a count that he can stand on and push over. `props.md`
 - **Bowl of cat food** (borrow): something he should want, and does not. `props.md`
 
 ## Put words on screen
@@ -261,3 +265,4 @@ All code paths in the entries are under `tools/video`. If a line number is wrong
 - **Begs for it, then does not want it (letmeout)** (copy): nag, get it, walk away. `recipes.md`
 - **The voice complains, he proves it (huss)** (copy): act out a ranting TikTok sound, with one goal for it to ruin. `recipes.md`
 - **The threat he does not notice (anvil)** (copy): play the danger straight, then show he was never worried. `recipes.md`
+- **Midnight, and nothing happens (newyear)** (copy): break the thing everyone is waiting for, then fix it with a bang. `recipes.md`

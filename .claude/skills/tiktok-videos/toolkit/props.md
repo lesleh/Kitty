@@ -180,3 +180,14 @@ A pixel anvil hangs from a rope that nicks, sags, swings and snaps. The top end 
 - Used in: anvil, all of it: nicked at 2 s, cut at 10.1 s, down at 11.1 s
 - Status: tied to anvil
 - To share: `ropeRows` and `drawRope` need only their column passed in, which is fixed at 56. The rest reads `AnvilCue`
+
+## Giant pixel number
+
+A solid pixel number as tall as 4 cats, with a lit top and a shaded side, big enough for a cat to stand on. It can be white or gold, and lean about its bottom right corner.
+
+![Newyear at 0.3 s: he bats the 6 off a giant 2026](giant-number.jpg)
+
+- Where: `2026-12-30-newyear.swift:63` `YearNumber`, with `YearNumber.draw`; `:132` `newYearLean` rocks it a notch for each shove, then tips it over
+- Used in: newyear, all the way through
+- Status: tied to newyear, but `YearNumber.draw` reads no cues, so any video can call it
+- To share: `YearNumber.all` holds only 0, 1, 2, 3, 4, 6 and 7, so add the characters you need; they come from `titleGlyphs`

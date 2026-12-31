@@ -239,3 +239,15 @@ Parts: scissors cursor, anvil on a rope, beam from above, climb and swat on a ro
 Rules the user set: the rope starts whole, one snip only ever gets halfway, and cutting through takes 2. It ends rather than loops.
 
 Timing: snips in the air at 0.25 and 1; the first cut at 2; faster at 3.6; the hold at 4.88, cutting between blades and eyes; silence at 5.85; the jump at 6.1; off the edge at 6.6; on the rope at 7.1; misses at 8.6 and 9.1; the stand-off at 9.28; hits at 9.85 and 10.1; a second of hanging still; the clang at 11.1; the wash at 12.1; the last look at 14.1; end at 16.8.
+
+## Midnight, and nothing happens (newyear)
+
+![Newyear at 0.3 s: he bats the 6 off a giant 2026](giant-number.jpg)
+
+Parts: giant pixel number, thing falls apart into its own pixels, big countdown, firework that opens into a face, title captions, music cut hidden in a silence.
+
+He breaks the thing everyone is waiting for, so the countdown ends on nothing. A second of silence, then Hazel scrapes the missing piece along the Dock and slams it home on the drop, and all the spectacle comes at once. She is asleep before it is over.
+
+It is one joke. The user cut a middle where he sat in the gap, and an ending where he started on the next number, to keep it simple.
+
+Timing: shoves at 0, 0.5 and 1; the crash at 2; the stare at 3; the count at 4, 5 and 6; nothing at 7; scrapes at 7.4, 7.55 and 7.7; the slam and the drop at 8; "happy new year" at 10; end at 14.
