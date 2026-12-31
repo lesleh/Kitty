@@ -22,7 +22,7 @@ python3 .claude/skills/update-toolkit/check.py
 
 It lists entries and index lines that do not match, the videos the toolkit never names, references to code that has moved or gone, and grabs that are missing or unused. It cannot tell whether a video that is named has every part listed, or whether a description is still true.
 
-Update only the video the user is asking about, or the one just finished. Report the other videos with no entry, and ask before adding them: some were never posted, and may be left out on purpose. `strategy.md` says which are posted.
+Update only the video the user is asking about, or the one just finished. Report the other videos with no entry, and ask before adding them: some were never posted, and may be left out on purpose. `history.md` says which are posted.
 
 If the user only asked whether the toolkit is current, report what you found and stop.
 

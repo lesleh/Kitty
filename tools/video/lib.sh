@@ -3,6 +3,8 @@
 #
 #   tools/video/<date>-<video>.sh [screenshot] [out-dir]   the video, and a copy with only the sound effects
 #   tools/video/<date>-<video>.sh --sound [out-dir]        only the sound, which takes a few seconds
+#   tools/video/<date>-<video>.sh --opening [out-dir]      only the first 3 seconds, silent, to test the opening
+#                                                          with opening.sh before the rest is made
 #
 # A script whose video has no sound effects sets effects=false before calling make_video, and gets no
 # -no-music copy. A script whose video is cut to a TikTok sound, added in TikTok's editor, sets music=false:
@@ -140,22 +142,27 @@ make_sound() {
 make_video() {
   local video=$1
   shift
-  local sound_only=false
+  local sound_only=false opening=false
   if [[ ${1:-} == --sound ]]; then
     sound_only=true
+    shift
+  elif [[ ${1:-} == --opening ]]; then
+    opening=true
     shift
   fi
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp
   if ! $sound_only; then
     warn_about_old_sprites
-    screenshot=${1:-$screenshot}
-    shift || true
+    if ! $opening; then
+      screenshot=${1:-$screenshot}
+      shift || true
+    fi
   fi
   local out=${1:-$root/build/video}
   local fps=${FPS:-60}
@@ -164,7 +171,7 @@ make_video() {
   mkdir -p "$out"
 
   local audio=true
-  if ! ${music:-true} && ! ${effects:-true}; then
+  if $opening || { ! ${music:-true} && ! ${effects:-true}; }; then
     audio=false
   fi
   if $audio; then
@@ -191,6 +198,13 @@ make_video() {
   local old=0
   if uses_old_cats; then
     old=1
+  fi
+  if $opening; then
+    UNTIL=3 OLD_CATS=$old FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
+      ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r "$fps" -i - \
+        -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$out/opening$suffix.mp4"
+    echo "$out/opening$suffix.mp4"
+    return
   fi
   OLD_CATS=$old FPS=$fps "$out/picture" "$root" "$screenshot" "$video" "$out/stages" |
     ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1080x1920 -r "$fps" -i - \

@@ -49,8 +49,10 @@ let ctx = CGContext(
     data: nil, width: videoWidth, height: videoHeight, bitsPerComponent: 8, bytesPerRow: videoWidth * 4,
     space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 
-let only = ProcessInfo.processInfo.environment["FRAME"].flatMap(Int.init)
-for n in only.map({ [$0] }) ?? Array(0..<Int(video.length * fps)) {
+let only = environment["FRAME"].flatMap(Int.init)
+/// Where to stop, in seconds, to draw only an opening.
+let end = min(video.length, environment["UNTIL"].flatMap(Double.init) ?? video.length)
+for n in only.map({ [$0] }) ?? Array(0..<Int(end * fps)) {
     let t = Double(n) / fps
     render(t, desktop: desktop, screen: screen, ctx: ctx)
     if writesReference {
