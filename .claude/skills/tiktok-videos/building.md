@@ -2,6 +2,18 @@
 
 The code rules for `tools/video`. Read this once the plan is approved and before writing any Swift. [SKILL.md](SKILL.md) has the steps before and after.
 
+## House rules
+
+The user has corrected each of these. Check them before the first render. They apply to new videos, even where the toolkit still lists a part that breaks one.
+
+- **The cursor** is the real vector Mac cursor, `drawCursor` in `picture/layers.swift`, never pixel art. It is the only human in the picture: never draw a hand.
+- **Words** go in on-screen lines, never in speech bubbles.
+- **Music** comes from the Critters theme, from `Score` in `shared.swift`. Use `lonelyMelody` for sad. Change its key, speed or instruments, and do not write a new tune. A video cut to a TikTok sound has no music of its own.
+- **Sad** is done with his face. No teardrop.
+- **Faces** turn to the viewer for an expression. The user found side-on ones poor.
+- **Footsteps** are quiet. Loud, repeated ones annoyed the user's daughter.
+- **He does not know what is coming.** He never checks for a fall before he falls.
+
 ## The files
 
 A new video adds 2 files, named for the day it is made as `YYYY-MM-DD`, and touches one more. Follow how the `mouse` video does it.

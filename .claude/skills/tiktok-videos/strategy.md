@@ -65,6 +65,7 @@ Someone who leaves at 8 seconds has seen a complete joke.
 - The first payoff lands by 8 s, which is the start of bar 5 in the theme. The drop at 14 s tops it or turns it round.
 - If the joke needs 14 seconds of setup, cut the setup, or start later in the story.
 - Make the video as long as the joke. 12 to 16 seconds is fine. Cut the theme at a bar line and ask the user to listen to the join.
+- The story can need longer. For `dinner`, 42.65 seconds, the user said "This video can be as long as it needs to be". Its best line comes at about 9.5 seconds and its chase after 12.5, so its stats will show what that costs. Until they are in, get to the first big laugh sooner.
 - A long film, such as `planet`, is a choice the user can make for fun. Say what it costs: about 1 in 5 are left after 14 seconds.
 
 ## Run it as an experiment
@@ -96,7 +97,9 @@ One post is mostly luck: on 220 views, 2 posts must differ by about 2 seconds of
 ## Pace and sound
 
 - In the first 2 seconds, put a sound on every movement and every line that appears. The user's view: the Dock video did better because it was "more flashy, more sound effects that are timed to the music".
-- Movement does not mean cuts. Keep the camera in one place and let him move.
+- Movement does not mean cuts. In the first 2 seconds, keep the camera in one place and let him move.
+- After the opening, cuts can carry the drama. For `dinner` the user said "The drama comes from the cuts", and asked for close-ups, a run, near misses and "almost getting there". For `broccoli` they disliked quick cuts between scenes, so cut within one burst of action and not to jump around the story.
+- Play everything bigger than it is. The user: "everything needs to be presented as bigger and more spectacular than it is". Get that from size, light, cuts and sound, with 1 big thing in each shot, as crowded drawings went too far. Save the quiet for a punchline that follows something huge.
 - The user chooses hooks. They found plain hooks boring, such as "I made a cat that lives on my Mac", and turned down "my desktop cat learned *yarn*" as a nerdy pun. Offer 3 that leave something open, and make at least one of them silly.
 
 ## On-screen text
@@ -126,7 +129,7 @@ A video ends by leading into its own frame 0, in the picture and in the music. A
 ## Framing
 
 - The voice is a maker showing what they made: "I made a cat that lives on my Mac". It is never an advert. No GitHub link, no "download it".
-- The user will not appear on camera or speak in a video.
+- The user will not appear on camera or speak in a video. They can be in the story: the cursor is their body, and the on-screen lines are their voice, dry and a bit tired, as in "mate, I can still see you". The cat never answers in words.
 - End on a question that invites a comment, such as "which cat should be next?" or "what should it learn next?".
 - When a viewer asks for something, make it and tag them in the post caption. A video reply pins their comment over the video as a sticker, which spoils a reveal, so post the video normally.
 
