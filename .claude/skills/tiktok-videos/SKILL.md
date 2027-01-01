@@ -7,6 +7,8 @@ description: TikTok videos of the Critters cats made by tools/video. Use when pl
 
 Short vertical videos of the cats on a macOS Dock, drawn by the code in `tools/video`. The app is called Critters in every video. The repo and the app are still called Kitty.
 
+The `dinner` video of 1 January 2027 is the model for new ones. The user said "that's the energy I want from my videos now". The `writers-room` skill says how it is written, and 'House rules' in [building.md](building.md) has what the user has had to repeat.
+
 The order matters: an idea is tested before it is planned, and an opening before the rest is built. Each step costs far less than the one after it.
 
 | Step | Read |
@@ -41,11 +43,12 @@ To come up with an idea, or to develop one, use the `writers-room` skill first. 
 2. Give the video its own format. The user rejects one that reads as a clone of an earlier video.
 3. Write the plan to `.ai-plans/<video>.md`:
    - the idea in 2 sentences, its answers to the 3 tests, and the experiment it is part of, if any
+   - its gags: for each, what we see, what we expect, and how that is broken. If the user brings only a premise, work these out first, as the `writers-room` skill says
    - a table with the time, the picture, the on-screen line and the sound for each beat
    - 3 openings, each a different picture and line, not 3 wordings of one
    - the toolkit parts it reuses, and what has to be made new
 4. Plan the shots, light and sound with the `cinematic-videos` skill. Its slow moves and unexplained mystery shots stay out of the first 3 seconds.
-5. Show the plan, and wait for the user to approve it before you build anything. They often replace the hook.
+5. Show the plan, and wait for the user to approve it before you build anything. They often replace the hook. Show the on-screen lines as a list of their own, as they are in the user's voice.
 
 The plan is done when it answers the 3 tests, has 3 openings and a beat for every second, lands a complete joke by 8 seconds, and tops it at the end.
 

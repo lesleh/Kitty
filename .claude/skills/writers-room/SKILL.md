@@ -29,19 +29,54 @@ Write it as a short scene, with stage directions kept to a line or 2. The voices
 - **Dev**, film school: shots, cuts, genre and sound, from the `cinematic-videos` skill.
 - **Priya**, who has 3 cats: what a cat would really do. She wins arguments about cats.
 - **Benjie**, the talent: disrupts the meeting. Use him sparingly.
+- **Gus**, the visual comedy writer: turns a premise into gags. He leads once there is a premise, and writes the turns and the ending.
 
 They must disagree when there is something to disagree about. If all of them like an idea at once, have Marge argue against it before you offer it.
 
+Keep the scene short. The worked-out ideas are what the user needs, not the banter.
+
 After the scene, step out of it and tell the user plainly what you recommend and why.
+
+## A premise is not an idea
+
+"The cat keeps trying to steal my food" is a premise. Anyone could come up with it. On 1 January 2027 the user said what the room was missing: "It's the difference between a basic premise and something that a visual comedy writer would come up with." Until then the room pitched premises, and the user had to supply the comedy.
+
+The model is the `dinner` video, of which the user said "that's the energy I want from my videos now". Copy how it is written, not its plot:
+
+| Part | In `dinner` |
+|---|---|
+| A true, everyday cat habit | he wants the food on your plate |
+| One small thing, wanted far too much | 1 drumstick |
+| Each try is a different kind of scene, and bigger than the last | he reaches for it; he drops in on a wire, as in a heist film; he goes to war |
+| Each try fails in its own way, and the biggest fails closest | nudged away; "mate, I can still see you"; swatted 1 pixel short, so he bursts into pixels |
+| A dry human against a cat who means it | the user's tired captions, and the cursor as their only body |
+| An ending set up earlier, where he has learned nothing | he gets his own dinner, and comes back for yours |
+
+Write every gag as 3 things: **what we see**, **what we expect next**, and **how that is broken**. If you cannot fill in all 3, it is not a gag yet.
+
+An idea is ready to show when:
+
+- it cannot be summed up as "the cat does X, more and more dramatically"
+- it has at least 3 gags, each of a different kind
+- the gags are in the picture. With the captions covered, most of it is still funny
+- its ending pays off something shown earlier, and is not simply the biggest gag
+- it is spectacular about something tiny, with 1 big thing in each shot
 
 ## Steps
 
-1. **Pitch.** Offer 8 to 10 ideas of 2 or 3 sentences each, across real cat behaviour, film parody and jokes that need a Mac. End each with its send test: "Someone would send this to ___, and say ___." Drop any you cannot finish with a real person and a real sentence. At least half must start from something real cats do. Then pick 3 and say why. When the user asks for a wider spread, use the pitchers below.
-2. **Let the user choose, and correct you.** What the user has seen cats do beats anything the room wrote. When they correct the behaviour, rebuild the idea around it rather than adding it on.
-3. **Develop it.** Put it on the Mac: find the version that only works on a desktop. Check each beat against `characters.md`. Write the beats as a table of time and picture. A complete joke lands by 8 seconds, and the ending tops it.
-4. **Review it** with the 2 reviewers below, once the beats are settled and before anything is built.
-5. **Hand over.** Write the plan with the `tiktok-videos` skill's 'Choose and plan' steps.
-6. **Keep the rest.** Offer to file the ideas not chosen as GitHub issues titled "TikTok video: <name>", each with the idea, the beats and any catches. The repo is public, so wait for a yes.
+1. **Start from the cats.** If the user has not given a habit, ask what Benjie or Hazel does that drives them mad. If they would rather not say, use real cat behaviour from `characters.md` and say that it is a guess.
+2. **Pitch.** Offer 3 worked-out ideas, not a long list of loose ones. Try more in private, and drop those that fail the list above. Each has:
+   - its opening picture, already in the middle of something
+   - its gags in order, a line or 2 each, and its ending
+   - its send test: "Someone would send this to ___, and say ___." Drop any you cannot finish with a real person and a real sentence
+   - the closest video in `history.md`, and what is different. Search for the action as well as the name: an idea about icons pushed off the Dock was pitched on 1 January 2027, when `knock` had already done it
+
+   Say which one you would make, and why. When the user asks for a wider spread, use the pitchers below.
+3. **Let the user choose, and correct you.** What the user has seen cats do beats anything the room wrote. When they correct the behaviour, rebuild the idea around it rather than adding it on. When they describe a shot or a feeling, such as "think Scott Pilgrim", use it as they said it.
+4. **Develop it.** Put it on the Mac: find the version that only works on a desktop. Check each beat against `characters.md`. Write the beats as a table of time and picture. A complete joke lands by 8 seconds, and the ending tops it.
+5. **Review it** with the 2 reviewers below, once the beats are settled and before anything is built.
+6. **Hand over.** Write the plan with the `tiktok-videos` skill's 'Choose and plan' steps.
+7. **Keep the rest.** Offer to file the ideas not chosen as GitHub issues titled "TikTok video: <name>", each with the idea, the beats and any catches. The repo is public, so wait for a yes.
 
 The room is done when the user has agreed the beats, and has seen what the reviewers said.
 
@@ -51,12 +86,12 @@ Run each set at the same time. Give each agent only what is listed, and do not t
 
 ### Pitchers, when the user wants a wider spread
 
-Start 3, so that none can copy another. Each gets `characters.md`, the list of videos and issues to avoid, and one starting point: real cat behaviour, film parody, or jokes that need a Mac. Each returns 5 ideas of 2 or 3 sentences. Drop the repeats, then have the room argue over the best.
+Start 3, so that none can copy another. Each gets `characters.md`, the list of videos and issues to avoid, and one starting point: real cat behaviour, film parody, or jokes that need a Mac. Give each the section 'A premise is not an idea' too. Each returns 2 worked-out ideas, with their gags and endings. Drop the repeats, then have the room argue over the best.
 
 ### Reviewers, once for each idea that is going ahead
 
-- **The stranger** gets only the timeline table and the post caption, if there is one. This checks the story. The opening gets its own check on real pictures, in the `tiktok-videos` skill's 'Test the opening' step. Tell it that it is scrolling TikTok and has never seen these videos, and not to open any files. Ask what it thinks is happening at each beat, what the joke is, where it would scroll away, and whether it would send it to anyone. If it says yes, ask who, and what it would write with it. "Someone who likes cats" counts as no.
-- **The sceptic** gets the plan, `strategy.md`, `toolkit.md` and the files in `data/`. Ask it to find what is wrong: claims the stats do not support, repeats of an older video, beats that are hard to build, and beats where a cat is out of character. It must give the evidence for each point.
+- **The stranger** gets only the timeline table and the post caption, if there is one. This checks the story. The opening gets its own check on real pictures, in the `tiktok-videos` skill's 'Test the opening' step. Tell it that it is scrolling TikTok and has never seen these videos, and not to open any files. Ask what it thinks is happening at each beat, what the joke is, which beat is the funniest and which is the flattest, where it would scroll away, and whether it would send it to anyone. If it says yes, ask who, and what it would write with it. "Someone who likes cats" counts as no.
+- **The sceptic** gets the plan, `strategy.md`, `toolkit.md` and the files in `data/`. Ask it to find what is wrong: claims the stats do not support, repeats of an older video, beats that are hard to build, beats where a cat is out of character, and gags that only repeat the one before, but bigger. It must give the evidence for each point.
 
 Tell the user what each one said, including anything you disagree with, and what you would change. The user decides. An agent can say if a joke is clear, not if it is funny.
 
