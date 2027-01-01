@@ -89,3 +89,17 @@ class Canvas:
                     if filled <= 1:
                         g[y][x] = "."; self.part[y][x] = None
         return g
+
+
+def closed_outline(g, c=None):
+    """Closes the outline wherever a colour touches the background. Given the canvas, it leaves the head's tufts."""
+    h, w = len(g), len(g[0])
+
+    def empty(x, y):
+        return not (0 <= x < w and 0 <= y < h) or g[y][x] == "."
+
+    gaps = [(x, y) for y in range(h) for x in range(w) if g[y][x] not in ".XSw" and not (c and c.part[y][x] == "head")
+            and (empty(x + 1, y) or empty(x - 1, y) or empty(x, y + 1) or empty(x, y - 1))]
+    for x, y in gaps:
+        g[y][x] = "X"
+    return g

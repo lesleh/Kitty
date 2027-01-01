@@ -127,63 +127,71 @@ enum CatArt {
     static let calico = PetArt(
         animations: [
             "sit": [
-                Sprite("cat-calico-sit-0", shadow: 13..<42),
-                Sprite("cat-calico-sit-1", shadow: 13..<42),
-                Sprite("cat-calico-sit-2", shadow: 13..<42),
-                Sprite("cat-calico-sit-3", shadow: 13..<42),
+                Sprite("cat-calico-sit-0", shadow: 24..<51),
+                Sprite("cat-calico-sit-1", shadow: 24..<51),
+                Sprite("cat-calico-sit-2", shadow: 24..<51),
+                Sprite("cat-calico-sit-3", shadow: 24..<51),
             ],
             "swat.left": [
-                Sprite("cat-calico-swat-left-0", shadow: 13..<42),
-                Sprite("cat-calico-swat-left-1", shadow: 13..<42),
-                Sprite("cat-calico-swat-left-2", shadow: 13..<42),
-                Sprite("cat-calico-swat-left-3", shadow: 13..<42),
-                Sprite("cat-calico-swat-left-4", shadow: 13..<42),
+                Sprite("cat-calico-swat-left-0", shadow: 24..<51),
+                Sprite("cat-calico-swat-left-1", shadow: 24..<51),
+                Sprite("cat-calico-swat-left-2", shadow: 24..<51),
+                Sprite("cat-calico-swat-left-3", shadow: 24..<51),
+                Sprite("cat-calico-swat-left-4", shadow: 24..<51),
             ],
             "swat.right": [
-                Sprite("cat-calico-swat-right-0", shadow: 13..<42),
-                Sprite("cat-calico-swat-right-1", shadow: 13..<42),
-                Sprite("cat-calico-swat-right-2", shadow: 13..<42),
-                Sprite("cat-calico-swat-right-3", shadow: 13..<42),
-                Sprite("cat-calico-swat-right-4", shadow: 13..<42),
+                Sprite("cat-calico-swat-right-0", shadow: 24..<51),
+                Sprite("cat-calico-swat-right-1", shadow: 24..<51),
+                Sprite("cat-calico-swat-right-2", shadow: 24..<51),
+                Sprite("cat-calico-swat-right-3", shadow: 24..<51),
+                Sprite("cat-calico-swat-right-4", shadow: 24..<51),
             ],
             "sleep": [
-                Sprite("cat-calico-sleep-0", shadow: 6..<42),
-                Sprite("cat-calico-sleep-1", shadow: 6..<42),
+                Sprite("cat-calico-sleep-0", shadow: 11..<49),
+                Sprite("cat-calico-sleep-1", shadow: 11..<49),
             ],
             "walk": [
-                Sprite("cat-calico-walk-0", shadow: 8..<42),
-                Sprite("cat-calico-walk-1", shadow: 8..<42),
-                Sprite("cat-calico-walk-2", shadow: 8..<42),
-                Sprite("cat-calico-walk-3", shadow: 8..<42),
+                Sprite("cat-calico-walk-0", shadow: 15..<48),
+                Sprite("cat-calico-walk-1", shadow: 15..<48),
+                Sprite("cat-calico-walk-2", shadow: 15..<48),
+                Sprite("cat-calico-walk-3", shadow: 15..<48),
+                Sprite("cat-calico-walk-4", shadow: 15..<48),
+                Sprite("cat-calico-walk-5", shadow: 15..<48),
+                Sprite("cat-calico-walk-6", shadow: 15..<48),
+                Sprite("cat-calico-walk-7", shadow: 15..<48),
             ],
             "groom": [
-                Sprite("cat-calico-groom-0", shadow: 13..<42),
-                Sprite("cat-calico-groom-1", shadow: 13..<42),
-                Sprite("cat-calico-groom-2", shadow: 13..<42),
-                Sprite("cat-calico-groom-3", shadow: 13..<42),
+                Sprite("cat-calico-groom-0", shadow: 24..<51),
+                Sprite("cat-calico-groom-1", shadow: 24..<51),
+                Sprite("cat-calico-groom-2", shadow: 24..<51),
+                Sprite("cat-calico-groom-3", shadow: 24..<51),
             ],
             "knead": [
-                Sprite("cat-calico-knead-0", shadow: 13..<42),
-                Sprite("cat-calico-knead-1", shadow: 13..<42),
+                Sprite("cat-calico-knead-0", shadow: 24..<51),
+                Sprite("cat-calico-knead-1", shadow: 24..<51),
             ],
             "crouch": [
-                Sprite("cat-calico-crouch-0", shadow: 13..<42),
-                Sprite("cat-calico-crouch-1", shadow: 13..<42),
+                Sprite("cat-calico-crouch-0", shadow: 24..<51),
+                Sprite("cat-calico-crouch-1", shadow: 24..<51),
             ],
-            "stretch": [Sprite("cat-calico-stretch-0", shadow: 8..<42)],
+            "stretch": [Sprite("cat-calico-stretch-0", shadow: 11..<52)],
             "pounce": [
-                Sprite("cat-calico-pounce-0", shadow: 8..<42),
-                Sprite("cat-calico-pounce-1", shadow: 8..<42),
-                Sprite("cat-calico-pounce-2", shadow: 8..<42),
-                Sprite("cat-calico-pounce-3", shadow: 8..<42),
-                Sprite("cat-calico-pounce-4", shadow: 8..<42),
-                Sprite("cat-calico-pounce-5", shadow: 8..<42),
-                Sprite("cat-calico-pounce-6", shadow: 8..<42),
+                Sprite("cat-calico-pounce-0", shadow: 13..<50),
+                Sprite("cat-calico-pounce-1", shadow: 13..<50),
+                Sprite("cat-calico-pounce-2", shadow: 13..<50),
+                Sprite("cat-calico-pounce-3", shadow: 13..<50),
+                Sprite("cat-calico-pounce-4", shadow: 13..<50),
+                Sprite("cat-calico-pounce-5", shadow: 13..<50),
+                Sprite("cat-calico-pounce-6", shadow: 13..<50),
             ],
-            "leap": [Sprite("cat-calico-leap-0", shadow: 8..<42)],
+            "leap": [Sprite("cat-calico-leap-0", shadow: 14..<50)],
             "run": [
-                Sprite("cat-calico-run-0", shadow: 8..<42),
-                Sprite("cat-calico-run-1", shadow: 8..<42),
+                Sprite("cat-calico-run-0", shadow: 14..<50),
+                Sprite("cat-calico-run-1", shadow: 14..<50),
+                Sprite("cat-calico-run-2", shadow: 14..<50),
+                Sprite("cat-calico-run-3", shadow: 14..<50),
+                Sprite("cat-calico-run-4", shadow: 14..<50),
+                Sprite("cat-calico-run-5", shadow: 14..<50),
             ],
             "dangle": [
                 Sprite("cat-calico-dangle-0"),
@@ -230,7 +238,9 @@ enum CatArt {
         face: calicoFace,
         effects: calicoEffects,
         effectsRows: 10,
-        holdAt: PetArt.Point(x: 24, y: 6)
+        holdAt: PetArt.Point(x: 29, y: 3),
+        ownEyes: ["dangle", "fall"],
+        headroom: 10
     )
 
     /// The black cat: rusty black with a cool sheen, and ghost stripes a deeper black.
@@ -649,8 +659,8 @@ enum CatArt {
             "tongue": Sprite("cat-calico-mouth-tongue"),
             "flat": Sprite("cat-calico-mouth-flat"),
         ],
-        eyesAt: [PetArt.Point(x: 16, y: 8)],
-        mouthAt: PetArt.Point(x: 21, y: 15)
+        eyesAt: [PetArt.Point(x: 22, y: 19)],
+        mouthAt: PetArt.Point(x: 22, y: 23)
     )
 
     /// The eyes and mouths for the black coat.
@@ -765,11 +775,11 @@ enum CatArt {
 
     /// The heart, Zs and purr, where they go around the calico cat. Zs sit above the sleeping cat's head.
     static let calicoEffects: [EffectName: [PetArt.Placed]] = [
-        "heart": [PetArt.Placed(Sprite("cat-effect-heart-0"), at: PetArt.Point(x: 21, y: 3))],
-        "purr": [PetArt.Placed(Sprite("cat-effect-purr-0"), at: PetArt.Point(x: 31, y: 7))],
+        "heart": [PetArt.Placed(Sprite("cat-effect-heart-0"), at: PetArt.Point(x: 26, y: 11))],
+        "purr": [PetArt.Placed(Sprite("cat-effect-purr-0"), at: PetArt.Point(x: 38, y: 17))],
         "sleep": [
-            PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 23, y: 18)),
-            PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 28, y: 10)),
+            PetArt.Placed(Sprite("cat-effect-sleep-0"), at: PetArt.Point(x: 25, y: 27)),
+            PetArt.Placed(Sprite("cat-effect-sleep-1"), at: PetArt.Point(x: 31, y: 18)),
         ],
     ]
 }

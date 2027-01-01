@@ -5,7 +5,7 @@ import Foundation
 
 /// Whether Benjie and Hazel, the ginger and calico cats, look as they did before they were redrawn on 28 December 2026.
 /// lib.sh sets it for the videos made before then, so they can be made again as they were posted. Benjie got a new body
-/// a day later, and nothing keeps the one in between.
+/// a day later, and Hazel on 1 January 2027, and nothing keeps the ones in between.
 let usesOldCats = ProcessInfo.processInfo.environment["OLD_CATS"] == "1"
 let oldCats = repo.appendingPathComponent("tools/video/old-cats")
 
@@ -112,19 +112,20 @@ struct CatLayout {
     }()
 
     static let hazel: CatLayout = {
-        let facing = 13..<42
-        let sideOn = 8..<42
+        let facing = 24..<51
+        let running = 14..<50
         return CatLayout(
-            width: 48, height: 36, eyesAt: [(16, 8)], mouthAt: (21, 15), eyeHeight: 24,
+            width: 60, height: 46, eyesAt: [(22, 19)], mouthAt: (22, 23), eyeHeight: 22, headroom: 10, walkFrames: 8,
+            runFrames: 6, withEyes: animationsWithEyes.union(["dangle", "fall"]),
             shadows: [
                 "sit": facing, "swat-left": facing, "swat-right": facing, "groom": facing, "knead": facing,
-                "crouch": facing, "sleep": 6..<42, "walk": sideOn, "stretch": sideOn, "leap": sideOn,
-                "pounce": sideOn, "run": sideOn,
+                "crouch": facing, "sleep": 11..<49, "walk": 15..<48, "stretch": 11..<52, "leap": running,
+                "pounce": 13..<50, "run": running,
             ],
             effects: [
-                "heart": [("cat-effect-heart-0", 21, 3)],
-                "purr": [("cat-effect-purr-0", 31, 7)],
-                "sleep": [("cat-effect-sleep-0", 23, 18), ("cat-effect-sleep-1", 28, 10)],
+                "heart": [("cat-effect-heart-0", 26, 11)],
+                "purr": [("cat-effect-purr-0", 38, 17)],
+                "sleep": [("cat-effect-sleep-0", 25, 27), ("cat-effect-sleep-1", 31, 18)],
             ])
     }()
 }

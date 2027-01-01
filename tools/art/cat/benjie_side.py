@@ -5,8 +5,7 @@ bent a column at a time. Only his legs and tail are drawn for each pose. A drawi
 """
 import math
 
-from cat import hazel
-from shapes import Canvas
+from shapes import Canvas, closed_outline
 
 
 def read(text, x0=0, y0=0):
@@ -132,7 +131,7 @@ def closed(g):
     """Closes the outline wherever a colour touches the background."""
     w, h = ROOM
     rows = [[g.get((x - MARGIN, y - MARGIN), ".") for x in range(w)] for y in range(h)]
-    hazel.closed_outline(rows)
+    closed_outline(rows)
     return {(x - MARGIN, y - MARGIN): ch for y, row in enumerate(rows) for x, ch in enumerate(row) if ch != "."}
 
 
@@ -150,6 +149,7 @@ def body(g, down, left=2, right=26, plain=False):
 
 # The walk: frames in a cycle, how far he goes in one, how much of it each foot is down, and how high it lifts.
 STEPS, STRIDE, STANCE, LIFT = 8, 10, .62, 2.0
+GROUND = 25.3  # where his paws are when they are down
 
 
 def foot(t):
@@ -162,10 +162,10 @@ def foot(t):
     return -reach * math.cos(math.pi * u), LIFT * math.sin(math.pi * u)
 
 
-def walking_leg(g, hip, t, far, white, bob):
-    """One leg of the walk. Its fur is white from the row white down."""
+def walking_leg(g, hip, t, far, white, bob, body=BODY, ground=GROUND):
+    """One leg of the walk, for the cat with this body. Its fur is white from the row white down."""
     ahead, up = foot(t)
-    x, y = hip[0] + ahead, 25.3 - up
+    x, y = hip[0] + ahead, ground - up
     bend = -.9 if hip[0] < 12 else .5 * (up > .8)  # the hock points back, and a lifted wrist folds forward
     c = Canvas(*ROOM)
     c.capsule("leg", [(px + MARGIN, py + MARGIN) for px, py in (
@@ -173,7 +173,7 @@ def walking_leg(g, hip, t, far, white, bob):
     c.ellipse("leg", x + .5 + MARGIN, y + .2 + MARGIN, 2.8, 2.0)
     drawn = {(i - MARGIN, j - MARGIN): ch for j, row in enumerate(c.render()) for i, ch in enumerate(row) if ch != "."}
     for (px, py), ch in drawn.items():
-        in_body = BODY.get((px, py - bob), "X") != "X"
+        in_body = body.get((px, py - bob), "X") != "X"
         if not far and in_body and py - bob <= (22 if ch == "X" else 21):
             continue  # his leg runs into his body
         g[(px, py)] = "X" if ch == "X" else "c" if far else "C" if py >= white - up * .5 else "o"
@@ -216,7 +216,7 @@ LANDING = ((-9, 19.5), (-7, 21), (6.5, 25.3), (8, 24.6), -1, -.4, 3, 4, 0, 0)
 SKID = ((5, 25.3), (7.5, 25.3), (5.5, 25.3), (8, 25.3), 1, -.6, 0, -2, 0, 0)
 
 
-def running_leg(g, hip, reach, far, hind):
+def running_leg(g, hip, reach, far, hind, thigh="o"):
     x, y = hip[0] + reach[0], reach[1]
     straight = abs(reach[0]) >= 6
     middle = (hip[0] + x) / 2 + (0 if straight else -1.3 if hind else 1.0), (hip[1] + y) / 2 + (.8 if straight else 0)
@@ -232,10 +232,10 @@ def running_leg(g, hip, reach, far, hind):
             at = i - MARGIN, j - MARGIN
             away = math.dist((at[0] + .5, at[1] + .5), hip)
             if ch == "X":
-                if far or g.get(at, ".") not in "onCc" or away >= 4.6:
+                if far or g.get(at, ".") not in "onCcEDF" or away >= 4.6:
                     g[at] = "X"
             else:
-                g[at] = "c" if far else "o" if away < max(3.4, length * .5) else "C"
+                g[at] = "c" if far else thigh if away < max(3.4, length * .5) else "C"
 
 
 def tidied(g):

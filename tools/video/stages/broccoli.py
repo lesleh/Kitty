@@ -135,13 +135,17 @@ def leaping():
     return [row[::-1] for row in g]
 
 
+# Where her eyes are in a frame.
+EYES_AT = hazel.EYES_AT[0] + hazel.FACING[0], hazel.EYES_AT[1] + hazel.FACING[1]
+
+
 def shadow(g):
     """The shape of a drawing with no holes, at twice the detail, so it can be drawn huge without huge pixels."""
     shape = []
     for y, row in enumerate(g):
         on = [x for x, ch in enumerate(row) if ch != "."]
         # Between her ears is sky, not a hole.
-        ears = y < hazel.EYES_AT[1]
+        ears = y < EYES_AT[1]
         shape.append([row[x] != "." if ears else bool(on) and on[0] <= x <= on[-1] for x in range(len(row))])
     for _ in range(2):
         h, w = len(shape), len(shape[0])
@@ -269,12 +273,7 @@ def bag():
 
 def one_eye_open(open_wide):
     """Hazel asleep, with the eye nearer the middle open."""
-    g = hazel.asleep(0)
-    for y in range(24, 28):
-        for x in range(13, 19):
-            g[y][x] = "C"
-    eye = hazel.rows("XXXXX. XWkkX. XkkWX. .I2I..") if open_wide else hazel.rows("XXXXX. XkkkX. .I2I..")
-    return stamp(g, eye, 13, 24 if open_wide else 25)
+    return hazel.asleep(0, (hazel.SHUT[0], (hazel.HALF_SHUT if open_wide else hazel.NEARLY_SHUT)[1]))
 
 
 def main():
@@ -300,18 +299,18 @@ def main():
         "looking-up": framed(face(up, mouth=GREENS, drop=-1)),
         "startled": FACES["startled-stretch"], "startled-land": FACES["startled-land"],
         "shake-left": FACES["shake-left"], "shake-right": FACES["shake-right"], "yuck": FACES["sneeze-choo"],
-        "hazel-eye-half": hazel.framed(one_eye_open(False), hazel.ASLEEP_X),
-        "hazel-eye-open": hazel.framed(one_eye_open(True), hazel.ASLEEP_X),
+        "hazel-eye-half": hazel.framed(one_eye_open(False), "sleep"),
+        "hazel-eye-open": hazel.framed(one_eye_open(True), "sleep"),
     }
     for name, g in {
         "hazel-glance": hazel.front(hazel.GLANCING, hazel.FLAT),
         "hazel-blink": hazel.front(hazel.SHUT, hazel.FLAT),
-        "hazel-reach": hazel.front(hazel.GLANCING, hazel.FLAT, lean=1, drop=-1, paw=[(8.6, 19), (5.4, 13)]),
+        "hazel-reach": hazel.front(hazel.GLANCING, hazel.FLAT, lean=1, drop=-1, paw=[(9.5, 24), (3, 20), (-1.5, 11.5)]),
     }.items():
-        drawings[name] = hazel.framed(g, hazel.FACING_X)
+        drawings[name] = hazel.framed(g)
     # Only her eyes, to shine in her shadow.
     glance = drawings["hazel-glance"]
-    (left, top), (wide, tall) = hazel.EYES_AT, hazel.EYES_SIZE
+    (left, top), (wide, tall) = EYES_AT, hazel.EYES_SIZE
     eyes = blank(len(glance[0]), len(glance))
     for y in range(top, top + tall):
         for x in range(left, left + wide):

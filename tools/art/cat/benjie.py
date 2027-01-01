@@ -227,20 +227,20 @@ XXXXXXXXXX.
 }
 
 
-def with_paw_lifted(body, side, lift):
-    """The body with 1 front paw picked up off the ground."""
+def with_paw_lifted(body, side, lift, floor=29):
+    """The body with 1 front paw picked up off the ground. floor is the row under the paws."""
     left, right = (8, 10) if side == "left" else (13, 15)
     out = dict(body)
     for x in range(left, right + 1):
-        for y in range(26 - lift, 30):
+        for y in range(floor - 3 - lift, floor + 1):
             out.pop((x, y), None)
-        out[(x, 25 - lift)] = "S"
-        out[(x, 29 - lift)] = "X"
-        for y in (26, 27, 28):
+        out[(x, floor - 4 - lift)] = "S"
+        out[(x, floor - lift)] = "X"
+        for y in range(floor - 3, floor):
             out[(x, y - lift)] = body[(x, y)]
-    for y in range(26 - lift, 29 - lift):
+    for y in range(floor - 3 - lift, floor - lift):
         out[(left - 1, y)] = out[(right + 1, y)] = "X"
-    out[(12, 27)] = out[(12, 28)] = "X"  # the edge of the paw still on the ground
+    out[(12, floor - 2)] = out[(12, floor - 1)] = "X"  # the edge of the paw still on the ground
     return out
 
 
@@ -289,12 +289,12 @@ def yawning():
     return face(CONTENT, mouth=YAWN, jaw=3, drop=-2, ears="half")
 
 
-def without_paw(g, side):
-    """Takes away the front paw that is in the air, leaving the fur behind it."""
+def without_paw(g, side, floor=29):
+    """Takes away the front paw that is in the air, leaving the fur behind it. floor is the row under the paws."""
     for x in range(8, 12) if side == "left" else range(13, 16):
-        for y, ch in ((25, "C"), (26, "c"), (27, "c"), (28, "X")):
-            g[(x, y)] = ch
-        g.pop((x, 29), None)
+        for up, ch in ((4, "C"), (3, "c"), (2, "c"), (1, "X")):
+            g[(x, floor - up)] = ch
+        g.pop((x, floor), None)
     return g
 
 

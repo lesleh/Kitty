@@ -10,7 +10,7 @@ struct LayoutTests {
         let (size, eyeHeight): (CGSize, CGFloat) =
             switch pet {
             case .gingerCat: (CGSize(width: 224, height: 208), 72)
-            case .calicoCat: (CGSize(width: 192, height: 184), 96)
+            case .calicoCat: (CGSize(width: 240, height: 224), 88)
             default: (CGSize(width: 128, height: 168), 76)
             }
         #expect(PetView.windowSize(for: pet.art) == size)

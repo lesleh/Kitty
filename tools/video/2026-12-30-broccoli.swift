@@ -388,7 +388,7 @@ func broccoliHazel(_ t: Double, into shot: inout Shot) {
         let paw = t >= Cue.paw && t < Cue.flick + 0.25
         hazel(Place.mum, Pose(sprite: "broccoli-hazel-\(paw ? "reach" : blinks ? "blink" : "glance")"))
     } else if walked < 1.6 {
-        hazel(Place.mum + 120 * walked, Pose(animation: "walk", frame: Int(walked / 0.12) % 4))
+        hazel(Place.mum + 120 * walked, Pose(animation: "walk", frame: Int(walked / 0.1) % 8))
     }
 }
 
