@@ -6,9 +6,10 @@
 #
 # The sheet goes to build/video/<video name>-sheet.png by default.
 #
-# TikTok publishes safe areas only for ads. The red bands are covered on every post: the top 108px, the
-# bottom 320px and the right 120px. The yellow outline is the clear area of the In-Feed ad layout. A long
-# caption can reach anything outside it.
+# TikTok publishes safe areas only for ads. The red bands are covered on every post: the top 250px, the bottom
+# 320px and the right 170px. The top and right were measured from a post on the user's phone on 1 January 2027.
+# The yellow outline is the clear area of the In-Feed ad layout, moved in to clear the red. A long caption can
+# reach anything outside it.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -28,15 +29,15 @@ rows=$(awk -v d="$duration" -v c=$columns 'BEGIN { n = int(d * 3 + 0.5); print i
 covered=red@0.35
 clear=yellow@0.9
 boxes=(
-  "0:0:1080:108:$covered"     # top: the Following and For You tabs
+  "0:0:1080:250:$covered"     # top: the search bar, or the Following and For You tabs
   "0:1600:1080:320:$covered"  # bottom: username, caption and sound
-  "960:108:120:1492:$covered" # right: like, comment, share
+  "910:250:170:1350:$covered" # right: like, comment, share
   # The outline of the area that stays clear in the ad layout, narrower beside the buttons.
-  "120:240:848:8:$clear"
-  "120:240:8:1028:$clear"
+  "120:260:798:8:$clear"
+  "120:260:8:1008:$clear"
   "120:1260:668:8:$clear"
-  "960:240:8:608:$clear"
-  "780:840:188:8:$clear"
+  "910:260:8:588:$clear"
+  "780:840:138:8:$clear"
   "780:840:8:428:$clear"
 )
 filters=fps=3

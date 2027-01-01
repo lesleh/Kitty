@@ -78,7 +78,7 @@ A mock-up the user asks to "just see" goes in the session scratchpad, not the re
 You cannot hear the audio or watch the video. Measure it and look at frames, then tell the user what only listening can confirm.
 
 1. Render only this video. Never render the others to compare: the user counts it as wasted time. If a shared change could alter them, say so and ask.
-2. Make a contact sheet with `tools/video/sheet.sh build/video/kitty-tiktok-<video>.mp4` and look at every frame. No line may cover the cat. Lines, his face and the payoff stay inside the yellow outline, and nothing that matters is under the red.
+2. Make a contact sheet with `tools/video/sheet.sh build/video/kitty-tiktok-<video>.mp4` and look at every frame. No line may cover the cat. Lines, his face and the payoff stay inside the yellow outline, and nothing that matters is under the red. Then search the video's Swift file for every place a line is given its own `top`: none may be under 260, as the search bar covers what is above it.
 3. Look at the opening again with `tools/video/opening.sh`. It must still match the one the user chose.
 4. If it loops, make a sheet of the last 8 frames and the first 4. Nothing may jump.
 5. Measure the loudness with `ffmpeg -i <video> -af ebur128=peak=true -f null -`. It must be about -18 LUFS, with the peak under 0 dBFS.
