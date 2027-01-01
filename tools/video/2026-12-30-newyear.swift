@@ -390,7 +390,7 @@ func drawNewYearHazel(_ t: Double, ctx: CGContext) {
         let pushing = t < Cue.slam ? Cue.scrapes.contains { t >= $0 && t < $0 + 0.11 } : true
         drawNewYearCat(
             .calico, x: newYearSeven(t) + behind,
-            pose: Pose(animation: "walk", frame: pushing ? Int(t / 0.06) % 4 : 0, flipped: true), t: t, ctx: ctx)
+            pose: Pose(animation: "walk", frame: pushing ? Int(t / 0.05) % 8 : 0, flipped: true), t: t, ctx: ctx)
     } else if t < Cue.drop + 0.9 {
         drawNewYearCat(.calico, x: rest, pose: Pose(animation: "walk", frame: 0, flipped: true), t: t, ctx: ctx)
     } else if t < Cue.asleep {

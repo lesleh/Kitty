@@ -57,13 +57,14 @@ open build/Build/Products/Release/Kitty.app
 
 ## Changing the art
 
-The art is drawn by Python scripts in `tools/art`. Most poses are blocked out from simple shapes (ellipses, triangles and thick lines), then outlined and shaded automatically, then finished with hand-placed pixels such as eyes, stripes and the muzzle. Benjie's are made by moving the parts of 2 drawings, one sitting and one side on.
+The art is drawn by Python scripts in `tools/art`. Most poses are blocked out from simple shapes (ellipses, triangles and thick lines), then outlined and shaded automatically, then finished with hand-placed pixels such as eyes, stripes and the muzzle. Benjie's and Hazel's are made by moving the parts of 2 drawings each, one sitting and one side on.
 
 | Script | What it draws |
 |---|---|
 | `cat/benjie.py` | Benjie, the ginger cat: his face, and every pose where he faces you, sleeps or is off the ground |
 | `cat/benjie_side.py` | Benjie side on: his 8-frame walk, his 6-frame gallop, the leap, the stretch and the crouch before a pounce |
-| `cat/hazel.py` | Hazel, the calico cat: a bigger cat with a body of her own in every pose |
+| `cat/hazel.py` | Hazel, the calico cat: her face, and every pose where she faces you, sleeps or is off the ground |
+| `cat/hazel_side.py` | Hazel side on, with the same steps as Benjie on a longer body, and the brushes for her fur and tail |
 | `cat/sitting.py` | The sitting cat, its tail positions and swats, and the eyes and mouth |
 | `cat/walking.py` | The cat side on: its four-frame walk cycle, its gallop, the wind-up to a pounce, the leap and the stretch |
 | `cat/sleeping.py` | The curled-up sleeping cat, breathing in and out |
@@ -82,9 +83,9 @@ The art is drawn by Python scripts in `tools/art`. Most poses are blocked out fr
 | `pixels.py` | Grid helpers and PNG output |
 | `build.py` | Writes the images and the Swift file for every species, and the app icon |
 
-The ginger and the calico are cats of their own, Benjie and Hazel, listed in `OWN_CAT` in `cat/export.py`. Their frames are bigger than the other cats' 32 by 32 pixels: 48 by 36 for Hazel, and 56 by 42 for Benjie, whose gallop is long and who hangs at full stretch when he is held. Their windows in the app are bigger to match. All of one cat's frames must be the same size, with its middle in the middle of the frame and its head in the same place in every pose that the app draws eyes on. Benjie's head is higher when he is held or falling, so those frames have his eyes drawn in, and `OWN_EYES` in `cat/export.py` tells the app not to draw them again. Each has both eyes in 1 image, so the app draws it once.
+The ginger and the calico are cats of their own, Benjie and Hazel, listed in `OWN_CAT` in `cat/export.py`. Their frames are bigger than the other cats' 32 by 32 pixels: 60 by 46 for Hazel, and 56 by 42 for Benjie, because their gallops are long and they hang at full stretch when they are held. Their windows in the app are bigger to match. All of one cat's frames must be the same size, with its middle in the middle of the frame and its head in the same place in every pose that the app draws eyes on. Their heads are higher when they are held or falling, so those frames have their eyes drawn in, and `OWN_EYES` in `cat/export.py` tells the app not to draw them again. Each has both eyes in 1 image, so the app draws it once.
 
-Benjie walks and runs in more frames than the other cats, so he has his own timings, `CatTuning.benjie`. If you change how many frames he has, change them there too. A test checks that they match.
+Benjie and Hazel walk and run in more frames than the other cats, so they have their own timings, `CatTuning.smoothSteps`. If you change how many frames they have, change them there too. A test checks that they match.
 
 The pose scripts draw the shared cat, in ginger fur. Every other coat is those poses recoloured. They can still draw the older ginger and calico cats, which the videos made before 29 December 2026 use. Each pose module defines where its calico patches go, because the body parts sit in different places in each pose.
 
@@ -180,13 +181,13 @@ A new species needs its own art and behaviours:
 ### Older videos may have the wrong sprites
 
 > [!WARNING]
-> Do not use a video dated up to 29 December 2026 as the base for a new one without updating its sprites. Benjie got a new body that day, and those videos were made for his old one.
+> Do not use a video dated up to 29 December 2026 as the base for a new one without updating its sprites. Benjie got a new body that day, and those videos were made for his old one. Hazel got hers on 1 January 2027. `broccoli` and `newyear`, made in between, have been updated, so they come out with the new Hazel and not as they were posted.
 
 What goes wrong if you copy from one:
 
-- **Size:** Benjie's frames are now 56 by 42 pixels, and Hazel's are 48 by 36. Older code often assumes 32 by 32, so a close-up is off-centre and anything placed on his head or face misses.
+- **Size:** Benjie's frames are now 56 by 42 pixels, and Hazel's are 60 by 46. Older code often assumes 32 by 32, so a close-up is off-centre and anything placed on his head or face misses.
 - **Movement:** he now has 8 walk frames and 6 run frames. Older code counts 4 and 2, so his legs skip. Use `walkFrames` and `runFrames` in `Coat.layout`.
-- **Costumes and extra poses:** the older scripts in `stages/` draw them on the old bodies. Draw them again from `tools/art/cat/benjie.py`, `benjie_side.py` or `hazel.py`.
+- **Costumes and extra poses:** the older scripts in `stages/` draw them on the old bodies. Draw them again from `tools/art/cat/benjie.py`, `benjie_side.py`, `hazel.py` or `hazel_side.py`.
 
 What you get if you render an older video again:
 

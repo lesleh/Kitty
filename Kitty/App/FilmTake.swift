@@ -87,7 +87,7 @@
         /// Where the cat's window, `width` wide, starts a take: on top of the Dock, as far right as the cat can sit,
         /// beside the Trash. A 128-point cat is where `home` puts it in `tools/video/desktop.webp`. Measured from
         /// the Dock's end, the start stays by the Trash however many apps are open. The script was planned for a
-        /// cat of that size: the calico is wider, so she and the cursor end up 32 points further left.
+        /// cat of that size: the calico is wider, so she and the cursor end up 56 points further left.
         static func origin(on shelf: Shelf, width: CGFloat) -> CGPoint {
             CGPoint(x: shelf.span.upperBound - width, y: shelf.ground)
         }

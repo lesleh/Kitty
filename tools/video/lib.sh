@@ -23,7 +23,8 @@
 # WARNING: videos dated up to 29 December 2026 may have the wrong sprites. Benjie got a new body that day, with bigger
 # frames and more of them, and those videos were made for the old one. Do not base a new video on one of them without
 # updating its sprites, positions and frame counts. Those scripts print a warning. A new script dated 29 December 2026
-# that is made for the new body sets new_benjie=true to turn it off.
+# that is made for the new body sets new_benjie=true to turn it off. Hazel got her new body on 1 January 2027. The videos
+# made with her in between, newyear and broccoli, have been updated for it, so they no longer come out as they were posted.
 #
 # FPS sets the frame rate, 60 by default. The videos made up to 20 December 2026 were made at 30, and FPS=30
 # makes them as they were first made, such as FPS=30 tools/video/2026-12-07-blowup.sh.
@@ -153,7 +154,7 @@ make_video() {
   if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     echo
-    sed -n '4,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '4,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
   fi
   local screenshot=$here/desktop.webp

@@ -61,14 +61,14 @@ Sprites only a video needs come from a Python script that writes them into the b
 
 ## Older videos have the wrong sprites
 
-**Do not base a new video, or a new part, on a video dated up to 29 December 2026 without updating its sprites.** Hazel was redrawn on 28 December and Benjie got his new body on 29 December, so the older videos' sprites, positions and frame counts are wrong for them. That covers copied scenes, `stages/` scripts and anything borrowed from the toolkit. The README section 'Older videos may have the wrong sprites' says what goes wrong.
+**Do not base a new video, or a new part, on a video dated up to 29 December 2026 without updating its sprites.** Hazel was redrawn on 28 December, Benjie got his new body on 29 December, and Hazel got hers on 1 January 2027, so the older videos' sprites, positions and frame counts are wrong for them. That covers copied scenes, `stages/` scripts and anything borrowed from the toolkit. The README section 'Older videos may have the wrong sprites' says what goes wrong.
 
 A new video gets the app's cats. When you borrow from an older one:
 
-- **Sprites:** start from `cat/benjie.py`, `cat/benjie_side.py` or `cat/hazel.py` in `tools/art`, not from `sitting.py`, `old-cats/` or an older stage script. More faces for both are in `tools/video/faces`.
+- **Sprites:** start from `cat/benjie.py`, `cat/benjie_side.py`, `cat/hazel.py` or `cat/hazel_side.py` in `tools/art`, not from `sitting.py`, `old-cats/` or an older stage script. More faces for both are in `tools/video/faces`.
 - **Walks and runs:** count frames with `coat.layout.walkFrames` and `runFrames`, not `% 4` and `% 2`. Benjie has 8 and 6. The app shows each walk frame for 0.125 seconds and each run frame for 0.055.
-- **Places on the cat:** Benjie's frames are 56 by 42 pixels and Hazel's 48 by 36, so work out the face, head and paws again. `catX` is still the left edge of a 32-pixel frame around either, so they stand where any other cat would.
-- **Eyes:** Benjie's `dangle` and `fall` frames have eyes in them. Pass `coat: .calico` to `eyes(lookingAt:)` for Hazel, as her eyes are higher.
+- **Places on the cat:** Benjie's frames are 56 by 42 pixels and Hazel's 60 by 46, so work out the face, head and paws again. `catX` is still the left edge of a 32-pixel frame around either, so they stand where any other cat would.
+- **Eyes:** Both cats' `dangle` and `fall` frames have eyes in them. Pass `coat: .calico` to `eyes(lookingAt:)` for Hazel, as her eyes are higher.
 - **Check:** grab a frame of every borrowed pose and look at it before building on it.
 
 An older script prints a warning when it renders. A new script dated 29 December 2026 sets `new_benjie=true`, and any later one needs nothing.

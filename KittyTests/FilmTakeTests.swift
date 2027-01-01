@@ -57,7 +57,7 @@ struct FilmTakeTests {
         #expect(!line.contains("\n"))
     }
 
-    @Test(arguments: [(Pet.blackCat, 1285), (.calicoCat, 1221)])
+    @Test(arguments: [(Pet.blackCat, 1285), (.calicoCat, 1173)])
     func theCatStartsOnTopOfTheDockByTheTrash(pet: Pet, x: CGFloat) {
         let shelf = Shelf(ground: 88, span: 315...1413)
         let width = PetView.windowSize(for: pet.art).width

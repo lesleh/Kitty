@@ -42,9 +42,9 @@ EFFECTS_ROWS = 10
 # Where the cursor holds the cat when it is picked up, in frame pixels: the scruff the dangling frames hang from.
 HOLD_AT = {coat: OWN_CAT.get(coat, dangling).SCRUFF for coat in COATS}
 # Animations that have the eyes drawn in already, for coats whose head is not where it is when they sit.
-OWN_EYES = {"ginger": benjie.OWN_EYES}
-# Empty rows above the sitting cat that a preview leaves out, so Benjie's is as tall as the shared cats'.
-HEADROOM = {"ginger": benjie.FRAME[1] - 32}
+OWN_EYES = {"ginger": benjie.OWN_EYES, "calico": hazel.OWN_EYES}
+# Empty rows above the sitting cat that a preview leaves out, which only taller poses need.
+HEADROOM = {"ginger": benjie.FRAME[1] - 32, "calico": hazel.FRAME[1] - 36}
 
 
 def animations(coat):
@@ -115,7 +115,7 @@ def showcase():
     def trimmed(g):
         """Without the empty columns that other poses need, and as tall as Hazel."""
         used = [x for x in range(len(g[0])) if any(row[x] != "." for row in g)]
-        return [row[max(0, used[0] - 2):used[-1] + 3] for row in g[-hazel.FRAME[1] - EFFECTS_ROWS:]]
+        return [row[max(0, used[0] - 2):used[-1] + 3] for row in g[-hazel.FRAME[1] + HEADROOM["calico"] - EFFECTS_ROWS:]]
 
     def facing(coat, eyes, mouth=None):
         """The sitting cat with the eyes and mouth the app would draw on it."""

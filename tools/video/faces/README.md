@@ -2,7 +2,7 @@
 
 Drawn on 28 December 2026. Benjie got a new body on 29 December, and every face here was drawn again on it. The app and new videos use them. Videos dated up to 29 December 2026 were made with older art, so do not take sprites, positions or frame counts from them: see 'Older videos may have the wrong sprites' in the main README.
 
-The drawings the app uses are in `tools/art/cat/benjie.py`, `benjie_side.py` and `hazel.py`, with all 84 of Benjie's poses and 76 of Hazel's. The scripts here import them and add what the app does not use: Benjie's moods and goofy animations, in `faces.py`; his looks, sleeping variations and in-betweens, in `poses.py`; and Hazel's expressions and in-betweens, in `hazel.py`.
+The drawings the app uses are in `tools/art/cat/benjie.py`, `benjie_side.py`, `hazel.py` and `hazel_side.py`, with all 84 poses of each cat. The scripts here import them and add what the app does not use: Benjie's moods and goofy animations, in `faces.py`; his looks, sleeping variations and in-betweens, in `poses.py`; and Hazel's expressions and in-betweens, in `hazel.py`.
 
 ## Draw Benjie's faces
 
@@ -42,7 +42,7 @@ python3 tools/video/faces/poses.py build/poses    # every pose, look, sleeping f
 python3 tools/video/faces/clips.py build/poses    # silent clips to judge the movement by
 ```
 
-`POSES` is named after the app's images and keeps their frame order. Every drawing has its eyes in place. The app lays the eyes over `sit` and `knead` itself, and for Hazel over `dangle` and `fall` too, so `animations()` in the art scripts draws those without eyes. What the user decided:
+`POSES` is named after the app's images and keeps their frame order. Every drawing has its eyes in place. The app lays the eyes over `sit` and `knead` itself, so `animations()` in the art scripts draws those without eyes. What the user decided:
 
 - **Looking around:** the black slides left or right inside the eye, and the whole eye moves up or down a pixel. Only his eyes move, not his head. Straight ahead must keep the green strip along the bottom.
 - **Side-on:** his head turned nearly side on, so you see only part of his other eye.
@@ -60,13 +60,14 @@ python3 tools/video/faces/hazel.py build/hazel          # every expression, pose
 python3 tools/video/faces/hazel_clips.py build/hazel    # silent clips to judge the movement by
 ```
 
-She is an adult and he is 5 months old, so she has a build of her own and is not Benjie in other colours. The user picked build C of `explorations/15-hazel-builds.png`: "super cute". She is taller, with a smaller head, cheek tufts, a longer back and a big tail.
+She is an adult and he is 5 months old, so she has a build of her own and is not Benjie in other colours. On 1 January 2027 she got a new body to match his, which the user approved: taller, with longer legs, a chest ruff, a big dark tail, and no tuft of hair between her ears.
 
-- **Expressions:** `normal`, `slow-blink`, `pleased`, `glance`, `fed-up`, `excuse-me`, `cross` and `play`. The user loves `excuse-me`, with one big eye and one lowered lid.
+- **Body:** made from Benjie's approved drawings. Make a new pose by moving the parts of `SITTING_BODY` in `hazel.py` and `BODY` in `hazel_side.py`.
+- **Tail:** thick with a round tip. The user called a pointed one "too sharp".
+- **Expressions:** `normal`, `slow-blink`, `pleased`, `glance`, `fed-up`, `excuse-me`, `cross`, `play`, `laugh` and `yawn`. The user loves `excuse-me`, with one big eye and one lowered lid.
+- **Settled:** 4 extras with her tail wrapped round her paws, for when she is ignoring somebody. The app does not use them.
 - **Poses:** a smirk when she hunts, fed up when held by the scruff, and deadpan when she falls.
-- **Arms:** short and thick with round paws, and shoulders that run into her chest. The first ones were thin with no paws, and the user said they looked weird.
-- **Sizes:** her frames are 36x36 facing you, 48x36 side-on, 40x36 asleep, and 36x38 held or falling. The app needs 1 size, so `animations()` puts them all on 48x36, with her feet and tail drawn up a little when she is held.
-- **Mouths:** her meow, yawn and tongue were drawn for the app after the user approved the rest, so they have not picked them.
+- **Sizes:** every frame is 60 by 46, from `framed()`.
 - The user has not said whether her patches match the real Hazel's.
 
 The app icon is Benjie with his hunting face and the cursor's arrow in his mouth. The user picked it on 28 December 2026 over happy closed eyes, the glossy eyes straight ahead, and a sideways look.
@@ -80,6 +81,6 @@ The app icon is Benjie with his hunting face and the cursor's arrow in his mouth
 ## The other folders
 
 - `previews/poses/`: the sheets and clips of all his poses, with their in-betweens
-- `previews/hazel/`: the sheets and clips of Hazel
+- `previews/hazel/`: the sheets and clips of Hazel. The 4 clips show her new body, and the sheets her old one
 - `previews/` shows Benjie's old body. The sheets and clips the user saw. `miffed-and-angry.png` shows `miffed-left`, `miffed-right` and `angry`, in that order. `want-then-startled-on-dock.mp4` is the scare on the desktop
 - `explorations/`: what was tried on the way. The user called the cartoon faces ugly, and pulled back from the close-up head to redraw the face at its own size. The button eyes were drawn after a mix-up over which option was C. The 3 scripts there each take a folder that already exists
