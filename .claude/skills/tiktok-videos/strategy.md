@@ -117,8 +117,12 @@ The problem was the text, not the pacing. The busy picture and sound under it, w
 
 TikTok draws its own buttons and text over every video. It publishes safe areas only for ads, and estimates for ordinary posts disagree, so `tools/video/sheet.sh` shows 2 limits on a 1080 by 1920 frame:
 
-- red bands: covered on every post. The top 108px has the Following and For You tabs, the bottom 320px the username, post caption and sound, and the right 120px the like, comment and share buttons
-- yellow outline: the clear area of TikTok's In-Feed ad layout. It leaves 240px at the top, 660px at the bottom and 120px on the left. Beside the buttons, below 840px, it leaves 300px on the right
+- red bands: covered on every post. The top 250px has the search bar, or the Following and For You tabs, the bottom 320px the username, post caption and sound, and the right 170px the like, comment and share buttons
+- yellow outline: the clear area of TikTok's In-Feed ad layout. It leaves 240px at the top, which we draw at 260px to clear the search bar, 660px at the bottom and 120px on the left. Beside the buttons, below 840px, it leaves 300px on the right
+
+**No on-screen line starts above 260px, whatever the shot.** In `dinner`, "don't do *the face*" was placed at 170px to clear his head, and the search bar covered it. The user saw it on the posted video on 1 January 2027. When a close-up leaves no room, make the cat smaller, move him down, or put the line under his face. Never move the line up.
+
+The 250px and 170px were measured that day from the user's screenshot of a post on their phone. The app had also scaled the video to fill the screen, which cut about 50px off each side, so keep words at least 60px from the left edge.
 
 Keep on-screen lines, the cat's face and the payoff inside the yellow outline. The Dock and the cat's feet can sit between the outline and the red, which a long post caption can cover. Nothing that matters goes under the red. When something important sits outside the outline, ask the user to check a draft in the TikTok app before posting.
 

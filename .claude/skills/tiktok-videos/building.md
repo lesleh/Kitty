@@ -8,6 +8,7 @@ The user has corrected each of these. Check them before the first render. They a
 
 - **The cursor** is the real vector Mac cursor, `drawCursor` in `picture/layers.swift`, never pixel art. It is the only human in the picture: never draw a hand.
 - **Words** go in on-screen lines, never in speech bubbles.
+- **No words above 260px.** TikTok's search bar covers them. Check every `top` in `places`. If the cat is in the way, move him or make him smaller, not the words.
 - **Music** comes from the Critters theme, from `Score` in `shared.swift`. Use `lonelyMelody` for sad. Change its key, speed or instruments, and do not write a new tune. A video cut to a TikTok sound has no music of its own.
 - **Sad** is done with his face. No teardrop.
 - **Faces** turn to the viewer for an expression. The user found side-on ones poor.
